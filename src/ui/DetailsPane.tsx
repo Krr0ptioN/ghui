@@ -5,7 +5,7 @@ import { formatRelativeDate } from "../date.js"
 import type { CheckItem, PullRequestComment, PullRequestItem, PullRequestLabel } from "../domain.js"
 import { colors, type ThemeId } from "./colors.js"
 import { commentCountText, CommentSegmentsLine, type CommentSegment } from "./comments.js"
-import { diffStatText } from "./diff.js"
+import { detailMergeConflictText, diffStatText, type DiffConflictFileSummary } from "./diff.js"
 import { DiffStats } from "./diffStats.js"
 import { collectUrlPositions, findUrlAt, inlineSegments, type InlinePalette } from "./inlineSegments.js"
 import { LabelChips, labelChipRows } from "./LabelChips.js"
@@ -431,6 +431,7 @@ interface DetailHeaderLayout {
 	readonly checkRowsCount: number
 	readonly checksHeight: number
 	readonly bottomDividerHeight: number
+	readonly mergeConflictAlertRows: number
 	readonly headerDividerRow: number
 	readonly bottomDividerRow: number
 	readonly headerHeight: number
@@ -444,9 +445,10 @@ const computeDetailHeaderLayout = (pullRequest: PullRequestItem, paneWidth: numb
 	const checkRowsCount = uniqueChecks.length > 0 ? Math.ceil(uniqueChecks.length / 2) : 1
 	const checksHeight = hasChecks ? checkRowsCount + 1 : 0
 	const bottomDividerHeight = hasChecks ? 1 : 0
-	const headerDividerRow = titleLines + 2 + labelRows.length
+	const mergeConflictAlertRows = pullRequest.mergeable === "conflicting" ? 1 : 0
+	const headerDividerRow = titleLines + 2 + labelRows.length + mergeConflictAlertRows
 	const bottomDividerRow = bottomDividerHeight === 1 ? headerDividerRow + checksHeight + 1 : -1
-	const headerHeight = titleLines + 3 + labelRows.length + checksHeight + bottomDividerHeight
+	const headerHeight = titleLines + 3 + labelRows.length + mergeConflictAlertRows + checksHeight + bottomDividerHeight
 	return {
 		titleLines,
 		uniqueChecks,
@@ -455,6 +457,7 @@ const computeDetailHeaderLayout = (pullRequest: PullRequestItem, paneWidth: numb
 		checkRowsCount,
 		checksHeight,
 		bottomDividerHeight,
+		mergeConflictAlertRows,
 		headerDividerRow,
 		bottomDividerRow,
 		headerHeight,
@@ -529,6 +532,7 @@ export const DetailHeader = ({
 	showChecks = false,
 	comments = [],
 	commentsStatus = "idle",
+	mergeConflictSummaries = [],
 }: {
 	pullRequest: PullRequestItem
 	contentWidth: number
@@ -537,10 +541,11 @@ export const DetailHeader = ({
 	showChecks?: boolean
 	comments?: readonly PullRequestComment[]
 	commentsStatus?: DetailCommentsStatus
+	mergeConflictSummaries?: readonly DiffConflictFileSummary[]
 }) => {
 	const wrappedTitle = wrapText(pullRequest.title, Math.max(1, paneWidth - 2))
 	const layout = computeDetailHeaderLayout(pullRequest, paneWidth, showChecks)
-	const { hasChecks, checkRowsCount, bottomDividerHeight, labelRows } = layout
+	const { hasChecks, checkRowsCount, bottomDividerHeight, labelRows, mergeConflictAlertRows } = layout
 	const statsText = diffStatText(pullRequest, loadingIndicator)
 	const commentsText = commentsStatus === "ready" && comments.length > 0 ? commentCountText(comments.length) : null
 	const opened = formatRelativeDate(pullRequest.createdAt)
@@ -575,6 +580,15 @@ export const DetailHeader = ({
 					</TextLine>
 				</PaddedRow>
 			))}
+			{mergeConflictAlertRows === 1 ? (
+				<PaddedRow>
+					<TextLine>
+						<span fg={colors.error} attributes={TextAttributes.BOLD}>
+							{fitCell(detailMergeConflictText(mergeConflictSummaries), contentWidth)}
+						</span>
+					</TextLine>
+				</PaddedRow>
+			) : null}
 			<Divider width={paneWidth} />
 			{hasChecks ? (
 				<box height={checkRowsCount + 1} paddingLeft={1} paddingRight={1}>
@@ -724,6 +738,7 @@ export const DetailsPane = ({
 	showChecks = false,
 	comments = [],
 	commentsStatus = "idle",
+	mergeConflictSummaries = [],
 	placeholderContent,
 	loadingIndicator,
 	themeId,
@@ -738,6 +753,7 @@ export const DetailsPane = ({
 	showChecks?: boolean
 	comments?: readonly PullRequestComment[]
 	commentsStatus?: DetailCommentsStatus
+	mergeConflictSummaries?: readonly DiffConflictFileSummary[]
 	placeholderContent: DetailPlaceholderContent
 	loadingIndicator: string
 	themeId: ThemeId
@@ -758,6 +774,7 @@ export const DetailsPane = ({
 						showChecks={showChecks}
 						comments={comments}
 						commentsStatus={commentsStatus}
+						mergeConflictSummaries={mergeConflictSummaries}
 					/>
 					<DetailBody
 						pullRequest={pullRequest}

@@ -86,6 +86,7 @@ describe("normalizeMergeable", () => {
 
 	test("unknown defaults to 'unknown'", () => {
 		expect(normalizeMergeable("UNKNOWN")).toBe("unknown")
+		expect(normalizeMergeable(null)).toBe("unknown")
 		expect(normalizeMergeable("")).toBe("unknown")
 	})
 })
@@ -147,6 +148,7 @@ const baseSummary: RawPullRequestSummaryNode = {
 	isDraft: false,
 	reviewDecision: null,
 	autoMergeRequest: null,
+	mergeable: "MERGEABLE",
 	merged: false,
 	headRefOid: "abc",
 	headRefName: "feat/foo",
@@ -159,6 +161,7 @@ describe("parsePullRequestSummary", () => {
 		expect(pr.repository).toBe("owner/repo")
 		expect(pr.state).toBe("open")
 		expect(pr.reviewStatus).toBe("none")
+		expect(pr.mergeable).toBe("mergeable")
 		expect(pr.checkStatus).toBe("none")
 		expect(pr.checks).toEqual([])
 		expect(pr.body).toBe("")
@@ -208,6 +211,7 @@ describe("parsePullRequest", () => {
 		expect(pr.additions).toBe(12)
 		expect(pr.deletions).toBe(3)
 		expect(pr.changedFiles).toBe(4)
+		expect(pr.mergeable).toBe("mergeable")
 	})
 })
 

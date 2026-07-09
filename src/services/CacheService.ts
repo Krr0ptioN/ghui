@@ -10,6 +10,7 @@ import {
 	checkRollupStatuses,
 	checkRunStatuses,
 	type IssueItem,
+	mergeableStates,
 	pullRequestQueueModes,
 	pullRequestStates,
 	reviewStatuses,
@@ -48,6 +49,7 @@ export class CacheError extends Schema.TaggedErrorClass<CacheError>()("CacheErro
 const CheckConclusionSchema = Schema.Literals(checkConclusions)
 const CheckRunStatusSchema = Schema.Literals(checkRunStatuses)
 const CheckRollupStatusSchema = Schema.Literals(checkRollupStatuses)
+const MergeableSchema = Schema.Literals(mergeableStates)
 const PullRequestStateSchema = Schema.Literals(pullRequestStates)
 const ReviewStatusSchema = Schema.Literals(reviewStatuses)
 
@@ -82,6 +84,7 @@ const CachedPullRequestItemSchema = Schema.Struct({
 	checkSummary: Schema.NullOr(Schema.String),
 	checks: Schema.Array(CachedCheckItemSchema),
 	autoMergeEnabled: Schema.Boolean,
+	mergeable: Schema.optionalKey(MergeableSchema),
 	detailLoaded: Schema.Boolean,
 	createdAt: Schema.String,
 	updatedAt: Schema.optional(Schema.String),
@@ -221,6 +224,7 @@ const cachedPullRequestToDomain = (cached: CachedPullRequestItem): PullRequestIt
 		checkSummary: cached.checkSummary,
 		checks: cached.checks,
 		autoMergeEnabled: cached.autoMergeEnabled,
+		mergeable: cached.mergeable ?? "unknown",
 		detailLoaded: cached.detailLoaded,
 		createdAt,
 		updatedAt,
@@ -283,6 +287,7 @@ const encodePullRequest = (pullRequest: PullRequestItem): CachedPullRequestItem 
 	checkSummary: pullRequest.checkSummary,
 	checks: pullRequest.checks,
 	autoMergeEnabled: pullRequest.autoMergeEnabled,
+	mergeable: pullRequest.mergeable,
 	detailLoaded: pullRequest.detailLoaded,
 	createdAt: pullRequest.createdAt.toISOString(),
 	updatedAt: pullRequest.updatedAt.toISOString(),

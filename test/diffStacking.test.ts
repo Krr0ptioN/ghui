@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import {
+	analyzeDiffConflicts,
 	buildStackedDiffFiles,
 	diffAnchorOnSide,
 	getDiffCommentAnchors,
@@ -121,6 +122,83 @@ describe("stacked diff helpers", () => {
 +echo new`)
 
 		expect(file?.filetype).toBe("bash")
+	})
+})
+
+describe("diff conflict analysis", () => {
+	test("detects one conflict block and counts marker/body lines", () => {
+		const files = splitPatchFiles(`diff --git a/src/conflict.ts b/src/conflict.ts
+--- a/src/conflict.ts
++++ b/src/conflict.ts
+@@ -1,1 +1,6 @@
++<<<<<<< HEAD
++const value = 1
++=======
++const value = 2
++>>>>>>> branch
+ const done = true`)
+
+		expect(analyzeDiffConflicts(files)).toEqual([{ path: "src/conflict.ts", blockCount: 1, lineCount: 5 }])
+	})
+
+	test("aggregates multiple complete conflict blocks in one file", () => {
+		const files = splitPatchFiles(`diff --git a/src/conflict.ts b/src/conflict.ts
+--- a/src/conflict.ts
++++ b/src/conflict.ts
+@@ -1,1 +1,11 @@
++<<<<<<< HEAD
++const first = 1
++=======
++const first = 2
++>>>>>>> branch
+ const middle = true
++<<<<<<< HEAD
++const second = 1
++=======
++const second = 2
++>>>>>>> branch`)
+
+		expect(analyzeDiffConflicts(files)).toEqual([{ path: "src/conflict.ts", blockCount: 2, lineCount: 10 }])
+	})
+
+	test("reports summaries per conflicted file", () => {
+		const files = splitPatchFiles(`diff --git a/src/one.ts b/src/one.ts
+--- a/src/one.ts
++++ b/src/one.ts
+@@ -1,1 +1,5 @@
++<<<<<<< HEAD
++one()
++=======
++two()
++>>>>>>> branch
+diff --git a/src/two.ts b/src/two.ts
+--- a/src/two.ts
++++ b/src/two.ts
+@@ -1,1 +1,6 @@
++<<<<<<< HEAD
++three()
++four()
++=======
++five()
++>>>>>>> branch`)
+
+		expect(analyzeDiffConflicts(files)).toEqual([
+			{ path: "src/one.ts", blockCount: 1, lineCount: 5 },
+			{ path: "src/two.ts", blockCount: 1, lineCount: 6 },
+		])
+	})
+
+	test("ignores hunk headers and patches without complete marker blocks", () => {
+		const files = splitPatchFiles(`diff --git a/src/clean.ts b/src/clean.ts
+--- a/src/clean.ts
++++ b/src/clean.ts
+@@ -1,2 +1,2 @@
+-const before = "<<<<<<< not a marker"
++const after = "<<<<<<< not a marker"
++=======
+ const done = true`)
+
+		expect(analyzeDiffConflicts(files)).toEqual([])
 	})
 })
 

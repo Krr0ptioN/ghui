@@ -142,7 +142,7 @@ export const mergeInfoFromPullRequest = (pullRequest: PullRequestItem): PullRequ
 	title: pullRequest.title,
 	state: pullRequest.state,
 	isDraft: pullRequest.reviewStatus === "draft",
-	mergeable: "unknown",
+	mergeable: pullRequest.mergeable,
 	reviewStatus: pullRequest.reviewStatus,
 	checkStatus: pullRequest.checkStatus,
 	checkSummary: pullRequest.checkSummary,

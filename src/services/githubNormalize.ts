@@ -89,7 +89,7 @@ const MERGEABLE_BY_RAW: Record<string, Mergeable> = {
 	CONFLICTING: "conflicting",
 }
 
-export const normalizeMergeable = (value: string): Mergeable => MERGEABLE_BY_RAW[value] ?? "unknown"
+export const normalizeMergeable = (value: string | null | undefined): Mergeable => (value ? (MERGEABLE_BY_RAW[value] ?? "unknown") : "unknown")
 
 // ---------------------------------------------------------------------------
 // Check rollup
@@ -181,6 +181,7 @@ export const parsePullRequestSummary = (item: RawPullRequestSummaryNode): PullRe
 		checkSummary: checkInfo.checkSummary,
 		checks: checkInfo.checks,
 		autoMergeEnabled: item.autoMergeRequest !== null,
+		mergeable: normalizeMergeable(item.mergeable),
 		detailLoaded: false,
 		createdAt: new Date(item.createdAt),
 		updatedAt: new Date(item.updatedAt),

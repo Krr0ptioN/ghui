@@ -69,6 +69,7 @@ const RawPullRequestSummaryFields = {
 	isDraft: Schema.Boolean,
 	reviewDecision: NullableString,
 	autoMergeRequest: Schema.NullOr(Schema.Unknown),
+	mergeable: Schema.String,
 	merged: Schema.Boolean,
 	headRefOid: Schema.String,
 	headRefName: Schema.String,
@@ -327,6 +328,7 @@ const SUMMARY_FIELDS_FRAGMENT = `
         isDraft
         reviewDecision
         autoMergeRequest { enabledAt }
+        mergeable
         state
         merged
         createdAt

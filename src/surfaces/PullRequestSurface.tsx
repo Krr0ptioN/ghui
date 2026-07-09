@@ -2,6 +2,7 @@ import type { DiffRenderable, ScrollBoxRenderable } from "@opentui/core"
 import type { ComponentProps, MutableRefObject } from "react"
 import type { DiffCommentSide, IssueItem, PullRequestComment, PullRequestItem, PullRequestReviewComment } from "../domain.js"
 import {
+	analyzeDiffConflicts,
 	stackedDiffFileIndexAtLine,
 	type DiffView,
 	type DiffWhitespaceMode,
@@ -154,6 +155,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 		diffScrollRef,
 		onLinkOpen,
 	} = props
+	const mergeConflictSummaries = displayedDiffState?._tag === "Ready" ? analyzeDiffConflicts(displayedDiffState.files) : []
 
 	if (commentsViewActive && commentSubject) {
 		return (
@@ -208,6 +210,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 				paneWidth={diffPaneWidth}
 				height={wideBodyHeight}
 				loadingIndicator={loadingIndicator}
+				mergeConflictSummaries={mergeConflictSummaries}
 				scrollRef={diffScrollRef}
 				setDiffRef={setDiffRenderableRef}
 				selectedCommentAnchor={selectedDiffCommentAnchor}
@@ -227,10 +230,11 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 		// the user's position). At each row we combine: `┼` for both sides,
 		// `┤` panel-only, `├` diff-only.
 		const panelRows = diffFilePanelDividerRows(panel.pickerActive)
-		const diffChromeRows = [1] as const
-		// Two chrome rows above the scrollbox: header + divider. Content line 0
-		// of the scrollbox sits at viewport row 2.
-		const diffChromeOffset = 2
+		const diffMergeConflictAlertRows = selectedPullRequest && (selectedPullRequest.mergeable === "conflicting" || mergeConflictSummaries.length > 0) ? 1 : 0
+		const diffChromeRows = [1 + diffMergeConflictAlertRows] as const
+		// Chrome rows above the scrollbox: header, optional conflict alert, then
+		// divider. Content line 0 starts immediately after them.
+		const diffChromeOffset = 2 + diffMergeConflictAlertRows
 		const scrollLine = Math.floor(diffScrollTop)
 		const fileDividerRailRows: number[] = []
 		for (const file of stackedDiffFiles) {
@@ -256,7 +260,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 						const safe = idx >= 0 ? idx : 0
 						const incoming = stackedDiffFiles[safe + 1]
 						const incomingDistance = incoming ? incoming.headerLine - scrollLine : Number.POSITIVE_INFINITY
-						return incomingDistance === 1 ? 2 : 3
+						return incomingDistance === 1 ? diffChromeOffset : diffChromeOffset + 1
 					})()
 				: null
 		if (stickyRailRow !== null && stickyRailRow >= diffChromeOffset && stickyRailRow < wideBodyHeight) fileDividerRailRows.push(stickyRailRow)
@@ -278,6 +282,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 					pickerQuery={panel.pickerQuery}
 					pickerSelectedIndex={panel.pickerSelectedIndex}
 					pickerResults={panel.pickerResults}
+					mergeConflictSummaries={mergeConflictSummaries}
 					onSelectFile={panel.onSelectFile}
 				/>
 				<SeparatorColumn height={wideBodyHeight} junctions={railJunctions} />
@@ -297,6 +302,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 					showChecks={false}
 					comments={selectedComments}
 					commentsStatus={selectedCommentsStatus}
+					mergeConflictSummaries={mergeConflictSummaries}
 				/>
 				<PlainLine text="- Could not load pull request details." fg={colors.error} />
 				<PlainLine text={`- ${selectedPullRequestDetailError ?? ""}`} fg={colors.muted} />
@@ -316,6 +322,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 					showChecks={isWideLayout}
 					comments={selectedComments}
 					commentsStatus={selectedCommentsStatus}
+					mergeConflictSummaries={mergeConflictSummaries}
 				/>
 				<DetailBody
 					pullRequest={selectedPullRequest}
@@ -342,6 +349,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 							showChecks
 							comments={selectedComments}
 							commentsStatus={selectedCommentsStatus}
+							mergeConflictSummaries={mergeConflictSummaries}
 						/>
 						<scrollbox ref={detailScrollRef} focusable={false} flexGrow={1} verticalScrollbarOptions={{ visible: showScrollbars && fullscreenDetailBodyScrollable }}>
 							<DetailBody
@@ -431,6 +439,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 								showChecks={false}
 								comments={selectedComments}
 								commentsStatus={selectedCommentsStatus}
+								mergeConflictSummaries={mergeConflictSummaries}
 							/>
 							<PlainLine text="- Could not load pull request details." fg={colors.error} />
 							<PlainLine text={`- ${selectedPullRequestDetailError ?? ""}`} fg={colors.muted} />
@@ -446,6 +455,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 								showChecks
 								comments={selectedComments}
 								commentsStatus={selectedCommentsStatus}
+								mergeConflictSummaries={mergeConflictSummaries}
 							/>
 							<DetailBody
 								pullRequest={selectedPullRequest}
@@ -466,6 +476,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 								showChecks
 								comments={selectedComments}
 								commentsStatus={selectedCommentsStatus}
+								mergeConflictSummaries={mergeConflictSummaries}
 							/>
 							<scrollbox ref={detailPreviewScrollRef} flexGrow={1} verticalScrollbarOptions={{ visible: showScrollbars && wideDetailBodyScrollable }}>
 								<DetailBody
@@ -501,6 +512,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 							showChecks={false}
 							comments={selectedComments}
 							commentsStatus={selectedCommentsStatus}
+							mergeConflictSummaries={mergeConflictSummaries}
 						/>
 						<PlainLine text="- Could not load pull request details." fg={colors.error} />
 						<PlainLine text={`- ${selectedPullRequestDetailError ?? ""}`} fg={colors.muted} />
@@ -515,6 +527,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 							loadingIndicator={loadingIndicator}
 							comments={selectedComments}
 							commentsStatus={selectedCommentsStatus}
+							mergeConflictSummaries={mergeConflictSummaries}
 						/>
 						<scrollbox ref={detailScrollRef} focusable={false} flexGrow={1} verticalScrollbarOptions={{ visible: showScrollbars && fullscreenDetailBodyScrollable }}>
 							<DetailBody
@@ -571,6 +584,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 							showChecks={false}
 							comments={selectedComments}
 							commentsStatus={selectedCommentsStatus}
+							mergeConflictSummaries={mergeConflictSummaries}
 						/>
 						<PlainLine text="- Could not load pull request details." fg={colors.error} />
 						<PlainLine text={`- ${selectedPullRequestDetailError ?? ""}`} fg={colors.muted} />
@@ -584,6 +598,7 @@ export const PullRequestSurface = (props: PullRequestSurfaceProps) => {
 							loadingIndicator={loadingIndicator}
 							comments={selectedComments}
 							commentsStatus={selectedCommentsStatus}
+							mergeConflictSummaries={mergeConflictSummaries}
 						/>
 						<scrollbox
 							ref={detailPreviewScrollRef}

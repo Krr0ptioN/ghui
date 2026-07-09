@@ -22,6 +22,7 @@ const pullRequest = (overrides: Partial<PullRequestItem> = {}): PullRequestItem 
 	checkSummary: null,
 	checks: [],
 	autoMergeEnabled: false,
+	mergeable: "unknown",
 	detailLoaded: false,
 	createdAt: new Date("2026-01-01T00:00:00Z"),
 	updatedAt: new Date("2026-01-01T00:00:00Z"),
@@ -32,12 +33,13 @@ const pullRequest = (overrides: Partial<PullRequestItem> = {}): PullRequestItem 
 
 describe("mergeCachedDetails", () => {
 	test("hydrates detail fields without replacing authoritative summary metadata", () => {
-		const summary = pullRequest({ title: "Current title", updatedAt: new Date("2026-01-01T00:00:00Z"), reviewStatus: "approved" })
+		const summary = pullRequest({ title: "Current title", updatedAt: new Date("2026-01-01T00:00:00Z"), reviewStatus: "approved", mergeable: "conflicting" })
 		const detail = pullRequest({
 			title: "Fallback detail title",
 			body: "Hydrated body",
 			updatedAt: new Date("2026-06-01T00:00:00Z"),
 			reviewStatus: "none",
+			mergeable: "unknown",
 			additions: 12,
 			detailLoaded: true,
 		})
@@ -47,6 +49,7 @@ describe("mergeCachedDetails", () => {
 		expect(merged.title).toBe("Current title")
 		expect(merged.updatedAt).toEqual(new Date("2026-01-01T00:00:00Z"))
 		expect(merged.reviewStatus).toBe("approved")
+		expect(merged.mergeable).toBe("conflicting")
 		expect(merged.body).toBe("Hydrated body")
 		expect(merged.additions).toBe(12)
 		expect(merged.detailLoaded).toBe(true)

@@ -52,6 +52,7 @@ const buildPullRequest = (index: number, options: Required<MockOptions>): PullRe
 	const total = 8 + (index % 5)
 	const passed = total - (index % 3 === 0 ? 1 : 0)
 	const review = REVIEW_CYCLE[index % REVIEW_CYCLE.length]!
+	const mergeable = MERGEABLE_CYCLE[number % MERGEABLE_CYCLE.length]!
 	const createdAt = new Date(Date.now() - index * 86_400_000)
 	const updatedAt = new Date(Date.now() - index * 3_600_000)
 
@@ -73,6 +74,7 @@ const buildPullRequest = (index: number, options: Required<MockOptions>): PullRe
 		reviewStatus: review,
 		...synthCheckSummary(passed, total),
 		autoMergeEnabled: index % 11 === 0,
+		mergeable,
 		detailLoaded: true,
 		createdAt,
 		updatedAt,

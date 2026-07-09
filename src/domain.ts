@@ -42,7 +42,8 @@ export type CheckRollupStatus = (typeof checkRollupStatuses)[number]
 export const reviewStatuses = ["draft", "approved", "changes", "review", "none"] as const
 export type ReviewStatus = (typeof reviewStatuses)[number]
 
-export type Mergeable = "mergeable" | "conflicting" | "unknown"
+export const mergeableStates = ["mergeable", "conflicting", "unknown"] as const
+export type Mergeable = (typeof mergeableStates)[number]
 
 // DiffCommentSide is the only literal type still consumed at runtime — GitHubService
 // uses it as a Schema inside PullRequestCommentSchema.
@@ -152,6 +153,7 @@ export interface PullRequestItem {
 	readonly checkSummary: string | null
 	readonly checks: readonly CheckItem[]
 	readonly autoMergeEnabled: boolean
+	readonly mergeable: Mergeable
 	readonly detailLoaded: boolean
 	readonly createdAt: Date
 	readonly updatedAt: Date
