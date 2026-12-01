@@ -2,7 +2,7 @@
 
 React context selects the closest provider in a subtree. Use it to expose a stable store handle, atom, registry, or selector bundle. Put frequently changing values in the store or atoms so consumers subscribe only to the parts they render.
 
-For a provider-scoped feature:
+For a provider-scoped organism whose small components coordinate through one shared state/action model:
 
 1. Create one store or atom instance per mounted provider.
 2. Put its stable handle in a context with a `null` default.

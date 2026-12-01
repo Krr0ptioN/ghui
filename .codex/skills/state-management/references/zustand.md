@@ -1,6 +1,6 @@
 # Zustand references
 
-Use Zustand for feature-local synchronous state or a render snapshot that benefits from store selectors. A vanilla store plus React context is useful when each mounted feature needs its own instance and an explicit access boundary.
+Use Zustand for straightforward shared React state or a render snapshot that benefits from store selectors. A vanilla store plus React context is a good fit for an organism composed of many small components that coordinate through centralized state and actions. Create one store per mounted organism when instances must remain independent.
 
 ## Provider-scoped pattern
 

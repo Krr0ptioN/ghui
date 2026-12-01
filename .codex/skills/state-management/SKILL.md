@@ -5,12 +5,14 @@ description: Use when designing, refactoring, or reviewing React state in this r
 
 # State management
 
-Use the existing state tools for different jobs: Zustand for synchronous, feature-local interactive UI state; Effect atoms for shared application state and effectful or asynchronous workflows. Inspect current ownership and installed versions before changing either. Do not add a third state library unless explicitly requested.
+Use the existing state tools for different jobs. Use a provider-scoped Zustand store and context when an organism made of many small React components needs to coordinate around centralized state and actions. Use Effect atoms when state belongs to Effect-based async, error, resource, or other Effect workflows. Inspect current ownership and installed versions before changing either. Do not add a third state library unless explicitly requested.
 
 ## Choose the owner
 
-- Prefer **Effect atoms** when state participates in the application's Effect workflows, represents shared async data, derives from other atoms, or uses registry-backed lifetimes. Keep service calls and durable/shared data in the existing atom and Effect layers.
-- Prefer **Zustand** for synchronous view state and feature-local render snapshots that need ergonomic selectors or a provider-scoped store. Create one vanilla store per mounted feature when separate surfaces must not share state.
+- Prefer **Zustand with context** when an organism is composed from many small components that must share state and actions. Centralize that organism's state and actions in one store, pass the stable store handle through its provider, and let each component select the values it needs. Create one vanilla store per mounted organism when instances must remain independent.
+- Prefer **Effect atoms** when the project already uses Effect and the state participates in its typed, composable async logic, error handling, resource management, or other Effect workflows. Atom dependencies and registry lifetimes are useful when they match those workflows.
+- Prefer **Zustand** for straightforward shared React state with little setup. Async actions can live in the store when they do not need Effect's broader typed workflow model.
+- Do not choose Effect atoms only to share simple state across React components; that can introduce more concepts than the problem needs.
 - Use **React state** for small transient state owned by one component and not shared with a feature subtree.
 - Keep one writable source of truth for each value. If a feature snapshots app-owned atom state into Zustand for rendering, identify the app atom as owner and define how changed props are synchronized. Do not let both systems independently own updates to the same domain value.
 - Choose the smallest state boundary that matches lifetime and consumers. Do not move an existing state domain solely for API preference.
