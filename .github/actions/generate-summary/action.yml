@@ -1,0 +1,32 @@
+name: Generate CI summary
+description: Append workflow status and context to the GitHub Actions job summary.
+
+inputs:
+  title:
+    description: Summary heading.
+    required: false
+    default: CI workflow run summary
+  status:
+    description: Status details to include.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Write workflow summary
+      shell: bash
+      env:
+        SUMMARY_TITLE: ${{ inputs.title }}
+        SUMMARY_STATUS: ${{ inputs.status }}
+        COMMIT_SHA: ${{ github.sha }}
+        EVENT_NAME: ${{ github.event_name }}
+      run: |
+        {
+          echo "### ${SUMMARY_TITLE}"
+          echo "- **Commit:** \`${COMMIT_SHA}\`"
+          echo "- **Trigger:** \`${EVENT_NAME}\`"
+          if [[ -n "${SUMMARY_STATUS}" ]]; then
+            echo "- **Checks:** ${SUMMARY_STATUS}"
+          fi
+        } >> "${GITHUB_STEP_SUMMARY}"

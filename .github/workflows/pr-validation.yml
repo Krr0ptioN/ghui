@@ -1,0 +1,43 @@
+name: PR Validation
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check whether this PR type requires an issue
+        id: issue-check
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "${PR_TITLE}" =~ ^(feat|fix|perf|refactor)(\([^)]*\))?!?: ]]; then
+            echo "required=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "required=false" >> "${GITHUB_OUTPUT}"
+          fi
+      - name: Validate PR title, branch, body, and issue reference
+        uses: Namchee/conventional-pr@130d7ab18df28e92ff803e37bfdf0600fb2a318e # v0.16.0
+        with:
+          access_token: ${{ secrets.GITHUB_TOKEN }}
+          title_pattern: '^(feat|fix|docs|chore|refactor|test|ci|build|perf|revert|improve|story)(\([\w\-.,/ ]+\))?!?: .+$'
+          branch_pattern: '^((feat|fix|perf|docs|chore|refactor|test|ci|build|improve|story|work|wip)/[a-zA-Z0-9_.-]+|[A-Z0-9]+-[a-zA-Z0-9_.-]+)$'
+          issue: ${{ steps.issue-check.outputs.required == 'true' }}
+          body: true
+          draft: true
+          bot: true
+          strict: true
+          verbose: false
+          edit: false

@@ -1,0 +1,20 @@
+name: Set up workspace
+description: Set up Bun, restore Bun's package cache, and install locked dependencies.
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version-file: .bun-version
+    - name: Cache Bun packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.bun/install/cache
+        key: ${{ runner.os }}-bun-${{ hashFiles('.bun-version', 'bun.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-bun-
+    - name: Install dependencies
+      shell: bash
+      run: bun install --frozen-lockfile --no-progress
