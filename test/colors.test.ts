@@ -12,6 +12,7 @@ describe("filterThemeDefinitions", () => {
 			"one-light",
 			"solarized-light",
 			"ayu-light",
+			"vercel-light",
 		])
 	})
 
@@ -30,6 +31,8 @@ describe("filterThemeDefinitions", () => {
 		expect(filterThemeDefinitions("ayu", "dark").map((theme) => theme.id)).toEqual(["ayu", "ayu-mirage"])
 		expect(filterThemeDefinitions("github", "dark").map((theme) => theme.id)).toContain("github-dark-dimmed")
 		expect(filterThemeDefinitions("palenight", "dark").map((theme) => theme.id)).toEqual(["palenight"])
+		expect(filterThemeDefinitions("vercel", "dark").map((theme) => theme.id)).toEqual(["vercel"])
+		expect(filterThemeDefinitions("vercel", "light").map((theme) => theme.id)).toEqual(["vercel-light"])
 	})
 })
 
@@ -45,6 +48,8 @@ describe("themeToneForThemeId", () => {
 		expect(themeToneForThemeId("ayu-light")).toBe("light")
 		expect(themeToneForThemeId("github-dark-dimmed")).toBe("dark")
 		expect(themeToneForThemeId("palenight")).toBe("dark")
+		expect(themeToneForThemeId("vercel")).toBe("dark")
+		expect(themeToneForThemeId("vercel-light")).toBe("light")
 	})
 })
 
@@ -59,6 +64,8 @@ describe("pairedThemeId", () => {
 		expect(pairedThemeId("ayu", "light")).toBe("ayu-light")
 		expect(pairedThemeId("ayu-mirage", "light")).toBe("ayu-light")
 		expect(pairedThemeId("ayu-light", "dark")).toBe("ayu")
+		expect(pairedThemeId("vercel", "light")).toBe("vercel-light")
+		expect(pairedThemeId("vercel-light", "dark")).toBe("vercel")
 	})
 
 	test("returns null for unpaired dark themes", () => {

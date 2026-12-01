@@ -73,8 +73,8 @@ const parseCodeSegments = (text: string): PreviewLine["segments"] => {
 					? colors.status.review
 					: token === "true" || token === "false" || token === "null" || token === "undefined"
 						? colors.status.review
-						: colors.accent
-		segments.push({ text: token, fg, bold: fg === colors.accent })
+						: colors.primary
+		segments.push({ text: token, fg, bold: fg === colors.primary })
 		index = start + token.length
 	}
 	if (index < text.length) segments.push({ text: text.slice(index), fg: colors.text })

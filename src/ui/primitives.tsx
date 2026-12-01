@@ -90,7 +90,7 @@ export const MatchedCell = ({
 				<>
 					{segments.map((segment, index) =>
 						segment.highlight ? (
-							<span key={index} fg={colors.accent} attributes={TextAttributes.BOLD}>
+							<span key={index} fg={colors.primary} attributes={TextAttributes.BOLD}>
 								{segment.text}
 							</span>
 						) : (
@@ -109,7 +109,7 @@ export const MatchedCell = ({
 	return (
 		<>
 			{index > 0 ? <span>{fitted.slice(0, index)}</span> : null}
-			<span fg={colors.accent} attributes={TextAttributes.BOLD}>
+			<span fg={colors.primary} attributes={TextAttributes.BOLD}>
 				{fitted.slice(index, end)}
 			</span>
 			{end < fitted.length ? <span>{fitted.slice(end)}</span> : null}
@@ -119,7 +119,7 @@ export const MatchedCell = ({
 
 export const SectionTitle = ({ title }: { title: string }) => (
 	<TextLine>
-		<span fg={colors.accent} attributes={TextAttributes.BOLD}>
+		<span fg={colors.primary} attributes={TextAttributes.BOLD}>
 			{title}
 		</span>
 	</TextLine>
@@ -250,7 +250,7 @@ export const StandardModal = ({
 	width,
 	height,
 	title,
-	titleFg = colors.accent,
+	titleFg = colors.primary,
 	headerRight,
 	subtitle,
 	middleRow,
@@ -348,7 +348,7 @@ export const SearchModalHeader = ({
 
 	return (
 		<TextLine>
-			<span fg={colors.accent} attributes={TextAttributes.BOLD}>
+			<span fg={colors.primary} attributes={TextAttributes.BOLD}>
 				{titleText}
 			</span>
 			<span>{" ".repeat(headerGap)}</span>

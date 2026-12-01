@@ -41,7 +41,7 @@ const RepoNameCell = ({ repository, width, current }: { readonly repository: str
 		<>
 			{owner ? <span fg={colors.separator}>{owner}</span> : null}
 			<span>{repoName}</span>
-			{current ? <span fg={colors.accent}>{currentText}</span> : null}
+			{current ? <span fg={colors.primary}>{currentText}</span> : null}
 			{padding > 0 ? <span>{" ".repeat(padding)}</span> : null}
 		</>
 	)
@@ -97,7 +97,7 @@ export const RepoList = ({
 			{repositories.map((repo, index) => {
 				const selected = index === selectedIndex
 				const marker = repo.favorite ? "★" : "·"
-				const markerFg = repo.favorite ? colors.accent : colors.muted
+				const markerFg = repo.favorite ? colors.primary : colors.muted
 				const nameFg = repo.current ? colors.count : colors.text
 				const age = activityText(repo.lastActivityAt)
 				return (
@@ -214,7 +214,7 @@ export const RepoDetailPane = ({
 				</span>
 			</PaneInsetLine>
 			<PaneInsetLine width={width}>
-				<span fg={repository.current || repository.favorite ? colors.accent : colors.count}>{status}</span>
+				<span fg={repository.current || repository.favorite ? colors.primary : colors.count}>{status}</span>
 				<span fg={colors.muted}> pushed {pushedAt}</span>
 			</PaneInsetLine>
 			{stats ? (

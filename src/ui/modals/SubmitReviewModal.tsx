@@ -60,7 +60,7 @@ export const SubmitReviewModal = ({
 		return (
 			<TextLine key={lineIndex}>
 				{before ? <span fg={colors.text}>{before}</span> : null}
-				<span bg={colors.accent} fg={colors.background}>
+				<span bg={colors.primary} fg={colors.background}>
 					{cursorChar}
 				</span>
 				{after ? <span fg={placeholder ? colors.muted : colors.text}>{after}</span> : null}
@@ -72,7 +72,7 @@ export const SubmitReviewModal = ({
 		<ModalFrame left={offsetLeft} top={offsetTop} width={modalWidth} height={modalHeight} junctionRows={[actionDividerRow, editorDividerRow, footerDividerRow]}>
 			<PaddedRow>
 				<TextLine>
-					<span fg={colors.accent} attributes={TextAttributes.BOLD}>
+					<span fg={colors.primary} attributes={TextAttributes.BOLD}>
 						{title}
 					</span>
 				</TextLine>

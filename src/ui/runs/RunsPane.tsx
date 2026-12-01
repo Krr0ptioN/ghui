@@ -72,7 +72,7 @@ const HeaderLine = ({ left, right, width }: { left: string; right: string; width
 	const gap = Math.max(1, width - left.length - right.length)
 	return (
 		<TextLine>
-			<span fg={colors.accent} attributes={TextAttributes.BOLD}>
+			<span fg={colors.primary} attributes={TextAttributes.BOLD}>
 				{left}
 			</span>
 			<span>{" ".repeat(gap)}</span>
@@ -115,7 +115,7 @@ const RunsList = ({
 				const reRun = run.attempt > 1 ? `re-run ${run.attempt}` : ""
 				return (
 					<RunRow key={run.id} selected={selected} width={paneWidth} onSelect={() => onSelectRow(index)} onActivate={() => onActivateRow(index)}>
-						<span fg={selected ? colors.accent : colors.muted}>{selected ? "▸ " : "  "}</span>
+						<span fg={selected ? colors.primary : colors.muted}>{selected ? "▸ " : "  "}</span>
 						<span fg={GLYPH_COLOR[runGlyphKind(run.status, run.conclusion)]}>{runGlyph(run.status, run.conclusion)} </span>
 						<span fg={colors.text} attributes={selected ? TextAttributes.BOLD : 0}>
 							{fitCell(run.workflowName, nameWidth)}

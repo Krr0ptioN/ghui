@@ -80,7 +80,7 @@ export const ThemeModal = ({
 					const isSelected = actualIndex === selectedIndex
 					const isActive = theme.id === selectedThemeId
 					const marker = isActive ? "✓" : " "
-					const swatchWidth = 6
+					const swatchWidth = 6 + Number(theme.colors.primary !== undefined) + Number(theme.colors.secondary !== undefined)
 					const nameWidth = Math.max(1, rowWidth - swatchWidth - 3)
 
 					return (
@@ -90,6 +90,8 @@ export const ThemeModal = ({
 							<span>{fitCell(theme.name, nameWidth)}</span>
 							<span bg={theme.colors.background}> </span>
 							<span bg={theme.colors.modalBackground}> </span>
+							{theme.colors.primary ? <span bg={theme.colors.primary}> </span> : null}
+							{theme.colors.secondary ? <span bg={theme.colors.secondary}> </span> : null}
 							<span bg={theme.colors.accent}> </span>
 							<span bg={theme.colors.status.passing}> </span>
 							<span bg={theme.colors.status.failing}> </span>

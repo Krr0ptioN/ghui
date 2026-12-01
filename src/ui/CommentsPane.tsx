@@ -237,7 +237,7 @@ export const CommentsPane = ({
 		if (block.isPlaceholder) {
 			return (
 				<TextLine key={block.key}>
-					<span fg={isSelected ? colors.accent : colors.muted} attributes={isSelected ? TextAttributes.BOLD : 0}>
+					<span fg={isSelected ? colors.primary : colors.muted} attributes={isSelected ? TextAttributes.BOLD : 0}>
 						+ Add new comment
 					</span>
 				</TextLine>
@@ -265,7 +265,7 @@ export const CommentsPane = ({
 		<box flexDirection="column" height={height} backgroundColor={colors.background}>
 			<PaddedRow>
 				<TextLine>
-					<span fg={colors.accent} attributes={1}>
+					<span fg={colors.primary} attributes={1}>
 						{headerLine.left}
 					</span>
 					<span fg={colors.muted}>{" ".repeat(headerLine.gap)}</span>

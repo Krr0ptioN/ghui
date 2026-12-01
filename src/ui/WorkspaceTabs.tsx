@@ -37,7 +37,7 @@ export const WorkspaceTabs = ({
 	onSelect: (surface: WorkspaceSurface) => void
 }) => {
 	const [hoveredSurface, setHoveredSurface] = useState<WorkspaceSurface | null>(null)
-	const activeCountColor = mixHex(colors.separator, colors.accent, 0.45)
+	const activeCountColor = mixHex(colors.separator, colors.primary, 0.45)
 	const rendered = surfaces.map((surface) => {
 		const active = surface === activeSurface
 		const label = workspaceSurfaceLabels[surface]
@@ -71,7 +71,7 @@ export const WorkspaceTabs = ({
 					<text wrapMode="none" truncate>
 						<span> </span>
 						<span
-							fg={tab.active ? colors.accent : colors.muted}
+							fg={tab.active ? colors.primary : colors.muted}
 							attributes={tab.active ? TextAttributes.BOLD : 0}
 							{...(hoveredSurface === tab.surface ? { bg: rowHoverBackground() } : {})}
 						>
@@ -107,7 +107,7 @@ export const IssuesPlaceholder = ({ width, height, repository }: { width: number
 	return (
 		<box width={width} height={height} flexDirection="column" paddingLeft={1} paddingRight={1}>
 			<TextLine width={rowWidth}>
-				<span fg={colors.accent} attributes={TextAttributes.BOLD}>
+				<span fg={colors.primary} attributes={TextAttributes.BOLD}>
 					ISSUES
 				</span>
 			</TextLine>
