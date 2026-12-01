@@ -80,7 +80,7 @@ export const pullRequestRowDisplay = (pullRequest: PullRequestItem, selected: bo
 	const isMerged = pullRequest.state === "merged"
 	const isClosed = pullRequest.state === "closed"
 	const isFinal = isMerged || isClosed
-	const indicatorFg = isMerged ? colors.status.passing : isClosed ? colors.muted : pullRequest.autoMergeEnabled ? colors.accent : statusColor(pullRequest.reviewStatus)
+	const indicatorFg = isMerged ? colors.status.passing : isClosed ? colors.muted : pullRequest.autoMergeEnabled ? colors.primary : statusColor(pullRequest.reviewStatus)
 	// Open PR whose detail (and therefore check rollup) hasn't arrived yet
 	// gets a distinct placeholder so "checks unknown" doesn't look identical
 	// to "no checks configured."
@@ -90,7 +90,7 @@ export const pullRequestRowDisplay = (pullRequest: PullRequestItem, selected: bo
 	return {
 		indicatorFg,
 		rowFg: selected ? colors.selectedText : isFinal ? colors.muted : colors.text,
-		numberFg: selected ? colors.accent : isFinal ? colors.muted : colors.count,
+		numberFg: selected ? colors.primary : isFinal ? colors.muted : colors.count,
 		checkFg,
 		checkText,
 	}

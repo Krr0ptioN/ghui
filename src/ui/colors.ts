@@ -26,10 +26,29 @@ export type ThemeId =
 	| "palenight"
 	| "opencode"
 	| "cursor"
+	| "vercel"
+	| "vercel-light"
 
 export type ThemeTone = "dark" | "light"
 
 export interface ColorPalette {
+	/** Main interactive brand color. Themes without an explicit value use accent. */
+	readonly primary?: string
+	/** Secondary interactive color, such as OpenCode's Vercel secondary blue. */
+	readonly secondary?: string
+	readonly syntax?: {
+		readonly keyword: string
+		readonly string: string
+		readonly comment: string
+		readonly primitive: string
+		readonly variable: string
+		readonly property: string
+		readonly type: string
+		readonly constant: string
+		readonly operator: string
+		readonly function: string
+		readonly punctuation: string
+	}
 	readonly background: string
 	readonly modalBackground: string
 	readonly text: string
@@ -68,6 +87,8 @@ export interface ColorPalette {
 		readonly removedLineNumberBg: string
 	}
 }
+
+export type ResolvedColorPalette = ColorPalette & Required<Pick<ColorPalette, "primary" | "secondary">>
 
 export interface ThemeDefinition {
 	readonly id: ThemeId
@@ -1295,6 +1316,116 @@ const cursorColors: ColorPalette = {
 	},
 }
 
+const vercelColors: ColorPalette = {
+	primary: "#0070f3",
+	secondary: "#52a8ff",
+	syntax: {
+		keyword: "#f75590",
+		string: "#63c46d",
+		comment: "#878787",
+		primitive: "#bf7af0",
+		variable: "#52a8ff",
+		property: "#0ac7ac",
+		type: "#0ac7ac",
+		constant: "#f2a700",
+		operator: "#f75590",
+		function: "#bf7af0",
+		punctuation: "#ededed",
+	},
+	background: "#000000",
+	modalBackground: "#1a1a1a",
+	text: "#ededed",
+	muted: "#878787",
+	separator: "#454545",
+	accent: "#8e4ec6",
+	link: "#52a8ff",
+	inlineCode: "#63c46d",
+	error: "#e5484d",
+	selectedBg: "#292929",
+	selectedText: "#ededed",
+	count: "#f2a700",
+	status: {
+		draft: "#ffb224",
+		approved: "#46a758",
+		changes: "#e5484d",
+		review: "#52a8ff",
+		none: "#878787",
+		passing: "#46a758",
+		pending: "#ffb224",
+		failing: "#e5484d",
+	},
+	repos: {
+		opencode: "#0070f3",
+		"effect-smol": "#46a758",
+		"opencode-console": "#bf7af0",
+		opencontrol: "#ffb224",
+		default: "#52a8ff",
+	},
+	diff: {
+		addedBg: "#0b1d0f",
+		removedBg: "#2a1314",
+		contextBg: "transparent",
+		lineNumberBg: "#0a0a0a",
+		addedLineNumberBg: "#0f2613",
+		removedLineNumberBg: "#3c1618",
+	},
+}
+
+const vercelLightColors: ColorPalette = {
+	primary: "#0070f3",
+	secondary: "#0062d1",
+	syntax: {
+		keyword: "#e93d82",
+		string: "#46a758",
+		comment: "#888888",
+		primitive: "#8e4ec6",
+		variable: "#0070f3",
+		property: "#12a594",
+		type: "#12a594",
+		constant: "#ffb224",
+		operator: "#e93d82",
+		function: "#8e4ec6",
+		punctuation: "#171717",
+	},
+	background: "#ffffff",
+	modalBackground: "#fafafa",
+	text: "#171717",
+	muted: "#666666",
+	separator: "#eaeaea",
+	accent: "#8e4ec6",
+	link: "#0070f3",
+	inlineCode: "#46a758",
+	error: "#dc3545",
+	selectedBg: "#eaeaea",
+	selectedText: "#171717",
+	count: "#ffb224",
+	status: {
+		draft: "#ff9500",
+		approved: "#388e3c",
+		changes: "#dc3545",
+		review: "#0070f3",
+		none: "#888888",
+		passing: "#388e3c",
+		pending: "#ff9500",
+		failing: "#dc3545",
+	},
+	repos: {
+		opencode: "#0070f3",
+		"effect-smol": "#388e3c",
+		"opencode-console": "#8e4ec6",
+		opencontrol: "#ff9500",
+		default: "#0062d1",
+	},
+	diff: {
+		addedBg: "#e6f9e9",
+		removedBg: "#fdeced",
+		contextBg: "transparent",
+		lineNumberBg: "#fafafa",
+		addedLineNumberBg: "#d6f5d6",
+		removedLineNumberBg: "#ffe5e5",
+	},
+}
+
 export const themeDefinitions: readonly ThemeDefinition[] = [
 	{ id: "system", name: "System", description: "Use the terminal foreground, background, and ANSI palette", tone: "dark", colors: systemColors },
 	{ id: "ghui", name: "GHUI", description: "Warm parchment accents on a deep slate background", tone: "dark", colors: ghuiColors },
@@ -1323,6 +1454,8 @@ export const themeDefinitions: readonly ThemeDefinition[] = [
 	{ id: "palenight", name: "Palenight", description: "Material-inspired purple-blue with soft lavender tones", tone: "dark", colors: palenightColors },
 	{ id: "opencode", name: "OpenCode", description: "Charcoal panels with peach, violet, and blue highlights", tone: "dark", colors: opencodeColors },
 	{ id: "cursor", name: "Cursor", description: "Deep charcoal base with Anysphere's signature bright blue accents", tone: "dark", colors: cursorColors },
+	{ id: "vercel", name: "Vercel", description: "Monochrome black surfaces with Vercel blue and vivid status colors", tone: "dark", colors: vercelColors },
+	{ id: "vercel-light", name: "Vercel Light", description: "Clean white surfaces with Vercel blue and vivid status colors", tone: "light", colors: vercelLightColors },
 ] as const
 
 const pairedThemeIds: Partial<Record<ThemeId, ThemeId>> = {
@@ -1339,11 +1472,17 @@ const pairedThemeIds: Partial<Record<ThemeId, ThemeId>> = {
 	ayu: "ayu-light",
 	"ayu-mirage": "ayu-light",
 	"ayu-light": "ayu",
+	vercel: "vercel-light",
+	"vercel-light": "vercel",
 }
 
 let activeTheme = themeDefinitions.find((theme) => theme.id === "ghui") ?? themeDefinitions[0]!
 
-export const colors: ColorPalette = { ...ghuiColors }
+export const colors: ResolvedColorPalette = {
+	...ghuiColors,
+	primary: ghuiColors.primary ?? ghuiColors.accent,
+	secondary: ghuiColors.secondary ?? ghuiColors.link,
+}
 
 export const getThemeDefinition = (id: ThemeId) => themeDefinitions.find((theme) => theme.id === id) ?? themeDefinitions[0]!
 
@@ -1368,12 +1507,16 @@ export const filterThemeDefinitions = (query: string, tone: ThemeTone = "dark") 
 export const setActiveTheme = (id: ThemeId) => {
 	if (activeTheme.id === id) return
 	activeTheme = getThemeDefinition(id)
-	Object.assign(colors, activeTheme.colors)
+	Object.assign(colors, activeTheme.colors, {
+		primary: activeTheme.colors.primary ?? activeTheme.colors.accent,
+		secondary: activeTheme.colors.secondary ?? activeTheme.colors.link,
+		syntax: activeTheme.colors.syntax,
+	})
 }
 
 export const setSystemThemeColors = (terminalColors: TerminalThemeColors) => {
 	Object.assign(systemColors, makeSystemColors(terminalColors))
 	if (activeTheme.id === "system") {
-		Object.assign(colors, systemColors)
+		Object.assign(colors, systemColors, { primary: systemColors.accent, secondary: systemColors.link, syntax: undefined })
 	}
 }

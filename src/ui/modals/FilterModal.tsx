@@ -58,9 +58,9 @@ export const FilterModal = ({
 				const descriptionWidth = Math.max(1, rowWidth - option.label.length - 4)
 				return (
 					<TextLine key={option.value} width={rowWidth} bg={selected ? colors.selectedBg : undefined} fg={selected ? colors.selectedText : colors.text}>
-						<span fg={selected ? colors.accent : colors.muted}>{selected ? "›" : " "}</span>
+						<span fg={selected ? colors.primary : colors.muted}>{selected ? "›" : " "}</span>
 						<span> </span>
-						<span fg={selected ? colors.accent : colors.count} attributes={selected ? TextAttributes.BOLD : 0}>
+						<span fg={selected ? colors.primary : colors.count} attributes={selected ? TextAttributes.BOLD : 0}>
 							{option.label}
 						</span>
 						<span> </span>

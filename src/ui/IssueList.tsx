@@ -137,8 +137,8 @@ export const IssueList = ({
 					const ageText = issueActivityAgeText(issue)
 					const numberText = `#${issue.number}`
 					const titleWidth = issueRowTitleWidth(contentWidth, numberText, ageWidth)
-					const iconFg = selected ? colors.accent : colors.muted
-					const numberFg = selected ? colors.accent : closed ? colors.muted : colors.count
+					const iconFg = selected ? colors.primary : colors.muted
+					const numberFg = selected ? colors.primary : closed ? colors.muted : colors.count
 					const titleFg = selected ? colors.selectedText : closed ? colors.muted : colors.text
 					rows.push(
 						<SelectableRow

@@ -13,7 +13,7 @@ const LOGO_WIDTH = Math.max(...GHUI_LOGO.map((line) => line.length))
 const LOGO_HEIGHT = GHUI_LOGO.length
 const LOGO_BLOCK_HEIGHT = LOGO_HEIGHT + 2
 
-const logoColor = (x: number) => (x < LEFT_WORD_WIDTH ? mixHex(colors.accent, colors.text, 0.14) : mixHex(colors.accent, colors.text, 0.52))
+const logoColor = (x: number) => (x < LEFT_WORD_WIDTH ? mixHex(colors.primary, colors.text, 0.14) : mixHex(colors.primary, colors.text, 0.52))
 
 const LOGO_COLORS = Array.from({ length: LOGO_WIDTH }, (_, index) => logoColor(index))
 const LOGO_ROWS = GHUI_LOGO.map((line) => Array.from(line.padEnd(LOGO_WIDTH, " "), (char, index) => ({ char, color: LOGO_COLORS[index]! })))

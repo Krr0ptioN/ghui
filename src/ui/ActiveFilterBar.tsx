@@ -11,7 +11,7 @@ export const ActiveFilterBar = ({ label, width }: { readonly label: string; read
 				FILTER
 			</span>
 			<span> </span>
-			<span fg={colors.accent} attributes={TextAttributes.BOLD}>
+			<span fg={colors.primary} attributes={TextAttributes.BOLD}>
 				{label}
 			</span>
 		</TextLine>

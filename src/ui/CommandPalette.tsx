@@ -151,7 +151,7 @@ export const CommandPalette = ({
 							onMouseOver={selectCommandOnMouse(commandIndex)}
 						>
 							<TextLine width={rowWidth} bg={isSelected ? colors.selectedBg : undefined} fg={isSelected ? colors.selectedText : colors.text}>
-								<span fg={isSelected ? colors.accent : colors.muted}>{isSelected ? "▸" : " "}</span>
+								<span fg={isSelected ? colors.primary : colors.muted}>{isSelected ? "▸" : " "}</span>
 								<span> </span>
 								{isSelected ? <span attributes={TextAttributes.BOLD}>{titleText}</span> : <span>{titleText}</span>}
 								{shortcutColumn > 0 ? <span fg={isSelected ? colors.count : colors.muted}>{fitCell(shortcut, SHORTCUT_WIDTH, "right")}</span> : null}
