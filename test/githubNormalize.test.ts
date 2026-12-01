@@ -401,7 +401,7 @@ describe("parsePullRequestMergeInfo", () => {
 	}
 
 	test("maps GitHub mergeable to app mergeStatus and derives review state", () => {
-		const merge = parsePullRequestMergeInfo("owner/repo", info, true)
+		const merge = parsePullRequestMergeInfo("owner/repo", info, true, false)
 		expect(merge.repository).toBe("owner/repo")
 		expect(merge.state).toBe("open")
 		expect(merge.mergeStatus).toBe("mergeable")
@@ -411,13 +411,13 @@ describe("parsePullRequestMergeInfo", () => {
 	})
 
 	test("auto-merge enabled when request is non-null", () => {
-		const merge = parsePullRequestMergeInfo("owner/repo", { ...info, autoMergeRequest: { something: true } }, false)
+		const merge = parsePullRequestMergeInfo("owner/repo", { ...info, autoMergeRequest: { something: true } }, false, false)
 		expect(merge.autoMergeEnabled).toBe(true)
 	})
 
 	test("closed state for anything but OPEN", () => {
-		expect(parsePullRequestMergeInfo("owner/repo", { ...info, state: "CLOSED" }, false).state).toBe("closed")
-		expect(parsePullRequestMergeInfo("owner/repo", { ...info, state: "MERGED" }, false).state).toBe("closed")
+		expect(parsePullRequestMergeInfo("owner/repo", { ...info, state: "CLOSED" }, false, false).state).toBe("closed")
+		expect(parsePullRequestMergeInfo("owner/repo", { ...info, state: "MERGED" }, false, false).state).toBe("closed")
 	})
 })
 
