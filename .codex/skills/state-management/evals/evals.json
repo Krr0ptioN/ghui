@@ -1,0 +1,23 @@
+{
+  "skill_name": "state-management",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We have a provider-scoped Zustand store for keyboard/UI state and Effect atoms for GitHub data. Add a new view-local filter. Which system should own it and how should the feature consume it?",
+      "expected_output": "The filter remains in the feature-local Zustand store unless it becomes shared or Effect-backed; the provider/context boundary remains explicit and the component subscribes narrowly.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "A React screen rerenders whenever any field in its context state changes. Diagnose the fan-out and redesign it using Zustand, Effect atoms, and context according to each state value's owner.",
+      "expected_output": "Context carries stable handles; Zustand and atom subscriptions are narrowed to selected values; state ownership remains singular; unchanged references are preserved.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Review this useAtomValue(atom, state => ({ selected: state.selected, count: state.items.length })) usage for unnecessary rerenders in Effect 4 beta.90.",
+      "expected_output": "The review notes selector identity and fresh object allocation, recommends stable/narrow selectors, and checks the pinned beta behavior rather than assuming newer APIs.",
+      "files": []
+    }
+  ]
+}
