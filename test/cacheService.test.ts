@@ -46,6 +46,7 @@ const pullRequest = (number: number, overrides: Partial<PullRequestItem> = {}): 
 	checkSummary: "1/1",
 	checks: [{ name: "ci", status: "completed", conclusion: "success" }],
 	autoMergeEnabled: false,
+	mergeStatus: "unknown",
 	detailLoaded: true,
 	createdAt: new Date(`2026-01-${String(number).padStart(2, "0")}T00:00:00Z`),
 	updatedAt: new Date(`2026-01-${String(number).padStart(2, "0")}T00:00:00Z`),
@@ -68,7 +69,7 @@ describe("CacheService", () => {
 	test("persists queue order and revives dates", async () => {
 		const filename = await tempCachePath()
 		const first = pullRequest(1)
-		const second = pullRequest(2, { title: "Second" })
+		const second = pullRequest(2, { title: "Second", mergeStatus: "conflicting" })
 
 		await runCache(
 			filename,
@@ -90,6 +91,7 @@ describe("CacheService", () => {
 		expect(cached?.fetchedAt).toBeInstanceOf(Date)
 		expect(cached?.data[0]?.createdAt).toBeInstanceOf(Date)
 		expect(cached?.data[0]?.labels).toEqual([{ name: "bug", color: "#d73a4a" }])
+		expect(cached?.data[0]?.mergeStatus).toBe("conflicting")
 		expect(cached?.endCursor).toBe("cursor-1")
 		expect(cached?.hasNextPage).toBe(true)
 	})

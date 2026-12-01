@@ -6,13 +6,14 @@ import * as Migrator from "effect/unstable/sql/Migrator"
 import * as SqlClient from "effect/unstable/sql/SqlClient"
 import type { SqlError } from "effect/unstable/sql/SqlError"
 import {
-	checkConclusions,
-	checkRollupStatuses,
-	checkRunStatuses,
+	CheckConclusionSchema,
+	CheckRollupStatusSchema,
+	CheckRunStatusSchema,
 	type IssueItem,
+	MergeStatusSchema,
 	pullRequestQueueModes,
-	pullRequestStates,
-	reviewStatuses,
+	PullRequestStateSchema,
+	ReviewStatusSchema,
 	type PullRequestItem,
 	type RepositoryDetails,
 } from "../domain.js"
@@ -45,12 +46,6 @@ export class CacheError extends Schema.TaggedErrorClass<CacheError>()("CacheErro
 	cause: Schema.Defect(),
 }) {}
 
-const CheckConclusionSchema = Schema.Literals(checkConclusions)
-const CheckRunStatusSchema = Schema.Literals(checkRunStatuses)
-const CheckRollupStatusSchema = Schema.Literals(checkRollupStatuses)
-const PullRequestStateSchema = Schema.Literals(pullRequestStates)
-const ReviewStatusSchema = Schema.Literals(reviewStatuses)
-
 const CachedPullRequestLabelSchema = Schema.Struct({
 	name: Schema.String,
 	color: Schema.NullOr(Schema.String),
@@ -82,6 +77,7 @@ const CachedPullRequestItemSchema = Schema.Struct({
 	checkSummary: Schema.NullOr(Schema.String),
 	checks: Schema.Array(CachedCheckItemSchema),
 	autoMergeEnabled: Schema.Boolean,
+	mergeable: Schema.optionalKey(MergeStatusSchema),
 	detailLoaded: Schema.Boolean,
 	createdAt: Schema.String,
 	updatedAt: Schema.optional(Schema.String),
@@ -221,6 +217,7 @@ const cachedPullRequestToDomain = (cached: CachedPullRequestItem): PullRequestIt
 		checkSummary: cached.checkSummary,
 		checks: cached.checks,
 		autoMergeEnabled: cached.autoMergeEnabled,
+		mergeStatus: cached.mergeable ?? "unknown",
 		detailLoaded: cached.detailLoaded,
 		createdAt,
 		updatedAt,
@@ -283,6 +280,7 @@ const encodePullRequest = (pullRequest: PullRequestItem): CachedPullRequestItem 
 	checkSummary: pullRequest.checkSummary,
 	checks: pullRequest.checks,
 	autoMergeEnabled: pullRequest.autoMergeEnabled,
+	mergeable: pullRequest.mergeStatus,
 	detailLoaded: pullRequest.detailLoaded,
 	createdAt: pullRequest.createdAt.toISOString(),
 	updatedAt: pullRequest.updatedAt.toISOString(),

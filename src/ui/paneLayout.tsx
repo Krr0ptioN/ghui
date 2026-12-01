@@ -1,3 +1,4 @@
+import { createContext, useContext, type ReactNode } from "react"
 import type React from "react"
 import { Divider, fitCell, SeparatorColumn, TextLine } from "./primitives.js"
 
@@ -39,6 +40,53 @@ export const SplitPane = ({
 		</box>
 	</box>
 )
+
+type PaneGroupDirection = "horizontal" | "vertical"
+interface PaneGroupContextValue {
+	direction: PaneGroupDirection
+	height: number
+	width: number
+}
+
+const PaneGroupContext = createContext<PaneGroupContextValue | null>(null)
+
+const usePaneGroup = () => {
+	const context = useContext(PaneGroupContext)
+	if (!context) throw new Error("PaneGroup parts must be rendered inside PaneGroup")
+	return context
+}
+
+const PaneGroupRoot = ({ direction = "horizontal", height, width, children }: { direction?: PaneGroupDirection; height: number; width: number; children: ReactNode }) => (
+	<PaneGroupContext.Provider value={{ direction, height, width }}>
+		<box height={height} width={width} flexDirection={direction === "horizontal" ? "row" : "column"}>
+			{children}
+		</box>
+	</PaneGroupContext.Provider>
+)
+
+const PaneGroupPane = ({ size, children }: { size: number; children: ReactNode }) => {
+	const { direction, height, width } = usePaneGroup()
+	return direction === "horizontal" ? (
+		<box width={size} height={height} flexDirection="column">
+			{children}
+		</box>
+	) : (
+		<box width={width} height={size} flexDirection="column">
+			{children}
+		</box>
+	)
+}
+
+const PaneGroupSeparator = ({ junctionRows = [], junctions }: { junctionRows?: readonly number[]; junctions?: readonly { readonly row: number; readonly char: string }[] }) => {
+	const { direction, height, width } = usePaneGroup()
+	return direction === "horizontal" ? (
+		<SeparatorColumn height={height} junctionRows={normalizeJunctionRows(height, junctionRows)} {...(junctions === undefined ? {} : { junctions })} />
+	) : (
+		<Divider width={width} />
+	)
+}
+
+export const PaneGroup = Object.assign(PaneGroupRoot, { Pane: PaneGroupPane, Separator: PaneGroupSeparator })
 
 export const PaneInsetLine = ({ width, inset = 1, children }: { width: number; inset?: number; children: React.ReactNode }) => (
 	<TextLine width={width}>

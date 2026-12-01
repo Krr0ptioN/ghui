@@ -26,6 +26,12 @@ export interface DiffFileStats {
 	readonly deletions: number
 }
 
+export interface DiffConflictFileSummary {
+	readonly path: string
+	readonly blockCount: number
+	readonly lineCount: number
+}
+
 export interface StackedDiffFilePatch {
 	readonly file: DiffFilePatch
 	readonly index: number
@@ -304,6 +310,65 @@ export const minimizeWhitespaceDiffFiles = (files: readonly DiffFilePatch[]): re
 		if (file.patch.split("\n").some((line) => line.match(hunkHeaderPattern)) && !patch.split("\n").some((line) => line.match(hunkHeaderPattern))) return []
 		return [{ ...file, patch }]
 	})
+
+const conflictMarkerLine = (line: string): "start" | "separator" | "end" | null => {
+	const content = line[0] === "+" || line[0] === "-" || line[0] === " " ? line.slice(1) : line
+	if (/^<{7}(?:\s|$)/.test(content)) return "start"
+	if (/^={7}(?:\s|$)/.test(content)) return "separator"
+	if (/^>{7}(?:\s|$)/.test(content)) return "end"
+	return null
+}
+
+export const diffConflictFileSummary = (file: DiffFilePatch): DiffConflictFileSummary | null => {
+	let pending: { lineCount: number; sawSeparator: boolean } | null = null
+	let blockCount = 0
+	let lineCount = 0
+
+	for (const line of file.patch.split("\n")) {
+		const marker = conflictMarkerLine(line)
+		if (marker === "start") {
+			pending = { lineCount: 1, sawSeparator: false }
+			continue
+		}
+
+		if (!pending) continue
+
+		pending.lineCount += 1
+		if (marker === "separator") {
+			pending.sawSeparator = true
+		} else if (marker === "end" && pending.sawSeparator) {
+			blockCount += 1
+			lineCount += pending.lineCount
+			pending = null
+		}
+	}
+
+	return blockCount > 0 ? { path: file.name, blockCount, lineCount } : null
+}
+
+export const analyzeDiffConflicts = (files: readonly DiffFilePatch[]): readonly DiffConflictFileSummary[] => files.flatMap((file) => diffConflictFileSummary(file) ?? [])
+
+const CONFLICT_DETAIL_LINE_THRESHOLD = 10
+
+const conflictLineCountText = (lineCount: number, includeConflict = false) => `${lineCount} ${includeConflict ? "conflict " : ""}${lineCount === 1 ? "line" : "lines"}`
+
+export const diffConflictFileSummaryText = (summary: DiffConflictFileSummary) =>
+	`${summary.path} · ${conflictLineCountText(summary.lineCount, summary.lineCount > CONFLICT_DETAIL_LINE_THRESHOLD)}`
+
+export const detailMergeConflictText = (summaries: readonly DiffConflictFileSummary[] = []) => {
+	if (summaries.length === 0) return "! Merge conflicts"
+	const first = summaries[0]!
+	const filePrefix = summaries.length > 1 ? `${summaries.length} files · ` : ""
+	return `! Merge conflicts · ${filePrefix}${diffConflictFileSummaryText(first)}`
+}
+
+export const diffMergeConflictText = (summaries: readonly DiffConflictFileSummary[] = []) => {
+	if (summaries.length === 0) return "! Merge conflicts"
+	const files = summaries.length === 1 ? "1 file" : `${summaries.length} files`
+	const displayed = summaries.slice(0, 3).map(diffConflictFileSummaryText).join(", ")
+	const overflow = summaries.length > 3 ? `, +${summaries.length - 3} more` : ""
+	return `! Merge conflicts in ${files} · ${displayed}${overflow}`
+}
 
 export const splitPatchFiles = (patch: string): readonly DiffFilePatch[] => {
 	const trimmed = patch.trimEnd()

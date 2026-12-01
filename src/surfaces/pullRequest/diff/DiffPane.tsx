@@ -1,16 +1,18 @@
 import type { DiffRenderable, MouseEvent, ScrollBoxRenderable } from "@opentui/core"
-import { useMemo, type Ref } from "react"
-import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "../domain.js"
-import { colors, lineNumberTextColor, type ThemeId } from "./colors.js"
-import { CommentBodyLine, commentCountText, commentMetaSegments, CommentSegmentsLine } from "./comments.js"
+import { memo, useMemo, type Ref } from "react"
+import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "../../../domain.js"
+import { colors, lineNumberTextColor, type ThemeId } from "../../../ui/colors.js"
+import { CommentBodyLine, commentCountText, commentMetaSegments, CommentSegmentsLine } from "../../../ui/comments.js"
 import {
 	createDiffSyntaxStyle,
 	diffCommentAnchorLabel,
 	diffCommentLineLabel,
 	diffFileStats,
 	diffFileStatsText,
+	diffMergeConflictText,
 	diffStatText,
 	stackedDiffFileIndexAtLine,
+	type DiffConflictFileSummary,
 	type DiffFileStats,
 	type DiffView,
 	type DiffWhitespaceMode,
@@ -18,13 +20,13 @@ import {
 	type PullRequestDiffState,
 	type StackedDiffCommentAnchor,
 	type StackedDiffFilePatch,
-} from "./diff.js"
-import { LoadingPane, StatusCard } from "./DetailsPane.js"
-import { DiffStats } from "./diffStats.js"
-import { Divider, fitCell, PaddedRow, PlainLine, TextLine } from "./primitives.js"
-import { shortRepoName } from "./pullRequests.js"
+} from "../../../ui/diff.js"
+import { LoadingPane, StatusCard } from "../../../ui/DetailsPane.js"
+import { DiffStats } from "../../../ui/diffStats.js"
+import { Divider, fitCell, PaddedRow, TextLine } from "../../../ui/primitives.js"
+import { shortRepoName } from "../../../ui/pullRequests.js"
 
-const DiffPaneHeader = ({ pullRequest, paneWidth, loadingIndicator }: { pullRequest: PullRequestItem; paneWidth: number; loadingIndicator: string }) => {
+const DiffPaneHeader = memo(({ pullRequest, paneWidth, loadingIndicator }: { pullRequest: PullRequestItem; paneWidth: number; loadingIndicator: string }) => {
 	const stats = diffStatText(pullRequest, loadingIndicator)
 	const headerWidth = Math.max(24, paneWidth - 2)
 	const leftHeader = `#${pullRequest.number} ${shortRepoName(pullRequest.repository)}`
@@ -39,7 +41,7 @@ const DiffPaneHeader = ({ pullRequest, paneWidth, loadingIndicator }: { pullRequ
 			</TextLine>
 		</PaddedRow>
 	)
-}
+})
 
 const FileStats = ({ stats }: { stats: DiffFileStats }) => {
 	return (
@@ -81,60 +83,136 @@ const FileHeader = ({
 	)
 }
 
-export const PullRequestDiffPane = ({
-	pullRequest,
-	diffState,
-	stackedFiles,
-	scrollTop,
-	view,
-	whitespaceMode,
-	wrapMode,
-	paneWidth,
-	height,
-	loadingIndicator,
-	scrollRef,
-	setDiffRef,
-	selectedCommentAnchor,
-	selectedCommentLabel,
-	selectedCommentThread,
-	onSelectCommentLine,
-	themeId,
-	themeGeneration,
-	showScrollbar,
-}: {
-	pullRequest: PullRequestItem | null
-	diffState: PullRequestDiffState | undefined
-	stackedFiles: readonly StackedDiffFilePatch[]
-	scrollTop: number
-	view: DiffView
-	whitespaceMode: DiffWhitespaceMode
-	wrapMode: DiffWrapMode
-	paneWidth: number
-	height: number
-	loadingIndicator: string
-	scrollRef: Ref<ScrollBoxRenderable>
-	setDiffRef: (index: number, diff: DiffRenderable | null) => void
-	selectedCommentAnchor: StackedDiffCommentAnchor | null
-	selectedCommentLabel: string | null
-	selectedCommentThread: readonly PullRequestReviewComment[]
-	onSelectCommentLine: (renderLine: number, side: DiffCommentSide | null) => void
-	themeId: ThemeId
-	themeGeneration: number
-	showScrollbar: boolean
-}) => {
+const DiffFileContent = memo(
+	({
+		pullRequest,
+		files,
+		fileCount,
+		paneWidth,
+		view,
+		wrapMode,
+		mergeConflictPaths,
+		syntaxStyle,
+		lineNumberFg,
+		setDiffRef,
+	}: {
+		pullRequest: PullRequestItem
+		files: readonly StackedDiffFilePatch[]
+		fileCount: number
+		paneWidth: number
+		view: DiffView
+		wrapMode: DiffWrapMode
+		mergeConflictPaths: ReadonlySet<string>
+		syntaxStyle: ReturnType<typeof createDiffSyntaxStyle>
+		lineNumberFg: string
+		setDiffRef: (index: number, diff: DiffRenderable | null) => void
+	}) => (
+		<>
+			{files.map((stackedFile) => {
+				const isMergeConflictFile = mergeConflictPaths.has(stackedFile.file.name)
+				return (
+					<box key={`${pullRequest.url}-${stackedFile.index}-${view}-${wrapMode}`} flexDirection="column" flexShrink={0}>
+						{stackedFile.index > 0 ? <Divider width={paneWidth} /> : null}
+						<PaddedRow>
+							<FileHeader
+								file={stackedFile.file}
+								index={stackedFile.index}
+								count={fileCount}
+								width={paneWidth}
+								suffix={isMergeConflictFile ? "  ! conflict" : ""}
+								suffixColor={colors.error}
+							/>
+						</PaddedRow>
+						<Divider width={paneWidth} />
+						<diff
+							ref={(diff: DiffRenderable | null) => setDiffRef(stackedFile.index, diff)}
+							diff={stackedFile.file.patch}
+							view={view}
+							syncScroll
+							filetype={stackedFile.file.filetype ?? "text"}
+							syntaxStyle={syntaxStyle}
+							fg={colors.text}
+							showLineNumbers
+							wrapMode={wrapMode}
+							addedBg={colors.diff.addedBg}
+							removedBg={colors.diff.removedBg}
+							contextBg={colors.diff.contextBg}
+							addedSignColor={colors.status.passing}
+							removedSignColor={colors.status.failing}
+							lineNumberFg={lineNumberFg}
+							lineNumberBg={colors.diff.lineNumberBg}
+							addedLineNumberBg={colors.diff.addedLineNumberBg}
+							removedLineNumberBg={colors.diff.removedLineNumberBg}
+							selectionBg={colors.selectedBg}
+							selectionFg={colors.selectedText}
+							height={stackedFile.diffHeight}
+							style={{ flexShrink: 0 }}
+						/>
+					</box>
+				)
+			})}
+		</>
+	),
+)
+
+export interface PullRequestDiffPaneProps {
+	identity: { pullRequest: PullRequestItem | null; loadingIndicator: string }
+	layout: { paneWidth: number; height: number; showScrollbar: boolean }
+	render: {
+		diffState: PullRequestDiffState | undefined
+		stackedFiles: readonly StackedDiffFilePatch[]
+		scrollTop: number
+		view: DiffView
+		whitespaceMode: DiffWhitespaceMode
+		wrapMode: DiffWrapMode
+		mergeConflictSummaries?: readonly DiffConflictFileSummary[]
+	}
+	comments: {
+		selectedAnchor: StackedDiffCommentAnchor | null
+		selectedLabel: string | null
+		thread: readonly PullRequestReviewComment[]
+		selectLine: (renderLine: number, side: DiffCommentSide | null) => void
+	}
+	refs: { scroll: Ref<ScrollBoxRenderable>; setDiff: (index: number, diff: DiffRenderable | null) => void }
+	theme: { id: ThemeId; generation: number }
+}
+
+export const PullRequestDiffPane = memo(({ identity, layout, render, comments, refs, theme }: PullRequestDiffPaneProps) => {
+	const { pullRequest, loadingIndicator } = identity
+	const { paneWidth, height, showScrollbar } = layout
+	const { diffState, stackedFiles, scrollTop, view, whitespaceMode, wrapMode, mergeConflictSummaries = [] } = render
+	const { selectedAnchor: selectedCommentAnchor, selectedLabel: selectedCommentLabel, thread: selectedCommentThread, selectLine: onSelectCommentLine } = comments
+	const { scroll: scrollRef, setDiff: setDiffRef } = refs
+	const { id: themeId, generation: themeGeneration } = theme
 	const readyFiles = diffState?._tag === "Ready" ? diffState.files : []
 	const syntaxStyle = useMemo(() => createDiffSyntaxStyle(), [themeId, themeGeneration])
+	const mergeConflictPaths = useMemo(() => new Set(mergeConflictSummaries.map((summary) => summary.path)), [mergeConflictSummaries])
 
 	if (!pullRequest) {
 		return <LoadingPane content={{ title: "No pull request selected", hint: "Press esc to go back" }} width={paneWidth} height={height} />
 	}
 
+	const showMergeConflictAlert = pullRequest.mergeStatus === "conflicting" || mergeConflictSummaries.length > 0
+	const diffChromeHeight = showMergeConflictAlert ? 3 : 2
+	const mergeConflictAlert = showMergeConflictAlert ? (
+		<PaddedRow>
+			<TextLine>
+				<span fg={colors.error}>{fitCell(diffMergeConflictText(mergeConflictSummaries), Math.max(1, paneWidth - 2))}</span>
+			</TextLine>
+		</PaddedRow>
+	) : null
+
 	if (!diffState || diffState._tag === "Loading") {
 		return (
 			<box width={paneWidth} height={height} flexDirection="column">
 				<DiffPaneHeader pullRequest={pullRequest} paneWidth={paneWidth} loadingIndicator={loadingIndicator} />
+				{mergeConflictAlert}
 				<Divider width={paneWidth} />
-				<LoadingPane content={{ title: `${loadingIndicator} Loading diff`, hint: "Fetching patch from GitHub" }} width={paneWidth} height={Math.max(1, height - 2)} />
+				<LoadingPane
+					content={{ title: `${loadingIndicator} Loading diff`, hint: "Fetching patch from GitHub" }}
+					width={paneWidth}
+					height={Math.max(1, height - diffChromeHeight)}
+				/>
 			</box>
 		)
 	}
@@ -142,9 +220,8 @@ export const PullRequestDiffPane = ({
 	if (diffState._tag === "Error") {
 		return (
 			<box width={paneWidth} height={height} flexDirection="column">
-				<PaddedRow>
-					<PlainLine text={`#${pullRequest.number} ${shortRepoName(pullRequest.repository)} diff`} fg={colors.count} bold />
-				</PaddedRow>
+				<DiffPaneHeader pullRequest={pullRequest} paneWidth={paneWidth} loadingIndicator={loadingIndicator} />
+				{mergeConflictAlert}
 				<Divider width={paneWidth} />
 				<StatusCard content={{ title: "Could not load diff", hint: diffState.error }} width={paneWidth} />
 			</box>
@@ -153,14 +230,19 @@ export const PullRequestDiffPane = ({
 
 	if (readyFiles.length === 0 || stackedFiles.length === 0) {
 		return (
-			<LoadingPane
-				content={{
-					title: whitespaceMode === "ignore" ? "No non-whitespace diff" : "No diff",
-					hint: whitespaceMode === "ignore" ? "Use the command palette to show whitespace changes" : "This PR has no patch contents",
-				}}
-				width={paneWidth}
-				height={height}
-			/>
+			<box width={paneWidth} height={height} flexDirection="column">
+				<DiffPaneHeader pullRequest={pullRequest} paneWidth={paneWidth} loadingIndicator={loadingIndicator} />
+				{mergeConflictAlert}
+				<Divider width={paneWidth} />
+				<LoadingPane
+					content={{
+						title: whitespaceMode === "ignore" ? "No non-whitespace diff" : "No diff",
+						hint: whitespaceMode === "ignore" ? "Use the command palette to show whitespace changes" : "This PR has no patch contents",
+					}}
+					width={paneWidth}
+					height={Math.max(1, height - diffChromeHeight)}
+				/>
+			</box>
 		)
 	}
 
@@ -207,6 +289,7 @@ export const PullRequestDiffPane = ({
 	return (
 		<box width={paneWidth} height={height} flexDirection="column">
 			<DiffPaneHeader pullRequest={pullRequest} paneWidth={paneWidth} loadingIndicator={loadingIndicator} />
+			{mergeConflictAlert}
 			<Divider width={paneWidth} />
 			<scrollbox
 				ref={scrollRef}
@@ -217,42 +300,21 @@ export const PullRequestDiffPane = ({
 				{...(showScrollbar ? {} : { verticalScrollbarOptions: { visible: false } })}
 				onMouseDown={handleDiffMouseDown}
 			>
-				{stackedFiles.map((stackedFile) => (
-					<box key={`${pullRequest.url}-${stackedFile.index}-${view}-${wrapMode}`} flexDirection="column" flexShrink={0}>
-						{stackedFile.index > 0 ? <Divider width={paneWidth} /> : null}
-						<PaddedRow>
-							<FileHeader file={stackedFile.file} index={stackedFile.index} count={readyFiles.length} width={paneWidth} />
-						</PaddedRow>
-						<Divider width={paneWidth} />
-						<diff
-							ref={(diff: DiffRenderable | null) => setDiffRef(stackedFile.index, diff)}
-							diff={stackedFile.file.patch}
-							view={view}
-							syncScroll
-							filetype={stackedFile.file.filetype ?? "text"}
-							syntaxStyle={syntaxStyle}
-							fg={colors.text}
-							showLineNumbers
-							wrapMode={wrapMode}
-							addedBg={colors.diff.addedBg}
-							removedBg={colors.diff.removedBg}
-							contextBg={colors.diff.contextBg}
-							addedSignColor={colors.status.passing}
-							removedSignColor={colors.status.failing}
-							lineNumberFg={diffLineNumberFg}
-							lineNumberBg={colors.diff.lineNumberBg}
-							addedLineNumberBg={colors.diff.addedLineNumberBg}
-							removedLineNumberBg={colors.diff.removedLineNumberBg}
-							selectionBg={colors.selectedBg}
-							selectionFg={colors.selectedText}
-							height={stackedFile.diffHeight}
-							style={{ flexShrink: 0 }}
-						/>
-					</box>
-				))}
+				<DiffFileContent
+					pullRequest={pullRequest}
+					files={stackedFiles}
+					fileCount={readyFiles.length}
+					paneWidth={paneWidth}
+					view={view}
+					wrapMode={wrapMode}
+					mergeConflictPaths={mergeConflictPaths}
+					syntaxStyle={syntaxStyle}
+					lineNumberFg={diffLineNumberFg}
+					setDiffRef={setDiffRef}
+				/>
 			</scrollbox>
 			{stickyFile ? (
-				<box position="absolute" top={2} left={0} width={paneWidth} height={2} zIndex={10} flexDirection="column" backgroundColor={colors.background}>
+				<box position="absolute" top={diffChromeHeight} left={0} width={paneWidth} height={2} zIndex={10} flexDirection="column" backgroundColor={colors.background}>
 					{incomingFile ? (
 						<>
 							<Divider width={paneWidth} />
@@ -297,4 +359,4 @@ export const PullRequestDiffPane = ({
 			) : null}
 		</box>
 	)
-}
+})

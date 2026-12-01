@@ -36,6 +36,7 @@ export const loadMockFixtureSnapshot = (): MockFixtureSnapshot | null => {
 			...pullRequest,
 			baseRefName: pullRequest.baseRefName ?? "main",
 			defaultBranchName: pullRequest.defaultBranchName ?? pullRequest.baseRefName ?? "main",
+			mergeStatus: pullRequest.mergeStatus ?? "unknown",
 			createdAt: asDate(pullRequest.createdAt),
 			closedAt: pullRequest.closedAt === null ? null : asDate(pullRequest.closedAt),
 			comments: pullRequest.comments.map(reviveComment),

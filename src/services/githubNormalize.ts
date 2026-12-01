@@ -3,7 +3,7 @@ import {
 	type CheckItem,
 	type CreatePullRequestCommentInput,
 	type IssueItem,
-	type Mergeable,
+	type MergeStatus,
 	type PullRequestComment,
 	type PullRequestItem,
 	type PullRequestMergeInfo,
@@ -84,12 +84,12 @@ export const normalizeCheckStatus = (raw: string | null | undefined): CheckItem[
 
 export const normalizeCheckConclusion = (raw: string | null | undefined): CheckItem["conclusion"] => (raw ? (CHECK_CONCLUSION_BY_RAW[raw] ?? null) : null)
 
-const MERGEABLE_BY_RAW: Record<string, Mergeable> = {
+const MERGEABLE_BY_RAW: Record<string, MergeStatus> = {
 	MERGEABLE: "mergeable",
 	CONFLICTING: "conflicting",
 }
 
-export const normalizeMergeable = (value: string): Mergeable => MERGEABLE_BY_RAW[value] ?? "unknown"
+export const normalizeMergeable = (value: string | null | undefined): MergeStatus => (value ? (MERGEABLE_BY_RAW[value] ?? "unknown") : "unknown")
 
 // ---------------------------------------------------------------------------
 // Check rollup
@@ -181,6 +181,7 @@ export const parsePullRequestSummary = (item: RawPullRequestSummaryNode): PullRe
 		checkSummary: checkInfo.checkSummary,
 		checks: checkInfo.checks,
 		autoMergeEnabled: item.autoMergeRequest !== null,
+		mergeStatus: normalizeMergeable(item.mergeable),
 		detailLoaded: false,
 		createdAt: new Date(item.createdAt),
 		updatedAt: new Date(item.updatedAt),
@@ -307,7 +308,7 @@ export const parsePullRequestMergeInfo = (repository: string, info: RawMergeInfo
 		title: info.title,
 		state: info.state.toLowerCase() === "open" ? "open" : "closed",
 		isDraft: info.isDraft,
-		mergeable: normalizeMergeable(info.mergeable),
+		mergeStatus: normalizeMergeable(info.mergeable),
 		reviewStatus: getReviewStatus(info),
 		checkStatus: checkInfo.checkStatus,
 		checkSummary: checkInfo.checkSummary,

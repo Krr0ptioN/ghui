@@ -24,6 +24,7 @@ const samplePullRequest = (number: number): PullRequestItem => ({
 	checkSummary: null,
 	checks: [],
 	autoMergeEnabled: false,
+	mergeStatus: "unknown",
 	detailLoaded: false,
 	createdAt: new Date(`2026-01-${String(number).padStart(2, "0")}T00:00:00Z`),
 	updatedAt: new Date(`2026-01-${String(number).padStart(2, "0")}T00:00:00Z`),

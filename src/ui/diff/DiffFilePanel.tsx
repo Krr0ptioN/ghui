@@ -1,6 +1,6 @@
 import type { MouseEvent } from "@opentui/core"
 import { colors } from "../colors.js"
-import { type DiffFilePatch, diffFileStats, diffFileStatsText } from "../diff.js"
+import { type DiffConflictFileSummary, type DiffFilePatch, diffFileStats, diffFileStatsText } from "../diff.js"
 import type { ChangedFileSearchResult } from "../modals/shared.js"
 import { Divider, fitCell, HintRow, MatchedCell, PaddedRow, PlainLine, TextLine } from "../primitives.js"
 
@@ -13,6 +13,7 @@ interface DiffFilePanelProps {
 	readonly pickerQuery: string
 	readonly pickerSelectedIndex: number
 	readonly pickerResults: readonly ChangedFileSearchResult[]
+	readonly mergeConflictSummaries?: readonly DiffConflictFileSummary[]
 	readonly onSelectFile: (index: number) => void
 }
 
@@ -50,13 +51,27 @@ const truncatePath = (path: string, width: number): string => {
 //
 // The component is presentational: the parent decides which mode to render
 // by passing `pickerActive` + the matching slice of state.
-export const DiffFilePanel = ({ files, currentFileIndex, width, height, pickerActive, pickerQuery, pickerSelectedIndex, pickerResults, onSelectFile }: DiffFilePanelProps) => {
+export const DiffFilePanel = ({
+	files,
+	currentFileIndex,
+	width,
+	height,
+	pickerActive,
+	pickerQuery,
+	pickerSelectedIndex,
+	pickerResults,
+	mergeConflictSummaries = [],
+	onSelectFile,
+}: DiffFilePanelProps) => {
 	const innerWidth = Math.max(8, width - 2)
 	// Rows used by chrome: title + divider, optional query + divider, hint row.
 	const chromeRows = (pickerActive ? 4 : 2) + 1
 	const visibleRows = Math.max(1, height - chromeRows)
 	const totalCount = files.length
-	const title = pickerActive ? `Files ${pickerResults.length}/${totalCount}` : `Files ${totalCount}`
+	const conflictCount = mergeConflictSummaries.length
+	const titleSuffix = conflictCount > 0 ? ` · ${conflictCount} conflict${conflictCount === 1 ? "" : "s"}` : ""
+	const title = pickerActive ? `Files ${pickerResults.length}/${totalCount}${titleSuffix}` : `Files ${totalCount}${titleSuffix}`
+	const conflictPaths = new Set(mergeConflictSummaries.map((summary) => summary.path))
 
 	type PanelRow = { readonly file: DiffFilePatch; readonly index: number; readonly matchIndexes?: readonly number[] }
 	const rows: readonly PanelRow[] = pickerActive
@@ -106,7 +121,8 @@ export const DiffFilePanel = ({ files, currentFileIndex, width, height, pickerAc
 				visibleSlice.map((row) => {
 					const stats = diffFileStatsText(diffFileStats(row.file)) || "0"
 					const statsWidth = Math.min(10, Math.max(3, stats.length))
-					const nameWidth = Math.max(1, innerWidth - statsWidth - 1)
+					const conflictMarkerWidth = conflictPaths.has(row.file.name) ? 2 : 0
+					const nameWidth = Math.max(1, innerWidth - statsWidth - conflictMarkerWidth - 1)
 					const isSelected = row.index === (pickerActive ? rows[selectedRow]?.index : currentFileIndex)
 					const handleMouseDown = function (this: unknown, event: MouseEvent) {
 						if (event.button !== 0) return
@@ -132,6 +148,7 @@ export const DiffFilePanel = ({ files, currentFileIndex, width, height, pickerAc
 								) : (
 									<span fg={isSelected ? colors.selectedText : colors.text}>{fitCell(truncated, nameWidth)}</span>
 								)}
+								{conflictMarkerWidth > 0 ? <span fg={colors.error}> !</span> : null}
 								<span fg={colors.muted}> {fitCell(stats, statsWidth, "right")}</span>
 							</TextLine>
 						</box>
