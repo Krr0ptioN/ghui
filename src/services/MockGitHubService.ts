@@ -3,7 +3,7 @@ import type {
 	CheckItem,
 	CreatePullRequestCommentInput,
 	IssueItem,
-	Mergeable,
+	MergeStatus,
 	PullRequestComment,
 	PullRequestItem,
 	PullRequestMergeInfo,
@@ -28,7 +28,7 @@ export interface MockOptions {
 }
 
 const REVIEW_CYCLE: readonly ReviewStatus[] = ["approved", "changes", "review", "none", "draft"]
-const MERGEABLE_CYCLE: readonly Mergeable[] = ["mergeable", "conflicting", "unknown"]
+const MERGEABLE_CYCLE: readonly MergeStatus[] = ["mergeable", "conflicting", "unknown"]
 const MOCK_REPOSITORIES = ["mock-org/repo-0", "mock-org/repo-1", "mock-org/repo-2", "mock-org/repo-3"] as const
 
 const mockRepository = (index: number, primaryRepository: string | null) =>
@@ -74,7 +74,7 @@ const buildPullRequest = (index: number, options: Required<MockOptions>): PullRe
 		reviewStatus: review,
 		...synthCheckSummary(passed, total),
 		autoMergeEnabled: index % 11 === 0,
-		mergeable,
+		mergeStatus: mergeable,
 		detailLoaded: true,
 		createdAt,
 		updatedAt,
@@ -315,7 +315,7 @@ export const MockGitHubService = {
 						...mergeInfoFromPullRequest(pr),
 						repository,
 						number,
-						mergeable: MERGEABLE_CYCLE[number % MERGEABLE_CYCLE.length]!,
+						mergeStatus: MERGEABLE_CYCLE[number % MERGEABLE_CYCLE.length]!,
 						reviewStatus: pr.reviewStatus === "draft" ? "approved" : pr.reviewStatus,
 						checkStatus: "passing",
 						checkSummary: "10/10",

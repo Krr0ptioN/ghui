@@ -2,8 +2,8 @@ import { Schema } from "effect"
 
 export type LoadStatus = "loading" | "ready" | "error"
 
-export const pullRequestStates = ["open", "closed", "merged"] as const
-export type PullRequestState = (typeof pullRequestStates)[number]
+export const PullRequestStateSchema = Schema.Literals(["open", "closed", "merged"])
+export type PullRequestState = Schema.Schema.Type<typeof PullRequestStateSchema>
 
 export const pullRequestQueueModes = ["authored", "review", "assigned", "mentioned"] as const
 export type PullRequestUserQueueMode = (typeof pullRequestQueueModes)[number]
@@ -30,20 +30,20 @@ export const pullRequestQueueSearchQualifier = (mode: PullRequestQueueMode, repo
 	return mode === "repository" && repository ? qualifier : `${qualifier}${repositoryQualifier} archived:false`
 }
 
-export const checkConclusions = ["success", "failure", "neutral", "skipped", "cancelled", "timed_out"] as const
-export type CheckConclusion = (typeof checkConclusions)[number]
+export const CheckConclusionSchema = Schema.Literals(["success", "failure", "neutral", "skipped", "cancelled", "timed_out"])
+export type CheckConclusion = Schema.Schema.Type<typeof CheckConclusionSchema>
 
-export const checkRunStatuses = ["completed", "in_progress", "queued", "pending"] as const
-export type CheckRunStatus = (typeof checkRunStatuses)[number]
+export const CheckRunStatusSchema = Schema.Literals(["completed", "in_progress", "queued", "pending"])
+export type CheckRunStatus = Schema.Schema.Type<typeof CheckRunStatusSchema>
 
-export const checkRollupStatuses = ["passing", "pending", "failing", "none"] as const
-export type CheckRollupStatus = (typeof checkRollupStatuses)[number]
+export const CheckRollupStatusSchema = Schema.Literals(["passing", "pending", "failing", "none"])
+export type CheckRollupStatus = Schema.Schema.Type<typeof CheckRollupStatusSchema>
 
-export const reviewStatuses = ["draft", "approved", "changes", "review", "none"] as const
-export type ReviewStatus = (typeof reviewStatuses)[number]
+export const ReviewStatusSchema = Schema.Literals(["draft", "approved", "changes", "review", "none"])
+export type ReviewStatus = Schema.Schema.Type<typeof ReviewStatusSchema>
 
-export const mergeableStates = ["mergeable", "conflicting", "unknown"] as const
-export type Mergeable = (typeof mergeableStates)[number]
+export const MergeStatusSchema = Schema.Literals(["mergeable", "conflicting", "unknown"])
+export type MergeStatus = Schema.Schema.Type<typeof MergeStatusSchema>
 
 // DiffCommentSide is the only literal type still consumed at runtime — GitHubService
 // uses it as a Schema inside PullRequestCommentSchema.
@@ -153,7 +153,7 @@ export interface PullRequestItem {
 	readonly checkSummary: string | null
 	readonly checks: readonly CheckItem[]
 	readonly autoMergeEnabled: boolean
-	readonly mergeable: Mergeable
+	readonly mergeStatus: MergeStatus
 	readonly detailLoaded: boolean
 	readonly createdAt: Date
 	readonly updatedAt: Date
@@ -250,7 +250,7 @@ export interface PullRequestMergeInfo {
 	readonly title: string
 	readonly state: PullRequestState
 	readonly isDraft: boolean
-	readonly mergeable: Mergeable
+	readonly mergeStatus: MergeStatus
 	readonly reviewStatus: ReviewStatus
 	readonly checkStatus: CheckRollupStatus
 	readonly checkSummary: string | null

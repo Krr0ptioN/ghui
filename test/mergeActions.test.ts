@@ -8,7 +8,7 @@ const cleanInfo: PullRequestMergeInfo = {
 	title: "Test PR",
 	state: "open",
 	isDraft: false,
-	mergeable: "mergeable",
+	mergeStatus: "mergeable",
 	reviewStatus: "approved",
 	checkStatus: "passing",
 	checkSummary: "checks 5/5",
@@ -49,7 +49,7 @@ describe("availableMergeKinds", () => {
 	})
 
 	test("conflicting branch offers nothing", () => {
-		expect(availableMergeKinds({ ...cleanInfo, mergeable: "conflicting" }).map((k) => k.kind)).toEqual([])
+		expect(availableMergeKinds({ ...cleanInfo, mergeStatus: "conflicting" }).map((k) => k.kind)).toEqual([])
 	})
 
 	test("draft offers nothing", () => {

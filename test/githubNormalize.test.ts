@@ -161,7 +161,7 @@ describe("parsePullRequestSummary", () => {
 		expect(pr.repository).toBe("owner/repo")
 		expect(pr.state).toBe("open")
 		expect(pr.reviewStatus).toBe("none")
-		expect(pr.mergeable).toBe("mergeable")
+		expect(pr.mergeStatus).toBe("mergeable")
 		expect(pr.checkStatus).toBe("none")
 		expect(pr.checks).toEqual([])
 		expect(pr.body).toBe("")
@@ -211,7 +211,7 @@ describe("parsePullRequest", () => {
 		expect(pr.additions).toBe(12)
 		expect(pr.deletions).toBe(3)
 		expect(pr.changedFiles).toBe(4)
-		expect(pr.mergeable).toBe("mergeable")
+		expect(pr.mergeStatus).toBe("mergeable")
 	})
 })
 
@@ -400,11 +400,11 @@ describe("parsePullRequestMergeInfo", () => {
 		statusCheckRollup: [],
 	}
 
-	test("derives state/mergeable/reviewStatus and threads admin boolean", () => {
+	test("maps GitHub mergeable to app mergeStatus and derives review state", () => {
 		const merge = parsePullRequestMergeInfo("owner/repo", info, true)
 		expect(merge.repository).toBe("owner/repo")
 		expect(merge.state).toBe("open")
-		expect(merge.mergeable).toBe("mergeable")
+		expect(merge.mergeStatus).toBe("mergeable")
 		expect(merge.reviewStatus).toBe("approved")
 		expect(merge.viewerCanMergeAsAdmin).toBe(true)
 		expect(merge.autoMergeEnabled).toBe(false)

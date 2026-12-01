@@ -445,7 +445,7 @@ const computeDetailHeaderLayout = (pullRequest: PullRequestItem, paneWidth: numb
 	const checkRowsCount = uniqueChecks.length > 0 ? Math.ceil(uniqueChecks.length / 2) : 1
 	const checksHeight = hasChecks ? checkRowsCount + 1 : 0
 	const bottomDividerHeight = hasChecks ? 1 : 0
-	const mergeConflictAlertRows = pullRequest.mergeable === "conflicting" ? 1 : 0
+	const mergeConflictAlertRows = pullRequest.mergeStatus === "conflicting" ? 1 : 0
 	const headerDividerRow = titleLines + 2 + labelRows.length + mergeConflictAlertRows
 	const bottomDividerRow = bottomDividerHeight === 1 ? headerDividerRow + checksHeight + 1 : -1
 	const headerHeight = titleLines + 3 + labelRows.length + mergeConflictAlertRows + checksHeight + bottomDividerHeight

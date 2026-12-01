@@ -611,7 +611,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		filterText: visibleFilterText,
 	})
 	const isSelectedPullRequestDetailLoading = selectedPullRequest !== null && !selectedPullRequest.detailLoaded && selectedPullRequestDetailError === null
-	const isSelectedPullRequestDetailError = selectedPullRequest !== null && !selectedPullRequest.detailLoaded && selectedPullRequestDetailError !== null
 	const halfPage = Math.max(1, Math.floor(wideBodyHeight / 2))
 
 	const runsView = useRunsView(selectedPullRequest, halfPage)
@@ -1224,8 +1223,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			selectedCommentsStatus,
 			selectedCommentsLoadState,
 			detailPlaceholderContent,
-			isSelectedPullRequestDetailLoading,
-			isSelectedPullRequestDetailError,
 			selectedPullRequestDetailError,
 			commentsViewSelection,
 			orderedComments,

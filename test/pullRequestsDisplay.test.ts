@@ -23,7 +23,7 @@ const open: PullRequestItem = {
 	checkSummary: "checks 5/5",
 	checks: [],
 	autoMergeEnabled: false,
-	mergeable: "unknown",
+	mergeStatus: "unknown",
 	detailLoaded: true,
 	createdAt: new Date("2026-01-01"),
 	updatedAt: new Date("2026-01-01"),

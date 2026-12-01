@@ -23,7 +23,7 @@ const pullRequest = (body: string): PullRequestItem => ({
 	checkSummary: null,
 	checks: [],
 	autoMergeEnabled: false,
-	mergeable: "unknown",
+	mergeStatus: "unknown",
 	detailLoaded: true,
 	createdAt: new Date("2026-01-01T00:00:00Z"),
 	updatedAt: new Date("2026-01-01T00:00:00Z"),
@@ -108,7 +108,7 @@ describe("detail pane junction rows", () => {
 
 	test("conflicting pull requests add one compact alert row", () => {
 		const base = pullRequest("Line A\nLine B")
-		const conflicting = { ...base, mergeable: "conflicting" as const }
+		const conflicting = { ...base, mergeStatus: "conflicting" as const }
 
 		expect(getDetailHeaderHeight(conflicting, 60)).toBe(getDetailHeaderHeight(base, 60) + 1)
 		expect(getDetailJunctionRows({ pullRequest: conflicting, paneWidth: 60 })).toEqual([4])
@@ -117,7 +117,7 @@ describe("detail pane junction rows", () => {
 	test("conflict alert keeps junction rows aligned with labels, checks, and comments", () => {
 		const pr = {
 			...pullRequest("Line A\nLine B"),
-			mergeable: "conflicting" as const,
+			mergeStatus: "conflicting" as const,
 			labels: [{ name: "bug", color: "#d73a4a" }],
 			checks: [{ name: "ci", status: "completed" as const, conclusion: "success" as const }],
 		}

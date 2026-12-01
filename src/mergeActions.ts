@@ -24,7 +24,7 @@ export interface MergeKindDefinition {
 const isCleanlyMergeable = (info: PullRequestMergeInfo) =>
 	info.state === "open" &&
 	!info.isDraft &&
-	info.mergeable === "mergeable" &&
+	info.mergeStatus === "mergeable" &&
 	info.reviewStatus !== "changes" &&
 	info.reviewStatus !== "review" &&
 	info.checkStatus !== "pending" &&
@@ -78,7 +78,7 @@ const mergeKindDefinitions = {
 		description: (method) => methodCopy[method].autoDescription,
 		pastTense: () => "Enabled auto-merge",
 		optimisticAutoMergeEnabled: true,
-		isAvailable: (info) => info.state === "open" && !info.autoMergeEnabled && !info.isDraft && info.mergeable !== "conflicting",
+		isAvailable: (info) => info.state === "open" && !info.autoMergeEnabled && !info.isDraft && info.mergeStatus !== "conflicting",
 	},
 	"disable-auto": {
 		kind: "disable-auto",
@@ -97,7 +97,7 @@ const mergeKindDefinitions = {
 		danger: true,
 		refreshOnSuccess: true,
 		optimisticState: "merged",
-		isAvailable: (info) => info.viewerCanMergeAsAdmin && info.state === "open" && !info.isDraft && info.mergeable !== "conflicting",
+		isAvailable: (info) => info.viewerCanMergeAsAdmin && info.state === "open" && !info.isDraft && info.mergeStatus !== "conflicting",
 	},
 } as const satisfies Record<PullRequestMergeKind, MergeKindDefinition>
 
@@ -142,7 +142,7 @@ export const mergeInfoFromPullRequest = (pullRequest: PullRequestItem): PullRequ
 	title: pullRequest.title,
 	state: pullRequest.state,
 	isDraft: pullRequest.reviewStatus === "draft",
-	mergeable: pullRequest.mergeable,
+	mergeStatus: pullRequest.mergeStatus,
 	reviewStatus: pullRequest.reviewStatus,
 	checkStatus: pullRequest.checkStatus,
 	checkSummary: pullRequest.checkSummary,

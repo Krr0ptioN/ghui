@@ -22,7 +22,7 @@ const pullRequest = (overrides: Partial<PullRequestItem> = {}): PullRequestItem 
 	checkSummary: null,
 	checks: [],
 	autoMergeEnabled: false,
-	mergeable: "unknown",
+	mergeStatus: "unknown",
 	detailLoaded: false,
 	createdAt: new Date("2026-01-01T00:00:00Z"),
 	updatedAt: new Date("2026-01-01T00:00:00Z"),
