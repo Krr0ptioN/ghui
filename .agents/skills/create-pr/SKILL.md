@@ -34,7 +34,7 @@ Format commit messages as:
 [optional footer(s)]
 ```
 
-Use a short, specific imperative summary. Common types are `feat` for user-facing functionality, `fix` for bug fixes, `docs` for documentation, `refactor` for behavior-preserving restructuring, `test` for tests, `build` for build/dependency changes, and `chore` for maintenance. Add a scope when it clarifies the affected area, such as `feat(merge): add queue support`.
+Use a short, specific imperative summary. Common types are `feat` for user-facing functionality, `fix` for bug fixes, `docs` for documentation, `refactor` for behavior-preserving restructuring, `perf` for performance improvements, `test` for tests, `build` for build/dependency changes, `ci` for continuous integration, `chore` for maintenance, and `revert` for reverting a previous change. Add a scope when it clarifies the affected area, such as `feat(merge): add queue support`.
 
 Mark a breaking change with `!` after the type or scope and describe the migration in the body or a `BREAKING CHANGE:` footer. Use footers such as `Closes #123` when applicable. Do not label unrelated work with one commit message; split it into focused commits. Follow repository-specific commit and changeset rules when they differ.
 
@@ -45,9 +45,11 @@ See [Conventional Commits reference](references/conventional-commits.md) for exa
 ## 4. Validate and summarize
 
 - Run the repository's required checks, plus targeted tests for the changed behavior. In this repository, commit readiness requires `bun run format:check`, `bun run typecheck`, `bun run lint`, and `bun run test`.
+- When changing CI or PR validation, adapt the repo's split checks, shallow fetch, dependency cache, concurrency, test reports, and permissions to the commands this project actually runs. Read [CI and PR workflow patterns](references/ci-workflows.md).
 - Read all command output and report failures, skipped checks, or environmental limits accurately.
 - Write a concise PR summary with: **Objective**, **Implemented**, and **Validation**. Explain the intended outcome and user-visible or architectural changes without narrating every file edit.
 - Link related issues and explain breaking changes, migration needs, or meaningful tradeoffs.
+- This repository's PR validation requires a linked issue for `feat`, `fix`, `perf`, and `refactor` PRs; include a closing keyword in the body when the PR resolves the issue.
 - Review the final title, body, base/head branches, diff, and CI status before asking for review or merging.
 
 For the body checklist and compact briefing structure, see [PR review checklist](references/pr-review-checklist.md).

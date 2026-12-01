@@ -9,28 +9,81 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
-    runs-on: ubuntu-latest
+  lint:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-
-      - uses: actions/setup-node@v6
         with:
-          node-version: 24
-
-      - uses: oven-sh/setup-bun@v2
-
-      - run: bun install --frozen-lockfile
-
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-workspace
       - run: bun run format:check
-
-      - run: bun run typecheck
-
       - run: bun run lint
 
-      - run: bun run test
+  typecheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-workspace
+      - run: bun run typecheck
 
-      - run: bun run test:keymap
+  test-suite:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-workspace
+      - run: mkdir -p test-results
+      - name: Run application tests
+        run: bun test test --parallel=3 --reporter=junit --reporter-outfile=test-results/ghui.xml
+      - name: Run keymap tests
+        run: bun test packages/keymap/test --parallel=3 --reporter=junit --reporter-outfile=test-results/keymap.xml
+      - name: Report test results
+        if: success() || failure()
+        uses: ./.github/actions/report-tests
+        with:
+          name: Bun tests
+          path: test-results/*.xml
 
+  package-smoke:
+    needs: [lint, typecheck, test-suite]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-workspace
+      - name: Set up Node.js for npm package smoke checks
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - run: bun run package:smoke
+
+  # Keep the existing CI / test check name stable while making it gate every job.
+  test:
+    if: always()
+    needs: [lint, typecheck, test-suite, package-smoke]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - name: Fail when any CI job failed or was skipped
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
+      - name: Summarize CI
+        if: always()
+        uses: ./.github/actions/generate-summary
+        with:
+          title: CI results
+          status: lint=${{ needs.lint.result }}, typecheck=${{ needs.typecheck.result }}, tests=${{ needs.test-suite.result }}, package-smoke=${{ needs.package-smoke.result }}

@@ -46,6 +46,7 @@
 - Use `$create-pr` whenever preparing, reviewing, updating, or merging a pull request. Follow `.agents/skills/create-pr/SKILL.md` for branch readiness, commit messages, PR summaries, validation, and merge steps.
 - Keep PRs focused, describe the objective and implemented behavior, and report the validation actually run. Never claim checks passed without fresh evidence.
 - Use Conventional Commits for commit messages and PR titles; follow the examples in `.agents/skills/create-pr/references/conventional-commits.md`.
+- When changing CI or PR validation, use `.agents/skills/create-pr/references/ci-workflows.md` and preserve required check behavior while optimizing fetch depth, caching, concurrency, and parallel jobs.
 
 ## UI Conventions
 

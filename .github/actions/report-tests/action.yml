@@ -1,0 +1,34 @@
+name: Report tests
+description: Publish Bun JUnit test results and retain the reports as a workflow artifact.
+
+inputs:
+  name:
+    description: Name of the test report check run.
+    required: true
+  path:
+    description: Glob for the generated JUnit XML reports.
+    required: true
+  artifact-name:
+    description: Name of the uploaded test report artifact.
+    required: false
+    default: junit-test-reports
+
+runs:
+  using: composite
+  steps:
+    - name: Report test results
+      if: ${{ (success() || failure()) && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+      uses: dorny/test-reporter@df6247429542221bc30d46a036ee47af1102c451
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.path }}
+        reporter: java-junit
+        fail-on-empty: false
+    - name: Upload test report artifact
+      if: success() || failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ inputs.path }}
+        retention-days: 7
+        if-no-files-found: ignore
