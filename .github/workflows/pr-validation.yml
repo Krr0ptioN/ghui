@@ -23,7 +23,7 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          if [[ "${PR_TITLE}" =~ ^(feat|fix|perf|refactor)(\([^)]*\))?!?: ]]; then
+          if grep -Eq '^(feat|fix|perf|refactor)(\([^)]*\))?!?: ' <<< "${PR_TITLE}"; then
             echo "required=true" >> "${GITHUB_OUTPUT}"
           else
             echo "required=false" >> "${GITHUB_OUTPUT}"
