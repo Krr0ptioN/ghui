@@ -1,6 +1,8 @@
 import { Data } from "effect"
+import { formatStroke } from "@ghui/keymap"
 import { colors } from "./colors.js"
 import { HintRow, TextLine, type HintItem } from "./primitives.js"
+import { diffViewKeymap } from "../keymap/diffView.js"
 
 export type RetryProgress = Data.TaggedEnum<{
 	Idle: {}
@@ -68,14 +70,30 @@ const FilterEditingPrompt = (ctx: HintsContext) => {
 	)
 }
 
-const diffViewHints = (ctx: HintsContext): readonly HintItem[] => [
-	{ key: "esc", label: "back" },
-	{ key: "↑↓", label: ctx.diffRangeActive ? "range" : "line" },
-	{ key: "enter", label: ctx.diffRangeActive ? "comment" : "open" },
-	{ key: "v", label: ctx.diffRangeActive ? "clear" : "range" },
-	{ key: "w", label: "wrap" },
-	{ key: "[]", label: "files" },
-	{ key: "r", label: "reload" },
+const diffShortcutHint = (...commandIds: readonly string[]): string =>
+	commandIds
+		.map((id) => diffViewKeymap.bindings.find((binding) => binding.meta?.id === id)?.sequence[0])
+		.filter((stroke) => stroke !== undefined)
+		.map((stroke) => {
+			if (stroke.shift && /^[a-z]$/.test(stroke.key)) return stroke.key.toUpperCase()
+			if (stroke.key === "escape") return "esc"
+			if (stroke.key === "up") return "↑"
+			if (stroke.key === "down") return "↓"
+			if (stroke.key === "return") return "enter"
+			return formatStroke(stroke)
+		})
+		.join("")
+
+export const diffViewHints = (ctx: Pick<HintsContext, "diffRangeActive">): readonly HintItem[] => [
+	{ key: diffShortcutHint("diff.escape"), label: "back" },
+	{ key: diffShortcutHint("diff.up", "diff.down"), label: ctx.diffRangeActive ? "range" : "line" },
+	{ key: diffShortcutHint("diff.open-comment"), label: ctx.diffRangeActive ? "comment" : "open" },
+	{ key: diffShortcutHint("diff.toggle-range"), label: ctx.diffRangeActive ? "clear" : "range" },
+	{ key: diffShortcutHint("diff.toggle-wrap"), label: "wrap" },
+	{ key: diffShortcutHint("diff.previous-file", "diff.next-file"), label: "files" },
+	{ key: diffShortcutHint("diff.mark-reviewed"), label: "mark" },
+	{ key: diffShortcutHint("diff.reload"), label: "reload" },
+	{ key: diffShortcutHint("diff.submit-review"), label: "review" },
 ]
 
 const detailFullViewHints = (ctx: HintsContext): readonly HintItem[] => [
