@@ -36,7 +36,7 @@ import { useLoadingStatus } from "./useLoadingStatus.js"
 import { useCommandRegistry } from "./useCommandRegistry.js"
 import { useListSelectionStepping } from "./useListSelectionStepping.js"
 import { useModalSelectionMovers } from "./useModalSelectionMovers.js"
-import { useAppKeymap } from "./useAppKeymap.js"
+import type { UseAppKeymapInput } from "./useAppKeymap.js"
 import { useModalStack } from "./useModalStack.js"
 import { useItemMutations } from "../item/useItemMutations.js"
 import { useSelectionDerivations } from "./useSelectionDerivations.js"
@@ -889,7 +889,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		runCommandById("app.quit")
 	}
 
-	useAppKeymap({
+	const keymapProps: UseAppKeymapInput = {
 		disabled: terminalUnderSized,
 		diffFullView,
 		runsFullView: runsView.runsFullView,
@@ -979,11 +979,12 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setSelectedRepositoryIndex,
 		handleQuitOrClose,
 		editThemeQuery,
-	})
+	}
 
 	if (isInitialLoading) {
 		return {
 			isInitialLoading: true as const,
+			keymapProps,
 			terminalUnderSized,
 			terminalWidth,
 			terminalHeight,
@@ -1096,6 +1097,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	})
 	return {
 		isInitialLoading: false as const,
+		keymapProps,
 		terminalWidth,
 		terminalHeight,
 		contentWidth,
