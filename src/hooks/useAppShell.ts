@@ -874,17 +874,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			setSelectedIssueIndex,
 			setSelectedRepositoryIndex,
 		})
-	const handleQuitOrClose = () => {
-		if (themeModalActive) {
-			closeThemeModal(false)
-			return
-		}
-		if (activeModal._tag !== "None") {
-			closeActiveModal()
-			return
-		}
-		runCommandById("app.quit")
-	}
 	const openActiveListSelection = () => {
 		if (activeWorkspaceSurface === "repos") openSelectedRepository()
 		else if (activeWorkspaceSurface === "pullRequests" && loadMoreRowSelected) loadMorePullRequests()
@@ -951,7 +940,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		stepSelectedDownWithLoadMore,
 		moveSelectedToPreviousGroup,
 		moveSelectedToNextGroup,
-		handleQuitOrClose,
 		editThemeQuery,
 	}
 

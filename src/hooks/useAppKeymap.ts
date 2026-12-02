@@ -95,8 +95,6 @@ export interface UseAppKeymapInput {
 	readonly moveSelectedToNextGroup: () => void
 
 	// Shell
-	readonly handleQuitOrClose: () => void
-
 	// Text-input dispatch
 	readonly editThemeQuery: (transform: (query: string) => string) => void
 }
@@ -141,6 +139,17 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
 	const { setSelectedIndex } = useWorkspaceListSelectionActions(activeWorkspaceSurface)
 	const openRepositoryPicker = () => modalStack.setOpenRepositoryModal({ query: selectedRepository ?? "", error: null })
+	const handleQuitOrClose = () => {
+		if (modalStack.themeModalActive) {
+			i.closeThemeModal(false)
+			return
+		}
+		if (modalStack.activeModal._tag !== "None") {
+			modalStack.closeActiveModal()
+			return
+		}
+		i.runCommandById("app.quit")
+	}
 	useKeymapWiring({
 		disabled: i.disabled,
 		ctxInput: {
@@ -301,7 +310,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				setSelected: setSelectedIndex,
 			},
 			openCommandPalette: () => i.runCommandById("command.open"),
-			handleQuitOrClose: i.handleQuitOrClose,
+			handleQuitOrClose,
 		},
 		textInput: {
 			commandPaletteActive: modalStack.commandPaletteActive,
