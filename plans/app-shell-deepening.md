@@ -2,9 +2,10 @@
 
 ## Why
 
-`useAppShell` is 1,400 LOC and growing. The earlier `app-tsx-decomposition` plan got `App.tsx` down to 65 LOC, but the complexity didn't get *deeper* — it relocated into one God-hook. Today `useAppShell` reads 60+ atoms, composes ~20 sibling hooks, and re-exposes the whole tree as a flat prop bag of 80+ fields that `App.tsx` threads into Surfaces. The hook's interface is nearly as wide as its implementation — a shallow module by definition.
+`useAppShell` is 1,400 LOC and growing. The earlier `app-tsx-decomposition` plan got `App.tsx` down to 65 LOC, but the complexity didn't get _deeper_ — it relocated into one God-hook. Today `useAppShell` reads 60+ atoms, composes ~20 sibling hooks, and re-exposes the whole tree as a flat prop bag of 80+ fields that `App.tsx` threads into Surfaces. The hook's interface is nearly as wide as its implementation — a shallow module by definition.
 
 Consequences:
+
 - Surfaces (`PullRequestSurface.tsx` is 567 LOC, takes 85+ props) cannot be tested in isolation.
 - Adding behavior to a single Surface requires editing the shared shell + threading new props.
 - PR-specific and Issue-specific concerns bleed into each other (e.g. `usePullRequestMutations` already mutates issues — name is wrong).
@@ -16,11 +17,12 @@ End state:
 
 - `App.tsx` routes by active Surface; doesn't thread state.
 - Each Surface owns its own state, actions, view modes, modals, and keymap context. Surface contract: `{ isFullscreen, summary, actions }`. JSX renders inside the Surface.
-- App-shell becomes cross-cutting infrastructure only: layout, modal *stack*, command registry, keymap binding, theme, workspace navigation, startup, preferences, paste routing.
+- App-shell becomes cross-cutting infrastructure only: layout, modal _stack_, command registry, keymap binding, theme, workspace navigation, startup, preferences, paste routing.
 - Commands read atoms directly via the registry instead of taking action props. `useAppKeymap` becomes a thin context binder.
 - `useItemMutations` (renamed from `usePullRequestMutations`) is the shared mutation surface for both kinds of Item.
 
 Target sizes (approx):
+
 - `useAppShell`: 1,400 → ~400 LOC
 - `usePullRequestSurface`: new, ~400 LOC (absorbs diff/comments hooks too)
 - `useIssueSurface`: new, ~200 LOC
@@ -56,15 +58,16 @@ Surface contract:
 
 ```ts
 type SurfaceShell = {
-  readonly isFullscreen: boolean       // gates App-shell's workspace-tabs visibility
-  readonly summary: SurfaceSummary     // tab counts, footer hints
-  readonly actions: SurfaceActions     // exposed for keymap/command consumption
+	readonly isFullscreen: boolean // gates App-shell's workspace-tabs visibility
+	readonly summary: SurfaceSummary // tab counts, footer hints
+	readonly actions: SurfaceActions // exposed for keymap/command consumption
 }
 ```
 
 Commands migrate from `{ id, run: (actions) => void }` to `{ id, run: (registry) => Effect }` — handlers read atoms by registry, no action prop threading.
 
 View-mode ownership change:
+
 - `diffFullView` moves into `usePullRequestSurface` (PR-only).
 - `detailFullView`, `commentsViewActive`, `commentsViewSelection` move into a shared `ItemSurfaceViewMode` consumed by both PR and Issue Surfaces.
 - App-shell stops owning view-mode booleans; reads `activeSurface.isFullscreen` instead.
@@ -84,13 +87,15 @@ View-mode ownership change:
    - **✅ Comments view access narrowed** (2026-12-02): visual comment ordering and the selection cursor are read by `CommentsFeature`; event-only actions resolve the selected subject and row count from the Effect registry and own Comments/Detail/Diff mode writes. These values and setters no longer pass through App-shell, WorkspaceContent, and Pull Request store contracts.
    - **✅ Comments keymap projection narrowed** (2026-12-02): the keymap gets visible comment-row count and editability from `useCommentsKeymapState` instead of receiving those derived values plus username/comment data from App-shell.
    - **✅ Filter access grouped** (2026-12-02): query/draft/mode access and command transitions now live behind the filter feature hooks/effects. PR and Repository surfaces read display text through the filter hook, and keymap/text-input consumers subscribe through that hook instead of receiving filter state through App-shell.
-   - **✅ Comment cache writes localized** (2026-12-02): loader and mutation hooks own their Effect atom setters; mutation code reads the current cache from the registry at event time, so App-shell no longer subscribes to or passes the complete comment cache.
+   - **✅ Comment state access localized** (2026-12-02): loader and mutation hooks own Effect atom writes; Comments view actions and mutation handlers resolve selected subjects, comments, and row counts from the registry at event time. App-shell no longer subscribes to or passes the complete comment cache or selected-comment data into those action hooks.
 
 **Atom ownership strategy (refined from brief #10)**: do NOT move `src/ui/pullRequests/atoms.ts`. ~14 atoms must stay registry-readable for commands, derivations, workspace, and keymap (e.g., `activeViewAtom`, `selectedPullRequestAtom`, `pullRequestStatusAtom`, `hasMorePullRequestsAtom`, `loadedPullRequestCountAtom`, `isLoadingMorePullRequestsAtom`, `loadMoreRowSelectedAtom`, `usernameAtom`, `activeViewsAtom`, `queueLoadCacheAtom`, `queueSelectionAtom`, `prewarmRepositoryDetailsAtom`, `pruneCacheAtom`, `labelCacheAtom`). `selectedRepositoryAtom` is the exception: it now derives from Workspace-owned `workspaceScopeAtom`. The Surface return only re-exposes the cross-cutting ones as React values for App-shell consumers; everything else stays atom-internal.
 
 **Tangential cleanups surfaced by briefs**:
+
 - ✅ `issueOverridesAtom` relocated to `ui/issues/atoms.ts` as part of canonical Issue selection (2026-06-04).
 - `listRepoLabelsAtom` appears to be dead — no consumers found outside its own file. Candidate for removal.
+
 5. **Keymap migration to atom-reading commands.** `useAppKeymap` stops taking action props; commands read atoms via registry. Per-Surface keymap files (`surfaces/*/keymap.ts`) register context bindings. Reversible because keymaps are already context-shaped data.
 
 Each step is independently mergeable. Each step adds or migrates tests for the Surface it touches.
@@ -99,20 +104,20 @@ Each step is independently mergeable. Each step adds or migrates tests for the S
 
 After steps 1–3:
 
-| Module | LOC |
-|--------|-----|
-| `useAppShell` | 1,400 → 1,361 |
-| `useWorkspaceNavigation` | 195 → 150 |
-| `surfaces/repo/useRepoSurface` | new, 132 |
-| `surfaces/issue/useIssueSurface` | new, 172 |
-| `item/useItemMutations` | new, 62 (relocated) |
+| Module                           | LOC                 |
+| -------------------------------- | ------------------- |
+| `useAppShell`                    | 1,400 → 1,361       |
+| `useWorkspaceNavigation`         | 195 → 150           |
+| `surfaces/repo/useRepoSurface`   | new, 132            |
+| `surfaces/issue/useIssueSurface` | new, 172            |
+| `item/useItemMutations`          | new, 62 (relocated) |
 
 `useAppShell`'s LOC shrink is modest because Surface returns are destructured back into local names for downstream consumers — that's a transitional state. The structural wins are: (i) two real `SurfaceShell` interfaces exist; (ii) `useWorkspaceNavigation` is no longer surface-aware; (iii) the atom-reading pattern from design decision (b) is validated in one concrete case. Step 5 (commands read atoms) will allow the destructure-back pattern to dissolve, at which point `useAppShell`'s LOC will drop sharply.
 
 ## Open questions
 
-- **App-shell `useEffect` ordering.** Some effects today depend on cross-Surface state (e.g. `useDiffSelectionSync` reads `selectedIndex`, `selectedIssueIndex`, `selectedRepositoryIndex` simultaneously). When these move into per-Surface shells, do the unused-Surface effects still fire? Probably need a `useActiveSurface(kind)` indirection so inactive Surfaces don't run their loaders. Decide during step 2. — *Still open.*
-- **Modal stack ownership.** Confirmed by brief #4: modal *stack* stays in App-shell; modal *state* (form fields, selection indices) lives in the Surface that owns the modal *or* in a shared `useItemModalActions` for the modals that are item-agnostic (label, close).
+- **App-shell `useEffect` ordering.** Some effects today depend on cross-Surface state (e.g. `useDiffSelectionSync` reads `selectedIndex`, `selectedIssueIndex`, `selectedRepositoryIndex` simultaneously). When these move into per-Surface shells, do the unused-Surface effects still fire? Probably need a `useActiveSurface(kind)` indirection so inactive Surfaces don't run their loaders. Decide during step 2. — _Still open._
+- **Modal stack ownership.** Confirmed by brief #4: modal _stack_ stays in App-shell; modal _state_ (form fields, selection indices) lives in the Surface that owns the modal _or_ in a shared `useItemModalActions` for the modals that are item-agnostic (label, close).
 - **`useCommandHandoffs` shape after step 5.** Today it's a 102-LOC prop-pumping hook. If commands read atoms, this might disappear entirely.
 - **Test infrastructure** (from brief #11): zero hook-level tests today. `@effect/atom-react`'s `RegistryProvider` accepts `initialValues` for priming atoms, so `renderHook` + primed atoms = direct Surface tests. To unlock this we need: `@testing-library/react` added as devDep, plus `test/fixtures/` helpers that build `PullRequestItem`/`IssueItem`/`PullRequestComment` plain values. Lift these from the body of `MockGitHubService.buildPullRequest`. ~30 LOC of helpers per kind. Once added, the first 8 invariants worth pinning are listed in the brief output (`scrolling.test.tsx` covers some indirectly via terminal-frame regexes — replace where overlapping).
 
@@ -120,7 +125,7 @@ After steps 1–3:
 
 - The Item cache/load deduplication (`pullRequestCache.ts` + `issueCache.ts` → `item/cache.ts`). Separate plan; lands independently. The Surface deepening doesn't depend on it.
 - Workspace module consolidation (`workspace/derivations.ts` + friends). Separate, lower priority.
-- Splitting `src/keymap/` further. The per-context keymap files already work; only Surface-specific *registration* needs to move into `surfaces/*/keymap.ts`.
+- Splitting `src/keymap/` further. The per-context keymap files already work; only Surface-specific _registration_ needs to move into `surfaces/*/keymap.ts`.
 
 ## Status
 

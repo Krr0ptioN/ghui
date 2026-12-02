@@ -10,11 +10,17 @@ import {
 	editReviewCommentAtom,
 	pullRequestCommentsAtom,
 	replyToReviewCommentAtom,
+	selectedCommentKeyAtom,
+	selectedCommentSubjectAtom,
+	selectedCommentsAtom,
+	selectedOrderedCommentAtom,
 } from "./atoms.js"
 import { RegistryContext, useAtomSet } from "@effect/atom-react"
 import { useContext } from "react"
 import type { CommentModalState, DeleteCommentModalState, FrozenCommentSubject } from "../modals.js"
 import { initialCommentModalState } from "../modals.js"
+import { selectedIssueAtom } from "../issues/atoms.js"
+import { workspaceSurfaceAtom } from "../../workspace/atoms.js"
 
 const reviewCommentAsPullRequestComment = (comment: PullRequestReviewComment): PullRequestComment => ({ _tag: "review-comment", ...comment })
 
@@ -41,13 +47,7 @@ const findReviewThreadRootId = (comments: readonly PullRequestComment[], comment
 
 export interface UseCommentMutationsInput {
 	// Selection / context
-	readonly selectedCommentSubject: { readonly repository: string; readonly number: number } | null
-	readonly selectedCommentKey: string | null
-	readonly selectedOrderedComment: PullRequestComment | null
-	readonly selectedComments: readonly PullRequestComment[]
 	readonly username: string | null
-	readonly activeWorkspaceSurface: string
-	readonly selectedIssue: IssueItem | null
 	readonly diffCommentThreads: Record<string, readonly PullRequestReviewComment[]>
 
 	// Modal state
@@ -70,8 +70,6 @@ export interface UseCommentMutationsInput {
 }
 
 export interface UseCommentMutationsResult {
-	readonly canEditSelectedComment: boolean
-	readonly hasSelectedComment: boolean
 	readonly submitDiffComment: () => void
 	readonly submitIssueComment: () => void
 	readonly submitReplyComment: () => void
@@ -104,13 +102,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 	const deleteReviewComment = useAtomSet(deleteReviewCommentAtom, { mode: "promise" })
 
 	const {
-		selectedCommentSubject,
-		selectedCommentKey,
-		selectedOrderedComment,
-		selectedComments,
 		username,
-		activeWorkspaceSurface,
-		selectedIssue,
 		diffCommentThreads,
 		commentModal,
 		deleteCommentModal,
@@ -161,15 +153,19 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 		return body
 	}
 
-	const frozenCommentSubject = (): FrozenCommentSubject | null =>
-		selectedCommentSubject && selectedCommentKey
-			? {
-					repository: selectedCommentSubject.repository,
-					number: selectedCommentSubject.number,
-					key: selectedCommentKey,
-					issueUrl: activeWorkspaceSurface === "issues" ? (selectedIssue?.url ?? null) : null,
-				}
-			: null
+	const frozenCommentSubject = (): FrozenCommentSubject | null => {
+		const selectedCommentSubject = registry.get(selectedCommentSubjectAtom)
+		const selectedCommentKey = registry.get(selectedCommentKeyAtom)
+		if (!selectedCommentSubject || !selectedCommentKey) return null
+		const activeWorkspaceSurface = registry.get(workspaceSurfaceAtom)
+		const selectedIssue = activeWorkspaceSurface === "issues" ? registry.get(selectedIssueAtom) : null
+		return {
+			repository: selectedCommentSubject.repository,
+			number: selectedCommentSubject.number,
+			key: selectedCommentKey,
+			issueUrl: selectedIssue?.url ?? null,
+		}
+	}
 
 	const openNewIssueCommentModal = () => {
 		const subject = frozenCommentSubject()
@@ -180,7 +176,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 	const openReplyToSelectedComment = () => {
 		const subject = frozenCommentSubject()
 		if (!subject) return
-		const comment = selectedOrderedComment
+		const comment = registry.get(selectedOrderedCommentAtom)
 		if (!comment) {
 			flashNotice("No comment selected")
 			return
@@ -194,7 +190,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 		}
 		// GitHub /comments/{id}/replies wants the *thread root* id; replying via a
 		// reply id can return "parent comment not found".
-		const rootId = findReviewThreadRootId(selectedComments, comment.id)
+		const rootId = findReviewThreadRootId(registry.get(selectedCommentsAtom), comment.id)
 		const anchor = `${comment.path}:${comment.line}`
 		setCommentModal({ ...initialCommentModalState, target: { kind: "reply", subject, inReplyTo: rootId, anchorLabel: anchor } })
 	}
@@ -293,7 +289,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 		if (body === null) return
 		const { repository, number, key } = commentModal.target.subject
 		const target = commentModal.target
-		const parent = selectedComments.find((entry) => entry._tag === "review-comment" && entry.id === target.inReplyTo)
+		const parent = registry.get(selectedCommentsAtom).find((entry) => entry._tag === "review-comment" && entry.id === target.inReplyTo)
 		const reviewParent = parent?._tag === "review-comment" ? parent : null
 		const threadKey = reviewParent ? diffCommentThreadMapKey(key, reviewParent) : null
 		submitOptimisticComment({
@@ -340,7 +336,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 	const openEditSelectedComment = () => {
 		const subject = frozenCommentSubject()
 		if (!subject) return
-		const comment = selectedOrderedComment
+		const comment = registry.get(selectedOrderedCommentAtom)
 		if (!canEditComment(comment, username)) {
 			flashNotice(comment ? "Can't edit this comment" : "No comment selected")
 			return
@@ -429,7 +425,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 	const openDeleteSelectedComment = () => {
 		const subject = frozenCommentSubject()
 		if (!subject) return
-		const comment = selectedOrderedComment
+		const comment = registry.get(selectedOrderedCommentAtom)
 		if (!canEditComment(comment, username)) {
 			flashNotice(comment ? "Can't delete this comment" : "No comment selected")
 			return
@@ -515,8 +511,6 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 	}
 
 	return {
-		canEditSelectedComment: canEditComment(selectedOrderedComment, username),
-		hasSelectedComment: selectedOrderedComment !== null,
 		submitDiffComment,
 		submitIssueComment,
 		submitReplyComment,

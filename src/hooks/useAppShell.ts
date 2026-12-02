@@ -347,7 +347,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const selectedDiffState = useAtomValue(selectedDiffStateAtom)
 	const {
 		selectedCommentSubject,
-		selectedCommentKey,
 		selectedItemLabels,
 		selectedComments,
 		selectedCommentsStatus,
@@ -684,13 +683,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 
 	const { submitCommentModal, openNewIssueCommentModal, openReplyToSelectedComment, openEditSelectedComment, openDeleteSelectedComment, confirmDeleteComment } =
 		useCommentMutations({
-			selectedCommentSubject,
-			selectedCommentKey,
-			selectedOrderedComment,
-			selectedComments,
 			username,
-			activeWorkspaceSurface,
-			selectedIssue,
 			diffCommentThreads,
 			commentModal,
 			deleteCommentModal,
