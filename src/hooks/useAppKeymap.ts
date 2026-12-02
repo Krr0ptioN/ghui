@@ -7,6 +7,7 @@ import { useKeymapWiring } from "./useKeymapWiring.js"
 import type { CommentEditorValue } from "../ui/commentEditor.js"
 import { useFilterState } from "../ui/filter/useFilterState.js"
 import { useModalStack } from "./useModalStack.js"
+import { useWorkspaceListSelectionActions } from "../workspace/useWorkspaceListSelectionActions.js"
 
 export interface UseAppKeymapInput {
 	readonly disabled: boolean
@@ -109,9 +110,6 @@ export interface UseAppKeymapInput {
 	readonly stepSelectedDownWithLoadMore: () => void
 	readonly moveSelectedToPreviousGroup: () => void
 	readonly moveSelectedToNextGroup: () => void
-	readonly setSelectedIndex: (next: number | ((current: number) => number)) => void
-	readonly setSelectedIssueIndex: (next: number | ((current: number) => number)) => void
-	readonly setSelectedRepositoryIndex: (next: number | ((current: number) => number)) => void
 
 	// Shell
 	readonly handleQuitOrClose: () => void
@@ -133,6 +131,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const modalStack = useModalStack()
 	const { filterMode, filterQuery, filterDraft, setFilterDraft, setFilterMode, setFilterQuery } = useFilterState()
 	const comments = useCommentsInteractionState()
+	const { setSelectedIndex } = useWorkspaceListSelectionActions(i.activeWorkspaceSurface)
 	useKeymapWiring({
 		disabled: i.disabled,
 		ctxInput: {
@@ -295,12 +294,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				stepSelectedDownWithLoadMore: i.stepSelectedDownWithLoadMore,
 				moveSelectedToPreviousGroup: i.moveSelectedToPreviousGroup,
 				moveSelectedToNextGroup: i.moveSelectedToNextGroup,
-				setSelected: (index) =>
-					i.activeWorkspaceSurface === "repos"
-						? i.setSelectedRepositoryIndex(index)
-						: i.activeWorkspaceSurface === "issues"
-							? i.setSelectedIssueIndex(index)
-							: i.setSelectedIndex(index),
+				setSelected: setSelectedIndex,
 			},
 			openCommandPalette: () => i.runCommandById("command.open"),
 			handleQuitOrClose: i.handleQuitOrClose,

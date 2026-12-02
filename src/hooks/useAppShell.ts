@@ -975,9 +975,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		stepSelectedDownWithLoadMore,
 		moveSelectedToPreviousGroup,
 		moveSelectedToNextGroup,
-		setSelectedIndex,
-		setSelectedIssueIndex,
-		setSelectedRepositoryIndex,
 		handleQuitOrClose,
 		editThemeQuery,
 	}
