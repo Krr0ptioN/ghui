@@ -25,6 +25,7 @@ import { commandRuntimeAtom } from "./runtimeAtom.js"
 // command can compose the same gating without redoing the logic.
 
 export const activeSurfaceLabelAtom = Atom.make((get) => workspaceSurfaceLabels[get(workspaceSurfaceAtom)].toLowerCase())
+export const filterOpenDisabledReasonAtom = Atom.make((get) => (get(workspaceSurfaceAtom) === "reviews" ? "Use the repository filter in Reviews to narrow active sessions." : null))
 
 // `null` when the pull request surface is active. Otherwise a sentence telling
 // the user that PR commands won't run in the current surface. Used as the

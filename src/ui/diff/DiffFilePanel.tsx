@@ -1,5 +1,5 @@
 import type { MouseEvent } from "@opentui/core"
-import { colors } from "../colors.js"
+import { colors, reviewedFileColor } from "../colors.js"
 import { type DiffConflictFileSummary, type DiffFilePatch, diffFileStats, diffFileStatsText } from "../diff.js"
 import type { ChangedFileSearchResult } from "../modals/shared.js"
 import { Divider, fitCell, HintRow, MatchedCell, PaddedRow, PlainLine, TextLine } from "../primitives.js"
@@ -14,6 +14,8 @@ interface DiffFilePanelProps {
 	readonly pickerSelectedIndex: number
 	readonly pickerResults: readonly ChangedFileSearchResult[]
 	readonly mergeConflictSummaries?: readonly DiffConflictFileSummary[]
+	readonly reviewedPaths?: readonly string[]
+	readonly reviewedCount?: number
 	readonly onSelectFile: (index: number) => void
 }
 
@@ -61,6 +63,8 @@ export const DiffFilePanel = ({
 	pickerSelectedIndex,
 	pickerResults,
 	mergeConflictSummaries = [],
+	reviewedPaths = [],
+	reviewedCount = 0,
 	onSelectFile,
 }: DiffFilePanelProps) => {
 	const innerWidth = Math.max(8, width - 2)
@@ -71,6 +75,7 @@ export const DiffFilePanel = ({
 	const conflictCount = mergeConflictSummaries.length
 	const titleSuffix = conflictCount > 0 ? ` · ${conflictCount} conflict${conflictCount === 1 ? "" : "s"}` : ""
 	const title = pickerActive ? `Files ${pickerResults.length}/${totalCount}${titleSuffix}` : `Files ${totalCount}${titleSuffix}`
+	const remainingCount = Math.max(0, totalCount - reviewedCount)
 	const conflictPaths = new Set(mergeConflictSummaries.map((summary) => summary.path))
 
 	type PanelRow = { readonly file: DiffFilePatch; readonly index: number; readonly matchIndexes?: readonly number[] }
@@ -99,7 +104,13 @@ export const DiffFilePanel = ({
 	return (
 		<box width={width} height={height} flexDirection="column" backgroundColor={colors.background}>
 			<PaddedRow>
-				<PlainLine text={fitCell(title, innerWidth)} fg={colors.muted} />
+				<TextLine width={innerWidth}>
+					<span fg={colors.muted}>{fitCell(title, Math.max(1, innerWidth - 18))}</span>
+					<span fg={reviewedFileColor}>
+						{" "}
+						✓{reviewedCount} · {remainingCount} left
+					</span>
+				</TextLine>
 			</PaddedRow>
 			<Divider width={width} />
 			{pickerActive ? (
@@ -122,7 +133,9 @@ export const DiffFilePanel = ({
 					const stats = diffFileStatsText(diffFileStats(row.file)) || "0"
 					const statsWidth = Math.min(10, Math.max(3, stats.length))
 					const conflictMarkerWidth = conflictPaths.has(row.file.name) ? 2 : 0
-					const nameWidth = Math.max(1, innerWidth - statsWidth - conflictMarkerWidth - 1)
+					const isReviewed = reviewedPaths.includes(row.file.name)
+					const reviewMarkerWidth = isReviewed ? 2 : 0
+					const nameWidth = Math.max(1, innerWidth - statsWidth - conflictMarkerWidth - reviewMarkerWidth - 1)
 					const isSelected = row.index === (pickerActive ? rows[selectedRow]?.index : currentFileIndex)
 					const handleMouseDown = function (this: unknown, event: MouseEvent) {
 						if (event.button !== 0) return
@@ -148,6 +161,7 @@ export const DiffFilePanel = ({
 								) : (
 									<span fg={isSelected ? colors.selectedText : colors.text}>{fitCell(truncated, nameWidth)}</span>
 								)}
+								{isReviewed ? <span fg={reviewedFileColor}> ✓</span> : null}
 								{conflictMarkerWidth > 0 ? <span fg={colors.error}> !</span> : null}
 								<span fg={colors.muted}> {fitCell(stats, statsWidth, "right")}</span>
 							</TextLine>

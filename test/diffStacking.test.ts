@@ -51,6 +51,14 @@ describe("stacked diff helpers", () => {
 		expect(secondFileAnchor?.renderLine).toBe(stacked[1]!.diffStartLine + 1)
 	})
 
+	test("collapses reviewed files out of subsequent diff offsets", () => {
+		const files = splitPatchFiles(patch)
+		const stacked = buildStackedDiffFiles(files, "unified", "none", 120, new Set(["one.ts"]))
+
+		expect(stacked[0]?.diffHeight).toBe(0)
+		expect(stacked[1]?.headerLine).toBe(3)
+	})
+
 	test("keeps separate visual and color lines for wrapped unified diffs", () => {
 		const [file] = splitPatchFiles(`diff --git a/wrap.ts b/wrap.ts
 --- a/wrap.ts

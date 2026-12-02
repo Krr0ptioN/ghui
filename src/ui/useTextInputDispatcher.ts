@@ -79,7 +79,7 @@ export const useTextInputDispatcher = (input: UseTextInputDispatcherInput): void
 			return
 		}
 
-		// Numeric tab shortcuts (1/2/3) — only active in list mode (no modal,
+		// Numeric tab shortcuts — only active in list mode (no modal,
 		// no full-view, no filter editing).
 		if (!filterMode && !input.detailFullView && !input.diffFullView && !input.commentsViewActive) {
 			const text = printableKeyText(key)
@@ -93,6 +93,10 @@ export const useTextInputDispatcher = (input: UseTextInputDispatcherInput): void
 			}
 			if (text === "3") {
 				input.switchWorkspaceSurface(input.workspaceTabSurfaces[2] ?? input.activeWorkspaceSurface)
+				return
+			}
+			if (text === "4") {
+				input.switchWorkspaceSurface(input.workspaceTabSurfaces[3] ?? input.activeWorkspaceSurface)
 				return
 			}
 		}

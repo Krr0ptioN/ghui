@@ -71,23 +71,26 @@ export const useListSelectionStepping = ({
 			return groupStarts[currentGroup + 1]!
 		})
 	const stepSelected = (delta: number) =>
-		activeWorkspaceSurface === "repos"
-			? setSelectedRepositoryIndex((current) => {
-					if (repositoryItems.length === 0) return 0
-					return Math.max(0, Math.min(repositoryItems.length - 1, current + delta))
-				})
-			: activeWorkspaceSurface === "issues"
-				? setSelectedIssueIndex((current) => {
-						if (issues.length === 0) return 0
-						return Math.max(0, Math.min(issueMaxIndex(), current + delta))
+		activeWorkspaceSurface === "reviews"
+			? undefined
+			: activeWorkspaceSurface === "repos"
+				? setSelectedRepositoryIndex((current) => {
+						if (repositoryItems.length === 0) return 0
+						return Math.max(0, Math.min(repositoryItems.length - 1, current + delta))
 					})
-				: setSelectedIndex((current) => {
-						if (visiblePullRequests.length === 0) return 0
-						return Math.max(0, Math.min(prMaxIndex(), current + delta))
-					})
+				: activeWorkspaceSurface === "issues"
+					? setSelectedIssueIndex((current) => {
+							if (issues.length === 0) return 0
+							return Math.max(0, Math.min(issueMaxIndex(), current + delta))
+						})
+					: setSelectedIndex((current) => {
+							if (visiblePullRequests.length === 0) return 0
+							return Math.max(0, Math.min(prMaxIndex(), current + delta))
+						})
 	const stepSelectedDown = (count = 1) => stepSelected(count)
 	const stepSelectedUp = (count = 1) => stepSelected(-count)
 	const stepSelectedDownWithLoadMore = () => {
+		if (activeWorkspaceSurface === "reviews") return
 		if (activeWorkspaceSurface === "repos") {
 			setSelectedRepositoryIndex((current) => {
 				if (repositoryItems.length === 0) return 0
@@ -110,11 +113,13 @@ export const useListSelectionStepping = ({
 		})
 	}
 	const stepSelectedUpWrap = () =>
-		activeWorkspaceSurface === "repos"
-			? setSelectedRepositoryIndex((current) => Math.max(0, current - 1))
-			: activeWorkspaceSurface === "issues"
-				? setSelectedIssueIndex((current) => Math.max(0, current - 1))
-				: setSelectedIndex((current) => Math.max(0, current - 1))
+		activeWorkspaceSurface === "reviews"
+			? undefined
+			: activeWorkspaceSurface === "repos"
+				? setSelectedRepositoryIndex((current) => Math.max(0, current - 1))
+				: activeWorkspaceSurface === "issues"
+					? setSelectedIssueIndex((current) => Math.max(0, current - 1))
+					: setSelectedIndex((current) => Math.max(0, current - 1))
 
 	return { stepSelected, stepSelectedDown, stepSelectedUp, stepSelectedDownWithLoadMore, stepSelectedUpWrap, moveSelectedToPreviousGroup, moveSelectedToNextGroup }
 }

@@ -39,6 +39,7 @@ export const diffCommentRangeStartIndexAtom = Atom.make<number | null>(null)
 export const diffCommentThreadsAtom = Atom.make<Record<string, readonly PullRequestReviewComment[]>>({}).pipe(Atom.keepAlive)
 export const diffCommentsLoadedAtom = Atom.make<Record<string, "loading" | "ready">>({}).pipe(Atom.keepAlive)
 export const pullRequestDiffCacheAtom = Atom.make<Record<string, PullRequestDiffState>>({}).pipe(Atom.keepAlive)
+export const expandedReviewedFilePathsAtom = Atom.make<Record<string, readonly string[]>>({}).pipe(Atom.keepAlive)
 
 // Diff and review-comment requests are keyed by PR revision so concurrent
 // HOME prefetches have distinct Effect lifetimes and result channels.

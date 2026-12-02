@@ -35,7 +35,7 @@ describe("pullRequestRowDisplay", () => {
 	test("open + selected uses selectedText/accent", () => {
 		const display = pullRequestRowDisplay(open, true)
 		expect(display.rowFg).toBe(colors.selectedText)
-		expect(display.numberFg).toBe(colors.accent)
+		expect(display.numberFg).toBe(colors.primary)
 		expect(display.checkText).toBe("✓")
 	})
 
@@ -62,7 +62,7 @@ describe("pullRequestRowDisplay", () => {
 
 	test("autoMergeEnabled overrides indicator to accent", () => {
 		const display = pullRequestRowDisplay({ ...open, autoMergeEnabled: true }, false)
-		expect(display.indicatorFg).toBe(colors.accent)
+		expect(display.indicatorFg).toBe(colors.primary)
 	})
 
 	test.each([

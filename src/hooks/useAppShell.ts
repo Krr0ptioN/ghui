@@ -1,7 +1,7 @@
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useRenderer } from "@opentui/react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
-import { useContext, useEffect, useRef, useState } from "react"
+import { useContext, useEffect, useMemo, useRef, useState } from "react"
 import { clampCommandIndex, type AppCommand } from "../commands.js"
 import { parseRepositoryInput } from "../pullRequestViews.js"
 
@@ -47,7 +47,7 @@ import { useDiffSelectionSync } from "./useDiffSelectionSync.js"
 import { useDiffViewState } from "./useDiffViewState.js"
 import { useViewModeState } from "./useViewModeState.js"
 import { useFilterModal } from "../ui/filter/useFilterModal.js"
-import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "../ui/diff/atoms.js"
+import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, expandedReviewedFilePathsAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "../ui/diff/atoms.js"
 import { runsFullViewAtom } from "../ui/runs/atoms.js"
 import { diffCommentThreadMapKey } from "../ui/diff/comments.js"
 import { useDiffLineColors } from "../ui/diff/useDiffLineColors.js"
@@ -65,6 +65,8 @@ import { useItemModalActions } from "../item/useItemModalActions.js"
 import { repositoryWorkspaceSurfaces, userWorkspaceSurfaces, type WorkspaceSurface } from "../workspaceSurfaces.js"
 import { detectedRepository, mockRepositoryCatalog, mockWorkspacePreferencesPath } from "../services/runtime.js"
 import { useTerminalView } from "./use-terminal-view.ts"
+import { reviewedFilesForPullRequestAtom } from "../reviews/atoms.js"
+import { loadReviewPullRequestAtom, loadReviewSessionsAtom, reviewSessionsAtom } from "../reviews/atoms.js"
 
 export interface UseAppShellInput {
 	readonly systemThemeGeneration: number
@@ -73,6 +75,12 @@ export interface UseAppShellInput {
 export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const renderer = useRenderer()
 	const registry = useContext(RegistryContext)
+	const reviewSessions = useAtomValue(reviewSessionsAtom)
+	const loadReviewSessions = useAtomSet(loadReviewSessionsAtom, { mode: "promise" })
+	const loadReviewPullRequest = useAtomSet(loadReviewPullRequestAtom, { mode: "promise" })
+	useEffect(() => {
+		void loadReviewSessions().catch(() => undefined)
+	}, [loadReviewSessions])
 
 	const setQueueSelection = useAtomSet(queueSelectionAtom)
 	const [notice, setNotice] = useAtom(noticeAtom)
@@ -337,6 +345,13 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const { toggleFavoriteRepository, removeSelectedRepository } = repo.actions
 	const selectedDiffKey = useAtomValue(selectedDiffKeyAtom)
 	const selectedDiffState = useAtomValue(selectedDiffStateAtom)
+	const selectedReviewKey = selectedPullRequest ? `${selectedPullRequest.repository}#${selectedPullRequest.number}` : ""
+	const reviewedFiles = useAtomValue(reviewedFilesForPullRequestAtom(selectedReviewKey))
+	const expandedReviewedFilePaths = useAtomValue(expandedReviewedFilePathsAtom)
+	const collapsedReviewedFilePaths = useMemo(
+		() => new Set(reviewedFiles.filter((file) => file.viewed && !(expandedReviewedFilePaths[selectedReviewKey] ?? []).includes(file.path)).map((file) => file.path)),
+		[reviewedFiles, expandedReviewedFilePaths, selectedReviewKey],
+	)
 	const {
 		selectedCommentSubject,
 		selectedItemLabels,
@@ -380,6 +395,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		diffCommentRangeStartIndex,
 		selectedDiffKey,
 		diffCommentThreads,
+		collapsedFilePaths: collapsedReviewedFilePaths,
 	})
 	const getCurrentGroupIndex = (current: number) => groupIndexAt(groupStarts, current)
 	const { headerRight, headerLeftWidth, footerNotice, homeCrumb, breadcrumbSeparatorText, headerRepoWidth } = computeHeaderDerivations({
@@ -426,6 +442,13 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		resetHydration,
 		resetLoadingMore,
 	})
+	const resumeReviewSession = (session: import("../reviewTracking.js").ReviewSession) => {
+		switchViewTo({ _tag: "Repository", repository: session.repository })
+		switchWorkspaceSurface("pullRequests")
+		void loadReviewPullRequest({ repository: session.repository, number: session.number })
+			.then(() => setDiffFullView(true))
+			.catch(() => flashNotice(`Could not resume review for ${session.repository}#${session.number}`))
+	}
 	const openSelectedRepository = () => {
 		if (!selectedRepositoryItem) return
 		switchViewTo({ _tag: "Repository", repository: selectedRepositoryItem.repository })
@@ -863,6 +886,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			setSelectedRepositoryIndex,
 		})
 	const openActiveListSelection = () => {
+		if (activeWorkspaceSurface === "reviews") return
 		if (activeWorkspaceSurface === "repos") openSelectedRepository()
 		else if (activeWorkspaceSurface === "pullRequests" && loadMoreRowSelected) loadMorePullRequests()
 		else if (activeWorkspaceSurface === "issues" && loadMoreIssueRowSelected) loadMoreIssues()
@@ -909,7 +933,14 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openSelectedCommentInBrowser,
 		refreshSelectedComments,
 		confirmCommentSelection,
-		activeListLength: activeWorkspaceSurface === "repos" ? repositoryItems.length : activeWorkspaceSurface === "pullRequests" ? visiblePullRequests.length : issues.length,
+		activeListLength:
+			activeWorkspaceSurface === "repos"
+				? repositoryItems.length
+				: activeWorkspaceSurface === "pullRequests"
+					? visiblePullRequests.length
+					: activeWorkspaceSurface === "issues"
+						? issues.length
+						: 0,
 		canScrollRepositoryPreview: !isWideLayout && selectedRepositoryItem !== null,
 		openActiveListSelection,
 		toggleFavoriteRepository,
@@ -960,6 +991,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		runsFullView,
 		commentsViewActive,
 		activeWorkspaceSurface,
+		reviewSessionCount: reviewSessions.length,
 		workspaceTabSurfaces,
 		selectedPullRequest,
 		selectedIssue,
@@ -1099,6 +1131,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			systemThemeGeneration,
 			scrollRefs: { prListScrollRef, detailScrollRef, detailPreviewScrollRef, diffScrollRef, issueListScrollRef },
 			openInlineLink,
+			onResumeReviewSession: resumeReviewSession,
 			diffFilePanel: {
 				visible: diffFilePanelVisible,
 				width: diffFilePanelEffectiveWidth,

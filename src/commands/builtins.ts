@@ -20,7 +20,7 @@ import { noticeAtom } from "../ui/notice/atoms.js"
 import type { PullRequestUserQueueMode } from "../domain.js"
 import { pullRequestQueueModes } from "../domain.js"
 import { issueMetadataText, pullRequestMetadataText } from "../ui/pullRequests.js"
-import { labelCacheAtom, selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
+import { labelCacheAtom, reviewResumePullRequestAtom, selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
 import { selectedRepositoryAtom, workspaceSurfaceAtom, workspaceTabSurfacesAtom } from "../workspace/atoms.js"
 import { type WorkspaceSurface, workspaceSurfaceLabels, workspaceSurfaces } from "../workspaceSurfaces.js"
 import {
@@ -37,6 +37,7 @@ import {
 	diffThreadSubtitleAtom,
 	diffToggleRangeTitleAtom,
 	filterClearDisabledReasonAtom,
+	filterOpenDisabledReasonAtom,
 	filterTitleAtom,
 	issueSelectedReasonAtom,
 	issueSurfaceReasonAtom,
@@ -148,6 +149,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 		subtitle: "Search the visible surface",
 		shortcut: "/",
 		keywords: ["search"],
+		disabledReason: filterOpenDisabledReasonAtom,
 		run: openFilterEditingEffect,
 	}),
 	defineCommand({
@@ -242,6 +244,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 		disabledReason: diffCloseDisabledReasonAtom,
 		run: Effect.gen(function* () {
 			yield* Atom.set(diffFullViewAtom, false)
+			yield* Atom.set(reviewResumePullRequestAtom, null)
 			yield* Atom.set(diffCommentRangeStartIndexAtom, null)
 		}),
 	}),
