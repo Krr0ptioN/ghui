@@ -88,11 +88,11 @@ export const WorkspaceFrame = (props: WorkspaceFrameProps) => {
 						headerRepoWidth={header.headerRepoWidth}
 						goUpWorkspaceScope={header.goUpWorkspaceScope}
 					/>
-					{header.right ? (
+					{header.right && (
 						<TextLine width={header.right.length}>
 							<span fg={colors.muted}>{header.right}</span>
 						</TextLine>
-					) : null}
+					)}
 				</box>
 			</box>
 			<Divider width={viewport.contentWidth} junctions={dividers.workspaceTopDividerJunctions} />
