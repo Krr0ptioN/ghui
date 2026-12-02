@@ -19,7 +19,6 @@ import { useWorkspacePreferencesPersistence } from "../workspace/useWorkspacePre
 import { commentsRowCountAtom, orderedCommentsAtom, pullRequestCommentsAtom, pullRequestCommentsLoadedAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
 import { useIssueSurface } from "../surfaces/issue/useIssueSurface.js"
 import { filterDraftAtom, filterModeAtom, filterQueryAtom } from "../ui/filter/atoms.js"
-import { selectedIndexAtom } from "../ui/listSelection/atoms.js"
 import { noticeAtom } from "../ui/notice/atoms.js"
 import { useFlashNotice } from "../ui/notice/useFlashNotice.js"
 import { useCommentMutations } from "../ui/comments/useCommentMutations.js"
@@ -76,7 +75,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const registry = useContext(RegistryContext)
 
 	const setQueueSelection = useAtomSet(queueSelectionAtom)
-	const [selectedIndex, setSelectedIndex] = useAtom(selectedIndexAtom)
 	const [notice, setNotice] = useAtom(noticeAtom)
 	// Every notice auto-expires, regardless of who set it — command-side writers
 	// (`Atom.set(noticeAtom, …)`) don't go through `useFlashNotice`'s timer, so
@@ -251,8 +249,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		renderer,
 		refreshGenerationRef,
 		username,
-		selectedIndex,
-		setSelectedIndex,
 		setQueueSelection,
 		visibleFilterText,
 		activeWorkspaceSurface,
@@ -278,6 +274,8 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		loadMoreSlotAvailable,
 		pullRequests,
 		visiblePullRequests,
+		selectedIndex,
+		setSelectedIndex,
 		visibleGroups,
 		groupStarts,
 		selectedPullRequest,

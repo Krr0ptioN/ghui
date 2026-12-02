@@ -40,6 +40,7 @@ import { useScrollFollowSelected } from "../../ui/useScrollFollowSelected.js"
 import { useScrollPersistence } from "../../ui/useScrollPersistence.js"
 import { AUTO_REFRESH_JITTER_MS, FOCUS_RETURN_REFRESH_MIN_MS, FOCUSED_IDLE_REFRESH_MS } from "../../workspace/placeholders.js"
 import { selectedRepositoryAtom } from "../../workspace/atoms.js"
+import { selectedIndexAtom } from "../../ui/listSelection/atoms.js"
 import type { WorkspaceSurface } from "../../workspaceSurfaces.js"
 
 type SetState<T> = (next: T | ((prev: T) => T)) => void
@@ -56,8 +57,6 @@ export interface UsePullRequestSurfaceInput {
 	readonly renderer: RendererFocusEvents
 	readonly refreshGenerationRef: MutableRefObject<number>
 	readonly username: string | null
-	readonly selectedIndex: number
-	readonly setSelectedIndex: SetState<number>
 	readonly setQueueSelection: SetState<Partial<Record<string, number>>>
 	readonly visibleFilterText: string
 	readonly activeWorkspaceSurface: WorkspaceSurface
@@ -91,6 +90,8 @@ export interface PullRequestSurfaceShell {
 	// PR list + selection
 	readonly pullRequests: readonly PullRequestItem[]
 	readonly visiblePullRequests: readonly PullRequestItem[]
+	readonly selectedIndex: number
+	readonly setSelectedIndex: SetState<number>
 	readonly visibleGroups: PullRequestGroups
 	readonly groupStarts: readonly number[]
 	readonly selectedPullRequest: PullRequestItem | null
@@ -140,8 +141,6 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 		renderer,
 		refreshGenerationRef,
 		username,
-		selectedIndex,
-		setSelectedIndex,
 		setQueueSelection,
 		visibleFilterText,
 		activeWorkspaceSurface,
@@ -153,6 +152,7 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 		prListScrollPersistedRef,
 	} = input
 	const registry = useContext(RegistryContext)
+	const [selectedIndex, setSelectedIndex] = useAtom(selectedIndexAtom)
 
 	// Refresh refs — Surface-internal; passed to refresh sub-hooks below.
 	const lastPullRequestRefreshAtRef = useRef(0)
@@ -347,6 +347,8 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 		loadMoreSlotAvailable,
 		pullRequests,
 		visiblePullRequests,
+		selectedIndex,
+		setSelectedIndex,
 		visibleGroups,
 		groupStarts,
 		selectedPullRequest,
