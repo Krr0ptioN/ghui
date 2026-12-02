@@ -804,7 +804,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		hasDiffCommentThreads: diffCommentThreadAnchors.length > 0,
 		diffRangeActive: diffCommentRangeActive,
 	}
-	const { commandPaletteCommands, selectedCommandIndex, selectedCommand, runCommand, runCommandById } = useCommandRegistry({
+	const { commandPaletteCommands, selectedCommandIndex, runCommand, runCommandById } = useCommandRegistry({
 		commandPaletteActive,
 		commandPalette,
 		selectedRepository,
@@ -897,7 +897,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const keymapProps: UseAppKeymapInput = {
 		disabled: terminalUnderSized,
 		runsViewCtx: runsView.ctx,
-		commandPaletteSelectedCommand: selectedCommand,
 		confirmCloseModal,
 		confirmPullRequestStateChange,
 		movePullRequestStateSelection,

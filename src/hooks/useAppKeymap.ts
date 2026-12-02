@@ -1,5 +1,5 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
-import type { AppCommand } from "../commands.js"
+import { clampCommandIndex, type AppCommand } from "../commands.js"
 import type { DiffCommentSide } from "../domain.js"
 import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
 import type { RunsViewCtx } from "../keymap/runsView.js"
@@ -22,8 +22,6 @@ import { diffCommentRangeStartIndexAtom } from "../ui/diff/atoms.js"
 
 export interface UseAppKeymapInput {
 	readonly disabled: boolean
-
-	readonly commandPaletteSelectedCommand: AppCommand | null
 
 	// Surfaces
 
@@ -116,6 +114,8 @@ export interface UseAppKeymapInput {
  */
 export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const modalStack = useModalStack()
+	const selectedCommandIndex = clampCommandIndex(modalStack.commandPalette.selectedIndex, i.commandPaletteCommands)
+	const selectedCommand = i.commandPaletteCommands[selectedCommandIndex] ?? null
 	const modalSelectionMovers = useModalSelectionMovers({
 		labelModal: modalStack.labelModal,
 		commandPaletteCommands: i.commandPaletteCommands,
@@ -221,7 +221,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			deleteCommentModal: { closeActiveModal: modalStack.closeActiveModal, confirmDeleteComment: i.confirmDeleteComment },
 			commandPalette: {
 				closeActiveModal: modalStack.closeActiveModal,
-				selectedCommand: i.commandPaletteSelectedCommand,
+				selectedCommand,
 				runCommandPaletteCommand: i.runCommandPaletteCommand,
 				moveCommandPaletteSelection: modalSelectionMovers.moveCommandPaletteSelection,
 			},
