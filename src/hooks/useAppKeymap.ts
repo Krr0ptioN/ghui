@@ -9,7 +9,7 @@ import type {
 	SubmitReviewModalState,
 	ThemeModalState,
 } from "../ui/modals/types.js"
-import { useCommentsKeymapState } from "../ui/comments/useCommentsKeymapState.js"
+import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
 import type { RunsViewCtx } from "../keymap/runsView.js"
 import type { WorkspaceSurface } from "../workspaceSurfaces.js"
 import { useKeymapWiring } from "./useKeymapWiring.js"
@@ -163,7 +163,7 @@ export interface UseAppKeymapInput {
  */
 export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const { filterMode, filterQuery, filterDraft, setFilterDraft, setFilterMode, setFilterQuery } = useFilterState()
-	const comments = useCommentsKeymapState()
+	const comments = useCommentsInteractionState()
 	useKeymapWiring({
 		disabled: i.disabled,
 		ctxInput: {
