@@ -15,11 +15,11 @@ export const DetailsPreviewFeature = () => {
 	const links = usePullRequestSurfaceStore((state) => state.layout.links)
 	const { details, placeholderContent, pullRequest: selectedPullRequest, isFullScreen, isLoading, hasError } = useDetailsState()
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
-	const runsView = usePullRequestSurfaceStore((state) => state.runs.runsView)
+	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
 	const diffFullView = useDiffFeatureStore((state) => state.diffFullView)
 	const { selectedComments, selectedCommentsStatus, commentsViewActive } = comments
 	const mergeConflictSummaries = useDiffConflictSummaries()
-	if ((commentsViewActive && comments.commentSubject !== null) || runsView.runsFullView || diffFullView || isFullScreen) return null
+	if ((commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView || isFullScreen) return null
 
 	const header = (contentWidth: number, paneWidth: number, showChecks: boolean) =>
 		selectedPullRequest ? (

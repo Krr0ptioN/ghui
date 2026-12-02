@@ -15,10 +15,10 @@ export const DetailsFeature = () => {
 	const { details, placeholderContent, pullRequest, isFullScreen, isLoading, hasError } = useDetailsState()
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
 	const diffFullView = useDiffFeatureStore((state) => state.diffFullView)
-	const runsView = usePullRequestSurfaceStore((state) => state.runs.runsView)
+	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
 	const { selectedComments, selectedCommentsStatus } = comments
 	const mergeConflictSummaries = useDiffConflictSummaries()
-	if (!isFullScreen || (comments.commentsViewActive && comments.commentSubject !== null) || runsView.runsFullView || diffFullView) return null
+	if (!isFullScreen || (comments.commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView) return null
 
 	if (hasError && pullRequest) {
 		return (

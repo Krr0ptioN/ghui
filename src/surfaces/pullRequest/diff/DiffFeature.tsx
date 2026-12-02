@@ -102,7 +102,7 @@ const DiffFileRail = () => {
 export const DiffFeature = () => {
 	const isFullView = useDiffFeatureStore((state) => state.diffFullView)
 	const commentsActive = usePullRequestSurfaceStore((state) => state.comments.commentsViewActive && state.comments.commentSubject !== null)
-	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.runsView.runsFullView)
+	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
 	const visible = useDiffFeatureStore((state) => state.filePanel.visible)
 	const height = useDiffFeatureStore((state) => state.height)
 	const contentWidth = useDiffFeatureStore((state) => state.contentWidth)

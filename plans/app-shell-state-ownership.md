@@ -64,9 +64,9 @@ This complements [`app-shell-deepening.md`](./app-shell-deepening.md), which pla
 
 Each step should be independently reviewable and leave behavior working. The steps are intended to refine, not duplicate, the Surface extraction and command work in `app-shell-deepening.md`.
 
-1. **Record ownership and current consumers.** Add the inventory above and annotate any newly discovered state with owner, lifetime, writers, readers, and dependencies. No runtime change.
-2. **Define boundary contracts.** Agree on which Surface reads its own state, which workspace capabilities are shared, and which atoms must remain directly registry-readable for commands/cross-feature workflows. No runtime change.
-3. **Narrow one read-only surface contract.** Choose a field group already wholly consumed by one Surface (for example Runs view state or Repo list selection). Move only its subscription/presentation derivation behind that Surface API; keep the atom owner unchanged.
+1. **Record ownership and current consumers.** Add the inventory above and annotate any newly discovered state with owner, lifetime, writers, readers, and dependencies. No runtime change. — Complete: documented in this plan.
+2. **Define boundary contracts.** Agree on which Surface reads its own state, which workspace capabilities are shared, and which atoms must remain directly registry-readable for commands/cross-feature workflows. No runtime change. — Complete: documented in the ownership rules and architecture mapping above.
+3. **Narrow one read-only surface contract.** Choose a field group already wholly consumed by one Surface (for example Runs view state or Repo list selection). Move only its subscription/presentation derivation behind that Surface API; keep the atom owner unchanged. — Complete: the Runs list/detail view model and actions are scoped to the Runs subtree; the full-screen flag remains PR-surface state because sibling PR features use it.
 4. **Narrow the corresponding write path.** Move the feature's event actions next to its owner and remove the shell pass-throughs. Keep a temporary adapter only if needed to maintain the existing component API during the migration.
 5. **Repeat by cohesive feature.** Migrate PR list, Issue list, and Repository list groups one at a time, preserving cross-surface navigation through explicit workspace commands instead of exposing sibling state.
 6. **Isolate Diff-only transient coordination.** Keep data and async status in Effect atoms. Move only tightly coupled transient Diff UI state/refs behind the existing Diff provider if inspection confirms multiple descendants need shared coordination. Retain one owner for each value and preserve synchronization/effect order.
@@ -111,4 +111,4 @@ Use existing test infrastructure where possible. Add React hook/provider harness
 
 ## Status
 
-Not started. State categories are an initial source-based map from the current `useAppShell`, atom modules, Surface hooks/providers, and existing plans. Confirm remaining consumers and decisions as implementation begins; this document does not authorize runtime changes by itself.
+In progress. The state map and boundary contracts are documented, and the Runs view model is now scoped to the Runs subtree. Remaining feature groups and shell subscriptions still need to be migrated and verified.

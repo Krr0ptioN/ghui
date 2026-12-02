@@ -4,7 +4,6 @@ import { createStore, type StoreApi } from "zustand/vanilla"
 import { shallow } from "zustand/shallow"
 import type { ScrollBoxRenderable } from "@opentui/core"
 import type { IssueItem, PullRequestComment, PullRequestItem } from "../../domain.js"
-import type { RunsViewModel } from "../../hooks/useRunsView.js"
 import type { ThemeId } from "../../ui/colors.js"
 import type { OrderedComment } from "../../ui/CommentsPane.js"
 import type { CommentLoadState } from "../../ui/comments/loadState.js"
@@ -78,7 +77,7 @@ export interface PullRequestSurfaceStoreState {
 		orderedComments: readonly OrderedComment[]
 		commentSubject: IssueItem | PullRequestItem | null
 	}
-	runs: { runsView: RunsViewModel }
+	runs: { fullScreenActive: boolean }
 }
 
 const PullRequestSurfaceStoreContext = createContext<StoreApi<PullRequestSurfaceStoreState> | null>(null)

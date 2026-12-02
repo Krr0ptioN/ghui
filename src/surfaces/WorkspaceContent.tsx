@@ -179,7 +179,7 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 					orderedComments: props.orderedComments,
 					commentSubject: props.selectedCommentSubject,
 				},
-				runs: { runsView: props.runsView },
+				runs: { fullScreenActive: props.runsView.runsFullView },
 			}}
 		>
 			<PullRequestSurface.Diff.Provider
@@ -208,7 +208,9 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 			>
 				<PullRequestSurface>
 					<PullRequestSurface.Comments />
-					<PullRequestSurface.Runs />
+					<PullRequestSurface.Runs.Provider initialState={props.runsView}>
+						<PullRequestSurface.Runs />
+					</PullRequestSurface.Runs.Provider>
 					<PullRequestSurface.Diff />
 					<PullRequestSurface.Details />
 					<PullRequestSurface.Split />

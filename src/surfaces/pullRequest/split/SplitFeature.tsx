@@ -11,7 +11,7 @@ export const SplitFeature = () => {
 	const detailsFullView = usePullRequestSurfaceStore((state) => state.pullRequest.detailView.fullScreen)
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
 	const diffFullView = useDiffFeatureStore((state) => state.diffFullView)
-	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.runsView.runsFullView)
+	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
 	if ((comments.commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView || detailsFullView) return null
 
 	if (viewport.isWideLayout) {
