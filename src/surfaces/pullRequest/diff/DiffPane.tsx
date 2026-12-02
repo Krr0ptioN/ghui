@@ -43,6 +43,7 @@ const DiffPaneHeader = memo(({ pullRequest, paneWidth, loadingIndicator }: { pul
 			<PaddedRow>
 				<box flexDirection="row">
 					<DiffReview.Progress />
+					<box flexGrow={1} />
 					<DiffReview.SessionAction />
 				</box>
 			</PaddedRow>
@@ -304,7 +305,17 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 				/>
 			</scrollbox>
 			{stickyFile ? (
-				<box position="absolute" top={diffChromeHeight} left={0} width={paneWidth} height={2} zIndex={10} flexDirection="column" backgroundColor={colors.background}>
+				<box
+					position="absolute"
+					top={diffChromeHeight}
+					left={0}
+					width={paneWidth}
+					height={2}
+					zIndex={Number.POSITIVE_INFINITY}
+					flexDirection="column"
+					backgroundColor={colors.background}
+					shouldFill
+				>
 					{incomingFile ? (
 						<>
 							<Divider width={paneWidth} />
@@ -313,7 +324,7 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 									file={incomingFile.file}
 									index={incomingFile.index}
 									count={readyFiles.length}
-									width={paneWidth}
+									width={Math.max(1, paneWidth - 2)}
 									variant="sticky"
 									annotation={stickyCommentLabelFor(incomingFile)}
 									annotationColor={stickyCommentColor}
@@ -327,7 +338,7 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 									file={stickyFile.file}
 									index={stickyFile.index}
 									count={readyFiles.length}
-									width={paneWidth}
+									width={Math.max(1, paneWidth - 2)}
 									variant="sticky"
 									annotation={stickyCommentLabelFor(stickyFile)}
 									annotationColor={stickyCommentColor}

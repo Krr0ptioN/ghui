@@ -187,6 +187,8 @@ describe("PR list scrolling", () => {
 		expect(captureCharFrame()).not.toContain("ISSUES")
 		expect(captureCharFrame()).not.toContain("1/2 surface")
 		expect(captureCharFrame()).not.toContain("remainingmark")
+		expect(captureCharFrame()).not.toContain("remainingStart review")
+		expect(captureCharFrame()).toContain("Start review")
 
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "left" })
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "down" })
@@ -199,6 +201,20 @@ describe("PR list scrolling", () => {
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "right" })
 		expect(captureCharFrame()).toContain("→ +4")
 		expect(captureCharFrame()).not.toContain("remainingmark")
+		renderer.destroy()
+	})
+
+	test("sticky diff file heading stays opaque above scrolled diff content", async () => {
+		const { captureCharFrame, mockInput, renderOnce, renderer } = await setupApp(120, 24)
+		await press(mockInput, renderOnce, { kind: "key", name: "d" }, 4)
+		for (let i = 0; i < 12; i++) await press(mockInput, renderOnce, { kind: "arrow", dir: "down" })
+
+		const headingRow = captureCharFrame()
+			.split("\n")
+			.find((line) => line.includes("1/1 src/mockDiff.ts"))
+		expect(headingRow).toBeDefined()
+		expect(headingRow).not.toContain("const newOne")
+		expect(headingRow).not.toContain("sameName")
 		renderer.destroy()
 	})
 
