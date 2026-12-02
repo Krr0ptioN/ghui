@@ -7,8 +7,8 @@
 ## What we'd ship
 
 - Keep `useAppShell` as the existing application composition root.
-- Expose named App parts for keymap binding, command-runtime synchronization, terminal boundary, loading view, and the ready workspace frame.
-- Move the ready-state header, tabs, content, footer, and modal composition into a dedicated workspace-frame module.
+- Expose named App parts for keymap binding, command-runtime synchronization, terminal boundary, and workspace frame.
+- Move loading and ready rendering into a dedicated workspace-frame module. The frame fast-returns for loading before composing the ready-state header, tabs, content, footer, and modals.
 - Keep component inputs explicit and feature-scoped. Do not add a shared context carrying the high-churn shell object.
 - Preserve current mount ordering, loading behavior, terminal-size fallback, visual output, and state subscriptions.
 
@@ -18,11 +18,11 @@
 <App.Keymap {...shell.keymapProps} />
 <App.Runtime snapshot={shell.commandRuntimeSnapshot} />
 <App.TerminalBoundary>
-	{shell.isInitialLoading ? <App.Loading ... /> : <App.Workspace shell={shell} />}
+	<App.Workspace {...workspaceFrameProps(shell)} />
 </App.TerminalBoundary>
 ```
 
-`App.Workspace` accepts only the ready shell projection needed to compose workspace chrome. The App namespace uses the established `Object.assign(Component, parts)` compound convention already used by `PullRequestSurface`, Diff, and Runs. The compound children remain ordinary components with explicit props; no duplicated writable state or broad dynamic context is introduced.
+`App.Workspace` accepts a discriminated loading or ready projection and owns the fast-return loading decision. The App namespace uses the established `Object.assign(Component, parts)` compound convention already used by `PullRequestSurface`, Diff, and Runs. The compound children remain ordinary components with explicit props; no duplicated writable state or broad dynamic context is introduced.
 
 ## Open questions
 
