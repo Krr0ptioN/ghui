@@ -6,21 +6,9 @@ import { DETAIL_BODY_SCROLL_LIMIT } from "../ui/DetailsPane.js"
 import { getIssueDetailContentHeight, IssueDetailPane, IssueList } from "../ui/IssueList.js"
 import { SplitPane } from "../ui/paneLayout.js"
 import { Divider } from "../ui/primitives.js"
+import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
 
 export interface IssueSurfaceProps {
-	readonly showScrollbars: boolean
-	readonly isWideLayout: boolean
-	readonly wideBodyHeight: number
-	readonly contentWidth: number
-	readonly leftPaneWidth: number
-	readonly rightPaneWidth: number
-	readonly leftContentWidth: number
-	readonly fullscreenContentWidth: number
-	readonly sectionPadding: number
-	readonly narrowIssueListHeight: number
-	readonly narrowIssueDetailHeight: number
-	readonly issueListNeedsScroll: boolean
-	readonly narrowIssueListNeedsScroll: boolean
 	readonly activeFilterLabel: string | null
 	readonly issueJunctions: readonly number[]
 	readonly issueListProps: Omit<ComponentProps<typeof IssueList>, "contentWidth">
@@ -33,19 +21,6 @@ export interface IssueSurfaceProps {
 }
 
 export const IssueSurface = ({
-	showScrollbars,
-	isWideLayout,
-	wideBodyHeight,
-	contentWidth,
-	leftPaneWidth,
-	rightPaneWidth,
-	leftContentWidth,
-	fullscreenContentWidth,
-	sectionPadding,
-	narrowIssueListHeight,
-	narrowIssueDetailHeight,
-	issueListNeedsScroll,
-	narrowIssueListNeedsScroll,
 	activeFilterLabel,
 	issueJunctions,
 	issueListProps,
@@ -56,6 +31,11 @@ export const IssueSurface = ({
 	detailFullView,
 	onLinkOpen,
 }: IssueSurfaceProps) => {
+	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const derivations = useWorkspaceLayout((state) => state.derivations)
+	const { isWideLayout, wideBodyHeight, contentWidth, leftPaneWidth, rightPaneWidth, leftContentWidth, fullscreenContentWidth, sectionPadding } = layout
+	const { narrowIssueListHeight, narrowIssueDetailHeight, issueListNeedsScroll, narrowIssueListNeedsScroll } = derivations
 	if (detailFullView) {
 		const fullDetailNeedsScroll = selectedIssue !== null && getIssueDetailContentHeight(selectedIssue, contentWidth, wideBodyHeight, DETAIL_BODY_SCROLL_LIMIT) > wideBodyHeight
 		return (

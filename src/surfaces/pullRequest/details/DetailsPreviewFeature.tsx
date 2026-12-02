@@ -5,14 +5,16 @@ import { usePullRequestSurfaceStore } from "../store.js"
 import { useDiffFeatureStore } from "../diff/store.js"
 import { useDiffConflictSummaries } from "../diff/DiffFeature.js"
 import { useDetailsState } from "./useDetailsState.js"
+import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 
 export const DetailsPreviewFeature = () => {
-	const viewport = usePullRequestSurfaceStore((state) => state.layout.viewport)
-	const panes = usePullRequestSurfaceStore((state) => state.layout.panes)
-	const detailSizing = usePullRequestSurfaceStore((state) => state.layout.detailSizing)
-	const appearance = usePullRequestSurfaceStore((state) => state.layout.appearance)
-	const scrollRefs = usePullRequestSurfaceStore((state) => state.layout.scrollRefs)
-	const links = usePullRequestSurfaceStore((state) => state.layout.links)
+	const workspaceLayout = useWorkspaceLayout((state) => state)
+	const viewport = { ...workspaceLayout.layout, showScrollbars: workspaceLayout.showScrollbars }
+	const panes = { ...workspaceLayout.layout, detailJunctions: workspaceLayout.derivations.detailJunctions }
+	const detailSizing = workspaceLayout.derivations
+	const appearance = usePullRequestSurfaceStore((state) => state.environment.appearance)
+	const scrollRefs = usePullRequestSurfaceStore((state) => state.environment.scrollRefs)
+	const links = usePullRequestSurfaceStore((state) => state.environment.links)
 	const { details, placeholderContent, pullRequest: selectedPullRequest, isFullScreen, isLoading, hasError } = useDetailsState()
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
 	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
@@ -75,7 +77,7 @@ export const DetailsPreviewFeature = () => {
 					<DetailBody
 						pullRequest={selectedPullRequest}
 						contentWidth={panes.rightContentWidth}
-						bodyLines={detailSizing.wideDetailLines}
+						bodyLines={workspaceLayout.layout.wideDetailLines}
 						bodyLineLimit={DETAIL_BODY_SCROLL_LIMIT}
 						loadingIndicator={appearance.loadingIndicator}
 						themeId={appearance.themeId}

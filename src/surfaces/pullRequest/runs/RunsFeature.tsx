@@ -1,14 +1,16 @@
 import { PullRequestRunsPane } from "../../../ui/runs/RunsPane.js"
 import { usePullRequestSurfaceStore } from "../store.js"
 import { RunsFeatureProvider, useRunsFeatureStore } from "./store.js"
+import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 
 export const RunsFeature = () => {
 	const runs = useRunsFeatureStore((state) => state)
 	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
-	const viewport = usePullRequestSurfaceStore((state) => state.layout.viewport)
-	const appearance = usePullRequestSurfaceStore((state) => state.layout.appearance)
+	const workspaceLayout = useWorkspaceLayout((state) => state)
+	const viewport = { ...workspaceLayout.layout, showScrollbars: workspaceLayout.showScrollbars }
+	const appearance = usePullRequestSurfaceStore((state) => state.environment.appearance)
 	if ((comments.commentsViewActive && comments.commentSubject !== null) || !runsFullView || !pullRequest) return null
 
 	return (

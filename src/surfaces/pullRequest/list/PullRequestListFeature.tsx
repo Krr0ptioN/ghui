@@ -2,12 +2,14 @@ import { ActiveFilterBar, ACTIVE_FILTER_BAR_HEIGHT } from "../../../ui/ActiveFil
 import { Divider } from "../../../ui/primitives.js"
 import { PullRequestList } from "../../../ui/PullRequestList.js"
 import { usePullRequestSurfaceStore } from "../store.js"
+import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 
 export const PullRequestListFeature = () => {
-	const viewport = usePullRequestSurfaceStore((state) => state.layout.viewport)
-	const panes = usePullRequestSurfaceStore((state) => state.layout.panes)
-	const listSizing = usePullRequestSurfaceStore((state) => state.layout.listSizing)
-	const scrollRefs = usePullRequestSurfaceStore((state) => state.layout.scrollRefs)
+	const { layout, derivations, showScrollbars } = useWorkspaceLayout((state) => state)
+	const viewport = { ...layout, showScrollbars }
+	const panes = { ...layout, detailJunctions: derivations.detailJunctions }
+	const listSizing = derivations
+	const scrollRefs = usePullRequestSurfaceStore((state) => state.environment.scrollRefs)
 	const pullRequestList = usePullRequestSurfaceStore((state) => state.pullRequest.list)
 	const filterBar = pullRequestList.activeFilterLabel ? (
 		<box height={ACTIVE_FILTER_BAR_HEIGHT} flexDirection="column">

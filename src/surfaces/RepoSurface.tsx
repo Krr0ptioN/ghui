@@ -5,46 +5,21 @@ import { DETAIL_BODY_SCROLL_LIMIT } from "../ui/DetailsPane.js"
 import { SplitPane } from "../ui/paneLayout.js"
 import { Divider } from "../ui/primitives.js"
 import { getRepoDetailJunctionRows, RepoDetailPane, RepoList, type RepositoryListItem } from "../ui/RepoList.js"
+import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
 
 export interface RepoSurfaceProps {
-	readonly showScrollbars: boolean
-	readonly isWideLayout: boolean
-	readonly wideBodyHeight: number
-	readonly contentWidth: number
-	readonly leftPaneWidth: number
-	readonly rightPaneWidth: number
-	readonly leftContentWidth: number
-	readonly fullscreenContentWidth: number
-	readonly sectionPadding: number
-	readonly narrowRepoListHeight: number
-	readonly narrowRepoDetailHeight: number
-	readonly repoListNeedsScroll: boolean
-	readonly narrowRepoListNeedsScroll: boolean
 	readonly repoListProps: Omit<ComponentProps<typeof RepoList>, "contentWidth">
 	readonly selectedRepositoryItem: RepositoryListItem | null
 	readonly selectedRepositoryDetails: RepositoryDetails | null
 	readonly detailPreviewScrollRef: MutableRefObject<ScrollBoxRenderable | null>
 }
 
-export const RepoSurface = ({
-	showScrollbars,
-	isWideLayout,
-	wideBodyHeight,
-	contentWidth,
-	leftPaneWidth,
-	rightPaneWidth,
-	leftContentWidth,
-	fullscreenContentWidth,
-	sectionPadding,
-	narrowRepoListHeight,
-	narrowRepoDetailHeight,
-	repoListNeedsScroll,
-	narrowRepoListNeedsScroll,
-	repoListProps,
-	selectedRepositoryItem,
-	selectedRepositoryDetails,
-	detailPreviewScrollRef,
-}: RepoSurfaceProps) => {
+export const RepoSurface = ({ repoListProps, selectedRepositoryItem, selectedRepositoryDetails, detailPreviewScrollRef }: RepoSurfaceProps) => {
+	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const derivations = useWorkspaceLayout((state) => state.derivations)
+	const { isWideLayout, wideBodyHeight, contentWidth, leftPaneWidth, rightPaneWidth, leftContentWidth, fullscreenContentWidth, sectionPadding } = layout
+	const { narrowRepoListHeight, narrowRepoDetailHeight, repoListNeedsScroll, narrowRepoListNeedsScroll } = derivations
 	if (isWideLayout) {
 		return (
 			<SplitPane

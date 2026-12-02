@@ -6,6 +6,7 @@ import { DiffFilePanel, diffFilePanelDividerRows } from "../../../ui/diff/DiffFi
 import { PullRequestDiffPane, type PullRequestDiffPaneProps } from "./DiffPane.js"
 import { SeparatorColumn } from "../../../ui/primitives.js"
 import { usePullRequestSurfaceStore } from "../store.js"
+import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 
 export const useDiffConflictSummaries = () => {
 	const diffState = useDiffFeatureStore((state) => state.displayedDiffState)
@@ -16,7 +17,8 @@ const DiffPaneSlot = () => {
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)
 	const panelVisible = useDiffFeatureStore((state) => state.filePanel.visible)
 	const panelWidth = useDiffFeatureStore((state) => state.filePanel.diffPaneWidth)
-	const contentWidth = useDiffFeatureStore((state) => state.contentWidth)
+	const { layout, showScrollbars } = useWorkspaceLayout((state) => state)
+	const contentWidth = layout.contentWidth
 	const state = useDiffFeatureStore((snapshot) => snapshot.displayedDiffState)
 	const stackedFiles = useDiffFeatureStore((snapshot) => snapshot.stackedDiffFiles)
 	const scrollTop = useDiffFeatureStore((snapshot) => snapshot.diffScrollTop)
@@ -32,8 +34,8 @@ const DiffPaneSlot = () => {
 	const loadingIndicator = useDiffFeatureStore((snapshot) => snapshot.loadingIndicator)
 	const themeId = useDiffFeatureStore((snapshot) => snapshot.themeId)
 	const themeGeneration = useDiffFeatureStore((snapshot) => snapshot.themeGeneration)
-	const showScrollbar = useDiffFeatureStore((snapshot) => snapshot.showScrollbar)
-	const height = useDiffFeatureStore((snapshot) => snapshot.height)
+	const showScrollbar = showScrollbars
+	const height = layout.wideBodyHeight
 	const summaries = useDiffConflictSummaries()
 	const pane: PullRequestDiffPaneProps = {
 		identity: { pullRequest, loadingIndicator },
@@ -50,7 +52,8 @@ const DiffFileRail = () => {
 	const panel = useDiffFeatureStore((state) => state.filePanel)
 	const files = useDiffFeatureStore((state) => state.stackedDiffFiles)
 	const scrollTop = useDiffFeatureStore((state) => state.diffScrollTop)
-	const height = useDiffFeatureStore((state) => state.height)
+	const { layout } = useWorkspaceLayout((state) => state)
+	const height = layout.wideBodyHeight
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)
 	const summaries = useDiffConflictSummaries()
 	const railJunctions = useMemo(() => {
@@ -104,8 +107,9 @@ export const DiffFeature = () => {
 	const commentsActive = usePullRequestSurfaceStore((state) => state.comments.commentsViewActive && state.comments.commentSubject !== null)
 	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
 	const visible = useDiffFeatureStore((state) => state.filePanel.visible)
-	const height = useDiffFeatureStore((state) => state.height)
-	const contentWidth = useDiffFeatureStore((state) => state.contentWidth)
+	const { layout } = useWorkspaceLayout((state) => state)
+	const height = layout.wideBodyHeight
+	const contentWidth = layout.contentWidth
 	if (commentsActive || runsFullView || !isFullView) return null
 	return visible ? (
 		<box flexDirection="row" height={height} width={contentWidth}>

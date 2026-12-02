@@ -2,13 +2,15 @@ import { useAtomValue } from "@effect/atom-react"
 import { commentsViewSelectionAtom, orderedCommentsAtom } from "../../../ui/comments/atoms.js"
 import { CommentsPane } from "../../../ui/CommentsPane.js"
 import { usePullRequestSurfaceStore } from "../store.js"
+import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 
 export const CommentsFeature = () => {
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
 	const orderedComments = useAtomValue(orderedCommentsAtom)
 	const selectedIndex = useAtomValue(commentsViewSelectionAtom)
-	const viewport = usePullRequestSurfaceStore((state) => state.layout.viewport)
-	const appearance = usePullRequestSurfaceStore((state) => state.layout.appearance)
+	const workspaceLayout = useWorkspaceLayout((state) => state)
+	const viewport = { ...workspaceLayout.layout, showScrollbars: workspaceLayout.showScrollbars }
+	const appearance = usePullRequestSurfaceStore((state) => state.environment.appearance)
 	const isVisible = comments.commentsViewActive && comments.commentSubject !== null
 	if (!isVisible) return null
 

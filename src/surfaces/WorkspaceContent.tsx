@@ -14,6 +14,7 @@ import { PullRequestSurface } from "./PullRequestSurface.js"
 import type { RunsViewModel } from "../hooks/useRunsView.js"
 import { RepoSurface } from "./RepoSurface.js"
 import type { DiffFilePanelState } from "./pullRequest/diff/store.js"
+import { WorkspaceLayoutProvider, useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
 
 export interface WorkspaceContentProps {
 	readonly showScrollbars: boolean
@@ -61,24 +62,12 @@ export interface WorkspaceContentProps {
 	readonly diffFilePanel: DiffFilePanelState
 }
 
-export const WorkspaceContent = (props: WorkspaceContentProps) => {
-	const { activeWorkspaceSurface, commentsViewActive, diffFullView, detailFullView, layout, derivations } = props
+const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
+	const { activeWorkspaceSurface, commentsViewActive, diffFullView, detailFullView } = props
+	const { derivations } = useWorkspaceLayout((state) => state)
 	if (activeWorkspaceSurface === "repos" && !commentsViewActive && !diffFullView && !detailFullView) {
 		return (
 			<RepoSurface
-				showScrollbars={props.showScrollbars}
-				isWideLayout={layout.isWideLayout}
-				wideBodyHeight={layout.wideBodyHeight}
-				contentWidth={layout.contentWidth}
-				leftPaneWidth={layout.leftPaneWidth}
-				rightPaneWidth={layout.rightPaneWidth}
-				leftContentWidth={layout.leftContentWidth}
-				fullscreenContentWidth={layout.fullscreenContentWidth}
-				sectionPadding={layout.sectionPadding}
-				narrowRepoListHeight={derivations.narrowRepoListHeight}
-				narrowRepoDetailHeight={derivations.narrowRepoDetailHeight}
-				repoListNeedsScroll={derivations.repoListNeedsScroll}
-				narrowRepoListNeedsScroll={derivations.narrowRepoListNeedsScroll}
 				repoListProps={derivations.repoListProps}
 				selectedRepositoryItem={props.selectedRepositoryItem}
 				selectedRepositoryDetails={props.selectedRepositoryDetails}
@@ -89,19 +78,6 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 	if (activeWorkspaceSurface === "issues" && !commentsViewActive && !diffFullView) {
 		return (
 			<IssueSurface
-				showScrollbars={props.showScrollbars}
-				isWideLayout={layout.isWideLayout}
-				wideBodyHeight={layout.wideBodyHeight}
-				contentWidth={layout.contentWidth}
-				leftPaneWidth={layout.leftPaneWidth}
-				rightPaneWidth={layout.rightPaneWidth}
-				leftContentWidth={layout.leftContentWidth}
-				fullscreenContentWidth={layout.fullscreenContentWidth}
-				sectionPadding={layout.sectionPadding}
-				narrowIssueListHeight={derivations.narrowIssueListHeight}
-				narrowIssueDetailHeight={derivations.narrowIssueDetailHeight}
-				issueListNeedsScroll={derivations.issueListNeedsScroll}
-				narrowIssueListNeedsScroll={derivations.narrowIssueListNeedsScroll}
 				activeFilterLabel={props.issueActiveFilterLabel}
 				issueJunctions={derivations.issueJunctions}
 				issueListProps={derivations.issueListProps}
@@ -117,40 +93,7 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 	return (
 		<PullRequestSurface.Provider
 			initialState={{
-				layout: {
-					viewport: {
-						showScrollbars: props.showScrollbars,
-						isWideLayout: layout.isWideLayout,
-						contentWidth: layout.contentWidth,
-						wideBodyHeight: layout.wideBodyHeight,
-						fullscreenContentWidth: layout.fullscreenContentWidth,
-						sectionPadding: layout.sectionPadding,
-					},
-					panes: {
-						leftPaneWidth: layout.leftPaneWidth,
-						rightPaneWidth: layout.rightPaneWidth,
-						leftContentWidth: layout.leftContentWidth,
-						rightContentWidth: layout.rightContentWidth,
-						detailJunctions: derivations.detailJunctions,
-					},
-					listSizing: {
-						widePullRequestListHeight: derivations.widePullRequestListHeight,
-						widePullRequestListNeedsScroll: derivations.widePullRequestListNeedsScroll,
-						narrowPullRequestListHeight: derivations.narrowPullRequestListHeight,
-						narrowPullRequestRowsHeight: derivations.narrowPullRequestRowsHeight,
-						narrowPullRequestListNeedsScroll: derivations.narrowPullRequestListNeedsScroll,
-					},
-					detailSizing: {
-						wideDetailHeaderHeight: derivations.wideDetailHeaderHeight,
-						wideDetailBodyScrollable: derivations.wideDetailBodyScrollable,
-						wideDetailLines: layout.wideDetailLines,
-						fullscreenDetailHeaderHeight: derivations.fullscreenDetailHeaderHeight,
-						fullscreenDetailBodyScrollable: derivations.fullscreenDetailBodyScrollable,
-						fullscreenBodyLines: layout.fullscreenBodyLines,
-						narrowDetailsPaneHeight: derivations.narrowDetailsPaneHeight,
-						narrowPreviewBodyHeight: derivations.narrowPreviewBodyHeight,
-						narrowPreviewBodyScrollable: derivations.narrowPreviewBodyScrollable,
-					},
+				environment: {
 					appearance: { loadingIndicator: props.loadingIndicator, themeId: props.themeId, systemThemeGeneration: props.systemThemeGeneration },
 					scrollRefs: {
 						prListScrollRef: props.scrollRefs.prListScrollRef,
@@ -192,12 +135,9 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 					selectDiffCommentLine: props.selectDiffCommentLine,
 					setDiffRenderableRef: props.setDiffRenderableRef,
 					filePanel: props.diffFilePanel,
-					contentWidth: layout.contentWidth,
-					height: layout.wideBodyHeight,
 					loadingIndicator: props.loadingIndicator,
 					themeId: props.themeId,
 					themeGeneration: props.systemThemeGeneration,
-					showScrollbar: props.showScrollbars,
 					diffScrollRef: props.scrollRefs.diffScrollRef,
 				}}
 			>
@@ -214,3 +154,9 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 		</PullRequestSurface.Provider>
 	)
 }
+
+export const WorkspaceContent = (props: WorkspaceContentProps) => (
+	<WorkspaceLayoutProvider initialState={{ showScrollbars: props.showScrollbars, layout: props.layout, derivations: props.derivations }}>
+		<WorkspaceSurfaceContent {...props} />
+	</WorkspaceLayoutProvider>
+)

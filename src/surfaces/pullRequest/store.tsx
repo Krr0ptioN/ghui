@@ -10,40 +10,7 @@ import type { DetailCommentsStatus, DetailPlaceholderContent } from "../../ui/De
 import type { PullRequestList } from "../../ui/PullRequestList.js"
 
 export interface PullRequestSurfaceStoreState {
-	layout: {
-		viewport: {
-			showScrollbars: boolean
-			isWideLayout: boolean
-			contentWidth: number
-			wideBodyHeight: number
-			fullscreenContentWidth: number
-			sectionPadding: number
-		}
-		panes: {
-			leftPaneWidth: number
-			rightPaneWidth: number
-			leftContentWidth: number
-			rightContentWidth: number
-			detailJunctions: readonly number[]
-		}
-		listSizing: {
-			widePullRequestListHeight: number
-			widePullRequestListNeedsScroll: boolean
-			narrowPullRequestListHeight: number
-			narrowPullRequestRowsHeight: number
-			narrowPullRequestListNeedsScroll: boolean
-		}
-		detailSizing: {
-			wideDetailHeaderHeight: number
-			wideDetailBodyScrollable: boolean
-			wideDetailLines: number
-			fullscreenDetailHeaderHeight: number
-			fullscreenDetailBodyScrollable: boolean
-			fullscreenBodyLines: number
-			narrowDetailsPaneHeight: number
-			narrowPreviewBodyHeight: number
-			narrowPreviewBodyScrollable: boolean
-		}
+	environment: {
 		appearance: {
 			loadingIndicator: string
 			themeId: ThemeId
@@ -85,14 +52,10 @@ export const PullRequestSurfaceProvider = ({ initialState, children }: { initial
 	const store = storeRef.current
 	useLayoutEffect(() => {
 		store.setState((current) => ({
-			layout: {
-				viewport: shallow(current.layout.viewport, initialState.layout.viewport) ? current.layout.viewport : initialState.layout.viewport,
-				panes: shallow(current.layout.panes, initialState.layout.panes) ? current.layout.panes : initialState.layout.panes,
-				listSizing: shallow(current.layout.listSizing, initialState.layout.listSizing) ? current.layout.listSizing : initialState.layout.listSizing,
-				detailSizing: shallow(current.layout.detailSizing, initialState.layout.detailSizing) ? current.layout.detailSizing : initialState.layout.detailSizing,
-				appearance: shallow(current.layout.appearance, initialState.layout.appearance) ? current.layout.appearance : initialState.layout.appearance,
-				scrollRefs: shallow(current.layout.scrollRefs, initialState.layout.scrollRefs) ? current.layout.scrollRefs : initialState.layout.scrollRefs,
-				links: shallow(current.layout.links, initialState.layout.links) ? current.layout.links : initialState.layout.links,
+			environment: {
+				appearance: shallow(current.environment.appearance, initialState.environment.appearance) ? current.environment.appearance : initialState.environment.appearance,
+				scrollRefs: shallow(current.environment.scrollRefs, initialState.environment.scrollRefs) ? current.environment.scrollRefs : initialState.environment.scrollRefs,
+				links: shallow(current.environment.links, initialState.environment.links) ? current.environment.links : initialState.environment.links,
 			},
 			pullRequest: {
 				list: shallow(current.pullRequest.list, initialState.pullRequest.list) ? current.pullRequest.list : initialState.pullRequest.list,
