@@ -25,6 +25,7 @@ import { useCommentMutations } from "../ui/comments/useCommentMutations.js"
 import { pullRequestDetailKey, queueSelectionAtom, usernameAtom } from "../ui/pullRequests/atoms.js"
 
 import { useGitHubActions } from "./useGitHubActions.js"
+import { reviewSubmissionRestriction } from "../reviewSubmission.js"
 import { useImperativeActions } from "./useImperativeActions.js"
 import { useScrollRefs } from "./useScrollRefs.js"
 import { useCommentsLoader } from "./useCommentsLoader.js"
@@ -573,6 +574,15 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [diffFullView])
 	const selectedPullRequestDetailKey = selectedPullRequest ? pullRequestDetailKey(selectedPullRequest) : null
+	const submitReviewTarget =
+		submitReviewModal.repository && submitReviewModal.number !== null
+			? pullRequests.find((pullRequest) => pullRequest.repository === submitReviewModal.repository && pullRequest.number === submitReviewModal.number)
+			: undefined
+	const approveReviewDisabledReason = reviewSubmissionRestriction({
+		event: "APPROVE",
+		pullRequestAuthor: submitReviewTarget?.author ?? null,
+		viewerLogin: username,
+	})
 	const { selectedPullRequestDetailError, isActiveSurfaceLoading, loadingFrame, loadingIndicator } = useLoadingStatus({
 		selectedPullRequestDetailKey,
 		detailHydrationState,
@@ -731,6 +741,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		labelModal,
 		setLabelModal,
 		submitReviewModal,
+		viewerLogin: username,
 		setSubmitReviewModal,
 		submitReviewOptions,
 		reviewStatusAfterSubmit,
@@ -1174,6 +1185,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		footerProps,
 		modalsProps: {
 			loadingIndicator,
+			approveReviewDisabledReason,
 			selectedItemLabels,
 			commentAnchorLabel,
 			selectedDiffCommentThread,

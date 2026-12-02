@@ -7,12 +7,14 @@ import type { SubmitReviewModalState } from "./types.js"
 
 export const SubmitReviewModal = ({
 	state,
+	approveDisabledReason,
 	modalWidth,
 	modalHeight,
 	offsetLeft,
 	offsetTop,
 }: {
 	state: SubmitReviewModalState
+	approveDisabledReason: string | null
 	modalWidth: number
 	modalHeight: number
 	offsetLeft: number
@@ -82,13 +84,19 @@ export const SubmitReviewModal = ({
 				{submitReviewOptions.map((option, index) => {
 					const isSelected = index === selectedIndex
 					const isFocusedSelection = isSelected && state.focus === "action"
+					const disabledReason = option.event === "APPROVE" ? approveDisabledReason : null
+					const isDisabled = disabledReason !== null
 					const titleWidth = Math.min(18, Math.max(8, contentWidth - 8))
 					const descriptionWidth = Math.max(1, contentWidth - titleWidth - 4)
 					return (
-						<TextLine key={option.event} bg={isFocusedSelection ? colors.selectedBg : undefined} fg={isFocusedSelection ? colors.selectedText : colors.text}>
-							<span fg={submitReviewEventColor(option.event)}>{isFocusedSelection ? "›" : isSelected ? "✓" : " "}</span>
+						<TextLine
+							key={option.event}
+							bg={isFocusedSelection ? colors.selectedBg : undefined}
+							fg={isFocusedSelection ? colors.selectedText : isDisabled ? colors.muted : colors.text}
+						>
+							<span fg={isDisabled ? colors.muted : submitReviewEventColor(option.event)}>{isDisabled ? "×" : isFocusedSelection ? "›" : isSelected ? "✓" : " "}</span>
 							<span> {fitCell(option.title, titleWidth)}</span>
-							<span fg={isFocusedSelection ? colors.selectedText : colors.muted}>{fitCell(option.description, descriptionWidth)}</span>
+							<span fg={isFocusedSelection ? colors.selectedText : colors.muted}>{fitCell(disabledReason ?? option.description, descriptionWidth)}</span>
 						</TextLine>
 					)
 				})}
