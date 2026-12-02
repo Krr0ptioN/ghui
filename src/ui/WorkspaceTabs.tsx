@@ -1,10 +1,12 @@
-import { TextAttributes } from "@opentui/core"
-import { useState } from "react"
-import { colors, mixHex, rowHoverBackground } from "./colors.js"
-import { fitCell, TextLine } from "./primitives.js"
+import type { ReactNode } from "react"
+import { colors, mixHex } from "./colors.js"
+import { Tabs, type TabsStyle, type TabsTriggerState, type TabsVariant } from "./tabs/Tabs.js"
 import { workspaceSurfaceLabels, workspaceSurfaces, type WorkspaceSurface } from "../workspaceSurfaces.js"
 
 export type WorkspaceSurfaceCounts = Partial<Record<WorkspaceSurface, number | string>>
+export type WorkspaceTabRender = (surface: WorkspaceSurface, state: TabsTriggerState) => ReactNode
+export type WorkspaceTabWidth = (surface: WorkspaceSurface, defaultWidth: number) => number
+const activeCountColor = () => mixHex(colors.separator, colors.primary, 0.45)
 
 const tabText = (surface: WorkspaceSurface, counts: WorkspaceSurfaceCounts) => {
 	const label = workspaceSurfaceLabels[surface]
@@ -12,16 +14,47 @@ const tabText = (surface: WorkspaceSurface, counts: WorkspaceSurfaceCounts) => {
 	return count === undefined ? ` ${label} ` : ` ${label} ${count} `
 }
 
-export const workspaceTabSeparatorColumns = (counts: WorkspaceSurfaceCounts, surfaces: readonly WorkspaceSurface[] = workspaceSurfaces) => {
+const defaultTabWidth = (surface: WorkspaceSurface, counts: WorkspaceSurfaceCounts) => tabText(surface, counts).length
+
+export const workspaceTabSeparatorColumns = (
+	counts: WorkspaceSurfaceCounts,
+	surfaces: readonly WorkspaceSurface[] = workspaceSurfaces,
+	getTabWidth: WorkspaceTabWidth = (_surface, width) => width,
+) => {
 	const columns: number[] = []
 	let column = 0
 	for (const surface of surfaces) {
-		column += tabText(surface, counts).length
+		column += Math.max(1, getTabWidth(surface, defaultTabWidth(surface, counts)))
 		columns.push(column)
 		column += 1
 	}
 	return columns
 }
+
+const WorkspaceTabContent = ({ surface, count, state }: { surface: WorkspaceSurface; count: number | string | undefined; state: TabsTriggerState }) => (
+	<text wrapMode="none" truncate>
+		<span> </span>
+		<span
+			fg={state.disabled ? (state.style.disabledColor?.() ?? colors.separator) : state.selected ? state.style.activeColor() : state.style.inactiveColor()}
+			attributes={state.selected && !state.disabled ? (state.style.activeAttributes ?? 0) : 0}
+			{...(state.hovered && !state.disabled && state.style.hoverBackground ? { bg: state.style.hoverBackground() } : {})}
+		>
+			{workspaceSurfaceLabels[surface]}
+		</span>
+		{count === undefined ? null : (
+			<>
+				<span {...(state.hovered && !state.disabled && state.style.hoverBackground ? { bg: state.style.hoverBackground() } : {})}> </span>
+				<span
+					fg={state.disabled ? (state.style.disabledColor?.() ?? colors.separator) : state.selected ? (state.style.activeCountColor?.() ?? activeCountColor()) : colors.separator}
+					{...(state.hovered && !state.disabled && state.style.hoverBackground ? { bg: state.style.hoverBackground() } : {})}
+				>
+					{count}
+				</span>
+			</>
+		)}
+		<span> </span>
+	</text>
+)
 
 export const WorkspaceTabs = ({
 	activeSurface,
@@ -29,111 +62,45 @@ export const WorkspaceTabs = ({
 	surfaces = workspaceSurfaces,
 	counts = {},
 	onSelect,
+	variant = "workspace",
+	styles,
+	separator = "│",
+	spacer = true,
+	renderTab,
+	getTabWidth,
 }: {
 	activeSurface: WorkspaceSurface
 	width: number
 	surfaces?: readonly WorkspaceSurface[]
 	counts?: WorkspaceSurfaceCounts
 	onSelect: (surface: WorkspaceSurface) => void
+	variant?: TabsVariant
+	styles?: Readonly<Record<string, Partial<TabsStyle> | undefined>>
+	separator?: string
+	spacer?: boolean
+	renderTab?: WorkspaceTabRender
+	getTabWidth?: WorkspaceTabWidth
 }) => {
-	const [hoveredSurface, setHoveredSurface] = useState<WorkspaceSurface | null>(null)
-	const activeCountColor = mixHex(colors.separator, colors.primary, 0.45)
-	const rendered = surfaces.map((surface) => {
-		const active = surface === activeSurface
-		const label = workspaceSurfaceLabels[surface]
-		const count = counts[surface]
-		const text = tabText(surface, counts)
-		return { surface, active, label, count, text }
-	})
-	const textWidth = rendered.reduce((sum, tab) => sum + tab.text.length, 0) + rendered.length
-	const filler = Math.max(0, width - textWidth)
+	const getWidth = (surface: WorkspaceSurface) => Math.max(1, getTabWidth?.(surface, defaultTabWidth(surface, counts)) ?? defaultTabWidth(surface, counts))
+	const textWidth = surfaces.reduce((sum, surface) => sum + getWidth(surface), 0) + surfaces.length
+	const fillerWidth = Math.max(0, width - textWidth)
 
 	return (
-		<box width={width} height={1} flexDirection="row">
-			{rendered.flatMap((tab, index) => [
-				...(index > 0
-					? [
-							<box key={`separator-${tab.surface}`} width={1} height={1}>
-								<text wrapMode="none" truncate fg={colors.separator}>
-									│
-								</text>
-							</box>,
-						]
-					: []),
-				<box
-					key={tab.surface}
-					width={tab.text.length}
-					height={1}
-					onMouseDown={() => onSelect(tab.surface)}
-					onMouseOver={() => setHoveredSurface(tab.surface)}
-					onMouseOut={() => setHoveredSurface((current) => (current === tab.surface ? null : current))}
-				>
-					<text wrapMode="none" truncate>
-						<span> </span>
-						<span
-							fg={tab.active ? colors.primary : colors.muted}
-							attributes={tab.active ? TextAttributes.BOLD : 0}
-							{...(hoveredSurface === tab.surface ? { bg: rowHoverBackground() } : {})}
-						>
-							{tab.label}
-						</span>
-						{tab.count === undefined ? null : (
-							<>
-								<span {...(hoveredSurface === tab.surface ? { bg: rowHoverBackground() } : {})}> </span>
-								<span fg={tab.active ? activeCountColor : colors.separator} {...(hoveredSurface === tab.surface ? { bg: rowHoverBackground() } : {})}>
-									{tab.count}
-								</span>
-							</>
-						)}
-						<span> </span>
-					</text>
-				</box>,
-			])}
-			<box width={1} height={1}>
-				<text wrapMode="none" truncate fg={colors.separator}>
-					│
-				</text>
-			</box>
-			{filler > 0 ? <TextLine width={filler}>{fitCell("", filler)}</TextLine> : null}
-		</box>
-	)
-}
-
-export const IssuesPlaceholder = ({ width, height, repository }: { width: number; height: number; repository: string | null }) => {
-	const rowWidth = Math.max(1, width - 2)
-	const context = repository ? repository : "No repository selected"
-	const fillerRows = Math.max(0, height - 8)
-
-	return (
-		<box width={width} height={height} flexDirection="column" paddingLeft={1} paddingRight={1}>
-			<TextLine width={rowWidth}>
-				<span fg={colors.primary} attributes={TextAttributes.BOLD}>
-					ISSUES
-				</span>
-			</TextLine>
-			<TextLine width={rowWidth}>
-				<span fg={colors.muted}>Project </span>
-				<span fg={colors.text}>{context}</span>
-			</TextLine>
-			<box height={1} />
-			<TextLine width={rowWidth}>
-				<span fg={colors.text}>Issue list/detail will live here.</span>
-			</TextLine>
-			<TextLine width={rowWidth}>
-				<span fg={colors.muted}>This keeps the new workspace shell visible while PRs stay fully usable.</span>
-			</TextLine>
-			<box height={1} />
-			<TextLine width={rowWidth}>
-				<span fg={colors.count}>1</span>
-				<span fg={colors.muted}> pull requests </span>
-				<span fg={colors.count}>2</span>
-				<span fg={colors.muted}> issues </span>
-				<span fg={colors.count}>tab</span>
-				<span fg={colors.muted}> switch surface</span>
-			</TextLine>
-			{Array.from({ length: fillerRows }, (_, index) => (
-				<box key={index} height={1} />
-			))}
-		</box>
+		<Tabs.Root value={activeSurface} onValueChange={(surface) => onSelect(surface as WorkspaceSurface)} variant={variant} {...(styles ? { styles } : {})}>
+			<Tabs.List width={width}>
+				{surfaces.flatMap((surface) => [
+					<Tabs.Trigger
+						key={surface}
+						value={surface}
+						width={getWidth(surface)}
+						render={(state) => (renderTab ? renderTab(surface, state) : <WorkspaceTabContent surface={surface} count={counts[surface]} state={state} />)}
+					/>,
+					<Tabs.Separator key={`${surface}-separator`} width={1}>
+						{separator}
+					</Tabs.Separator>,
+				])}
+				{spacer && fillerWidth > 0 ? <Tabs.Spacer width={fillerWidth} /> : null}
+			</Tabs.List>
+		</Tabs.Root>
 	)
 }
