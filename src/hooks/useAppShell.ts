@@ -763,9 +763,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		refreshPullRequests,
 	})
 
-	const openRepositoryPicker = () => {
-		setOpenRepositoryModal({ query: selectedRepository ?? "", error: null })
-	}
 	const openRepositoryFromInput = () => {
 		const repository = parseRepositoryInput(openRepositoryModal.query)
 		if (!repository) {
@@ -938,7 +935,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		activeListLength: activeWorkspaceSurface === "repos" ? repositoryItems.length : activeWorkspaceSurface === "pullRequests" ? visiblePullRequests.length : issues.length,
 		canScrollRepositoryPreview: !isWideLayout && selectedRepositoryItem !== null,
 		openActiveListSelection,
-		openRepositoryPicker,
 		toggleFavoriteRepository,
 		removeSelectedRepository,
 		openFilterModal,

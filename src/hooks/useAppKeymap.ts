@@ -77,7 +77,6 @@ export interface UseAppKeymapInput {
 	readonly activeListLength: number
 	readonly canScrollRepositoryPreview: boolean
 	readonly openActiveListSelection: () => void
-	readonly openRepositoryPicker: () => void
 	readonly toggleFavoriteRepository: () => void
 	readonly removeSelectedRepository: () => void
 	readonly openFilterModal: () => void
@@ -141,6 +140,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const setDiffCommentRangeStartIndex = useAtomSet(diffCommentRangeStartIndexAtom)
 	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
 	const { setSelectedIndex } = useWorkspaceListSelectionActions(activeWorkspaceSurface)
+	const openRepositoryPicker = () => modalStack.setOpenRepositoryModal({ query: selectedRepository ?? "", error: null })
 	useKeymapWiring({
 		disabled: i.disabled,
 		ctxInput: {
@@ -279,7 +279,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 					(activeWorkspaceSurface === "repos" && i.canScrollRepositoryPreview),
 				runCommandById: i.runCommandById,
 				openSelection: i.openActiveListSelection,
-				openRepositoryPicker: i.openRepositoryPicker,
+				openRepositoryPicker,
 				toggleFavoriteRepository: i.toggleFavoriteRepository,
 				removeSelectedRepository: i.removeSelectedRepository,
 				openFilterModal: i.openFilterModal,
