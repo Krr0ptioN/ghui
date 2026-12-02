@@ -1,5 +1,5 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
-import { clampCommandIndex, type AppCommand } from "../commands.js"
+import type { AppCommand } from "../commands.js"
 import type { DiffCommentSide } from "../domain.js"
 import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
 import type { RunsViewCtx } from "../keymap/runsView.js"
@@ -47,7 +47,8 @@ export interface UseAppKeymapInput {
 	readonly openRepositoryFromInput: () => void
 	readonly confirmDeleteComment: () => void
 	readonly runCommandPaletteCommand: (command: AppCommand) => void
-	readonly commandPaletteCommands: readonly AppCommand[]
+	readonly commandPaletteSelectedCommand: AppCommand | null
+	readonly commandPaletteCommandsLength: number
 	readonly changedFileResultsLength: number
 	readonly submitReviewOptionsLength: number
 
@@ -110,11 +111,9 @@ export interface UseAppKeymapInput {
  */
 export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const modalStack = useModalStack()
-	const selectedCommandIndex = clampCommandIndex(modalStack.commandPalette.selectedIndex, i.commandPaletteCommands)
-	const selectedCommand = i.commandPaletteCommands[selectedCommandIndex] ?? null
 	const modalSelectionMovers = useModalSelectionMovers({
 		labelModal: modalStack.labelModal,
-		commandPaletteCommands: i.commandPaletteCommands,
+		commandPaletteCommandsLength: i.commandPaletteCommandsLength,
 		changedFileResultsLength: i.changedFileResultsLength,
 		submitReviewOptionsLength: i.submitReviewOptionsLength,
 		setCommentThreadModal: modalStack.setCommentThreadModal,
@@ -230,7 +229,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			deleteCommentModal: { closeActiveModal: modalStack.closeActiveModal, confirmDeleteComment: i.confirmDeleteComment },
 			commandPalette: {
 				closeActiveModal: modalStack.closeActiveModal,
-				selectedCommand,
+				selectedCommand: i.commandPaletteSelectedCommand,
 				runCommandPaletteCommand: i.runCommandPaletteCommand,
 				moveCommandPaletteSelection: modalSelectionMovers.moveCommandPaletteSelection,
 			},

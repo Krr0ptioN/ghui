@@ -2,7 +2,7 @@ import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom
 import { useRenderer } from "@opentui/react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { useContext, useEffect, useRef, useState } from "react"
-import type { AppCommand } from "../commands.js"
+import { clampCommandIndex, type AppCommand } from "../commands.js"
 import { parseRepositoryInput } from "../pullRequestViews.js"
 
 import { colors } from "../ui/colors.js"
@@ -35,7 +35,6 @@ import { useLinkNavigation } from "./useLinkNavigation.js"
 import { useLoadingStatus } from "./useLoadingStatus.js"
 import { useCommandRegistry } from "./useCommandRegistry.js"
 import { useListSelectionStepping } from "./useListSelectionStepping.js"
-import { useModalSelectionMovers } from "./useModalSelectionMovers.js"
 import type { UseAppKeymapInput } from "./useAppKeymap.js"
 import type { CommandRuntimeSnapshot } from "../surfaces/CommandRuntimeSync.js"
 import { useModalStack } from "./useModalStack.js"
@@ -801,7 +800,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		hasDiffCommentThreads: diffCommentThreadAnchors.length > 0,
 		diffRangeActive: diffCommentRangeActive,
 	}
-	const { commandPaletteCommands, selectedCommandIndex, runCommand, runCommandById } = useCommandRegistry({
+	const { commandPaletteCommands, selectedCommandIndex, selectedCommand, runCommand, runCommandById } = useCommandRegistry({
 		commandPaletteActive,
 		commandPalette,
 		selectedRepository,
@@ -845,18 +844,11 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	})
 
 	// === Helpers used by the keymap layers ===
-	const { selectCommandPaletteIndex } = useModalSelectionMovers({
-		labelModal,
-		commandPaletteCommands,
-		changedFileResultsLength: changedFileResults.length,
-		submitReviewOptionsLength: submitReviewOptions.length,
-		setCommentThreadModal,
-		setLabelModal,
-		setChangedFilesModal,
-		setSubmitReviewModal,
-		setCommandPalette,
-		setFilterModal,
-	})
+	const selectCommandPaletteIndex = (index: number) =>
+		setCommandPalette((current) => {
+			const selectedIndex = clampCommandIndex(index, commandPaletteCommands)
+			return selectedIndex === current.selectedIndex ? current : { ...current, selectedIndex }
+		})
 	const runCommandPaletteCommand = (command: AppCommand) => {
 		runCommand(command, { notifyDisabled: true, closePalette: true })
 	}
@@ -905,7 +897,8 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openRepositoryFromInput,
 		confirmDeleteComment,
 		runCommandPaletteCommand,
-		commandPaletteCommands,
+		commandPaletteSelectedCommand: selectedCommand,
+		commandPaletteCommandsLength: commandPaletteCommands.length,
 		changedFileResultsLength: changedFileResults.length,
 		submitReviewOptionsLength: submitReviewOptions.length,
 		halfPage,
