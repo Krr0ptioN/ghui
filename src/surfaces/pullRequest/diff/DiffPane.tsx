@@ -41,7 +41,7 @@ const DiffPaneHeader = memo(({ pullRequest, paneWidth, loadingIndicator }: { pul
 				</TextLine>
 			</PaddedRow>
 			<PaddedRow>
-				<box flexDirection="row">
+				<box flexDirection="row" backgroundColor={colors.background}>
 					<DiffReview.Progress />
 					<box flexGrow={1} />
 					<DiffReview.SessionAction />
@@ -286,6 +286,7 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 				ref={scrollRef}
 				focusable={false}
 				flexGrow={1}
+				flexBasis={0}
 				scrollY
 				scrollX={false}
 				{...(showScrollbar ? {} : { verticalScrollbarOptions: { visible: false } })}
