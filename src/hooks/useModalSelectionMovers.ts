@@ -1,7 +1,8 @@
 import type { AppCommand } from "../commands.js"
 import { clampCommandIndex } from "../commands.js"
 import { filterLabels } from "../ui/modals/shared.js"
-import type { ChangedFilesModalState, CommandPaletteState, CommentThreadModalState, LabelModalState, SubmitReviewModalState } from "../ui/modals/types.js"
+import { filterOptions } from "../ui/modals/FilterModal.js"
+import type { ChangedFilesModalState, CommandPaletteState, CommentThreadModalState, FilterModalState, LabelModalState, SubmitReviewModalState } from "../ui/modals/types.js"
 
 const wrapIndex = (index: number, length: number) => (length === 0 ? 0 : ((index % length) + length) % length)
 
@@ -15,6 +16,7 @@ export interface UseModalSelectionMoversInput {
 	readonly setChangedFilesModal: (next: (prev: ChangedFilesModalState) => ChangedFilesModalState) => void
 	readonly setSubmitReviewModal: (next: (prev: SubmitReviewModalState) => SubmitReviewModalState) => void
 	readonly setCommandPalette: (next: (prev: CommandPaletteState) => CommandPaletteState) => void
+	readonly setFilterModal: (next: (prev: FilterModalState) => FilterModalState) => void
 }
 
 export interface ModalSelectionMovers {
@@ -24,6 +26,7 @@ export interface ModalSelectionMovers {
 	readonly moveSubmitReviewActionSelection: (delta: -1 | 1) => void
 	readonly moveCommandPaletteSelection: (delta: -1 | 1) => void
 	readonly selectCommandPaletteIndex: (index: number) => void
+	readonly moveFilterSelection: (delta: -1 | 1) => void
 }
 
 export const useModalSelectionMovers = ({
@@ -36,6 +39,7 @@ export const useModalSelectionMovers = ({
 	setChangedFilesModal,
 	setSubmitReviewModal,
 	setCommandPalette,
+	setFilterModal,
 }: UseModalSelectionMoversInput): ModalSelectionMovers => ({
 	scrollCommentThread: (delta) => setCommentThreadModal((current) => ({ ...current, scrollOffset: Math.max(0, current.scrollOffset + delta) })),
 	moveLabelSelection: (delta) =>
@@ -64,4 +68,5 @@ export const useModalSelectionMovers = ({
 			const selectedIndex = clampCommandIndex(index, commandPaletteCommands)
 			return selectedIndex === current.selectedIndex ? current : { ...current, selectedIndex }
 		}),
+	moveFilterSelection: (delta) => setFilterModal((current) => ({ ...current, selectedIndex: wrapIndex(current.selectedIndex + delta, filterOptions.length) })),
 })

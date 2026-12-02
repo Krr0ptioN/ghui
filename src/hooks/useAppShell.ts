@@ -433,7 +433,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		if (!selectedRepositoryItem) return
 		switchViewTo({ _tag: "Repository", repository: selectedRepositoryItem.repository })
 	}
-	const { openFilterModal, moveFilterSelection, applySelectedFilter } = useFilterModal({
+	const { openFilterModal, applySelectedFilter } = useFilterModal({
 		activeWorkspaceSurface,
 		activeView,
 		activeIssueView,
@@ -858,6 +858,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setChangedFilesModal,
 		setSubmitReviewModal,
 		setCommandPalette,
+		setFilterModal,
 	})
 	const runCommandPaletteCommand = (command: AppCommand) => {
 		runCommand(command, { notifyDisabled: true, closePalette: true })
@@ -907,7 +908,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openDiffCommentModal,
 		selectChangedFile,
 		applySelectedFilter,
-		moveFilterSelection,
 		confirmSubmitReview,
 		editSubmitReview,
 		toggleLabelAtIndex,

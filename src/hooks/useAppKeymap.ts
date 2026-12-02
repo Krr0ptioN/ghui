@@ -36,7 +36,6 @@ export interface UseAppKeymapInput {
 	readonly openDiffCommentModal: () => void
 	readonly selectChangedFile: () => void
 	readonly applySelectedFilter: () => void
-	readonly moveFilterSelection: (delta: -1 | 1) => void
 	readonly confirmSubmitReview: () => void
 	readonly editSubmitReview: (transform: (value: CommentEditorValue) => CommentEditorValue) => void
 	readonly toggleLabelAtIndex: () => void
@@ -126,6 +125,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 		setChangedFilesModal: modalStack.setChangedFilesModal,
 		setSubmitReviewModal: modalStack.setSubmitReviewModal,
 		setCommandPalette: modalStack.setCommandPalette,
+		setFilterModal: modalStack.setFilterModal,
 	})
 	const { filterMode, filterQuery, filterDraft, setFilterDraft, setFilterMode, setFilterQuery } = useFilterState()
 	const comments = useCommentsInteractionState()
@@ -198,7 +198,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				selectChangedFile: i.selectChangedFile,
 				moveChangedFileSelection: modalSelectionMovers.moveChangedFileSelection,
 			},
-			filterModal: { closeActiveModal: modalStack.closeActiveModal, applySelected: i.applySelectedFilter, moveSelection: i.moveFilterSelection },
+			filterModal: { closeActiveModal: modalStack.closeActiveModal, applySelected: i.applySelectedFilter, moveSelection: modalSelectionMovers.moveFilterSelection },
 			submitReviewModal: {
 				submitReviewModal: modalStack.submitReviewModal,
 				closeActiveModal: modalStack.closeActiveModal,
