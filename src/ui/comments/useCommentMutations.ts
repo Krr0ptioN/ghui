@@ -8,9 +8,11 @@ import {
 	deleteReviewCommentAtom,
 	editPullRequestIssueCommentAtom,
 	editReviewCommentAtom,
+	pullRequestCommentsAtom,
 	replyToReviewCommentAtom,
 } from "./atoms.js"
-import { useAtomSet } from "@effect/atom-react"
+import { RegistryContext, useAtomSet } from "@effect/atom-react"
+import { useContext } from "react"
 import type { CommentModalState, DeleteCommentModalState, FrozenCommentSubject } from "../modals.js"
 import { initialCommentModalState } from "../modals.js"
 
@@ -46,7 +48,6 @@ export interface UseCommentMutationsInput {
 	readonly username: string | null
 	readonly activeWorkspaceSurface: string
 	readonly selectedIssue: IssueItem | null
-	readonly pullRequestComments: Record<string, readonly PullRequestComment[]>
 	readonly diffCommentThreads: Record<string, readonly PullRequestReviewComment[]>
 
 	// Modal state
@@ -56,7 +57,6 @@ export interface UseCommentMutationsInput {
 	// Setters
 	readonly setCommentModal: (next: CommentModalState | ((prev: CommentModalState) => CommentModalState)) => void
 	readonly setDeleteCommentModal: (next: DeleteCommentModalState | ((prev: DeleteCommentModalState) => DeleteCommentModalState)) => void
-	readonly setPullRequestComments: (next: (prev: Record<string, readonly PullRequestComment[]>) => Record<string, readonly PullRequestComment[]>) => void
 	readonly setDiffCommentThreads: (next: (prev: Record<string, readonly PullRequestReviewComment[]>) => Record<string, readonly PullRequestReviewComment[]>) => void
 	readonly setDiffCommentRangeStartIndex: (next: number | null) => void
 
@@ -93,6 +93,8 @@ export interface UseCommentMutationsResult {
  * cache touches (diff thread map, issue commentCount).
  */
 export const useCommentMutations = (input: UseCommentMutationsInput): UseCommentMutationsResult => {
+	const registry = useContext(RegistryContext)
+	const setPullRequestComments = useAtomSet(pullRequestCommentsAtom)
 	const createPullRequestComment = useAtomSet(createPullRequestCommentAtom, { mode: "promise" })
 	const createPullRequestIssueComment = useAtomSet(createPullRequestIssueCommentAtom, { mode: "promise" })
 	const replyToReviewComment = useAtomSet(replyToReviewCommentAtom, { mode: "promise" })
@@ -109,13 +111,11 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 		username,
 		activeWorkspaceSurface,
 		selectedIssue,
-		pullRequestComments,
 		diffCommentThreads,
 		commentModal,
 		deleteCommentModal,
 		setCommentModal,
 		setDeleteCommentModal,
-		setPullRequestComments,
 		setDiffCommentThreads,
 		setDiffCommentRangeStartIndex,
 		closeActiveModal,
@@ -360,7 +360,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 		if (body === null) return
 		const target = commentModal.target
 		const key = target.subject.key
-		const previous = (pullRequestComments[key] ?? []).find((entry) => entry.id === target.commentId)
+		const previous = (registry.get(pullRequestCommentsAtom)[key] ?? []).find((entry) => entry.id === target.commentId)
 		if (!previous) {
 			setCommentModal((current) => ({ ...current, error: "Comment not found in cache." }))
 			return
@@ -451,7 +451,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 		if (!deleteCommentModal.subject || deleteCommentModal.running) return
 		const target = { commentId: deleteCommentModal.commentId, commentTag: deleteCommentModal.commentTag }
 		const key = deleteCommentModal.subject.key
-		const list = pullRequestComments[key] ?? []
+		const list = registry.get(pullRequestCommentsAtom)[key] ?? []
 		const previousIndex = list.findIndex((entry) => entry.id === target.commentId)
 		const previous = previousIndex >= 0 ? list[previousIndex] : undefined
 		if (!previous) {

@@ -16,7 +16,7 @@ import { computeWorkspaceDerivations } from "../workspace/derivations.js"
 import { computeFooterProps } from "../workspace/footerProps.js"
 import { computeHeaderDerivations, groupIndexAt } from "../workspace/headerDerivations.js"
 import { useWorkspacePreferencesPersistence } from "../workspace/useWorkspacePreferencesPersistence.js"
-import { commentsRowCountAtom, pullRequestCommentsAtom, pullRequestCommentsLoadedAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
+import { commentsRowCountAtom, pullRequestCommentsLoadedAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
 import { useIssueSurface } from "../surfaces/issue/useIssueSurface.js"
 import { useFilterState } from "../ui/filter/useFilterState.js"
 import { noticeAtom } from "../ui/notice/atoms.js"
@@ -106,8 +106,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setDiffCommentsLoaded,
 		setPullRequestDiffCache,
 	} = useDiffViewState()
-	const setPullRequestComments = useAtomSet(pullRequestCommentsAtom)
-	const setPullRequestCommentsLoaded = useAtomSet(pullRequestCommentsLoadedAtom)
 	const themeId = useAtomValue(themeIdAtom)
 	const showScrollbars = useAtomValue(showScrollbarsAtom)
 	const {
@@ -345,7 +343,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setRepoRollup,
 	} = repo
 	const { toggleFavoriteRepository, removeSelectedRepository } = repo.actions
-	const pullRequestComments = useAtomValue(pullRequestCommentsAtom)
 	const selectedDiffKey = useAtomValue(selectedDiffKeyAtom)
 	const selectedDiffState = useAtomValue(selectedDiffStateAtom)
 	const {
@@ -461,8 +458,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const { loadPullRequestComments, loadIssueComments } = useCommentsLoader({
 		refreshGenerationRef,
 		readCommentsLoadState: () => registry.get(pullRequestCommentsLoadedAtom),
-		setPullRequestComments,
-		setPullRequestCommentsLoaded,
 		listPullRequestComments,
 		listIssueComments,
 		flashNotice,
@@ -697,13 +692,11 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			username,
 			activeWorkspaceSurface,
 			selectedIssue,
-			pullRequestComments,
 			diffCommentThreads,
 			commentModal,
 			deleteCommentModal,
 			setCommentModal,
 			setDeleteCommentModal,
-			setPullRequestComments,
 			setDiffCommentThreads,
 			setDiffCommentRangeStartIndex,
 			closeActiveModal,

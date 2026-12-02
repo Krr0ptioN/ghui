@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { IssueItem, PullRequestComment } from "../src/domain.js"
-import { useCommentsLoader } from "../src/hooks/useCommentsLoader.js"
+import { createCommentsLoader } from "../src/hooks/useCommentsLoader.js"
 import { commentsHeaderStatus, commentsPaneMode, type StoredCommentLoadState } from "../src/ui/comments/loadState.js"
 
 const issue = { repository: "owner/repo", number: 42 } as IssueItem
@@ -24,7 +24,7 @@ describe("comments load state", () => {
 		let comments: Record<string, readonly PullRequestComment[]> = {}
 		const request = deferred<readonly PullRequestComment[]>()
 		const notices: string[] = []
-		const loader = useCommentsLoader({
+		const loader = createCommentsLoader({
 			refreshGenerationRef: { current: 0 },
 			readCommentsLoadState: () => states,
 			setPullRequestComments: (update) => {
@@ -53,7 +53,7 @@ describe("comments load state", () => {
 		let states: Record<string, StoredCommentLoadState> = { [key]: { status: "ready" } }
 		let comments: Record<string, readonly PullRequestComment[]> = { [key]: [cachedComment] }
 		const request = deferred<readonly PullRequestComment[]>()
-		const loader = useCommentsLoader({
+		const loader = createCommentsLoader({
 			refreshGenerationRef: { current: 0 },
 			readCommentsLoadState: () => states,
 			setPullRequestComments: (update) => {
