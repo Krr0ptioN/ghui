@@ -32,6 +32,7 @@ import {
 	resolveLoad,
 	retryProgressAtom,
 	selectedPullRequestAtom,
+	selectedIndexAtom,
 	visibleGroupsAtom,
 	visiblePullRequestsAtom,
 } from "../../ui/pullRequests/atoms.js"
@@ -40,7 +41,6 @@ import { useScrollFollowSelected } from "../../ui/useScrollFollowSelected.js"
 import { useScrollPersistence } from "../../ui/useScrollPersistence.js"
 import { AUTO_REFRESH_JITTER_MS, FOCUS_RETURN_REFRESH_MIN_MS, FOCUSED_IDLE_REFRESH_MS } from "../../workspace/placeholders.js"
 import { selectedRepositoryAtom } from "../../workspace/atoms.js"
-import { selectedIndexAtom } from "../../ui/listSelection/atoms.js"
 import type { WorkspaceSurface } from "../../workspaceSurfaces.js"
 
 type SetState<T> = (next: T | ((prev: T) => T)) => void

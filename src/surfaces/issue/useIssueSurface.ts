@@ -25,12 +25,12 @@ import {
 	loadedIssueCountAtom,
 	resolveIssueLoad,
 	selectedIssueAtom,
+	selectedIssueIndexAtom,
 	showIssueRepositoryGroupsAtom,
 } from "../../ui/issues/atoms.js"
 import type { RetryProgress } from "../../ui/FooterHints.js"
 import { useMemo } from "react"
 import { issueListRowIndex } from "../../ui/IssueList.js"
-import { selectedIssueIndexAtom } from "../../ui/listSelection/atoms.js"
 import { useClampedIndex } from "../../ui/useClampedIndex.js"
 import { useScrollFollowSelected } from "../../ui/useScrollFollowSelected.js"
 import { useScrollPersistence } from "../../ui/useScrollPersistence.js"

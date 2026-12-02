@@ -174,7 +174,7 @@ describe("item view atoms", () => {
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { activeIssueViewAtom, issueListAtom, issueQueueLoadCacheAtom, selectedIssueAtom } from "./src/ui/issues/atoms.ts"
 			import { filterQueryAtom } from "./src/ui/filter/atoms.ts"
-			import { selectedIssueIndexAtom } from "./src/ui/listSelection/atoms.ts"
+			import { selectedIssueIndexAtom } from "./src/ui/issues/atoms.ts"
 			import { workspaceSurfaceAtom } from "./src/workspace/atoms.ts"
 			import { selectedCommentSubjectAtom } from "./src/ui/comments/atoms.ts"
 			import { issueViewCacheKey } from "./src/issueViews.ts"
@@ -197,7 +197,7 @@ describe("item view atoms", () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { activeIssueViewAtom, issueQueueLoadCacheAtom, selectedIssueAtom } from "./src/ui/issues/atoms.ts"
-			import { selectedIssueIndexAtom } from "./src/ui/listSelection/atoms.ts"
+			import { selectedIssueIndexAtom } from "./src/ui/issues/atoms.ts"
 			import { workspaceSurfaceAtom } from "./src/workspace/atoms.ts"
 			import { issueViewCacheKey } from "./src/issueViews.ts"
 			const registry = AtomRegistry.make()
