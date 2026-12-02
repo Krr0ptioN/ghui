@@ -144,7 +144,6 @@ const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
 					selectDiffCommentLine: props.selectDiffCommentLine,
 					setDiffRenderableRef: props.setDiffRenderableRef,
 					filePanel: props.diffFilePanel,
-					loadingIndicator: props.loadingIndicator,
 					themeId,
 					themeGeneration: props.systemThemeGeneration,
 					diffScrollRef: props.scrollRefs.diffScrollRef,

@@ -620,7 +620,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 
 	useDiffPrefetch({
 		pullRequest: selectedPullRequest,
-		skip: diffFullView,
+		skip: diffFullView || activeWorkspaceSurface !== "pullRequests",
 		onPrefetch: (pr) => loadPullRequestDiff(pr),
 	})
 

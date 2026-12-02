@@ -9,6 +9,8 @@ import { SeparatorColumn } from "../../../ui/primitives.js"
 import { usePullRequestSurfaceStore } from "../store.js"
 import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 import { useDiffReviewController } from "./useDiffReviewController.js"
+import { SPINNER_FRAMES } from "../../../ui/spinner.js"
+import { useSpinnerFrame } from "../../../ui/useSpinnerFrame.js"
 
 export const useDiffConflictSummaries = () => {
 	const diffState = useDiffFeatureStore((state) => state.displayedDiffState)
@@ -34,12 +36,13 @@ const DiffPaneSlot = () => {
 	const selectLine = useDiffFeatureStore((snapshot) => snapshot.selectDiffCommentLine)
 	const scroll = useDiffFeatureStore((snapshot) => snapshot.diffScrollRef)
 	const setDiff = useDiffFeatureStore((snapshot) => snapshot.setDiffRenderableRef)
-	const loadingIndicator = useDiffFeatureStore((snapshot) => snapshot.loadingIndicator)
 	const themeId = useDiffFeatureStore((snapshot) => snapshot.themeId)
 	const themeGeneration = useDiffFeatureStore((snapshot) => snapshot.themeGeneration)
 	const showScrollbar = showScrollbars
 	const height = layout.wideBodyHeight
 	const summaries = useDiffConflictSummaries()
+	const loadingFrame = useSpinnerFrame({ active: state?._tag === "Loading", reset: state?._tag !== "Loading" })
+	const loadingIndicator = SPINNER_FRAMES[loadingFrame % SPINNER_FRAMES.length]!
 	const pane: PullRequestDiffPaneProps = {
 		identity: { pullRequest, loadingIndicator },
 		layout: { paneWidth: panelVisible ? panelWidth : contentWidth, height, showScrollbar },

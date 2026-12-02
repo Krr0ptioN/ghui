@@ -21,5 +21,5 @@ export const useDiffPrefetch = ({ pullRequest, skip, onPrefetch, delayMs = DEFAU
 		const timeout = globalThis.setTimeout(() => onPrefetch(target), delayMs)
 		return () => globalThis.clearTimeout(timeout)
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [pullRequest?.url, skip])
+	}, [pullRequest?.url, pullRequest?.repository, pullRequest?.number, pullRequest?.headRefOid, skip])
 }
