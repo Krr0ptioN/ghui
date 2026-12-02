@@ -9,7 +9,8 @@ import { saveStoredDiffWhitespaceMode } from "../themeStore.js"
 import { commentsViewActiveAtom, selectedCommentKeyAtom } from "../ui/comments/atoms.js"
 import { detailFullViewAtom, detailScrollOffsetAtom } from "../ui/detail/atoms.js"
 import { diffCommentRangeStartIndexAtom, diffFullViewAtom, diffRenderViewAtom, diffWhitespaceModeAtom, diffWrapModeAtom } from "../ui/diff/atoms.js"
-import { pullRequestRunsFor, runDetailSelectionAtom, runsFullViewAtom, runsKey, runsListSelectionAtom, selectedRunIdAtom } from "../ui/runs/atoms.js"
+import { pullRequestRunsFor, runsKey } from "../ui/runs/atoms.js"
+import { closeRunsViewEffect, openRunsViewEffect } from "../ui/runs/actions.js"
 import { filterDraftAtom, filterModeAtom, filterQueryAtom } from "../ui/filter/atoms.js"
 import { selectedIssueAtom } from "../ui/issues/atoms.js"
 import { activeModalAtom } from "../ui/modals/atoms.js"
@@ -267,13 +268,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 		run: Effect.gen(function* () {
 			const pr = yield* Atom.get(selectedPullRequestAtom)
 			if (!pr) return
-			yield* Atom.set(selectedRunIdAtom, null)
-			yield* Atom.set(runsListSelectionAtom, 0)
-			yield* Atom.set(runDetailSelectionAtom, 0)
-			yield* Atom.set(diffFullViewAtom, false)
-			yield* Atom.set(detailFullViewAtom, false)
-			yield* Atom.set(commentsViewActiveAtom, false)
-			yield* Atom.set(runsFullViewAtom, true)
+			yield* openRunsViewEffect
 		}),
 	}),
 	defineCommand({
@@ -283,10 +278,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 		subtitle: "Return to the pull request",
 		shortcut: "esc",
 		disabledReason: runsCloseDisabledReasonAtom,
-		run: Effect.gen(function* () {
-			yield* Atom.set(runsFullViewAtom, false)
-			yield* Atom.set(selectedRunIdAtom, null)
-		}),
+		run: closeRunsViewEffect,
 	}),
 	defineCommand({
 		id: "runs.refresh",

@@ -3,6 +3,32 @@ import { invokeHandoff, registerHandoff } from "../src/commands/handoffs.ts"
 import { runIsolatedProbe } from "./isolatedProbe.ts"
 
 describe("command runtime", () => {
+	test("runs actions own view-mode and cursor resets", async () => {
+		const probe = `
+			import { Effect } from "effect"
+			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
+			import { closeRunsViewEffect, openRunsViewEffect } from "./src/ui/runs/actions.ts"
+			import { commentsViewActiveAtom } from "./src/ui/comments/atoms.ts"
+			import { detailFullViewAtom } from "./src/ui/detail/atoms.ts"
+			import { diffFullViewAtom } from "./src/ui/diff/atoms.ts"
+			import { runDetailSelectionAtom, runsFullViewAtom, runsListSelectionAtom, selectedRunIdAtom } from "./src/ui/runs/atoms.ts"
+			const registry = AtomRegistry.make()
+			registry.set(selectedRunIdAtom, 42)
+			registry.set(runsListSelectionAtom, 3)
+			registry.set(runDetailSelectionAtom, 4)
+			registry.set(diffFullViewAtom, true)
+			registry.set(detailFullViewAtom, true)
+			registry.set(commentsViewActiveAtom, true)
+			await Effect.runPromise(openRunsViewEffect.pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
+			const opened = [registry.get(selectedRunIdAtom), registry.get(runsListSelectionAtom), registry.get(runDetailSelectionAtom), registry.get(diffFullViewAtom), registry.get(detailFullViewAtom), registry.get(commentsViewActiveAtom), registry.get(runsFullViewAtom)]
+			await Effect.runPromise(closeRunsViewEffect.pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
+			console.log(JSON.stringify({ opened, closed: [registry.get(selectedRunIdAtom), registry.get(runsFullViewAtom)] }))
+			registry.dispose()
+		`
+		const stdout = await runIsolatedProbe(probe)
+		expect(JSON.parse(stdout)).toEqual({ opened: [null, 0, 0, false, false, false, true], closed: [null, false] })
+	})
+
 	test("an actual workspace command resets cross-view state", async () => {
 		const probe = `
 			import { Effect } from "effect"
