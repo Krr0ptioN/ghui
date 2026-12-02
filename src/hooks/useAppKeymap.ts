@@ -14,6 +14,7 @@ import { commentsViewActiveAtom } from "../ui/comments/atoms.js"
 import { detailFullViewAtom } from "../ui/detail/atoms.js"
 import { diffFullViewAtom } from "../ui/diff/atoms.js"
 import { runsFullViewAtom } from "../ui/runs/atoms.js"
+import { selectedRepositoryAtom, workspaceSurfaceAtom, workspaceTabSurfacesAtom } from "../workspace/atoms.js"
 
 export interface UseAppKeymapInput {
 	readonly disabled: boolean
@@ -21,8 +22,6 @@ export interface UseAppKeymapInput {
 	readonly commandPaletteSelectedCommand: AppCommand | null
 
 	// Surfaces
-	readonly activeWorkspaceSurface: WorkspaceSurface
-	readonly workspaceTabSurfaces: readonly WorkspaceSurface[]
 
 	// Modal action handlers
 	readonly confirmCloseModal: () => void
@@ -81,7 +80,6 @@ export interface UseAppKeymapInput {
 	readonly visiblePullRequestsLength: number
 	readonly issuesLength: number
 	readonly repositoryItemsLength: number
-	readonly selectedRepository: string | null
 	readonly selectedPullRequest: { readonly url: string } | null
 	readonly selectedIssue: unknown | null
 	readonly selectedRepositoryItem: unknown | null
@@ -133,8 +131,11 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const runsFullView = useAtomValue(runsFullViewAtom)
 	const detailFullView = useAtomValue(detailFullViewAtom)
 	const commentsViewActive = useAtomValue(commentsViewActiveAtom)
+	const activeWorkspaceSurface = useAtomValue(workspaceSurfaceAtom)
+	const workspaceTabSurfaces = useAtomValue(workspaceTabSurfacesAtom)
+	const selectedRepository = useAtomValue(selectedRepositoryAtom)
 	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
-	const { setSelectedIndex } = useWorkspaceListSelectionActions(i.activeWorkspaceSurface)
+	const { setSelectedIndex } = useWorkspaceListSelectionActions(activeWorkspaceSurface)
 	useKeymapWiring({
 		disabled: i.disabled,
 		ctxInput: {
@@ -243,7 +244,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			runs: i.runsViewCtx,
 			detail: {
 				halfPage: i.halfPage,
-				activeSurface: i.activeWorkspaceSurface,
+				activeSurface: activeWorkspaceSurface,
 				scrollDetailFullViewBy: i.scrollDetailFullViewBy,
 				scrollDetailFullViewTo: i.scrollDetailFullViewTo,
 				runCommandById: i.runCommandById,
@@ -262,20 +263,20 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			},
 			listNav: {
 				halfPage: i.halfPage,
-				visibleCount: i.activeWorkspaceSurface === "repos" ? i.repositoryItemsLength : i.activeWorkspaceSurface === "pullRequests" ? i.visiblePullRequestsLength : i.issuesLength,
+				visibleCount: activeWorkspaceSurface === "repos" ? i.repositoryItemsLength : activeWorkspaceSurface === "pullRequests" ? i.visiblePullRequestsLength : i.issuesLength,
 				hasFilter: filterQuery.length > 0,
-				activeSurface: i.activeWorkspaceSurface,
-				surfaces: i.workspaceTabSurfaces,
-				canGoUpWorkspace: i.selectedRepository !== null,
+				activeSurface: activeWorkspaceSurface,
+				surfaces: workspaceTabSurfaces,
+				canGoUpWorkspace: selectedRepository !== null,
 				canScrollDetailPreview:
-					(i.activeWorkspaceSurface === "pullRequests" && i.selectedPullRequest !== null) ||
-					(i.activeWorkspaceSurface === "issues" && i.selectedIssue !== null) ||
-					(i.activeWorkspaceSurface === "repos" && !i.isWideLayout && i.selectedRepositoryItem !== null),
+					(activeWorkspaceSurface === "pullRequests" && i.selectedPullRequest !== null) ||
+					(activeWorkspaceSurface === "issues" && i.selectedIssue !== null) ||
+					(activeWorkspaceSurface === "repos" && !i.isWideLayout && i.selectedRepositoryItem !== null),
 				runCommandById: i.runCommandById,
 				openSelection: () => {
-					if (i.activeWorkspaceSurface === "repos") i.openSelectedRepository()
-					else if (i.activeWorkspaceSurface === "pullRequests" && i.loadMoreRowSelected) i.loadMorePullRequests()
-					else if (i.activeWorkspaceSurface === "issues" && i.loadMoreIssueRowSelected) i.loadMoreIssues()
+					if (activeWorkspaceSurface === "repos") i.openSelectedRepository()
+					else if (activeWorkspaceSurface === "pullRequests" && i.loadMoreRowSelected) i.loadMorePullRequests()
+					else if (activeWorkspaceSurface === "issues" && i.loadMoreIssueRowSelected) i.loadMoreIssues()
 					else i.runCommandById("detail.open")
 				},
 				openRepositoryPicker: i.openRepositoryPicker,
@@ -315,8 +316,8 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			commentsViewActive,
 			themeModal: modalStack.themeModal,
 			submitReviewModal: modalStack.submitReviewModal,
-			workspaceTabSurfaces: i.workspaceTabSurfaces,
-			activeWorkspaceSurface: i.activeWorkspaceSurface,
+			workspaceTabSurfaces,
+			activeWorkspaceSurface,
 			switchWorkspaceSurface: i.switchWorkspaceSurface,
 			setCommandPalette: modalStack.setCommandPalette,
 			setOpenRepositoryModal: modalStack.setOpenRepositoryModal,
