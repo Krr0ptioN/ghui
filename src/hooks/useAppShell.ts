@@ -1,5 +1,5 @@
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
-import { useRenderer, useTerminalDimensions } from "@opentui/react"
+import { useRenderer } from "@opentui/react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { useContext, useEffect, useRef, useState } from "react"
 import type { AppCommand } from "../commands.js"
@@ -9,7 +9,7 @@ import { colors } from "../ui/colors.js"
 import { workspaceSurfaceAtom } from "../workspace/atoms.js"
 import { useRepoSurface } from "../surfaces/repo/useRepoSurface.js"
 import { usePullRequestSurface } from "../surfaces/pullRequest/usePullRequestSurface.js"
-import { computeLayout, diffFilePanelWidthFor, isTerminalTooSmall } from "../workspace/layout.js"
+import { computeLayout, diffFilePanelWidthFor } from "../workspace/layout.js"
 import { getDetailPlaceholderContent, reviewStatusAfterSubmit } from "../workspace/placeholders.js"
 import { computeModalLayouts } from "../workspace/modalLayouts.js"
 import { computeWorkspaceDerivations } from "../workspace/derivations.js"
@@ -65,6 +65,7 @@ import { useDiffCommentNavigator } from "./useDiffCommentNavigator.js"
 import { useItemModalActions } from "../item/useItemModalActions.js"
 import { repositoryWorkspaceSurfaces, userWorkspaceSurfaces, type WorkspaceSurface } from "../workspaceSurfaces.js"
 import { detectedRepository, mockRepositoryCatalog, mockWorkspacePreferencesPath } from "../services/runtime.js"
+import { useTerminalView } from "./use-terminal-view.ts"
 
 export interface UseAppShellInput {
 	readonly systemThemeGeneration: number
@@ -72,7 +73,6 @@ export interface UseAppShellInput {
 
 export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const renderer = useRenderer()
-	const { width, height } = useTerminalDimensions()
 	const registry = useContext(RegistryContext)
 
 	const setQueueSelection = useAtomSet(queueSelectionAtom)
@@ -187,9 +187,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openUrl,
 		readRepoRollup,
 	} = useGitHubActions()
-	const terminalWidth = width ?? 100
-	const terminalHeight = height ?? 24
-	const terminalTooSmall = isTerminalTooSmall(terminalWidth, terminalHeight)
 	const runsFullView = useAtomValue(runsFullViewAtom)
 	const showWorkspaceTabs = !detailFullView && !diffFullView && !runsFullView && !commentsViewActive
 	const diffFilePanelOverride = useAtomValue(diffFilePanelOverrideAtom)
@@ -197,6 +194,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	// Effective panel visibility: the override (true/false) wins if set, else
 	// auto-show whenever the terminal has room. Either way it only matters in
 	// diffFullView — the panel doesn't exist outside of the diff surface.
+	const { width: terminalWidth, height: terminalHeight, underSized: terminalUnderSized } = useTerminalView()
 	const diffFilePanelAutoVisible = terminalWidth >= DIFF_FILE_PANEL_AUTO_THRESHOLD
 	const diffFilePanelVisible = diffFullView && (diffFilePanelOverride ?? diffFilePanelAutoVisible)
 	const layout = computeLayout({
@@ -948,7 +946,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	}
 
 	useAppKeymap({
-		disabled: terminalTooSmall,
+		disabled: terminalUnderSized,
 		closeModalActive,
 		pullRequestStateModalActive,
 		mergeModalActive,
@@ -1071,7 +1069,15 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	})
 
 	if (isInitialLoading) {
-		return { isInitialLoading: true as const, terminalTooSmall, terminalWidth, terminalHeight, contentWidth, detailPlaceholderContent, loadingFrame }
+		return {
+			isInitialLoading: true as const,
+			terminalUnderSized,
+			terminalWidth,
+			terminalHeight,
+			contentWidth,
+			detailPlaceholderContent,
+			loadingFrame,
+		}
 	}
 
 	const derivations = computeWorkspaceDerivations({
@@ -1185,7 +1191,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	})
 	return {
 		isInitialLoading: false as const,
-		terminalTooSmall,
 		terminalWidth,
 		terminalHeight,
 		contentWidth,
