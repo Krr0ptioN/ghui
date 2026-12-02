@@ -15,6 +15,8 @@ import { detailFullViewAtom } from "../ui/detail/atoms.js"
 import { diffFullViewAtom } from "../ui/diff/atoms.js"
 import { runsFullViewAtom } from "../ui/runs/atoms.js"
 import { selectedRepositoryAtom, workspaceSurfaceAtom, workspaceTabSurfacesAtom } from "../workspace/atoms.js"
+import { selectedIssueAtom } from "../ui/issues/atoms.js"
+import { selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
 
 export interface UseAppKeymapInput {
 	readonly disabled: boolean
@@ -80,9 +82,7 @@ export interface UseAppKeymapInput {
 	readonly visiblePullRequestsLength: number
 	readonly issuesLength: number
 	readonly repositoryItemsLength: number
-	readonly selectedPullRequest: { readonly url: string } | null
-	readonly selectedIssue: unknown | null
-	readonly selectedRepositoryItem: unknown | null
+	readonly hasSelectedRepositoryItem: boolean
 	readonly isWideLayout: boolean
 	readonly loadMoreRowSelected: boolean
 	readonly loadMoreIssueRowSelected: boolean
@@ -134,6 +134,8 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const activeWorkspaceSurface = useAtomValue(workspaceSurfaceAtom)
 	const workspaceTabSurfaces = useAtomValue(workspaceTabSurfacesAtom)
 	const selectedRepository = useAtomValue(selectedRepositoryAtom)
+	const hasSelectedPullRequest = useAtomValue(selectedPullRequestAtom) !== null
+	const hasSelectedIssue = useAtomValue(selectedIssueAtom) !== null
 	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
 	const { setSelectedIndex } = useWorkspaceListSelectionActions(activeWorkspaceSurface)
 	useKeymapWiring({
@@ -269,9 +271,9 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				surfaces: workspaceTabSurfaces,
 				canGoUpWorkspace: selectedRepository !== null,
 				canScrollDetailPreview:
-					(activeWorkspaceSurface === "pullRequests" && i.selectedPullRequest !== null) ||
-					(activeWorkspaceSurface === "issues" && i.selectedIssue !== null) ||
-					(activeWorkspaceSurface === "repos" && !i.isWideLayout && i.selectedRepositoryItem !== null),
+					(activeWorkspaceSurface === "pullRequests" && hasSelectedPullRequest) ||
+					(activeWorkspaceSurface === "issues" && hasSelectedIssue) ||
+					(activeWorkspaceSurface === "repos" && !i.isWideLayout && i.hasSelectedRepositoryItem),
 				runCommandById: i.runCommandById,
 				openSelection: () => {
 					if (activeWorkspaceSurface === "repos") i.openSelectedRepository()
