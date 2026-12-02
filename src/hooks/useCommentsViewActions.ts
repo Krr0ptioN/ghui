@@ -1,19 +1,15 @@
 import { RegistryContext, useAtomSet } from "@effect/atom-react"
 import { useContext } from "react"
-import { commentsViewSelectionAtom } from "../ui/comments/atoms.js"
-import type { IssueItem, PullRequestComment, PullRequestItem } from "../domain.js"
+import type { IssueItem, PullRequestItem } from "../domain.js"
+import { commentsRowCountAtom, commentsViewActiveAtom, commentsViewSelectionAtom, selectedCommentsAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
+import { detailFullViewAtom } from "../ui/detail/atoms.js"
+import { diffFullViewAtom } from "../ui/diff/atoms.js"
+import { selectedIssueAtom } from "../ui/issues/atoms.js"
+import { selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
+import { workspaceSurfaceAtom } from "../workspace/atoms.js"
 import { errorMessage } from "../errors.js"
 
 export interface UseCommentsViewActionsInput {
-	readonly activeWorkspaceSurface: string
-	readonly selectedIssue: IssueItem | null
-	readonly selectedPullRequest: PullRequestItem | null
-	readonly selectedComments: readonly PullRequestComment[]
-	readonly commentsRowCount: number
-	readonly selectedOrderedComment: PullRequestComment | null
-	readonly setCommentsViewActive: (next: boolean) => void
-	readonly setDetailFullView: (next: boolean) => void
-	readonly setDiffFullView: (next: boolean) => void
 	readonly loadPullRequestComments: (pr: PullRequestItem, force?: boolean) => void
 	readonly loadIssueComments: (issue: IssueItem, force?: boolean) => void
 	readonly openNewIssueCommentModal: () => void
@@ -40,15 +36,6 @@ export interface CommentsViewActions {
  * indentation and the trailing "new comment" placeholder row.
  */
 export const useCommentsViewActions = ({
-	activeWorkspaceSurface,
-	selectedIssue,
-	selectedPullRequest,
-	selectedComments,
-	commentsRowCount,
-	selectedOrderedComment,
-	setCommentsViewActive,
-	setDetailFullView,
-	setDiffFullView,
 	loadPullRequestComments,
 	loadIssueComments,
 	openNewIssueCommentModal,
@@ -58,11 +45,17 @@ export const useCommentsViewActions = ({
 }: UseCommentsViewActionsInput): CommentsViewActions => {
 	const registry = useContext(RegistryContext)
 	const setCommentsViewSelection = useAtomSet(commentsViewSelectionAtom)
+	const setCommentsViewActive = useAtomSet(commentsViewActiveAtom)
+	const setDetailFullView = useAtomSet(detailFullViewAtom)
+	const setDiffFullView = useAtomSet(diffFullViewAtom)
 	const openCommentsView = () => {
+		const activeWorkspaceSurface = registry.get(workspaceSurfaceAtom)
 		if (activeWorkspaceSurface === "issues") {
+			const selectedIssue = registry.get(selectedIssueAtom)
 			if (!selectedIssue) return
 			loadIssueComments(selectedIssue, true)
 		} else {
+			const selectedPullRequest = registry.get(selectedPullRequestAtom)
 			if (!selectedPullRequest) return
 			loadPullRequestComments(selectedPullRequest, true)
 		}
@@ -76,17 +69,17 @@ export const useCommentsViewActions = ({
 
 	const moveCommentsSelection = (delta: number) =>
 		setCommentsViewSelection((current) => {
-			const max = commentsRowCount - 1
+			const max = registry.get(commentsRowCountAtom) - 1
 			return Math.max(0, Math.min(max, current + delta))
 		})
 
 	const setCommentsSelection = (index: number) => {
-		const max = commentsRowCount - 1
+		const max = registry.get(commentsRowCountAtom) - 1
 		setCommentsViewSelection(Math.max(0, Math.min(max, index)))
 	}
 
 	const confirmCommentSelection = () => {
-		if (registry.get(commentsViewSelectionAtom) >= selectedComments.length) {
+		if (registry.get(commentsViewSelectionAtom) >= registry.get(selectedCommentsAtom).length) {
 			openNewIssueCommentModal()
 			return
 		}
@@ -94,7 +87,7 @@ export const useCommentsViewActions = ({
 	}
 
 	const openSelectedCommentInBrowser = () => {
-		const comment = selectedOrderedComment
+		const comment = registry.get(selectedOrderedCommentAtom)
 		if (!comment?.url) return
 		void openUrl(comment.url)
 			.then(() => flashNotice(`Opened ${comment.url}`))
@@ -102,10 +95,13 @@ export const useCommentsViewActions = ({
 	}
 
 	const refreshSelectedComments = () => {
+		const activeWorkspaceSurface = registry.get(workspaceSurfaceAtom)
 		if (activeWorkspaceSurface === "issues") {
+			const selectedIssue = registry.get(selectedIssueAtom)
 			if (selectedIssue) loadIssueComments(selectedIssue, true)
-		} else if (selectedPullRequest) {
-			loadPullRequestComments(selectedPullRequest, true)
+		} else {
+			const selectedPullRequest = registry.get(selectedPullRequestAtom)
+			if (selectedPullRequest) loadPullRequestComments(selectedPullRequest, true)
 		}
 	}
 

@@ -16,7 +16,7 @@ import { computeWorkspaceDerivations } from "../workspace/derivations.js"
 import { computeFooterProps } from "../workspace/footerProps.js"
 import { computeHeaderDerivations, groupIndexAt } from "../workspace/headerDerivations.js"
 import { useWorkspacePreferencesPersistence } from "../workspace/useWorkspacePreferencesPersistence.js"
-import { commentsRowCountAtom, pullRequestCommentsLoadedAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
+import { pullRequestCommentsLoadedAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
 import { useIssueSurface } from "../surfaces/issue/useIssueSurface.js"
 import { useFilterState } from "../ui/filter/useFilterState.js"
 import { noticeAtom } from "../ui/notice/atoms.js"
@@ -609,7 +609,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	// highlighted row, regardless of where it lives in the flat array. Derived
 	// in `ui/comments/atoms.ts` and read here as plain atom values.
 	const selectedOrderedComment = useAtomValue(selectedOrderedCommentAtom)
-	const commentsRowCount = useAtomValue(commentsRowCountAtom)
 	const { scrollDetailPreviewBy, scrollDetailPreviewTo, scrollDetailFullViewBy, scrollDetailFullViewTo, setCommentEditorValue, editSubmitReview, openDiffView } =
 		useImperativeActions({
 			contentWidth,
@@ -707,15 +706,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 
 	const { openCommentsView, closeCommentsView, moveCommentsSelection, setCommentsSelection, confirmCommentSelection, openSelectedCommentInBrowser, refreshSelectedComments } =
 		useCommentsViewActions({
-			activeWorkspaceSurface,
-			selectedIssue,
-			selectedPullRequest,
-			selectedComments,
-			commentsRowCount,
-			selectedOrderedComment,
-			setCommentsViewActive,
-			setDetailFullView,
-			setDiffFullView,
 			loadPullRequestComments,
 			loadIssueComments,
 			openNewIssueCommentModal,
