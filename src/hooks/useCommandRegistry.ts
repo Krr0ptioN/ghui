@@ -1,11 +1,9 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
-import { useEffect, useMemo, useRef } from "react"
+import { useMemo, useRef } from "react"
 import type { AppCommand } from "../commands.js"
 import { clampCommandIndex, type CommandScope, commandEnabled, defineCommand, filterCommands, sortCommandsByActiveScope } from "../commands.js"
 import { commandSnapshotsAtom } from "../commands/atoms.js"
 import { dispatchCommandAtom } from "../commands/dispatch.js"
-import { commandRuntimeAtom } from "../commands/runtimeAtom.js"
-import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
 import type { PullRequestView } from "../pullRequestViews.js"
 import { parseRepositoryInput } from "../pullRequestViews.js"
 
@@ -22,14 +20,6 @@ export interface UseCommandRegistryInput {
 	readonly commentsViewActive: boolean
 	readonly diffFullView: boolean
 	readonly detailFullView: boolean
-	readonly runtimeSnapshot: {
-		readonly readyDiffFileCount: number
-		readonly diffFileIndex: number
-		readonly selectedDiffCommentAnchorLabel: string | null
-		readonly selectedDiffCommentThreadCount: number
-		readonly hasDiffCommentThreads: boolean
-		readonly diffRangeActive: boolean
-	}
 }
 
 export interface CommandRegistry {
@@ -63,11 +53,9 @@ export const useCommandRegistry = ({
 	commentsViewActive,
 	diffFullView,
 	detailFullView,
-	runtimeSnapshot,
 	closeActiveModal,
 	flashNotice,
 }: UseCommandRegistryInput & { readonly closeActiveModal: () => void; readonly flashNotice: (msg: string) => void }): CommandRegistry => {
-	const comments = useCommentsInteractionState()
 	const dispatchCommand = useAtomSet(dispatchCommandAtom, { mode: "promise" })
 	const commandSnapshots = useAtomValue(commandSnapshotsAtom)
 	const registeredCommands = useMemo<readonly AppCommand[]>(
@@ -86,30 +74,6 @@ export const useCommandRegistry = ({
 			})),
 		[commandSnapshots, dispatchCommand],
 	)
-
-	const setCommandRuntime = useAtomSet(commandRuntimeAtom)
-	useEffect(() => {
-		setCommandRuntime({
-			readyDiffFileCount: runtimeSnapshot.readyDiffFileCount,
-			diffFileIndex: runtimeSnapshot.diffFileIndex,
-			selectedDiffCommentAnchorLabel: runtimeSnapshot.selectedDiffCommentAnchorLabel,
-			selectedDiffCommentThreadCount: runtimeSnapshot.selectedDiffCommentThreadCount,
-			hasDiffCommentThreads: runtimeSnapshot.hasDiffCommentThreads,
-			diffRangeActive: runtimeSnapshot.diffRangeActive,
-			hasSelectedComment: comments.hasSelectedComment,
-			canEditSelectedComment: comments.canEditSelected,
-		})
-	}, [
-		setCommandRuntime,
-		runtimeSnapshot.readyDiffFileCount,
-		runtimeSnapshot.diffFileIndex,
-		runtimeSnapshot.selectedDiffCommentAnchorLabel,
-		runtimeSnapshot.selectedDiffCommentThreadCount,
-		runtimeSnapshot.hasDiffCommentThreads,
-		runtimeSnapshot.diffRangeActive,
-		comments.hasSelectedComment,
-		comments.canEditSelected,
-	])
 
 	const appCommands = registeredCommands
 	const runCommand = (command: AppCommand, options: { readonly notifyDisabled?: boolean; readonly closePalette?: boolean } = {}) => {

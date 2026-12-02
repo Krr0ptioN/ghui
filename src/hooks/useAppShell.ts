@@ -37,6 +37,7 @@ import { useCommandRegistry } from "./useCommandRegistry.js"
 import { useListSelectionStepping } from "./useListSelectionStepping.js"
 import { useModalSelectionMovers } from "./useModalSelectionMovers.js"
 import type { UseAppKeymapInput } from "./useAppKeymap.js"
+import type { CommandRuntimeSnapshot } from "../surfaces/CommandRuntimeSync.js"
 import { useModalStack } from "./useModalStack.js"
 import { useItemMutations } from "../item/useItemMutations.js"
 import { useSelectionDerivations } from "./useSelectionDerivations.js"
@@ -796,6 +797,14 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setFilterDraft,
 	})
 
+	const commandRuntimeSnapshot: CommandRuntimeSnapshot = {
+		readyDiffFileCount: readyDiffFiles.length,
+		diffFileIndex,
+		selectedDiffCommentAnchorLabel: selectedDiffCommentLabel,
+		selectedDiffCommentThreadCount: selectedDiffCommentThread.length,
+		hasDiffCommentThreads: diffCommentThreadAnchors.length > 0,
+		diffRangeActive: diffCommentRangeActive,
+	}
 	const { commandPaletteCommands, selectedCommandIndex, selectedCommand, runCommand, runCommandById } = useCommandRegistry({
 		commandPaletteActive,
 		commandPalette,
@@ -804,14 +813,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		commentsViewActive,
 		diffFullView,
 		detailFullView,
-		runtimeSnapshot: {
-			readyDiffFileCount: readyDiffFiles.length,
-			diffFileIndex,
-			selectedDiffCommentAnchorLabel: selectedDiffCommentLabel,
-			selectedDiffCommentThreadCount: selectedDiffCommentThread.length,
-			hasDiffCommentThreads: diffCommentThreadAnchors.length > 0,
-			diffRangeActive: diffCommentRangeActive,
-		},
 		closeActiveModal,
 		flashNotice,
 	})
@@ -985,6 +986,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		return {
 			isInitialLoading: true as const,
 			keymapProps,
+			commandRuntimeSnapshot,
 			terminalUnderSized,
 			terminalWidth,
 			terminalHeight,
@@ -1098,6 +1100,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	return {
 		isInitialLoading: false as const,
 		keymapProps,
+		commandRuntimeSnapshot,
 		terminalWidth,
 		terminalHeight,
 		contentWidth,

@@ -1,0 +1,44 @@
+import { useAtomSet } from "@effect/atom-react"
+import { useEffect } from "react"
+import { commandRuntimeAtom } from "../commands/runtimeAtom.js"
+import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
+
+export interface CommandRuntimeSnapshot {
+	readonly readyDiffFileCount: number
+	readonly diffFileIndex: number
+	readonly selectedDiffCommentAnchorLabel: string | null
+	readonly selectedDiffCommentThreadCount: number
+	readonly hasDiffCommentThreads: boolean
+	readonly diffRangeActive: boolean
+}
+
+export const CommandRuntimeSync = ({ snapshot }: { readonly snapshot: CommandRuntimeSnapshot }) => {
+	const setCommandRuntime = useAtomSet(commandRuntimeAtom)
+	const comments = useCommentsInteractionState()
+	const { readyDiffFileCount, diffFileIndex, selectedDiffCommentAnchorLabel, selectedDiffCommentThreadCount, hasDiffCommentThreads, diffRangeActive } = snapshot
+
+	useEffect(() => {
+		setCommandRuntime({
+			readyDiffFileCount,
+			diffFileIndex,
+			selectedDiffCommentAnchorLabel,
+			selectedDiffCommentThreadCount,
+			hasDiffCommentThreads,
+			diffRangeActive,
+			hasSelectedComment: comments.hasSelectedComment,
+			canEditSelectedComment: comments.canEditSelected,
+		})
+	}, [
+		setCommandRuntime,
+		readyDiffFileCount,
+		diffFileIndex,
+		selectedDiffCommentAnchorLabel,
+		selectedDiffCommentThreadCount,
+		hasDiffCommentThreads,
+		diffRangeActive,
+		comments.hasSelectedComment,
+		comments.canEditSelected,
+	])
+
+	return null
+}

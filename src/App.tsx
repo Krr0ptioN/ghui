@@ -7,6 +7,7 @@ import { WorkspaceFooter } from "./surfaces/WorkspaceFooter.js"
 import { WorkspaceHeader } from "./surfaces/WorkspaceHeader.js"
 import { WorkspaceModals } from "./surfaces/WorkspaceModals.js"
 import { WorkspaceKeymap } from "./surfaces/WorkspaceKeymap.js"
+import { CommandRuntimeSync } from "./surfaces/CommandRuntimeSync.js"
 import { useAppShell } from "./hooks/useAppShell.js"
 import { AcceptableTerminalSizeBoundary } from "./boundaries/acceptable-terminal-size.boundary.tsx"
 
@@ -25,6 +26,7 @@ export const App = ({ systemThemeGeneration = 0 }: AppProps) => {
 	return (
 		<>
 			<WorkspaceKeymap {...shell.keymapProps} />
+			<CommandRuntimeSync snapshot={shell.commandRuntimeSnapshot} />
 			<AcceptableTerminalSizeBoundary>
 				{shell.isInitialLoading ? (
 					<box width={shell.terminalWidth} height={shell.terminalHeight} flexDirection="column" backgroundColor={colors.background}>
