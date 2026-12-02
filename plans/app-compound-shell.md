@@ -36,4 +36,4 @@
 
 ## Status
 
-In progress.
+Shipped — see `56315db`.
