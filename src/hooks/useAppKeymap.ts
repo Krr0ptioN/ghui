@@ -17,6 +17,7 @@ import { runsFullViewAtom } from "../ui/runs/atoms.js"
 import { selectedRepositoryAtom, workspaceSurfaceAtom, workspaceTabSurfacesAtom } from "../workspace/atoms.js"
 import { selectedIssueAtom } from "../ui/issues/atoms.js"
 import { selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
+import { useModalSelectionMovers } from "./useModalSelectionMovers.js"
 import { diffCommentRangeStartIndexAtom } from "../ui/diff/atoms.js"
 
 export interface UseAppKeymapInput {
@@ -35,17 +36,12 @@ export interface UseAppKeymapInput {
 	readonly cycleMergeMethod: (delta: -1 | 1) => void
 	readonly moveMergeSelection: (delta: -1 | 1) => void
 	readonly openDiffCommentModal: () => void
-	readonly scrollCommentThread: (delta: number) => void
-	readonly hasChangedFileResults: boolean
 	readonly selectChangedFile: () => void
-	readonly moveChangedFileSelection: (delta: -1 | 1) => void
 	readonly applySelectedFilter: () => void
 	readonly moveFilterSelection: (delta: -1 | 1) => void
 	readonly confirmSubmitReview: () => void
 	readonly editSubmitReview: (transform: (value: CommentEditorValue) => CommentEditorValue) => void
-	readonly moveSubmitReviewActionSelection: (delta: -1 | 1) => void
 	readonly toggleLabelAtIndex: () => void
-	readonly moveLabelSelection: (delta: -1 | 1) => void
 	readonly closeThemeModal: (apply: boolean) => void
 	readonly updateThemeQuery: (query: string, options?: { readonly previewFirst?: boolean; readonly filterMode?: boolean }) => void
 	readonly toggleThemeMode: () => void
@@ -54,7 +50,9 @@ export interface UseAppKeymapInput {
 	readonly openRepositoryFromInput: () => void
 	readonly confirmDeleteComment: () => void
 	readonly runCommandPaletteCommand: (command: AppCommand) => void
-	readonly moveCommandPaletteSelection: (delta: -1 | 1) => void
+	readonly commandPaletteCommands: readonly AppCommand[]
+	readonly changedFileResultsLength: number
+	readonly submitReviewOptionsLength: number
 
 	// Runs view (pre-built ctx; the runs feature owns its own atom logic)
 	readonly runsViewCtx: RunsViewCtx
@@ -118,6 +116,17 @@ export interface UseAppKeymapInput {
  */
 export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const modalStack = useModalStack()
+	const modalSelectionMovers = useModalSelectionMovers({
+		labelModal: modalStack.labelModal,
+		commandPaletteCommands: i.commandPaletteCommands,
+		changedFileResultsLength: i.changedFileResultsLength,
+		submitReviewOptionsLength: i.submitReviewOptionsLength,
+		setCommentThreadModal: modalStack.setCommentThreadModal,
+		setLabelModal: modalStack.setLabelModal,
+		setChangedFilesModal: modalStack.setChangedFilesModal,
+		setSubmitReviewModal: modalStack.setSubmitReviewModal,
+		setCommandPalette: modalStack.setCommandPalette,
+	})
 	const { filterMode, filterQuery, filterDraft, setFilterDraft, setFilterMode, setFilterQuery } = useFilterState()
 	const comments = useCommentsInteractionState()
 	const diffFullView = useAtomValue(diffFullViewAtom)
@@ -181,13 +190,13 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				halfPage: i.halfPage,
 				closeActiveModal: modalStack.closeActiveModal,
 				openDiffCommentModal: i.openDiffCommentModal,
-				scrollCommentThread: i.scrollCommentThread,
+				scrollCommentThread: modalSelectionMovers.scrollCommentThread,
 			},
 			changedFilesModal: {
-				hasResults: i.hasChangedFileResults,
+				hasResults: i.changedFileResultsLength > 0,
 				closeActiveModal: modalStack.closeActiveModal,
 				selectChangedFile: i.selectChangedFile,
-				moveChangedFileSelection: i.moveChangedFileSelection,
+				moveChangedFileSelection: modalSelectionMovers.moveChangedFileSelection,
 			},
 			filterModal: { closeActiveModal: modalStack.closeActiveModal, applySelected: i.applySelectedFilter, moveSelection: i.moveFilterSelection },
 			submitReviewModal: {
@@ -196,9 +205,9 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				setSubmitReviewModal: modalStack.setSubmitReviewModal,
 				confirmSubmitReview: i.confirmSubmitReview,
 				editSubmitReview: i.editSubmitReview,
-				moveSubmitReviewActionSelection: i.moveSubmitReviewActionSelection,
+				moveSubmitReviewActionSelection: modalSelectionMovers.moveSubmitReviewActionSelection,
 			},
-			labelModal: { closeActiveModal: modalStack.closeActiveModal, toggleLabelAtIndex: i.toggleLabelAtIndex, moveLabelSelection: i.moveLabelSelection },
+			labelModal: { closeActiveModal: modalStack.closeActiveModal, toggleLabelAtIndex: i.toggleLabelAtIndex, moveLabelSelection: modalSelectionMovers.moveLabelSelection },
 			themeModal: {
 				themeModal: modalStack.themeModal,
 				closeThemeModal: i.closeThemeModal,
@@ -214,7 +223,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				closeActiveModal: modalStack.closeActiveModal,
 				selectedCommand: i.commandPaletteSelectedCommand,
 				runCommandPaletteCommand: i.runCommandPaletteCommand,
-				moveCommandPaletteSelection: i.moveCommandPaletteSelection,
+				moveCommandPaletteSelection: modalSelectionMovers.moveCommandPaletteSelection,
 			},
 			filterModeCtx: {
 				cancelFilter: () => {

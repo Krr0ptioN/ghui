@@ -848,18 +848,17 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	})
 
 	// === Helpers used by the keymap layers ===
-	const { scrollCommentThread, moveLabelSelection, moveChangedFileSelection, moveSubmitReviewActionSelection, moveCommandPaletteSelection, selectCommandPaletteIndex } =
-		useModalSelectionMovers({
-			labelModal,
-			commandPaletteCommands,
-			changedFileResultsLength: changedFileResults.length,
-			submitReviewOptionsLength: submitReviewOptions.length,
-			setCommentThreadModal,
-			setLabelModal,
-			setChangedFilesModal,
-			setSubmitReviewModal,
-			setCommandPalette,
-		})
+	const { selectCommandPaletteIndex } = useModalSelectionMovers({
+		labelModal,
+		commandPaletteCommands,
+		changedFileResultsLength: changedFileResults.length,
+		submitReviewOptionsLength: submitReviewOptions.length,
+		setCommentThreadModal,
+		setLabelModal,
+		setChangedFilesModal,
+		setSubmitReviewModal,
+		setCommandPalette,
+	})
 	const runCommandPaletteCommand = (command: AppCommand) => {
 		runCommand(command, { notifyDisabled: true, closePalette: true })
 	}
@@ -907,17 +906,12 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		cycleMergeMethod,
 		moveMergeSelection,
 		openDiffCommentModal,
-		scrollCommentThread,
-		hasChangedFileResults: changedFileResults.length > 0,
 		selectChangedFile,
-		moveChangedFileSelection,
 		applySelectedFilter,
 		moveFilterSelection,
 		confirmSubmitReview,
 		editSubmitReview,
-		moveSubmitReviewActionSelection,
 		toggleLabelAtIndex,
-		moveLabelSelection,
 		closeThemeModal,
 		updateThemeQuery,
 		toggleThemeMode,
@@ -926,7 +920,9 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openRepositoryFromInput,
 		confirmDeleteComment,
 		runCommandPaletteCommand,
-		moveCommandPaletteSelection,
+		commandPaletteCommands,
+		changedFileResultsLength: changedFileResults.length,
+		submitReviewOptionsLength: submitReviewOptions.length,
 		halfPage,
 		diffCommentRangeActive,
 		runCommandById,
