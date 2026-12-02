@@ -888,6 +888,12 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		}
 		runCommandById("app.quit")
 	}
+	const openActiveListSelection = () => {
+		if (activeWorkspaceSurface === "repos") openSelectedRepository()
+		else if (activeWorkspaceSurface === "pullRequests" && loadMoreRowSelected) loadMorePullRequests()
+		else if (activeWorkspaceSurface === "issues" && loadMoreIssueRowSelected) loadMoreIssues()
+		else runCommandById("detail.open")
+	}
 
 	const keymapProps: UseAppKeymapInput = {
 		disabled: terminalUnderSized,
@@ -937,11 +943,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		confirmCommentSelection,
 		activeListLength: activeWorkspaceSurface === "repos" ? repositoryItems.length : activeWorkspaceSurface === "pullRequests" ? visiblePullRequests.length : issues.length,
 		canScrollRepositoryPreview: !isWideLayout && selectedRepositoryItem !== null,
-		loadMoreRowSelected,
-		loadMoreIssueRowSelected,
-		loadMorePullRequests,
-		loadMoreIssues,
-		openSelectedRepository,
+		openActiveListSelection,
 		openRepositoryPicker,
 		toggleFavoriteRepository,
 		removeSelectedRepository,

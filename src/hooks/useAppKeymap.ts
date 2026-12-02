@@ -81,11 +81,7 @@ export interface UseAppKeymapInput {
 	// List nav
 	readonly activeListLength: number
 	readonly canScrollRepositoryPreview: boolean
-	readonly loadMoreRowSelected: boolean
-	readonly loadMoreIssueRowSelected: boolean
-	readonly loadMorePullRequests: () => boolean | Promise<void> | void
-	readonly loadMoreIssues: () => boolean | Promise<void> | void
-	readonly openSelectedRepository: () => void
+	readonly openActiveListSelection: () => void
 	readonly openRepositoryPicker: () => void
 	readonly toggleFavoriteRepository: () => void
 	readonly removeSelectedRepository: () => void
@@ -272,12 +268,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 					(activeWorkspaceSurface === "issues" && hasSelectedIssue) ||
 					(activeWorkspaceSurface === "repos" && i.canScrollRepositoryPreview),
 				runCommandById: i.runCommandById,
-				openSelection: () => {
-					if (activeWorkspaceSurface === "repos") i.openSelectedRepository()
-					else if (activeWorkspaceSurface === "pullRequests" && i.loadMoreRowSelected) i.loadMorePullRequests()
-					else if (activeWorkspaceSurface === "issues" && i.loadMoreIssueRowSelected) i.loadMoreIssues()
-					else i.runCommandById("detail.open")
-				},
+				openSelection: i.openActiveListSelection,
 				openRepositoryPicker: i.openRepositoryPicker,
 				toggleFavoriteRepository: i.toggleFavoriteRepository,
 				removeSelectedRepository: i.removeSelectedRepository,
