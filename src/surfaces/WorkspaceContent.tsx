@@ -1,12 +1,10 @@
 import type { ScrollBoxRenderable, DiffRenderable } from "@opentui/core"
 import type { MutableRefObject } from "react"
 import type { DiffCommentSide, IssueItem, PullRequestComment, PullRequestItem, PullRequestReviewComment, RepositoryDetails } from "../domain.js"
-import type { ThemeId } from "../ui/colors.js"
 import type { DetailCommentsStatus, DetailPlaceholderContent } from "../ui/DetailsPane.js"
 import type { DiffView, DiffWhitespaceMode, DiffWrapMode, PullRequestDiffState, StackedDiffCommentAnchor, StackedDiffFilePatch } from "../ui/diff.js"
 import type { CommentLoadState } from "../ui/comments/loadState.js"
 import type { RepositoryListItem } from "../ui/RepoList.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
 import type { WorkspaceLayout } from "../workspace/layout.js"
 import type { WorkspaceDerivations } from "../workspace/derivations.js"
 import { IssueSurface } from "./IssueSurface.js"
@@ -15,14 +13,15 @@ import type { RunsViewModel } from "../hooks/useRunsView.js"
 import { RepoSurface } from "./RepoSurface.js"
 import type { DiffFilePanelState } from "./pullRequest/diff/store.js"
 import { WorkspaceLayoutProvider, useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
+import { useAtomValue } from "@effect/atom-react"
+import { workspaceSurfaceAtom } from "../workspace/atoms.js"
+import { commentsViewActiveAtom } from "../ui/comments/atoms.js"
+import { detailFullViewAtom } from "../ui/detail/atoms.js"
+import { diffFullViewAtom } from "../ui/diff/atoms.js"
+import { showScrollbarsAtom, themeIdAtom } from "../ui/theme/atoms.js"
 
 export interface WorkspaceContentProps {
-	readonly showScrollbars: boolean
-	readonly activeWorkspaceSurface: WorkspaceSurface
-	readonly commentsViewActive: boolean
-	readonly diffFullView: boolean
 	readonly runsView: RunsViewModel
-	readonly detailFullView: boolean
 	readonly layout: WorkspaceLayout
 	readonly derivations: WorkspaceDerivations
 	readonly issueActiveFilterLabel: string | null
@@ -49,7 +48,6 @@ export interface WorkspaceContentProps {
 	readonly selectDiffCommentLine: (renderLine: number, side: DiffCommentSide | null) => void
 	readonly setDiffRenderableRef: (index: number, diff: DiffRenderable | null) => void
 	readonly loadingIndicator: string
-	readonly themeId: ThemeId
 	readonly systemThemeGeneration: number
 	readonly scrollRefs: {
 		readonly prListScrollRef: MutableRefObject<ScrollBoxRenderable | null>
@@ -63,8 +61,12 @@ export interface WorkspaceContentProps {
 }
 
 const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
-	const { activeWorkspaceSurface, commentsViewActive, diffFullView, detailFullView } = props
-	const { derivations } = useWorkspaceLayout((state) => state)
+	const activeWorkspaceSurface = useAtomValue(workspaceSurfaceAtom)
+	const commentsViewActive = useAtomValue(commentsViewActiveAtom)
+	const diffFullView = useAtomValue(diffFullViewAtom)
+	const detailFullView = useAtomValue(detailFullViewAtom)
+	const themeId = useAtomValue(themeIdAtom)
+	const derivations = useWorkspaceLayout((state) => state.derivations)
 	if (activeWorkspaceSurface === "repos" && !commentsViewActive && !diffFullView && !detailFullView) {
 		return (
 			<RepoSurface
@@ -94,7 +96,7 @@ const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
 		<PullRequestSurface.Provider
 			initialState={{
 				environment: {
-					appearance: { loadingIndicator: props.loadingIndicator, themeId: props.themeId, systemThemeGeneration: props.systemThemeGeneration },
+					appearance: { loadingIndicator: props.loadingIndicator, themeId, systemThemeGeneration: props.systemThemeGeneration },
 					scrollRefs: {
 						prListScrollRef: props.scrollRefs.prListScrollRef,
 						detailScrollRef: props.scrollRefs.detailScrollRef,
@@ -136,7 +138,7 @@ const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
 					setDiffRenderableRef: props.setDiffRenderableRef,
 					filePanel: props.diffFilePanel,
 					loadingIndicator: props.loadingIndicator,
-					themeId: props.themeId,
+					themeId,
 					themeGeneration: props.systemThemeGeneration,
 					diffScrollRef: props.scrollRefs.diffScrollRef,
 				}}
@@ -155,8 +157,11 @@ const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
 	)
 }
 
-export const WorkspaceContent = (props: WorkspaceContentProps) => (
-	<WorkspaceLayoutProvider initialState={{ showScrollbars: props.showScrollbars, layout: props.layout, derivations: props.derivations }}>
-		<WorkspaceSurfaceContent {...props} />
-	</WorkspaceLayoutProvider>
-)
+export const WorkspaceContent = (props: WorkspaceContentProps) => {
+	const showScrollbars = useAtomValue(showScrollbarsAtom)
+	return (
+		<WorkspaceLayoutProvider initialState={{ showScrollbars, layout: props.layout, derivations: props.derivations }}>
+			<WorkspaceSurfaceContent {...props} />
+		</WorkspaceLayoutProvider>
+	)
+}

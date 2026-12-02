@@ -8,9 +8,11 @@ import { useDetailsState } from "./useDetailsState.js"
 import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 
 export const DetailsFeature = () => {
-	const workspaceLayout = useWorkspaceLayout((state) => state)
-	const viewport = { ...workspaceLayout.layout, showScrollbars: workspaceLayout.showScrollbars }
-	const detailSizing = workspaceLayout.derivations
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
+	const fullscreenDetailHeaderHeight = useWorkspaceLayout((state) => state.derivations.fullscreenDetailHeaderHeight)
+	const fullscreenDetailBodyScrollable = useWorkspaceLayout((state) => state.derivations.fullscreenDetailBodyScrollable)
+	const viewport = { ...layout, showScrollbars }
 	const appearance = usePullRequestSurfaceStore((state) => state.environment.appearance)
 	const scrollRefs = usePullRequestSurfaceStore((state) => state.environment.scrollRefs)
 	const links = usePullRequestSurfaceStore((state) => state.environment.links)
@@ -37,7 +39,7 @@ export const DetailsFeature = () => {
 				/>
 				<PlainLine text="- Could not load pull request details." fg={colors.error} />
 				<PlainLine text={`- ${details.hydrationError ?? ""}`} fg={colors.muted} />
-				<Filler rows={Math.max(0, viewport.wideBodyHeight - detailSizing.fullscreenDetailHeaderHeight - 2)} prefix="detail-error-full" />
+				<Filler rows={Math.max(0, viewport.wideBodyHeight - fullscreenDetailHeaderHeight - 2)} prefix="detail-error-full" />
 			</box>
 		)
 	}
@@ -58,7 +60,7 @@ export const DetailsFeature = () => {
 				<DetailBody
 					pullRequest={pullRequest}
 					contentWidth={viewport.fullscreenContentWidth}
-					bodyLines={Math.max(1, viewport.wideBodyHeight - detailSizing.fullscreenDetailHeaderHeight)}
+					bodyLines={Math.max(1, viewport.wideBodyHeight - fullscreenDetailHeaderHeight)}
 					loadingIndicator={appearance.loadingIndicator}
 					themeId={appearance.themeId}
 					themeGeneration={appearance.systemThemeGeneration}
@@ -84,12 +86,12 @@ export const DetailsFeature = () => {
 						ref={scrollRefs.detailScrollRef}
 						focusable={false}
 						flexGrow={1}
-						verticalScrollbarOptions={{ visible: viewport.showScrollbars && detailSizing.fullscreenDetailBodyScrollable }}
+						verticalScrollbarOptions={{ visible: viewport.showScrollbars && fullscreenDetailBodyScrollable }}
 					>
 						<DetailBody
 							pullRequest={pullRequest}
 							contentWidth={viewport.fullscreenContentWidth}
-							bodyLines={workspaceLayout.layout.fullscreenBodyLines}
+							bodyLines={layout.fullscreenBodyLines}
 							bodyLineLimit={DETAIL_BODY_SCROLL_LIMIT}
 							loadingIndicator={appearance.loadingIndicator}
 							themeId={appearance.themeId}

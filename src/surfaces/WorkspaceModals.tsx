@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react"
 import type { AppCommand } from "../commands.js"
 import type { PullRequestLabel, PullRequestReviewComment } from "../domain.js"
 import { CommandPalette } from "../ui/CommandPalette.js"
@@ -16,6 +17,7 @@ import {
 	SubmitReviewModal,
 	ThemeModal,
 } from "../ui/modals.js"
+import { activeModalAtom } from "../ui/modals/atoms.js"
 import { Modal, type ModalTag } from "../ui/modals/types.js"
 
 export interface ModalLayout {
@@ -30,7 +32,6 @@ export interface ModalLayout {
 export type ModalLayouts = { readonly [Tag in Exclude<ModalTag, "None">]: ModalLayout }
 
 export interface WorkspaceModalsProps {
-	readonly activeModal: Modal
 	readonly layouts: ModalLayouts
 	readonly loadingIndicator: string
 	readonly selectedItemLabels: readonly PullRequestLabel[]
@@ -56,8 +57,9 @@ const layoutToProps = (layout: ModalLayout) => ({
 	offsetTop: layout.top,
 })
 
-export const WorkspaceModals = (props: WorkspaceModalsProps) =>
-	Modal.$match(props.activeModal, {
+export const WorkspaceModals = (props: WorkspaceModalsProps) => {
+	const activeModal = useAtomValue(activeModalAtom)
+	return Modal.$match(activeModal, {
 		None: () => null,
 		Label: (state) => <LabelModal state={state} currentLabels={props.selectedItemLabels} loadingIndicator={props.loadingIndicator} {...layoutToProps(props.layouts.Label)} />,
 		Close: (state) => <CloseModal state={state} loadingIndicator={props.loadingIndicator} {...layoutToProps(props.layouts.Close)} />,
@@ -95,3 +97,4 @@ export const WorkspaceModals = (props: WorkspaceModalsProps) =>
 			/>
 		),
 	})
+}

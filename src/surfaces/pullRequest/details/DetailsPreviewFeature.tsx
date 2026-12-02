@@ -8,10 +8,15 @@ import { useDetailsState } from "./useDetailsState.js"
 import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 
 export const DetailsPreviewFeature = () => {
-	const workspaceLayout = useWorkspaceLayout((state) => state)
-	const viewport = { ...workspaceLayout.layout, showScrollbars: workspaceLayout.showScrollbars }
-	const panes = { ...workspaceLayout.layout, detailJunctions: workspaceLayout.derivations.detailJunctions }
-	const detailSizing = workspaceLayout.derivations
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
+	const wideDetailHeaderHeight = useWorkspaceLayout((state) => state.derivations.wideDetailHeaderHeight)
+	const wideDetailBodyScrollable = useWorkspaceLayout((state) => state.derivations.wideDetailBodyScrollable)
+	const narrowDetailsPaneHeight = useWorkspaceLayout((state) => state.derivations.narrowDetailsPaneHeight)
+	const narrowPreviewBodyHeight = useWorkspaceLayout((state) => state.derivations.narrowPreviewBodyHeight)
+	const narrowPreviewBodyScrollable = useWorkspaceLayout((state) => state.derivations.narrowPreviewBodyScrollable)
+	const viewport = { ...layout, showScrollbars }
+	const panes = layout
 	const appearance = usePullRequestSurfaceStore((state) => state.environment.appearance)
 	const scrollRefs = usePullRequestSurfaceStore((state) => state.environment.scrollRefs)
 	const links = usePullRequestSurfaceStore((state) => state.environment.links)
@@ -50,7 +55,7 @@ export const DetailsPreviewFeature = () => {
 				<>
 					{header(panes.rightContentWidth, panes.rightPaneWidth, false)}
 					{errorMessage}
-					<Filler rows={Math.max(0, viewport.wideBodyHeight - detailSizing.wideDetailHeaderHeight - 2)} prefix="detail-error-preview" />
+					<Filler rows={Math.max(0, viewport.wideBodyHeight - wideDetailHeaderHeight - 2)} prefix="detail-error-preview" />
 				</>
 			)
 		}
@@ -61,7 +66,7 @@ export const DetailsPreviewFeature = () => {
 					<DetailBody
 						pullRequest={selectedPullRequest}
 						contentWidth={panes.rightContentWidth}
-						bodyLines={Math.max(1, viewport.wideBodyHeight - detailSizing.wideDetailHeaderHeight)}
+						bodyLines={Math.max(1, viewport.wideBodyHeight - wideDetailHeaderHeight)}
 						loadingIndicator={appearance.loadingIndicator}
 						themeId={appearance.themeId}
 						themeGeneration={appearance.systemThemeGeneration}
@@ -73,11 +78,11 @@ export const DetailsPreviewFeature = () => {
 		return (
 			<>
 				{header(panes.rightContentWidth, panes.rightPaneWidth, true)}
-				<scrollbox ref={scrollRefs.detailPreviewScrollRef} flexGrow={1} verticalScrollbarOptions={{ visible: viewport.showScrollbars && detailSizing.wideDetailBodyScrollable }}>
+				<scrollbox ref={scrollRefs.detailPreviewScrollRef} flexGrow={1} verticalScrollbarOptions={{ visible: viewport.showScrollbars && wideDetailBodyScrollable }}>
 					<DetailBody
 						pullRequest={selectedPullRequest}
 						contentWidth={panes.rightContentWidth}
-						bodyLines={workspaceLayout.layout.wideDetailLines}
+						bodyLines={layout.wideDetailLines}
 						bodyLineLimit={DETAIL_BODY_SCROLL_LIMIT}
 						loadingIndicator={appearance.loadingIndicator}
 						themeId={appearance.themeId}
@@ -90,7 +95,7 @@ export const DetailsPreviewFeature = () => {
 	}
 
 	return (
-		<box height={detailSizing.narrowDetailsPaneHeight} flexDirection="column">
+		<box height={narrowDetailsPaneHeight} flexDirection="column">
 			{hasError && selectedPullRequest ? (
 				<box flexDirection="column">
 					{header(viewport.fullscreenContentWidth, viewport.contentWidth, false)}
@@ -102,14 +107,14 @@ export const DetailsPreviewFeature = () => {
 					<scrollbox
 						ref={scrollRefs.detailPreviewScrollRef}
 						focusable={false}
-						height={detailSizing.narrowPreviewBodyHeight}
+						height={narrowPreviewBodyHeight}
 						flexGrow={0}
-						verticalScrollbarOptions={{ visible: viewport.showScrollbars && detailSizing.narrowPreviewBodyScrollable }}
+						verticalScrollbarOptions={{ visible: viewport.showScrollbars && narrowPreviewBodyScrollable }}
 					>
 						<DetailBody
 							pullRequest={selectedPullRequest}
 							contentWidth={viewport.fullscreenContentWidth}
-							bodyLines={detailSizing.narrowPreviewBodyHeight}
+							bodyLines={narrowPreviewBodyHeight}
 							bodyLineLimit={DETAIL_BODY_SCROLL_LIMIT}
 							loadingIndicator={appearance.loadingIndicator}
 							themeId={appearance.themeId}

@@ -8,8 +8,9 @@ export const CommentsFeature = () => {
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
 	const orderedComments = useAtomValue(orderedCommentsAtom)
 	const selectedIndex = useAtomValue(commentsViewSelectionAtom)
-	const workspaceLayout = useWorkspaceLayout((state) => state)
-	const viewport = { ...workspaceLayout.layout, showScrollbars: workspaceLayout.showScrollbars }
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
+	const viewport = { ...layout, showScrollbars }
 	const appearance = usePullRequestSurfaceStore((state) => state.environment.appearance)
 	const isVisible = comments.commentsViewActive && comments.commentSubject !== null
 	if (!isVisible) return null

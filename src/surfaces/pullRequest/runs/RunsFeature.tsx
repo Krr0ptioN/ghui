@@ -8,8 +8,9 @@ export const RunsFeature = () => {
 	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
-	const workspaceLayout = useWorkspaceLayout((state) => state)
-	const viewport = { ...workspaceLayout.layout, showScrollbars: workspaceLayout.showScrollbars }
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
+	const viewport = { ...layout, showScrollbars }
 	const appearance = usePullRequestSurfaceStore((state) => state.environment.appearance)
 	if ((comments.commentsViewActive && comments.commentSubject !== null) || !runsFullView || !pullRequest) return null
 

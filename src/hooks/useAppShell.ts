@@ -53,7 +53,7 @@ import { diffCommentThreadMapKey } from "../ui/diff/comments.js"
 import { useDiffLineColors } from "../ui/diff/useDiffLineColors.js"
 import { useDiffLocationPreservation } from "../ui/diff/useDiffLocationPreservation.js"
 import { useDiffPrefetch } from "../ui/diff/useDiffPrefetch.js"
-import { showScrollbarsAtom, themeIdAtom } from "../ui/theme/atoms.js"
+import { themeIdAtom } from "../ui/theme/atoms.js"
 import { useThemeModal } from "../ui/theme/useThemeModal.js"
 import { useMergeFlow } from "../ui/merge/useMergeFlow.js"
 import { initialCommentModalState, submitReviewOptions } from "../ui/modals.js"
@@ -107,9 +107,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setPullRequestDiffCache,
 	} = useDiffViewState()
 	const themeId = useAtomValue(themeIdAtom)
-	const showScrollbars = useAtomValue(showScrollbarsAtom)
 	const {
-		activeModal,
 		closeActiveModal,
 		labelModalActive,
 		commentModalActive,
@@ -1071,12 +1069,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		derivations,
 		headerProps: { selectedRepository, homeCrumb, breadcrumbSeparatorText, headerLeftWidth, headerRepoWidth, goUpWorkspaceScope },
 		contentProps: {
-			showScrollbars,
-			activeWorkspaceSurface,
-			commentsViewActive,
-			diffFullView,
 			runsView,
-			detailFullView,
 			layout,
 			derivations,
 			issueActiveFilterLabel,
@@ -1103,7 +1096,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			selectDiffCommentLine,
 			setDiffRenderableRef,
 			loadingIndicator,
-			themeId,
 			systemThemeGeneration,
 			scrollRefs: { prListScrollRef, detailScrollRef, detailPreviewScrollRef, diffScrollRef, issueListScrollRef },
 			openInlineLink,
@@ -1122,7 +1114,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		},
 		footerProps,
 		modalsProps: {
-			activeModal,
 			loadingIndicator,
 			selectedItemLabels,
 			commentAnchorLabel,

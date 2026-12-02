@@ -7,9 +7,10 @@ import { PullRequestListFeature } from "../list/PullRequestListFeature.js"
 import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 
 export const SplitFeature = () => {
-	const workspaceLayout = useWorkspaceLayout((state) => state)
-	const viewport = { ...workspaceLayout.layout, showScrollbars: workspaceLayout.showScrollbars }
-	const panes = { ...workspaceLayout.layout, detailJunctions: workspaceLayout.derivations.detailJunctions }
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const detailJunctions = useWorkspaceLayout((state) => state.derivations.detailJunctions)
+	const viewport = layout
+	const panes = { ...layout, detailJunctions }
 	const detailsFullView = usePullRequestSurfaceStore((state) => state.pullRequest.detailView.fullScreen)
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
 	const diffFullView = useDiffFeatureStore((state) => state.diffFullView)

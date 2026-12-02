@@ -17,7 +17,8 @@ const DiffPaneSlot = () => {
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)
 	const panelVisible = useDiffFeatureStore((state) => state.filePanel.visible)
 	const panelWidth = useDiffFeatureStore((state) => state.filePanel.diffPaneWidth)
-	const { layout, showScrollbars } = useWorkspaceLayout((state) => state)
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
 	const contentWidth = layout.contentWidth
 	const state = useDiffFeatureStore((snapshot) => snapshot.displayedDiffState)
 	const stackedFiles = useDiffFeatureStore((snapshot) => snapshot.stackedDiffFiles)
@@ -52,7 +53,7 @@ const DiffFileRail = () => {
 	const panel = useDiffFeatureStore((state) => state.filePanel)
 	const files = useDiffFeatureStore((state) => state.stackedDiffFiles)
 	const scrollTop = useDiffFeatureStore((state) => state.diffScrollTop)
-	const { layout } = useWorkspaceLayout((state) => state)
+	const layout = useWorkspaceLayout((state) => state.layout)
 	const height = layout.wideBodyHeight
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)
 	const summaries = useDiffConflictSummaries()
@@ -107,7 +108,7 @@ export const DiffFeature = () => {
 	const commentsActive = usePullRequestSurfaceStore((state) => state.comments.commentsViewActive && state.comments.commentSubject !== null)
 	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
 	const visible = useDiffFeatureStore((state) => state.filePanel.visible)
-	const { layout } = useWorkspaceLayout((state) => state)
+	const layout = useWorkspaceLayout((state) => state.layout)
 	const height = layout.wideBodyHeight
 	const contentWidth = layout.contentWidth
 	if (commentsActive || runsFullView || !isFullView) return null
