@@ -44,4 +44,4 @@
 
 ## Status
 
-In progress.
+Shipped — see `2ccb65b`.
