@@ -57,4 +57,4 @@ Persistent data lives in `CacheService`: one record per repository/PR stores rev
 
 ## Status
 
-Implemented in [PR #9](https://github.com/Krr0ptioN/ghui/pull/9) on `feat/mark-reviewed`; all three Feature tickets are addressed. The map and three Feature issues are published on GitHub with native parent and blocking relationships. No Wayfinder or ready-for-agent labels are applied. Validation passed: format check, typecheck, lint, and the full test suite (599 tests).
+Implemented in [PR #9](https://github.com/Krr0ptioN/ghui/pull/9) on `feat/mark-reviewed`; all three Feature tickets are addressed. The diff review UI was subsequently decomposed into provider-scoped compound components and reusable variants; see [review-ui-components.md](./review-ui-components.md). The map and three Feature issues are published on GitHub with native parent and blocking relationships. No Wayfinder or ready-for-agent labels are applied. Validation passed: format check, typecheck, lint, and the full test suite (600 tests).
