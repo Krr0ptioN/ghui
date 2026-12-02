@@ -16,7 +16,7 @@ import { computeWorkspaceDerivations } from "../workspace/derivations.js"
 import { computeFooterProps } from "../workspace/footerProps.js"
 import { computeHeaderDerivations, groupIndexAt } from "../workspace/headerDerivations.js"
 import { useWorkspacePreferencesPersistence } from "../workspace/useWorkspacePreferencesPersistence.js"
-import { pullRequestCommentsLoadedAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
+import { pullRequestCommentsLoadedAtom } from "../ui/comments/atoms.js"
 import { useIssueSurface } from "../surfaces/issue/useIssueSurface.js"
 import { useFilterState } from "../ui/filter/useFilterState.js"
 import { noticeAtom } from "../ui/notice/atoms.js"
@@ -607,7 +607,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	// the comment under the cursor is the one immediately below the previously
 	// highlighted row, regardless of where it lives in the flat array. Derived
 	// in `ui/comments/atoms.ts` and read here as plain atom values.
-	const selectedOrderedComment = useAtomValue(selectedOrderedCommentAtom)
 	const { scrollDetailPreviewBy, scrollDetailPreviewTo, scrollDetailFullViewBy, scrollDetailFullViewTo, setCommentEditorValue, editSubmitReview, openDiffView } =
 		useImperativeActions({
 			contentWidth,
@@ -818,9 +817,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			selectedDiffCommentThreadCount: selectedDiffCommentThread.length,
 			hasDiffCommentThreads: diffCommentThreadAnchors.length > 0,
 			diffRangeActive: diffCommentRangeActive,
-			selectedCommentsStatus,
-			selectedOrderedComment,
-			username,
 		},
 		closeActiveModal,
 		flashNotice,

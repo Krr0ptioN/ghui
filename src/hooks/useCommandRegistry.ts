@@ -5,8 +5,7 @@ import { clampCommandIndex, type CommandScope, commandEnabled, defineCommand, fi
 import { commandSnapshotsAtom } from "../commands/atoms.js"
 import { dispatchCommandAtom } from "../commands/dispatch.js"
 import { commandRuntimeAtom } from "../commands/runtimeAtom.js"
-import { canEditComment } from "../ui/comments/useCommentMutations.js"
-import type { PullRequestComment } from "../domain.js"
+import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
 import type { PullRequestView } from "../pullRequestViews.js"
 import { parseRepositoryInput } from "../pullRequestViews.js"
 
@@ -30,9 +29,6 @@ export interface UseCommandRegistryInput {
 		readonly selectedDiffCommentThreadCount: number
 		readonly hasDiffCommentThreads: boolean
 		readonly diffRangeActive: boolean
-		readonly selectedCommentsStatus: "idle" | "loading" | "ready" | "error"
-		readonly selectedOrderedComment: PullRequestComment | null
-		readonly username: string | null
 	}
 }
 
@@ -71,6 +67,7 @@ export const useCommandRegistry = ({
 	closeActiveModal,
 	flashNotice,
 }: UseCommandRegistryInput & { readonly closeActiveModal: () => void; readonly flashNotice: (msg: string) => void }): CommandRegistry => {
+	const comments = useCommentsInteractionState()
 	const dispatchCommand = useAtomSet(dispatchCommandAtom, { mode: "promise" })
 	const commandSnapshots = useAtomValue(commandSnapshotsAtom)
 	const registeredCommands = useMemo<readonly AppCommand[]>(
@@ -99,9 +96,8 @@ export const useCommandRegistry = ({
 			selectedDiffCommentThreadCount: runtimeSnapshot.selectedDiffCommentThreadCount,
 			hasDiffCommentThreads: runtimeSnapshot.hasDiffCommentThreads,
 			diffRangeActive: runtimeSnapshot.diffRangeActive,
-			hasSelectedComment:
-				runtimeSnapshot.selectedCommentsStatus !== "idle" && runtimeSnapshot.selectedCommentsStatus !== "loading" && runtimeSnapshot.selectedOrderedComment !== null,
-			canEditSelectedComment: canEditComment(runtimeSnapshot.selectedOrderedComment, runtimeSnapshot.username),
+			hasSelectedComment: comments.hasSelectedComment,
+			canEditSelectedComment: comments.canEditSelected,
 		})
 	}, [
 		setCommandRuntime,
@@ -111,9 +107,8 @@ export const useCommandRegistry = ({
 		runtimeSnapshot.selectedDiffCommentThreadCount,
 		runtimeSnapshot.hasDiffCommentThreads,
 		runtimeSnapshot.diffRangeActive,
-		runtimeSnapshot.selectedCommentsStatus,
-		runtimeSnapshot.selectedOrderedComment,
-		runtimeSnapshot.username,
+		comments.hasSelectedComment,
+		comments.canEditSelected,
 	])
 
 	const appCommands = registeredCommands
