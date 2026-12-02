@@ -79,11 +79,8 @@ export interface UseAppKeymapInput {
 	readonly confirmCommentSelection: () => void
 
 	// List nav
-	readonly visiblePullRequestsLength: number
-	readonly issuesLength: number
-	readonly repositoryItemsLength: number
-	readonly hasSelectedRepositoryItem: boolean
-	readonly isWideLayout: boolean
+	readonly activeListLength: number
+	readonly canScrollRepositoryPreview: boolean
 	readonly loadMoreRowSelected: boolean
 	readonly loadMoreIssueRowSelected: boolean
 	readonly loadMorePullRequests: () => boolean | Promise<void> | void
@@ -265,7 +262,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			},
 			listNav: {
 				halfPage: i.halfPage,
-				visibleCount: activeWorkspaceSurface === "repos" ? i.repositoryItemsLength : activeWorkspaceSurface === "pullRequests" ? i.visiblePullRequestsLength : i.issuesLength,
+				visibleCount: i.activeListLength,
 				hasFilter: filterQuery.length > 0,
 				activeSurface: activeWorkspaceSurface,
 				surfaces: workspaceTabSurfaces,
@@ -273,7 +270,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				canScrollDetailPreview:
 					(activeWorkspaceSurface === "pullRequests" && hasSelectedPullRequest) ||
 					(activeWorkspaceSurface === "issues" && hasSelectedIssue) ||
-					(activeWorkspaceSurface === "repos" && !i.isWideLayout && i.hasSelectedRepositoryItem),
+					(activeWorkspaceSurface === "repos" && i.canScrollRepositoryPreview),
 				runCommandById: i.runCommandById,
 				openSelection: () => {
 					if (activeWorkspaceSurface === "repos") i.openSelectedRepository()
