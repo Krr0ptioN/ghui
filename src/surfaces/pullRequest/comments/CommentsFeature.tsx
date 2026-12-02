@@ -1,8 +1,11 @@
+import { useAtomValue } from "@effect/atom-react"
+import { orderedCommentsAtom } from "../../../ui/comments/atoms.js"
 import { CommentsPane } from "../../../ui/CommentsPane.js"
 import { usePullRequestSurfaceStore } from "../store.js"
 
 export const CommentsFeature = () => {
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
+	const orderedComments = useAtomValue(orderedCommentsAtom)
 	const viewport = usePullRequestSurfaceStore((state) => state.layout.viewport)
 	const appearance = usePullRequestSurfaceStore((state) => state.layout.appearance)
 	const isVisible = comments.commentsViewActive && comments.commentSubject !== null
@@ -12,7 +15,7 @@ export const CommentsFeature = () => {
 		<CommentsPane
 			item={comments.commentSubject!}
 			comments={comments.selectedComments}
-			orderedComments={comments.orderedComments}
+			orderedComments={orderedComments}
 			loadState={comments.selectedCommentsLoadState}
 			selectedIndex={comments.commentsViewSelection}
 			contentWidth={viewport.fullscreenContentWidth}

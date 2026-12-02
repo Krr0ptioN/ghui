@@ -1,16 +1,11 @@
 import type { IssueItem, PullRequestComment, PullRequestItem } from "../domain.js"
 import { errorMessage } from "../errors.js"
 
-interface OrderedComment {
-	readonly comment: PullRequestComment
-}
-
 export interface UseCommentsViewActionsInput {
 	readonly activeWorkspaceSurface: string
 	readonly selectedIssue: IssueItem | null
 	readonly selectedPullRequest: PullRequestItem | null
 	readonly selectedComments: readonly PullRequestComment[]
-	readonly orderedComments: readonly OrderedComment[]
 	readonly commentsViewSelection: number
 	readonly commentsRowCount: number
 	readonly selectedOrderedComment: PullRequestComment | null

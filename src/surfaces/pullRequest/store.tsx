@@ -5,7 +5,6 @@ import { shallow } from "zustand/shallow"
 import type { ScrollBoxRenderable } from "@opentui/core"
 import type { IssueItem, PullRequestComment, PullRequestItem } from "../../domain.js"
 import type { ThemeId } from "../../ui/colors.js"
-import type { OrderedComment } from "../../ui/CommentsPane.js"
 import type { CommentLoadState } from "../../ui/comments/loadState.js"
 import type { DetailCommentsStatus, DetailPlaceholderContent } from "../../ui/DetailsPane.js"
 import type { PullRequestList } from "../../ui/PullRequestList.js"
@@ -74,7 +73,6 @@ export interface PullRequestSurfaceStoreState {
 		selectedComments: readonly PullRequestComment[]
 		selectedCommentsStatus: DetailCommentsStatus
 		selectedCommentsLoadState: CommentLoadState
-		orderedComments: readonly OrderedComment[]
 		commentSubject: IssueItem | PullRequestItem | null
 	}
 	runs: { fullScreenActive: boolean }

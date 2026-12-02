@@ -4,7 +4,6 @@ import type { DiffCommentSide, IssueItem, PullRequestComment, PullRequestItem, P
 import type { ThemeId } from "../ui/colors.js"
 import type { DetailCommentsStatus, DetailPlaceholderContent } from "../ui/DetailsPane.js"
 import type { DiffView, DiffWhitespaceMode, DiffWrapMode, PullRequestDiffState, StackedDiffCommentAnchor, StackedDiffFilePatch } from "../ui/diff.js"
-import type { OrderedComment } from "../ui/CommentsPane.js"
 import type { CommentLoadState } from "../ui/comments/loadState.js"
 import type { RepositoryListItem } from "../ui/RepoList.js"
 import type { WorkspaceSurface } from "../workspaceSurfaces.js"
@@ -37,7 +36,6 @@ export interface WorkspaceContentProps {
 	readonly detailPlaceholderContent: DetailPlaceholderContent
 	readonly selectedPullRequestDetailError: string | null
 	readonly commentsViewSelection: number
-	readonly orderedComments: readonly OrderedComment[]
 	readonly selectedCommentSubject: IssueItem | PullRequestItem | null
 	readonly displayedDiffState: PullRequestDiffState | undefined
 	readonly stackedDiffFiles: readonly StackedDiffFilePatch[]
@@ -176,7 +174,6 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 					selectedComments: props.selectedComments,
 					selectedCommentsStatus: props.selectedCommentsStatus,
 					selectedCommentsLoadState: props.selectedCommentsLoadState,
-					orderedComments: props.orderedComments,
 					commentSubject: props.selectedCommentSubject,
 				},
 				runs: { fullScreenActive: props.runsView.runsFullView },

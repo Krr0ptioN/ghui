@@ -16,7 +16,7 @@ import { computeWorkspaceDerivations } from "../workspace/derivations.js"
 import { computeFooterProps } from "../workspace/footerProps.js"
 import { computeHeaderDerivations, groupIndexAt } from "../workspace/headerDerivations.js"
 import { useWorkspacePreferencesPersistence } from "../workspace/useWorkspacePreferencesPersistence.js"
-import { commentsRowCountAtom, orderedCommentsAtom, pullRequestCommentsAtom, pullRequestCommentsLoadedAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
+import { commentsRowCountAtom, pullRequestCommentsAtom, pullRequestCommentsLoadedAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
 import { useIssueSurface } from "../surfaces/issue/useIssueSurface.js"
 import { filterDraftAtom, filterModeAtom, filterQueryAtom } from "../ui/filter/atoms.js"
 import { noticeAtom } from "../ui/notice/atoms.js"
@@ -628,7 +628,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	// the comment under the cursor is the one immediately below the previously
 	// highlighted row, regardless of where it lives in the flat array. Derived
 	// in `ui/comments/atoms.ts` and read here as plain atom values.
-	const orderedComments = useAtomValue(orderedCommentsAtom)
 	const selectedOrderedComment = useAtomValue(selectedOrderedCommentAtom)
 	const commentsRowCount = useAtomValue(commentsRowCountAtom)
 	const { scrollDetailPreviewBy, scrollDetailPreviewTo, scrollDetailFullViewBy, scrollDetailFullViewTo, setCommentEditorValue, editSubmitReview, openDiffView } =
@@ -734,7 +733,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			selectedIssue,
 			selectedPullRequest,
 			selectedComments,
-			orderedComments,
 			commentsViewSelection,
 			commentsRowCount,
 			selectedOrderedComment,
@@ -1227,7 +1225,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			detailPlaceholderContent,
 			selectedPullRequestDetailError,
 			commentsViewSelection,
-			orderedComments,
 			selectedCommentSubject,
 			displayedDiffState,
 			stackedDiffFiles,
