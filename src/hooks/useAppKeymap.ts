@@ -1,6 +1,5 @@
 import type { AppCommand } from "../commands.js"
 import type { DiffCommentSide } from "../domain.js"
-import type { PullRequestComment } from "../domain.js"
 import type {
 	ChangedFilesModalState,
 	CommandPaletteState,
@@ -10,7 +9,7 @@ import type {
 	SubmitReviewModalState,
 	ThemeModalState,
 } from "../ui/modals/types.js"
-import { canEditComment } from "../ui/comments/useCommentMutations.js"
+import { useCommentsKeymapState } from "../ui/comments/useCommentsKeymapState.js"
 import type { RunsViewCtx } from "../keymap/runsView.js"
 import type { WorkspaceSurface } from "../workspaceSurfaces.js"
 import { useKeymapWiring } from "./useKeymapWiring.js"
@@ -100,9 +99,6 @@ export interface UseAppKeymapInput {
 	readonly scrollDetailFullViewTo: (y: number) => void
 
 	// Comments view
-	readonly commentsRowCount: number
-	readonly selectedOrderedComment: PullRequestComment | null
-	readonly username: string | null
 	readonly moveCommentsSelection: (delta: number) => void
 	readonly setCommentsSelection: (index: number) => void
 	readonly closeCommentsView: () => void
@@ -167,6 +163,7 @@ export interface UseAppKeymapInput {
  */
 export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const { filterMode, filterQuery, filterDraft, setFilterDraft, setFilterMode, setFilterQuery } = useFilterState()
+	const comments = useCommentsKeymapState()
 	useKeymapWiring({
 		disabled: i.disabled,
 		ctxInput: {
@@ -277,8 +274,8 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			},
 			commentsView: {
 				halfPage: i.halfPage,
-				visibleCount: i.commentsRowCount,
-				canEditSelected: canEditComment(i.selectedOrderedComment, i.username),
+				visibleCount: comments.visibleCount,
+				canEditSelected: comments.canEditSelected,
 				moveCommentsSelection: i.moveCommentsSelection,
 				setCommentsSelection: i.setCommentsSelection,
 				closeCommentsView: i.closeCommentsView,
