@@ -891,11 +891,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 
 	const keymapProps: UseAppKeymapInput = {
 		disabled: terminalUnderSized,
-		diffFullView,
-		runsFullView: runsView.runsFullView,
 		runsViewCtx: runsView.ctx,
-		detailFullView,
-		commentsViewActive,
 		commandPaletteSelectedCommand: selectedCommand,
 		activeWorkspaceSurface,
 		workspaceTabSurfaces,

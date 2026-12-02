@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react"
 import type { AppCommand } from "../commands.js"
 import type { DiffCommentSide } from "../domain.js"
 import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
@@ -9,14 +10,13 @@ import { useFilterState } from "../ui/filter/useFilterState.js"
 import { useModalStack } from "./useModalStack.js"
 import { useWorkspaceListSelectionActions } from "../workspace/useWorkspaceListSelectionActions.js"
 import { useCommentsViewSelectionActions } from "../ui/comments/useCommentsViewSelectionActions.js"
+import { commentsViewActiveAtom } from "../ui/comments/atoms.js"
+import { detailFullViewAtom } from "../ui/detail/atoms.js"
+import { diffFullViewAtom } from "../ui/diff/atoms.js"
+import { runsFullViewAtom } from "../ui/runs/atoms.js"
 
 export interface UseAppKeymapInput {
 	readonly disabled: boolean
-
-	readonly diffFullView: boolean
-	readonly runsFullView: boolean
-	readonly detailFullView: boolean
-	readonly commentsViewActive: boolean
 
 	readonly commandPaletteSelectedCommand: AppCommand | null
 
@@ -129,6 +129,10 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const modalStack = useModalStack()
 	const { filterMode, filterQuery, filterDraft, setFilterDraft, setFilterMode, setFilterQuery } = useFilterState()
 	const comments = useCommentsInteractionState()
+	const diffFullView = useAtomValue(diffFullViewAtom)
+	const runsFullView = useAtomValue(runsFullViewAtom)
+	const detailFullView = useAtomValue(detailFullViewAtom)
+	const commentsViewActive = useAtomValue(commentsViewActiveAtom)
 	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
 	const { setSelectedIndex } = useWorkspaceListSelectionActions(i.activeWorkspaceSurface)
 	useKeymapWiring({
@@ -149,10 +153,10 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				deleteCommentModalActive: modalStack.deleteCommentModalActive,
 				commandPaletteActive: modalStack.commandPaletteActive,
 				filterMode,
-				diffFullView: i.diffFullView,
-				runsFullView: i.runsFullView,
-				detailFullView: i.detailFullView,
-				commentsViewActive: i.commentsViewActive,
+				diffFullView,
+				runsFullView,
+				detailFullView,
+				commentsViewActive,
 				textInputActive:
 					modalStack.commentModalActive ||
 					modalStack.commandPaletteActive ||
@@ -306,9 +310,9 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			submitReviewModalActive: modalStack.submitReviewModalActive,
 			changedFilesModalActive: modalStack.changedFilesModalActive,
 			labelModalActive: modalStack.labelModalActive,
-			detailFullView: i.detailFullView,
-			diffFullView: i.diffFullView,
-			commentsViewActive: i.commentsViewActive,
+			detailFullView,
+			diffFullView,
+			commentsViewActive,
 			themeModal: modalStack.themeModal,
 			submitReviewModal: modalStack.submitReviewModal,
 			workspaceTabSurfaces: i.workspaceTabSurfaces,
