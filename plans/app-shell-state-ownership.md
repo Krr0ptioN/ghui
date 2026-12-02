@@ -111,4 +111,4 @@ Use existing test infrastructure where possible. Add React hook/provider harness
 
 ## Status
 
-In progress. The state map and boundary contracts are documented, and the Runs view model is now scoped to the Runs subtree. Remaining feature groups and shell subscriptions still need to be migrated and verified.
+In progress. The ownership map is implemented incrementally: Runs presentation and command transitions are scoped; list cursors are colocated with their feature atoms; filter reads/transitions are behind filter APIs; comment ordering/cursor/cache access is localized; header hover is component-local; and modal/Diff boundaries were reviewed. App-shell still composes shared workspace, view-mode, layout, keymap, and cross-feature comment state. The remaining keymap and command callback migration belongs to `app-shell-deepening.md` step 5 and is intentionally outside this plan's implementation scope.
