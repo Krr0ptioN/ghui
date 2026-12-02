@@ -72,7 +72,7 @@ Each step should be independently reviewable and leave behavior working. The ste
 6. **Isolate Diff-only transient coordination.** Keep data and async status in Effect atoms. Move only tightly coupled transient Diff UI state/refs behind the existing Diff provider if inspection confirms multiple descendants need shared coordination. Retain one owner for each value and preserve synchronization/effect order.
 7. **Clarify shared Item Comments ownership.** Consolidate shared comment view and mutation access around the selected item subject. Keep comment loading/cache state in Effect atoms; scope only transient editor/view navigation state.
 8. **Reduce modal prop reach.** Keep global active-modal arbitration in app infrastructure, then narrow each modal's state/actions to its modal component and owner. Preserve focus, close, and command-key behavior.
-9. **Remove obsolete shell subscriptions and adapters.** Delete transitional reads/writes only after all consumers use the intended boundaries. Update the existing app-shell-deepening plan's progress and decisions as work lands.
+9. **Remove obsolete shell subscriptions and adapters.** Delete transitional reads/writes only after all consumers use the intended boundaries. Update the existing app-shell-deepening plan's progress and decisions as work lands. — In progress: the header hover flag is now component-local and no longer enters the shell model.
 10. **Review and verify the access graph.** Confirm each state group has one owner, provider boundaries match lifetimes, unrelated surfaces cannot reach private feature state through component props/hooks, and each component subscribes only to needed slices.
 
 ## Testing decisions

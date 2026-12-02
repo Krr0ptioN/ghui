@@ -166,7 +166,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setOpenRepositoryModal,
 	} = useModalStack()
 	const [startupLoadComplete, setStartupLoadComplete] = useState(false)
-	const [homeCrumbHovered, setHomeCrumbHovered] = useState(false)
 	const usernameResult = useAtomValue(usernameAtom)
 	const {
 		addPullRequestLabel,
@@ -1208,7 +1207,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		dividerJunctionAt,
 		layout,
 		derivations,
-		headerProps: { selectedRepository, homeCrumb, breadcrumbSeparatorText, headerLeftWidth, headerRepoWidth, homeCrumbHovered, setHomeCrumbHovered, goUpWorkspaceScope },
+		headerProps: { selectedRepository, homeCrumb, breadcrumbSeparatorText, headerLeftWidth, headerRepoWidth, goUpWorkspaceScope },
 		contentProps: {
 			showScrollbars,
 			activeWorkspaceSurface,
