@@ -196,3 +196,59 @@ describe("GitHubService comment edit/delete", () => {
 		expect(operationCall(recorder).args).toEqual(["api", "--method", "DELETE", "repos/owner/repo/pulls/comments/7777"])
 	})
 })
+
+describe("GitHubService reviewed files", () => {
+	test("reads per-file viewer state using paginated GraphQL", async () => {
+		const recorder: RecordedCall[] = []
+		const response = JSON.stringify({
+			data: {
+				repository: {
+					pullRequest: {
+						id: "PR_node",
+						files: {
+							nodes: [
+								{ path: "src/a.ts", viewerViewedState: "VIEWED" },
+								{ path: "src/b.ts", viewerViewedState: "UNVIEWED" },
+							],
+							pageInfo: { hasNextPage: false, endCursor: null },
+						},
+					},
+				},
+			},
+		})
+		const layer = GitHubService.layerNoDeps.pipe(Layer.provide(fakeCommandRunner(response, recorder)))
+		const files = await runWith(
+			GitHubService.use((github) => github.listPullRequestViewedFiles("owner/repo", 42)),
+			layer,
+		)
+
+		expect(files).toEqual([
+			{ path: "src/a.ts", viewed: true },
+			{ path: "src/b.ts", viewed: false },
+		])
+		const call = operationCall(recorder)
+		expect(call.args).toContain("first=100")
+		expect(call.args.find((arg) => arg.startsWith("query="))).toContain("viewerViewedState")
+	})
+
+	test("marks and unmarks files with GitHub's viewed-state mutations", async () => {
+		const recorder: RecordedCall[] = []
+		const response = JSON.stringify({ data: { repository: { pullRequest: { id: "PR_node" } } } })
+		const layer = GitHubService.layerNoDeps.pipe(Layer.provide(fakeCommandRunner(response, recorder)))
+		await runWith(
+			GitHubService.use((github) => github.setPullRequestFileViewed("owner/repo", 42, "src/a.ts", true)),
+			layer,
+		)
+		await runWith(
+			GitHubService.use((github) => github.setPullRequestFileViewed("owner/repo", 42, "src/a.ts", false)),
+			layer,
+		)
+
+		const mutations = recorder.filter((call) => call.args.some((arg) => arg.includes("mutation ")))
+		expect(mutations).toHaveLength(2)
+		expect(mutations[0]?.args).toContain("pullRequestId=PR_node")
+		expect(mutations[0]?.args).toContain("path=src/a.ts")
+		expect(mutations[0]?.args.find((arg) => arg.startsWith("query="))).toContain("markFileAsViewed")
+		expect(mutations[1]?.args.find((arg) => arg.startsWith("query="))).toContain("unmarkFileAsViewed")
+	})
+})

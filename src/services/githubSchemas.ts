@@ -110,6 +110,30 @@ export const PullRequestDetailResponseSchema = Schema.Struct({
 	}),
 })
 
+const PullRequestViewedFileSchema = Schema.Struct({
+	path: Schema.String,
+	viewerViewedState: Schema.Literals(["VIEWED", "UNVIEWED"]),
+})
+
+const PullRequestViewedFilesConnectionSchema = Schema.Struct({
+	nodes: Schema.Array(Schema.NullOr(PullRequestViewedFileSchema)),
+	pageInfo: PageInfoSchema,
+})
+
+export const PullRequestViewedFilesResponseSchema = Schema.Struct({
+	data: Schema.Struct({
+		repository: Schema.NullOr(
+			Schema.Struct({
+				pullRequest: Schema.NullOr(Schema.Struct({ id: Schema.String, files: PullRequestViewedFilesConnectionSchema })),
+			}),
+		),
+	}),
+})
+
+export const PullRequestViewedIdResponseSchema = Schema.Struct({
+	data: Schema.Struct({ repository: Schema.NullOr(Schema.Struct({ pullRequest: Schema.NullOr(Schema.Struct({ id: Schema.String })) })) }),
+})
+
 export const SearchResponseSchema = <Item extends Schema.Top>(item: Item) =>
 	Schema.Struct({
 		data: Schema.Struct({

@@ -11,6 +11,7 @@ import type { PullRequestLoad } from "../src/pullRequestLoad.ts"
 import type { PullRequestView } from "../src/pullRequestViews.ts"
 import { CacheService, pullRequestCacheKey } from "../src/services/CacheService.ts"
 import { makeWorkspacePreferences, repositoryId, viewerId } from "../src/workspacePreferences.ts"
+import type { PullRequestReviewData } from "../src/services/CacheService.ts"
 
 const tempDirs: string[] = []
 
@@ -66,6 +67,83 @@ const load = (data: readonly PullRequestItem[]): PullRequestLoad => ({
 const runCache = async <A, E>(filename: string, effect: Effect.Effect<A, E, CacheService>) => Effect.runPromise(effect.pipe(Effect.provide(CacheService.layerSqliteFile(filename))))
 
 describe("CacheService", () => {
+	test("persists review sessions and queued viewed-state changes", async () => {
+		const filename = await tempCachePath()
+		const data: PullRequestReviewData = {
+			repository: "owner/repo",
+			number: 42,
+			session: {
+				id: "owner/repo#42",
+				repository: "owner/repo",
+				number: 42,
+				title: "PR 42",
+				url: "https://github.com/owner/repo/pull/42",
+				headRefOid: "head-42",
+				startedAt: 10,
+				lastOpenedAt: 20,
+				lastFilePath: "src/a.ts",
+				scrollTop: 80,
+			},
+			files: [{ path: "src/a.ts", patchHash: "hash-a", viewed: true, updatedAt: 20 }],
+			pending: [{ path: "src/a.ts", patchHash: "hash-a", viewed: true, updatedAt: 20 }],
+		}
+
+		await runCache(
+			filename,
+			Effect.gen(function* () {
+				const cache = yield* CacheService
+				yield* cache.writePullRequestReviewData(data)
+			}),
+		)
+
+		const [cached, sessions] = await runCache(
+			filename,
+			Effect.gen(function* () {
+				const cache = yield* CacheService
+				return yield* Effect.all([cache.readPullRequestReviewData("owner/repo", 42), cache.readReviewSessions()])
+			}),
+		)
+
+		expect(cached).toEqual(data)
+		expect(sessions).toEqual([data.session])
+	})
+
+	test("removing a review session keeps its viewed marks and retry queue", async () => {
+		const filename = await tempCachePath()
+		const data: PullRequestReviewData = {
+			repository: "owner/repo",
+			number: 43,
+			session: {
+				id: "owner/repo#43",
+				repository: "owner/repo",
+				number: 43,
+				title: "PR 43",
+				url: "https://github.com/owner/repo/pull/43",
+				headRefOid: "head-43",
+				startedAt: 10,
+				lastOpenedAt: 20,
+				lastFilePath: "src/b.ts",
+				scrollTop: 120,
+			},
+			files: [{ path: "src/b.ts", patchHash: "hash-b", viewed: true, updatedAt: 20 }],
+			pending: [{ path: "src/b.ts", patchHash: "hash-b", viewed: true, updatedAt: 20 }],
+		}
+
+		const afterCancel = await runCache(
+			filename,
+			Effect.gen(function* () {
+				const cache = yield* CacheService
+				yield* cache.writePullRequestReviewData(data)
+				yield* cache.writePullRequestReviewData({ ...data, session: null })
+				return yield* cache.readPullRequestReviewData("owner/repo", 43)
+			}),
+		)
+
+		expect(afterCancel?.session).toBeNull()
+		expect(afterCancel?.files).toEqual(data.files)
+		expect(afterCancel?.pending).toEqual(data.pending)
+	})
+
 	test("persists queue order and revives dates", async () => {
 		const filename = await tempCachePath()
 		const first = pullRequest(1)

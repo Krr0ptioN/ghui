@@ -20,6 +20,7 @@ import {
 import type { IssueLoad } from "../issueLoad.js"
 import { type IssueView, issueViewCacheKey } from "../issueViews.js"
 import { mergeCachedDetails } from "../pullRequestCache.js"
+import type { ReviewSession, ReviewedFileState, ViewedFileIntent } from "../reviewTracking.js"
 import type { PullRequestLoad } from "../pullRequestLoad.js"
 import { type PullRequestView, viewCacheKey } from "../pullRequestViews.js"
 import { makeWorkspacePreferences, WorkspacePreferences, type ViewerId, type WorkspacePreferencesInput } from "../workspacePreferences.js"
@@ -131,6 +132,37 @@ const CachedRepositoryDetailsSchema = Schema.Struct({
 	isPrivate: Schema.Boolean,
 })
 
+const CachedReviewSessionSchema = Schema.Struct({
+	id: Schema.String,
+	repository: Schema.String,
+	number: Schema.Number,
+	title: Schema.String,
+	url: Schema.String,
+	headRefOid: Schema.String,
+	startedAt: Schema.Number,
+	lastOpenedAt: Schema.Number,
+	lastFilePath: Schema.NullOr(Schema.String),
+	scrollTop: Schema.Number,
+})
+
+const CachedReviewedFileSchema = Schema.Struct({ path: Schema.String, patchHash: Schema.String, viewed: Schema.Boolean, updatedAt: Schema.Number })
+const CachedViewedIntentSchema = Schema.Struct({ path: Schema.String, patchHash: Schema.String, viewed: Schema.Boolean, updatedAt: Schema.Number })
+const CachedPullRequestReviewDataSchema = Schema.Struct({
+	repository: Schema.String,
+	number: Schema.Number,
+	session: Schema.NullOr(CachedReviewSessionSchema),
+	files: Schema.Array(CachedReviewedFileSchema),
+	pending: Schema.Array(CachedViewedIntentSchema),
+})
+
+export interface PullRequestReviewData {
+	readonly repository: string
+	readonly number: number
+	readonly session: ReviewSession | null
+	readonly files: readonly ReviewedFileState[]
+	readonly pending: readonly ViewedFileIntent[]
+}
+
 type CachedPullRequestItem = Schema.Schema.Type<typeof CachedPullRequestItemSchema>
 type CachedIssueItem = Schema.Schema.Type<typeof CachedIssueItemSchema>
 type CachedRepositoryDetails = Schema.Schema.Type<typeof CachedRepositoryDetailsSchema>
@@ -169,6 +201,12 @@ interface RepositoryDetailsRow {
 
 interface RepositoryDetailsFetchedAtRow {
 	readonly updated_at: string
+}
+
+interface PullRequestReviewDataRow {
+	readonly repository: string
+	readonly number: number
+	readonly data_json: string
 }
 
 export const pullRequestCacheKey = ({ repository, number }: PullRequestCacheKey) => `${repository}#${number}`
@@ -352,6 +390,12 @@ const decodeRepositoryDetailsJson = (json: string): Effect.Effect<RepositoryDeta
 		return details
 	})
 
+const decodePullRequestReviewDataJson = (json: string): Effect.Effect<PullRequestReviewData, CacheError> =>
+	Effect.gen(function* () {
+		const value = yield* parseJson("decodePullRequestReviewData", json)
+		return yield* decodeCached("decodePullRequestReviewData", CachedPullRequestReviewDataSchema, value)
+	})
+
 const dateFromCache = (operation: string, value: string) => {
 	const date = parseDate(value)
 	return date ? Effect.succeed(date) : Effect.fail(new CacheError({ operation, cause: `Invalid cached date: ${value}` }))
@@ -431,6 +475,16 @@ const cacheMigrations = {
 			updated_at TEXT NOT NULL
 		)`
 		yield* sql`CREATE INDEX IF NOT EXISTS issues_repository_number_idx ON issues (repository, number)`
+	}),
+	"006_pull_request_review_data": Effect.gen(function* () {
+		const sql = yield* SqlClient.SqlClient
+		yield* sql`CREATE TABLE IF NOT EXISTS pull_request_review_data (
+			repository TEXT NOT NULL,
+			number INTEGER NOT NULL,
+			data_json TEXT NOT NULL,
+			updated_at TEXT NOT NULL,
+			PRIMARY KEY (repository, number)
+		)`
 	}),
 } satisfies Record<string, Effect.Effect<void, unknown, SqlClient.SqlClient>>
 
@@ -524,6 +578,29 @@ const pruneSql = (sql: SqlClient.SqlClient) => {
 }
 
 const liveCacheService = (sql: SqlClient.SqlClient) => {
+	const readPullRequestReviewData = (repository: string, number: number): Effect.Effect<PullRequestReviewData | null, CacheError> =>
+		Effect.gen(function* () {
+			const rows =
+				yield* sql<PullRequestReviewDataRow>`SELECT repository, number, data_json FROM pull_request_review_data WHERE repository = ${repository} AND number = ${number} LIMIT 1`
+			const row = rows[0]
+			return row ? yield* decodePullRequestReviewDataJson(row.data_json) : null
+		}).pipe(Effect.mapError((cause) => toCacheError("readPullRequestReviewData", cause)))
+
+	const readReviewSessions = (): Effect.Effect<readonly ReviewSession[], CacheError> =>
+		Effect.gen(function* () {
+			const rows = yield* sql<PullRequestReviewDataRow>`SELECT repository, number, data_json FROM pull_request_review_data ORDER BY updated_at DESC`
+			const records = yield* Effect.forEach(rows, (row) => decodePullRequestReviewDataJson(row.data_json))
+			return records.flatMap((record) => (record.session ? [record.session] : []))
+		}).pipe(Effect.mapError((cause) => toCacheError("readReviewSessions", cause)))
+
+	const writePullRequestReviewData = Effect.fn("CacheService.writePullRequestReviewData")(function* (data: PullRequestReviewData) {
+		const row = { repository: data.repository, number: data.number, data_json: JSON.stringify(data), updated_at: new Date().toISOString() }
+		yield* sql`INSERT INTO pull_request_review_data ${sql.insert(row)}
+			ON CONFLICT(repository, number) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at`.pipe(
+			Effect.mapError((cause) => toCacheError("writePullRequestReviewData", cause)),
+		)
+	})
+
 	const readWorkspacePreferences = (viewer: ViewerId): Effect.Effect<WorkspacePreferences | null, CacheError> =>
 		Effect.gen(function* () {
 			const rows = yield* sql<WorkspacePreferencesRow>`SELECT preferences_json FROM workspace_preferences WHERE viewer = ${viewer} LIMIT 1`
@@ -810,6 +887,9 @@ const liveCacheService = (sql: SqlClient.SqlClient) => {
 	})
 
 	return {
+		readPullRequestReviewData,
+		readReviewSessions,
+		writePullRequestReviewData,
 		readQueue,
 		writeQueue,
 		readPullRequest,
@@ -831,6 +911,9 @@ const liveCacheService = (sql: SqlClient.SqlClient) => {
 export class CacheService extends Context.Service<
 	CacheService,
 	{
+		readonly readPullRequestReviewData: (repository: string, number: number) => Effect.Effect<PullRequestReviewData | null, CacheError>
+		readonly readReviewSessions: () => Effect.Effect<readonly ReviewSession[], CacheError>
+		readonly writePullRequestReviewData: (data: PullRequestReviewData) => Effect.Effect<void, CacheError>
 		readonly readQueue: (viewer: string, view: PullRequestView) => Effect.Effect<PullRequestLoad | null, CacheError>
 		readonly writeQueue: (viewer: string, load: PullRequestLoad) => Effect.Effect<void>
 		readonly readPullRequest: (key: PullRequestCacheKey) => Effect.Effect<PullRequestItem | null, CacheError>
@@ -851,6 +934,9 @@ export class CacheService extends Context.Service<
 	static readonly disabledLayer = Layer.succeed(
 		CacheService,
 		CacheService.of({
+			readPullRequestReviewData: () => Effect.succeed(null),
+			readReviewSessions: () => Effect.succeed([]),
+			writePullRequestReviewData: () => Effect.void,
 			readQueue: () => Effect.succeed(null),
 			writeQueue: () => Effect.void,
 			readPullRequest: () => Effect.succeed(null),

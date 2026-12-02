@@ -49,6 +49,8 @@ import {
 	pullRequestDetailQuery,
 	PullRequestDetailResponseSchema,
 	PullRequestFilesResponseSchema,
+	PullRequestViewedFilesResponseSchema,
+	PullRequestViewedIdResponseSchema,
 	pullRequestSummarySearchQuery,
 	RawIssueSearchNodeSchema,
 	RawPullRequestSummaryNodeSchema,
@@ -79,6 +81,34 @@ const REVIEW_EVENT_CLI_FLAG = {
 	REQUEST_CHANGES: "--request-changes",
 } as const satisfies Record<SubmitPullRequestReviewInput["event"], string>
 
+const pullRequestViewedFilesQuery = `
+query PullRequestViewedFiles($owner: String!, $name: String!, $number: Int!, $first: Int!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      id
+      files(first: $first, after: $after) {
+        nodes { path viewerViewedState }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}`
+
+const pullRequestViewedIdQuery = `
+query PullRequestViewedId($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) { pullRequest(number: $number) { id } }
+}`
+
+const markPullRequestFileViewedMutation = `
+mutation MarkPullRequestFileViewed($pullRequestId: ID!, $path: String!) {
+  markFileAsViewed(input: { pullRequestId: $pullRequestId, path: $path }) { clientMutationId }
+}`
+
+const unmarkPullRequestFileViewedMutation = `
+mutation UnmarkPullRequestFileViewed($pullRequestId: ID!, $path: String!) {
+  unmarkFileAsViewed(input: { pullRequestId: $pullRequestId, path: $path }) { clientMutationId }
+}`
+
 export class GitHubService extends Context.Service<
 	GitHubService,
 	{
@@ -90,6 +120,8 @@ export class GitHubService extends Context.Service<
 		readonly getRepositoryDetails: (repository: string) => Effect.Effect<RepositoryDetails, GitHubError>
 		readonly getAuthenticatedUser: () => Effect.Effect<string, GitHubError>
 		readonly getPullRequestDiff: (repository: string, number: number) => Effect.Effect<string, GitHubError>
+		readonly listPullRequestViewedFiles: (repository: string, number: number) => Effect.Effect<readonly { readonly path: string; readonly viewed: boolean }[], GitHubError>
+		readonly setPullRequestFileViewed: (repository: string, number: number, path: string, viewed: boolean) => Effect.Effect<void, GitHubError>
 		readonly listWorkflowRunsForCommit: (repository: string, headSha: string) => Effect.Effect<readonly WorkflowRun[], GitHubError>
 		readonly getWorkflowRunDetails: (repository: string, runId: number) => Effect.Effect<WorkflowRunDetails, GitHubError>
 		readonly listPullRequestReviewComments: (repository: string, number: number) => Effect.Effect<readonly PullRequestReviewComment[], GitHubError>
@@ -293,6 +325,51 @@ export class GitHubService extends Context.Service<
 				ghJson("getPullRequestDiff", PullRequestFilesResponseSchema, ["api", "--paginate", "--slurp", `repos/${repository}/pulls/${number}/files`]).pipe(
 					Effect.map((response) => pullRequestFilesToPatch(parsePullRequestFiles(response))),
 				)
+
+			const listPullRequestViewedFiles = Effect.fn("GitHubService.listPullRequestViewedFiles")(function* (repository: string, number: number) {
+				const repo = repositoryParts(repository)
+				if (!repo) return yield* new CommandError({ command: "gh", args: [], detail: `Invalid repository: ${repository}`, cause: repository })
+				const files: Array<{ readonly path: string; readonly viewed: boolean }> = []
+				let cursor: string | null = null
+				let hasNextPage = true
+				while (hasNextPage) {
+					const args: readonly string[] = [
+						"api",
+						"graphql",
+						"-f",
+						`query=${pullRequestViewedFilesQuery}`,
+						"-F",
+						`owner=${repo.owner}`,
+						"-F",
+						`name=${repo.name}`,
+						"-F",
+						`number=${number}`,
+						"-F",
+						"first=100",
+						...(cursor ? ["-F", `after=${cursor}`] : []),
+					] as const
+					const response: Schema.Schema.Type<typeof PullRequestViewedFilesResponseSchema> = yield* ghJson("listPullRequestViewedFiles", PullRequestViewedFilesResponseSchema, args)
+					const pullRequest = response.data.repository?.pullRequest
+					if (!pullRequest) return yield* new CommandError({ command: "gh", args, detail: `Pull request not found: ${repository}#${number}`, cause: `${repository}#${number}` })
+					for (const file of pullRequest.files.nodes) if (file) files.push({ path: file.path, viewed: file.viewerViewedState === "VIEWED" })
+					hasNextPage = pullRequest.files.pageInfo.hasNextPage
+					cursor = pullRequest.files.pageInfo.endCursor
+					if (hasNextPage && !cursor)
+						return yield* new CommandError({ command: "gh", args, detail: "GitHub returned a missing cursor for another changed-file page", cause: repository })
+				}
+				return files
+			})
+
+			const setPullRequestFileViewed = Effect.fn("GitHubService.setPullRequestFileViewed")(function* (repository: string, number: number, path: string, viewed: boolean) {
+				const repo = repositoryParts(repository)
+				if (!repo) return yield* new CommandError({ command: "gh", args: [], detail: `Invalid repository: ${repository}`, cause: repository })
+				const args = ["api", "graphql", "-f", `query=${pullRequestViewedIdQuery}`, "-F", `owner=${repo.owner}`, "-F", `name=${repo.name}`, "-F", `number=${number}`] as const
+				const response = yield* ghJson("getPullRequestViewedId", PullRequestViewedIdResponseSchema, args)
+				const pullRequestId = response.data.repository?.pullRequest?.id
+				if (!pullRequestId) return yield* new CommandError({ command: "gh", args, detail: `Pull request not found: ${repository}#${number}`, cause: `${repository}#${number}` })
+				const mutation = viewed ? markPullRequestFileViewedMutation : unmarkPullRequestFileViewedMutation
+				yield* ghVoid("setPullRequestFileViewed", ["api", "graphql", "-f", `query=${mutation}`, "-F", `pullRequestId=${pullRequestId}`, "-f", `path=${path}`])
+			})
 
 			const RUN_LIST_FIELDS = "databaseId,number,attempt,workflowName,name,displayTitle,event,headBranch,headSha,status,conclusion,url,createdAt,startedAt,updatedAt"
 
@@ -500,6 +577,8 @@ export class GitHubService extends Context.Service<
 				getRepositoryDetails,
 				getAuthenticatedUser,
 				getPullRequestDiff,
+				listPullRequestViewedFiles,
+				setPullRequestFileViewed,
 				listWorkflowRunsForCommit,
 				getWorkflowRunDetails,
 				listPullRequestReviewComments,

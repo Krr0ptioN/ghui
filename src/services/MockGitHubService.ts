@@ -185,6 +185,7 @@ export const MockGitHubService = {
 		const issues = fixture ? fixture.issues : buildMockIssues(options)
 		const fixturePullRequestsByKey = new Map(fixture?.pullRequests.map((item) => [`${item.repository}#${item.number}`, item]))
 		const fixtureIssuesByKey = new Map(fixture?.issues.map((item) => [`${item.repository}#${item.number}`, item]))
+		const viewedFilesByPullRequest = new Map<string, Set<string>>()
 		const pullRequestSource = (mode: PullRequestQueueMode, repository: string | null) => (mode === "repository" || repository ? items : userItems)
 
 		// Map the new `ItemListMode` onto the legacy `PullRequestQueueMode` filter
@@ -295,6 +296,18 @@ export const MockGitHubService = {
 				},
 				getAuthenticatedUser: () => Effect.succeed(username),
 				getPullRequestDiff: (repository, number) => Effect.succeed(fixturePullRequest(repository, number)?.diff ?? mockDiff),
+				listPullRequestViewedFiles: (repository, number) => {
+					const viewed = viewedFilesByPullRequest.get(`${repository}#${number}`) ?? new Set<string>()
+					return Effect.succeed([...viewed].map((path) => ({ path, viewed: true })))
+				},
+				setPullRequestFileViewed: (repository, number, path, viewed) => {
+					const key = `${repository}#${number}`
+					const paths = viewedFilesByPullRequest.get(key) ?? new Set<string>()
+					if (viewed) paths.add(path)
+					else paths.delete(path)
+					viewedFilesByPullRequest.set(key, paths)
+					return Effect.void
+				},
 				listWorkflowRunsForCommit: (repository, headSha) => Effect.succeed(mockWorkflowRuns(repository, headSha)),
 				getWorkflowRunDetails: (repository, runId) => {
 					for (const pr of [...items, ...userItems]) {
