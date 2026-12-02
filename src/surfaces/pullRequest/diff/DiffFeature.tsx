@@ -127,11 +127,18 @@ const DiffFeatureContent = () => {
 	)
 }
 
-export const DiffFeature = () => (
-	<DiffReview.Provider value={useDiffReviewController()}>
-		<DiffFeatureContent />
-	</DiffReview.Provider>
-)
+export const DiffFeature = () => {
+	const isFullView = useDiffFeatureStore((state) => state.diffFullView)
+	const commentsActive = usePullRequestSurfaceStore((state) => state.comments.commentsViewActive && state.comments.commentSubject !== null)
+	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
+	const reviewEnabled = isFullView && !commentsActive && !runsFullView
+
+	return (
+		<DiffReview.Provider value={useDiffReviewController(reviewEnabled)}>
+			<DiffFeatureContent />
+		</DiffReview.Provider>
+	)
+}
 
 export const DiffFeatureCompound = Object.assign(DiffFeature, { Provider: DiffFeatureProvider })
 export type { DiffFeatureState }

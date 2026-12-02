@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { expandedReviewedFilePathsAtom } from "../../../ui/diff/atoms.js"
 import { usePullRequestSurfaceStore } from "../store.js"
 import { useDiffFeatureStore } from "./store.js"
 import {
-	loadReviewSessionsAtom,
 	pullRequestReviewKey,
 	removeReviewSessionAtom,
 	reviewSessionsAtom,
+	reviewSessionsLoadedAtom,
 	reviewedFilesForPullRequestAtom,
 	startReviewSessionAtom,
 	syncPendingReviewedFilesAtom,
@@ -16,9 +16,10 @@ import {
 	updateReviewSessionAtom,
 } from "../../../reviews/atoms.js"
 import { nextUnreviewedFileIndex } from "../../../reviewTracking.js"
+import type { ReviewSession } from "../../../reviewTracking.js"
 import type { DiffReviewController } from "../../../ui/diff/DiffReview.js"
 
-export const useDiffReviewController = (): DiffReviewController => {
+export const useDiffReviewController = (enabled: boolean): DiffReviewController => {
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)
 	const diffState = useDiffFeatureStore((state) => state.displayedDiffState)
 	const filePanel = useDiffFeatureStore((state) => state.filePanel)
@@ -27,15 +28,19 @@ export const useDiffReviewController = (): DiffReviewController => {
 	const reviewKey = pullRequest ? pullRequestReviewKey(pullRequest.repository, pullRequest.number) : ""
 	const reviewedFiles = useAtomValue(reviewedFilesForPullRequestAtom(reviewKey))
 	const sessions = useAtomValue(reviewSessionsAtom)
+	const sessionsLoaded = useAtomValue(reviewSessionsLoadedAtom)
 	const [expandedPaths, setExpandedPaths] = useAtom(expandedReviewedFilePathsAtom)
 	const sync = useAtomSet(syncPullRequestReviewDataAtom, { mode: "promise" })
 	const toggleViewed = useAtomSet(toggleReviewedFileAtom, { mode: "promise" })
 	const syncPending = useAtomSet(syncPendingReviewedFilesAtom, { mode: "promise" })
 	const start = useAtomSet(startReviewSessionAtom, { mode: "promise" })
 	const remove = useAtomSet(removeReviewSessionAtom, { mode: "promise" })
-	const loadSessions = useAtomSet(loadReviewSessionsAtom, { mode: "promise" })
 	const updateSession = useAtomSet(updateReviewSessionAtom, { mode: "promise" })
 	const restoredSessionId = useRef<string | null>(null)
+	const autoStartAttemptedKey = useRef<string | null>(null)
+	const endedSessionKey = useRef<string | null>(null)
+	const pendingStart = useRef<{ key: string; promise: Promise<ReviewSession> } | null>(null)
+	const [startingSessionKey, setStartingSessionKey] = useState<string | null>(null)
 	const selectFileRef = useRef(filePanel.onSelectFile)
 	selectFileRef.current = filePanel.onSelectFile
 	const activeSession = sessions.find((session) => session.id === reviewKey) ?? null
@@ -43,9 +48,40 @@ export const useDiffReviewController = (): DiffReviewController => {
 	const reviewedPathSet = useMemo(() => new Set(reviewedFiles.filter((file) => file.viewed).map((file) => file.path)), [reviewedFiles])
 	const collapsedPaths = useMemo(() => new Set(reviewedFiles.filter((file) => file.viewed && !expanded.includes(file.path)).map((file) => file.path)), [reviewedFiles, expanded])
 
+	const beginReview = useCallback(() => {
+		if (!pullRequest) return
+		const currentFile = filePanel.files[filePanel.currentFileIndex]
+		setStartingSessionKey(reviewKey)
+		const promise = start({
+			repository: pullRequest.repository,
+			number: pullRequest.number,
+			title: pullRequest.title,
+			url: pullRequest.url,
+			headRefOid: pullRequest.headRefOid,
+			lastFilePath: currentFile?.name ?? null,
+		})
+		pendingStart.current = { key: reviewKey, promise }
+		void promise
+			.then(() => {
+				if (pendingStart.current?.promise === promise) pendingStart.current = null
+				setStartingSessionKey((current) => (current === reviewKey ? null : current))
+			})
+			.catch(() => {
+				if (pendingStart.current?.promise === promise) pendingStart.current = null
+				setStartingSessionKey((current) => (current === reviewKey ? null : current))
+			})
+	}, [pullRequest, filePanel.files, filePanel.currentFileIndex, reviewKey, start])
 	useEffect(() => {
-		void loadSessions().catch(() => undefined)
-	}, [loadSessions])
+		if (enabled) return
+		autoStartAttemptedKey.current = null
+		endedSessionKey.current = null
+	}, [enabled])
+	useEffect(() => {
+		if (!enabled || !pullRequest || !sessionsLoaded || activeSession) return
+		if (endedSessionKey.current === reviewKey || autoStartAttemptedKey.current === reviewKey) return
+		autoStartAttemptedKey.current = reviewKey
+		beginReview()
+	}, [enabled, pullRequest, sessionsLoaded, activeSession, reviewKey, beginReview])
 	useEffect(() => {
 		if (!pullRequest || diffState?._tag !== "Ready") return
 		void sync({ repository: pullRequest.repository, number: pullRequest.number, headRefOid: pullRequest.headRefOid, files: diffState.files }).catch(() => undefined)
@@ -69,7 +105,7 @@ export const useDiffReviewController = (): DiffReviewController => {
 	return {
 		reviewedFiles,
 		collapsedPaths,
-		activeSession: activeSession !== null,
+		activeSession: activeSession !== null || startingSessionKey === reviewKey,
 		onToggleViewed: (file) => {
 			if (!pullRequest) return
 			const wasViewed = reviewedPathSet.has(file.name)
@@ -91,20 +127,20 @@ export const useDiffReviewController = (): DiffReviewController => {
 				return { ...current, [reviewKey]: currentPaths.includes(path) ? currentPaths.filter((entry) => entry !== path) : [...currentPaths, path] }
 			}),
 		onStartReview: () => {
-			if (!pullRequest || activeSession) return
-			const currentFile = filePanel.files[filePanel.currentFileIndex]
-			void start({
-				repository: pullRequest.repository,
-				number: pullRequest.number,
-				title: pullRequest.title,
-				url: pullRequest.url,
-				headRefOid: pullRequest.headRefOid,
-				lastFilePath: currentFile?.name ?? null,
-			}).catch(() => undefined)
+			if (!pullRequest || activeSession || pendingStart.current?.key === reviewKey) return
+			endedSessionKey.current = null
+			autoStartAttemptedKey.current = reviewKey
+			beginReview()
 		},
 		onEndReview: () => {
-			if (!activeSession) return
-			void remove({ id: activeSession.id }).catch(() => undefined)
+			endedSessionKey.current = reviewKey
+			setStartingSessionKey((current) => (current === reviewKey ? null : current))
+			if (activeSession) {
+				void remove({ id: activeSession.id }).catch(() => undefined)
+				return
+			}
+			const pending = pendingStart.current
+			if (pending?.key === reviewKey) void pending.promise.then((session) => remove({ id: session.id })).catch(() => undefined)
 		},
 	}
 }

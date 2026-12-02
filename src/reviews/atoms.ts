@@ -8,16 +8,25 @@ import type { DiffFilePatch } from "../ui/diff.js"
 import { reviewResumePullRequestAtom } from "../ui/pullRequests/atoms.js"
 
 export const reviewSessionsAtom = Atom.make<readonly ReviewSession[]>([]).pipe(Atom.keepAlive)
+export const reviewSessionsLoadedAtom = Atom.make(false).pipe(Atom.keepAlive)
 export const reviewedFilesByPullRequestAtom = Atom.make<Record<string, readonly ReviewedFileState[]>>({}).pipe(Atom.keepAlive)
 export const reviewedFilesForPullRequestAtom = Atom.family((key: string) => Atom.make((get) => get(reviewedFilesByPullRequestAtom)[key] ?? []))
 
 export const pullRequestReviewKey = (repository: string, number: number) => `${repository}#${number}`
 
+const mergeReviewSessions = (current: readonly ReviewSession[], cached: readonly ReviewSession[]) => {
+	const byId = new Map(current.map((session) => [session.id, session]))
+	for (const session of cached) byId.set(session.id, session)
+	return [...byId.values()]
+}
+
 export const loadReviewSessionsAtom = githubRuntime.fn<void>()(() =>
 	Effect.gen(function* () {
 		const cache = yield* CacheService
 		const sessions = yield* cache.readReviewSessions()
-		yield* Atom.set(reviewSessionsAtom, sessions)
+		const current = yield* Atom.get(reviewSessionsAtom)
+		yield* Atom.set(reviewSessionsAtom, mergeReviewSessions(current, sessions))
+		yield* Atom.set(reviewSessionsLoadedAtom, true)
 		return sessions
 	}),
 )
@@ -181,8 +190,12 @@ export const startReviewSessionAtom = githubRuntime.fn<{
 			lastFilePath: input.lastFilePath,
 			scrollTop: 0,
 		}
+		const sessions = yield* Atom.get(reviewSessionsAtom)
+		const existingSession = sessions.find((candidate) => candidate.id === session.id)
+		if (existingSession) return existingSession
 		yield* cache.writePullRequestReviewData({ ...data, session })
-		yield* Atom.set(reviewSessionsAtom, yield* cache.readReviewSessions())
+		yield* Atom.set(reviewSessionsAtom, mergeReviewSessions(sessions, [session]))
+		yield* Atom.set(reviewSessionsLoadedAtom, true)
 		return session
 	}),
 )
@@ -190,27 +203,40 @@ export const startReviewSessionAtom = githubRuntime.fn<{
 export const updateReviewSessionAtom = githubRuntime.fn<{ readonly id: string; readonly lastFilePath: string | null; readonly scrollTop: number }>()((input) =>
 	Effect.gen(function* () {
 		const cache = yield* CacheService
-		const sessions = yield* cache.readReviewSessions()
+		const cachedSessions = yield* cache.readReviewSessions()
+		const sessions = mergeReviewSessions(yield* Atom.get(reviewSessionsAtom), cachedSessions)
 		const session = sessions.find((candidate) => candidate.id === input.id)
 		if (!session) return
-		const data = yield* cache.readPullRequestReviewData(session.repository, session.number)
-		if (!data) return
+		const data = (yield* cache.readPullRequestReviewData(session.repository, session.number)) ?? {
+			repository: session.repository,
+			number: session.number,
+			session: null,
+			files: [],
+			pending: [],
+		}
 		const nextSession = { ...session, lastOpenedAt: Date.now(), lastFilePath: input.lastFilePath, scrollTop: input.scrollTop }
 		yield* cache.writePullRequestReviewData({ ...data, session: nextSession })
-		yield* Atom.set(reviewSessionsAtom, yield* cache.readReviewSessions())
+		yield* Atom.update(reviewSessionsAtom, (current) => mergeReviewSessions(current, [nextSession]))
 	}),
 )
 
 export const removeReviewSessionAtom = githubRuntime.fn<{ readonly id: string }>()((input) =>
 	Effect.gen(function* () {
 		const cache = yield* CacheService
-		const sessions = yield* cache.readReviewSessions()
+		const cachedSessions = yield* cache.readReviewSessions()
+		const sessions = mergeReviewSessions(yield* Atom.get(reviewSessionsAtom), cachedSessions)
 		const session = sessions.find((candidate) => candidate.id === input.id)
 		if (!session) return
-		const data = yield* cache.readPullRequestReviewData(session.repository, session.number)
-		if (!data) return
+		const data = (yield* cache.readPullRequestReviewData(session.repository, session.number)) ?? {
+			repository: session.repository,
+			number: session.number,
+			session,
+			files: [],
+			pending: [],
+		}
 		yield* cache.writePullRequestReviewData({ ...data, session: null })
-		yield* Atom.set(reviewSessionsAtom, yield* cache.readReviewSessions())
+		yield* Atom.update(reviewSessionsAtom, (current) => current.filter((candidate) => candidate.id !== input.id))
+		yield* Atom.set(reviewSessionsLoadedAtom, true)
 	}),
 )
 

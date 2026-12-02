@@ -188,7 +188,8 @@ describe("PR list scrolling", () => {
 		expect(captureCharFrame()).not.toContain("1/2 surface")
 		expect(captureCharFrame()).not.toContain("remainingmark")
 		expect(captureCharFrame()).not.toContain("remainingStart review")
-		expect(captureCharFrame()).toContain("Start review")
+		expect(captureCharFrame()).toContain("End review")
+		expect(captureCharFrame()).not.toContain("Start review")
 
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "left" })
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "down" })
@@ -201,6 +202,33 @@ describe("PR list scrolling", () => {
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "right" })
 		expect(captureCharFrame()).toContain("→ +4")
 		expect(captureCharFrame()).not.toContain("remainingmark")
+		renderer.destroy()
+	})
+
+	test("entering a diff starts a session and reviewed files update its progress", async () => {
+		const { captureCharFrame, mockInput, mockMouse, renderOnce, renderer } = await setupApp(120, 24)
+		await press(mockInput, renderOnce, { kind: "key", name: "d" }, 4)
+
+		const sessionStarted = await settle(renderOnce, () => captureCharFrame().includes("End review"))
+		expect(sessionStarted, captureCharFrame()).toBe(true)
+		expect(captureCharFrame()).not.toContain("Start review")
+
+		await press(mockInput, renderOnce, { kind: "key", name: "r" })
+		const fileMarked = await settle(renderOnce, () => captureCharFrame().includes("1 reviewed") && captureCharFrame().includes("0 remaining"))
+		expect(fileMarked, captureCharFrame()).toBe(true)
+		expect(captureCharFrame()).toContain("End review")
+
+		const actionRowIndex = captureCharFrame()
+			.split("\n")
+			.findIndex((row) => row.includes("End review"))
+		const actionRow = captureCharFrame().split("\n")[actionRowIndex] ?? ""
+		const actionColumn = actionRow.indexOf("End review")
+		await act(async () => {
+			await mockMouse.click(actionColumn, actionRowIndex)
+			await renderOnce()
+		})
+		const sessionEnded = await settle(renderOnce, () => captureCharFrame().includes("Start review") && !captureCharFrame().includes("End review"))
+		expect(sessionEnded, captureCharFrame()).toBe(true)
 		renderer.destroy()
 	})
 

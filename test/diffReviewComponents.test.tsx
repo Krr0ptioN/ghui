@@ -9,7 +9,7 @@ import { DiffReview, diffFileVariantPresentation } from "../src/ui/diff/DiffRevi
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 describe("DiffReview compound components", () => {
-	test("session action reflects review progress and active session state", async () => {
+	test("session action reflects whether the review session is active", async () => {
 		const setup = await createTestRenderer({ width: 60, height: 4 })
 		const root = createRoot(setup.renderer)
 		const noop = () => {}
@@ -47,8 +47,8 @@ describe("DiffReview compound components", () => {
 		const inProgress = await render(false)
 		expect(inProgress).toContain("1 reviewed")
 		expect(inProgress).toContain("48 remaining")
-		expect(inProgress).toContain("Continue review")
-		expect(inProgress).not.toContain("Start review")
+		expect(inProgress).toContain("Start review")
+		expect(inProgress).not.toContain("Continue review")
 
 		expect(await render(true)).toContain("End review")
 		expect(await render(false, [])).toContain("Start review")

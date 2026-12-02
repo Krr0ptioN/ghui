@@ -47,9 +47,8 @@ const Progress = () => {
 }
 
 const SessionAction = () => {
-	const { reviewedFiles, activeSession, onStartReview, onEndReview } = useDiffReview()
-	const hasReviewedFiles = reviewedFiles.some((file) => file.viewed)
-	const label = activeSession ? "End review" : hasReviewedFiles ? "Continue review" : "Start review"
+	const { activeSession, onStartReview, onEndReview } = useDiffReview()
+	const label = activeSession ? "End review" : "Start review"
 	return <ActionLine label={label} onClick={activeSession ? onEndReview : onStartReview} variant="primary" />
 }
 
