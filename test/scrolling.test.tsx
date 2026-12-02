@@ -152,6 +152,10 @@ describe("PR list scrolling", () => {
 		expect(captureCharFrame()).not.toContain("1/2 surface")
 		expect(captureCharFrame()).not.toContain("tab surface")
 
+		await press(mockInput, renderOnce, { kind: "key", name: "4" }, 2)
+		expect(captureCharFrame()).toContain("REVIEWS")
+		expect(captureCharFrame()).toContain("No active reviews")
+
 		await press(mockInput, renderOnce, { kind: "key", name: "2" }, 2)
 		expect(captureCharFrame()).toContain("REPOS 4 │ PULL REQUESTS 80")
 		renderer.destroy()

@@ -1,6 +1,6 @@
 import { TextAttributes, type MouseEvent } from "@opentui/core"
 import type React from "react"
-import { colors } from "./colors.js"
+import { colors, reviewedFileColor } from "./colors.js"
 
 export const fitCell = (text: string, width: number, align: "left" | "right" = "left") => {
 	const trimmed = text.length > width ? `${text.slice(0, Math.max(0, width - 1))}…` : text
@@ -60,6 +60,27 @@ export const TextLine = ({ children, fg = colors.text, bg, width, onMouseDown, o
 		</box>
 	)
 }
+
+export type ActionLineVariant = "primary" | "reviewed" | "remaining" | "muted" | "danger"
+
+const actionLineColors: Record<ActionLineVariant, () => string> = {
+	primary: () => colors.primary,
+	reviewed: () => reviewedFileColor,
+	remaining: () => reviewedFileColor,
+	muted: () => colors.muted,
+	danger: () => colors.error,
+}
+
+export const ActionLine = ({ label, variant = "primary", onClick }: { label: string; variant?: ActionLineVariant; onClick: () => void }) => (
+	<TextLine
+		onMouseDown={(event) => {
+			event.stopPropagation()
+			onClick()
+		}}
+	>
+		<span fg={actionLineColors[variant]()}>{label}</span>
+	</TextLine>
+)
 
 export const MatchedCell = ({
 	text,

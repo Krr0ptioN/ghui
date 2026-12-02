@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
 import { colors, reviewedFileColor } from "../ui/colors.js"
-import { Divider, fitCell, PaddedRow, TextLine } from "../ui/primitives.js"
+import { ActionLine, Divider, fitCell, PaddedRow, TextLine } from "../ui/primitives.js"
 import { loadReviewSessionsAtom, removeReviewSessionAtom, reviewSessionsAtom } from "../reviews/atoms.js"
 import type { ReviewSession } from "../reviewTracking.js"
 
@@ -23,17 +23,6 @@ export const ReviewsSurface = ({ width, height, onResume }: { width: number; hei
 		const currentIndex = repositoryFilter === null ? -1 : repositories.indexOf(repositoryFilter)
 		setRepositoryFilter(currentIndex + 1 >= repositories.length ? null : (repositories[currentIndex + 1] ?? null))
 	}
-	const action = (label: string, onClick: () => void) => (
-		<box
-			onMouseDown={(event) => {
-				event.stopPropagation()
-				onClick()
-			}}
-		>
-			<span fg={colors.primary}>{label}</span>
-		</box>
-	)
-
 	return (
 		<box width={width} height={height} flexDirection="column" paddingLeft={1} paddingRight={1}>
 			<PaddedRow>
@@ -43,10 +32,7 @@ export const ReviewsSurface = ({ width, height, onResume }: { width: number; hei
 				</TextLine>
 			</PaddedRow>
 			<PaddedRow>
-				<box onMouseDown={cycleRepositoryFilter}>
-					<span fg={reviewedFileColor}>Repository: {repositoryFilter ?? "All repositories"}</span>
-					<span fg={colors.muted}> click to change</span>
-				</box>
+				<ActionLine label={`Repository: ${repositoryFilter ?? "All repositories"} · click to change`} onClick={cycleRepositoryFilter} variant="reviewed" />
 			</PaddedRow>
 			<Divider width={width} />
 			{visibleSessions.length === 0 ? (
@@ -66,10 +52,8 @@ export const ReviewsSurface = ({ width, height, onResume }: { width: number; hei
 								{session.lastFilePath ? <span fg={colors.muted}>{` · ${session.lastFilePath}`}</span> : null}
 							</TextLine>
 						</box>
-						{action("resume", () => resume(session))}
-						{action("cancel", () => {
-							void remove({ id: session.id }).catch(() => undefined)
-						})}
+						<ActionLine label="resume" onClick={() => resume(session)} variant="primary" />
+						<ActionLine label="cancel" onClick={() => void remove({ id: session.id }).catch(() => undefined)} variant="danger" />
 					</box>
 				))
 			)}
