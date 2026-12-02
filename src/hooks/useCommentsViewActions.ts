@@ -48,7 +48,7 @@ export const useCommentsViewActions = ({
 	const setCommentsViewActive = useAtomSet(commentsViewActiveAtom)
 	const setDetailFullView = useAtomSet(detailFullViewAtom)
 	const setDiffFullView = useAtomSet(diffFullViewAtom)
-	const { moveCommentsSelection, setCommentsSelection } = useCommentsViewSelectionActions()
+	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
 	const openCommentsView = () => {
 		const activeWorkspaceSurface = registry.get(workspaceSurfaceAtom)
 		if (activeWorkspaceSurface === "issues") {
@@ -65,8 +65,6 @@ export const useCommentsViewActions = ({
 		setDiffFullView(false)
 		setCommentsSelection(0)
 	}
-
-	const closeCommentsView = () => setCommentsViewActive(false)
 
 	const confirmCommentSelection = () => {
 		if (registry.get(commentsViewSelectionAtom) >= registry.get(selectedCommentsAtom).length) {

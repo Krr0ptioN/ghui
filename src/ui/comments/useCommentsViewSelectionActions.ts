@@ -1,10 +1,11 @@
 import { RegistryContext, useAtomSet } from "@effect/atom-react"
 import { useContext } from "react"
-import { commentsRowCountAtom, commentsViewSelectionAtom } from "./atoms.js"
+import { commentsRowCountAtom, commentsViewActiveAtom, commentsViewSelectionAtom } from "./atoms.js"
 
 export const useCommentsViewSelectionActions = () => {
 	const registry = useContext(RegistryContext)
 	const setSelection = useAtomSet(commentsViewSelectionAtom)
+	const setCommentsViewActive = useAtomSet(commentsViewActiveAtom)
 
 	const moveCommentsSelection = (delta: number) =>
 		setSelection((current) => {
@@ -17,5 +18,5 @@ export const useCommentsViewSelectionActions = () => {
 		setSelection(Math.max(0, Math.min(max, index)))
 	}
 
-	return { moveCommentsSelection, setCommentsSelection }
+	return { moveCommentsSelection, setCommentsSelection, closeCommentsView: () => setCommentsViewActive(false) }
 }

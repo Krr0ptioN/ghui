@@ -73,7 +73,6 @@ export interface UseAppKeymapInput {
 	readonly scrollDetailFullViewTo: (y: number) => void
 
 	// Comments view
-	readonly closeCommentsView: () => void
 	readonly openSelectedCommentInBrowser: () => void
 	readonly refreshSelectedComments: () => void
 	readonly confirmCommentSelection: () => void
@@ -130,7 +129,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const modalStack = useModalStack()
 	const { filterMode, filterQuery, filterDraft, setFilterDraft, setFilterMode, setFilterQuery } = useFilterState()
 	const comments = useCommentsInteractionState()
-	const { moveCommentsSelection, setCommentsSelection } = useCommentsViewSelectionActions()
+	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
 	const { setSelectedIndex } = useWorkspaceListSelectionActions(i.activeWorkspaceSurface)
 	useKeymapWiring({
 		disabled: i.disabled,
@@ -251,7 +250,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				canEditSelected: comments.canEditSelected,
 				moveCommentsSelection,
 				setCommentsSelection,
-				closeCommentsView: i.closeCommentsView,
+				closeCommentsView,
 				openSelectedCommentInBrowser: i.openSelectedCommentInBrowser,
 				refreshSelectedComments: i.refreshSelectedComments,
 				confirmCommentSelection: i.confirmCommentSelection,

@@ -691,7 +691,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			diffCommentThreadMapKey,
 		})
 
-	const { openCommentsView, closeCommentsView, confirmCommentSelection, openSelectedCommentInBrowser, refreshSelectedComments } = useCommentsViewActions({
+	const { openCommentsView, confirmCommentSelection, openSelectedCommentInBrowser, refreshSelectedComments } = useCommentsViewActions({
 		loadPullRequestComments,
 		loadIssueComments,
 		openNewIssueCommentModal,
@@ -938,7 +938,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		selectDiffCommentSide,
 		scrollDetailFullViewBy,
 		scrollDetailFullViewTo,
-		closeCommentsView,
 		openSelectedCommentInBrowser,
 		refreshSelectedComments,
 		confirmCommentSelection,
