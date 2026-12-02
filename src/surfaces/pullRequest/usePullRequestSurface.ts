@@ -16,6 +16,7 @@ import { RetryProgress } from "../../ui/FooterHints.js"
 import { pullRequestCommentsAtom, pullRequestCommentsLoadedAtom } from "../../ui/comments/atoms.js"
 import { noticeAtom } from "../../ui/notice/atoms.js"
 import { effectiveFilterQueryAtom } from "../../ui/filter/atoms.js"
+import { useVisibleFilterText } from "../../ui/filter/useFilterState.js"
 import {
 	activeViewAtom,
 	activeViewsAtom,
@@ -32,6 +33,7 @@ import {
 	resolveLoad,
 	retryProgressAtom,
 	selectedPullRequestAtom,
+	selectedIndexAtom,
 	visibleGroupsAtom,
 	visiblePullRequestsAtom,
 } from "../../ui/pullRequests/atoms.js"
@@ -56,10 +58,7 @@ export interface UsePullRequestSurfaceInput {
 	readonly renderer: RendererFocusEvents
 	readonly refreshGenerationRef: MutableRefObject<number>
 	readonly username: string | null
-	readonly selectedIndex: number
-	readonly setSelectedIndex: SetState<number>
 	readonly setQueueSelection: SetState<Partial<Record<string, number>>>
-	readonly visibleFilterText: string
 	readonly activeWorkspaceSurface: WorkspaceSurface
 	readonly detailFullView: boolean
 	readonly diffFullView: boolean
@@ -91,6 +90,8 @@ export interface PullRequestSurfaceShell {
 	// PR list + selection
 	readonly pullRequests: readonly PullRequestItem[]
 	readonly visiblePullRequests: readonly PullRequestItem[]
+	readonly selectedIndex: number
+	readonly setSelectedIndex: SetState<number>
 	readonly visibleGroups: PullRequestGroups
 	readonly groupStarts: readonly number[]
 	readonly selectedPullRequest: PullRequestItem | null
@@ -140,10 +141,7 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 		renderer,
 		refreshGenerationRef,
 		username,
-		selectedIndex,
-		setSelectedIndex,
 		setQueueSelection,
-		visibleFilterText,
 		activeWorkspaceSurface,
 		detailFullView,
 		diffFullView,
@@ -152,7 +150,9 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 		prListScrollRef,
 		prListScrollPersistedRef,
 	} = input
+	const visibleFilterText = useVisibleFilterText()
 	const registry = useContext(RegistryContext)
+	const [selectedIndex, setSelectedIndex] = useAtom(selectedIndexAtom)
 
 	// Refresh refs — Surface-internal; passed to refresh sub-hooks below.
 	const lastPullRequestRefreshAtRef = useRef(0)
@@ -347,6 +347,8 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 		loadMoreSlotAvailable,
 		pullRequests,
 		visiblePullRequests,
+		selectedIndex,
+		setSelectedIndex,
 		visibleGroups,
 		groupStarts,
 		selectedPullRequest,

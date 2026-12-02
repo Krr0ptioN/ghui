@@ -7,8 +7,6 @@ import type { FilterModalState } from "../modals/types.js"
 
 // Duplicated in App.tsx, useMergeFlow, and useThemeModal — small enough to
 // not warrant its own module yet.
-const wrapIndex = (index: number, length: number) => (length === 0 ? 0 : ((index % length) + length) % length)
-
 export interface UseFilterModalInput {
 	readonly activeWorkspaceSurface: WorkspaceSurface
 	readonly activeView: PullRequestView
@@ -29,7 +27,6 @@ export interface UseFilterModalInput {
 
 export interface UseFilterModalResult {
 	readonly openFilterModal: () => void
-	readonly moveFilterSelection: (delta: -1 | 1) => void
 	readonly applySelectedFilter: () => void
 }
 
@@ -71,10 +68,6 @@ export const useFilterModal = ({
 		})
 	}
 
-	const moveFilterSelection = (delta: -1 | 1) => {
-		setFilterModal((current) => ({ ...current, selectedIndex: wrapIndex(current.selectedIndex + delta, filterOptions.length) }))
-	}
-
 	const applySelectedFilter = () => {
 		const option = filterOptions[filterModal.selectedIndex]
 		devLog("applySelectedFilter", { option, surface: filterModal.surface, selectedRepository, activeView, activeIssueView })
@@ -98,5 +91,5 @@ export const useFilterModal = ({
 		closeActiveModal()
 	}
 
-	return { openFilterModal, moveFilterSelection, applySelectedFilter }
+	return { openFilterModal, applySelectedFilter }
 }

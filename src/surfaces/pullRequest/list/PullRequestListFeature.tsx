@@ -2,12 +2,19 @@ import { ActiveFilterBar, ACTIVE_FILTER_BAR_HEIGHT } from "../../../ui/ActiveFil
 import { Divider } from "../../../ui/primitives.js"
 import { PullRequestList } from "../../../ui/PullRequestList.js"
 import { usePullRequestSurfaceStore } from "../store.js"
+import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 
 export const PullRequestListFeature = () => {
-	const viewport = usePullRequestSurfaceStore((state) => state.layout.viewport)
-	const panes = usePullRequestSurfaceStore((state) => state.layout.panes)
-	const listSizing = usePullRequestSurfaceStore((state) => state.layout.listSizing)
-	const scrollRefs = usePullRequestSurfaceStore((state) => state.layout.scrollRefs)
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const widePullRequestListHeight = useWorkspaceLayout((state) => state.derivations.widePullRequestListHeight)
+	const narrowPullRequestListHeight = useWorkspaceLayout((state) => state.derivations.narrowPullRequestListHeight)
+	const narrowPullRequestRowsHeight = useWorkspaceLayout((state) => state.derivations.narrowPullRequestRowsHeight)
+	const widePullRequestListNeedsScroll = useWorkspaceLayout((state) => state.derivations.widePullRequestListNeedsScroll)
+	const narrowPullRequestListNeedsScroll = useWorkspaceLayout((state) => state.derivations.narrowPullRequestListNeedsScroll)
+	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
+	const viewport = { ...layout, showScrollbars }
+	const panes = layout
+	const scrollRefs = usePullRequestSurfaceStore((state) => state.environment.scrollRefs)
 	const pullRequestList = usePullRequestSurfaceStore((state) => state.pullRequest.list)
 	const filterBar = pullRequestList.activeFilterLabel ? (
 		<box height={ACTIVE_FILTER_BAR_HEIGHT} flexDirection="column">
@@ -23,11 +30,11 @@ export const PullRequestListFeature = () => {
 			<PullRequestList key={`${viewport.isWideLayout ? "wide" : "narrow"}-${contentWidth}`} {...pullRequestList.prListProps} contentWidth={contentWidth} />
 		</box>
 	)
-	const height = viewport.isWideLayout ? listSizing.widePullRequestListHeight : listSizing.narrowPullRequestRowsHeight
-	const needsScroll = viewport.isWideLayout ? listSizing.widePullRequestListNeedsScroll : listSizing.narrowPullRequestListNeedsScroll
+	const height = viewport.isWideLayout ? widePullRequestListHeight : narrowPullRequestRowsHeight
+	const needsScroll = viewport.isWideLayout ? widePullRequestListNeedsScroll : narrowPullRequestListNeedsScroll
 
 	return (
-		<box height={viewport.isWideLayout ? viewport.wideBodyHeight : listSizing.narrowPullRequestListHeight} flexDirection="column">
+		<box height={viewport.isWideLayout ? viewport.wideBodyHeight : narrowPullRequestListHeight} flexDirection="column">
 			{filterBar}
 			{needsScroll ? (
 				<scrollbox ref={scrollRefs.prListScrollRef} focusable={false} height={height} flexGrow={0} verticalScrollbarOptions={{ visible: viewport.showScrollbars }}>

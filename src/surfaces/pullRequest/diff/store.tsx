@@ -25,9 +25,6 @@ export interface DiffFeatureState {
 	loadingIndicator: string
 	themeId: ThemeId
 	themeGeneration: number
-	showScrollbar: boolean
-	contentWidth: number
-	height: number
 	filePanel: DiffFilePanelState
 }
 

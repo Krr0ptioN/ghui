@@ -2,14 +2,7 @@ import { useAtomValue } from "@effect/atom-react"
 import { useMemo } from "react"
 import type { IssueItem, PullRequestComment, PullRequestItem, PullRequestLabel } from "../domain.js"
 import type { DetailCommentsStatus } from "../ui/DetailsPane.js"
-import {
-	selectedCommentKeyAtom,
-	selectedCommentsAtom,
-	selectedCommentsLoadStateAtom,
-	selectedCommentsStatusAtom,
-	selectedCommentSubjectAtom,
-	selectedItemLabelsAtom,
-} from "../ui/comments/atoms.js"
+import { selectedCommentsAtom, selectedCommentsLoadStateAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom, selectedItemLabelsAtom } from "../ui/comments/atoms.js"
 import type { CommentLoadState } from "../ui/comments/loadState.js"
 import type { DiffFilePatch, DiffView } from "../ui/diff.js"
 import { readyDiffFilesAtom } from "../ui/diff/atoms.js"
@@ -24,7 +17,6 @@ export interface UseSelectionDerivationsInput {
 
 export interface SelectionDerivations {
 	readonly selectedCommentSubject: IssueItem | PullRequestItem | null
-	readonly selectedCommentKey: string | null
 	readonly selectedItemLabels: readonly PullRequestLabel[]
 	readonly selectedComments: readonly PullRequestComment[]
 	readonly selectedCommentsStatus: DetailCommentsStatus
@@ -41,7 +33,6 @@ export interface SelectionDerivations {
 // React-only state (terminal width, modal flags, the row-index lookup).
 export const useSelectionDerivations = ({ diffRenderView, contentWidth, changedFilesModalActive, changedFilesQuery }: UseSelectionDerivationsInput): SelectionDerivations => {
 	const selectedCommentSubject = useAtomValue(selectedCommentSubjectAtom)
-	const selectedCommentKey = useAtomValue(selectedCommentKeyAtom)
 	const selectedItemLabels = useAtomValue(selectedItemLabelsAtom)
 	const selectedComments = useAtomValue(selectedCommentsAtom)
 	const selectedCommentsStatus = useAtomValue(selectedCommentsStatusAtom)
@@ -55,7 +46,6 @@ export const useSelectionDerivations = ({ diffRenderView, contentWidth, changedF
 	)
 	return {
 		selectedCommentSubject,
-		selectedCommentKey,
 		selectedItemLabels,
 		selectedComments,
 		selectedCommentsStatus,

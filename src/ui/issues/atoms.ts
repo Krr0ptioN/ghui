@@ -18,7 +18,8 @@ import { effectiveFilterQueryAtom } from "../filter/atoms.js"
 import { filterByScore, issueFilterScore } from "../filter/scoring.js"
 import { initialRetryProgress, RetryProgress } from "../FooterHints.js"
 import { orderIssuesForDisplay } from "../IssueList.js"
-import { selectedIssueIndexAtom } from "../listSelection/atoms.js"
+
+export const selectedIssueIndexAtom = Atom.make(0)
 
 // Re-export the view type and helpers for back-compat with existing call sites
 // that import from this module. New code should import directly from

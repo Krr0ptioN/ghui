@@ -1,4 +1,5 @@
 import { TextAttributes } from "@opentui/core"
+import { useState } from "react"
 import { colors, rowHoverBackground } from "../ui/colors.js"
 import { fitCell, TextLine } from "../ui/primitives.js"
 
@@ -8,21 +9,11 @@ export interface WorkspaceHeaderProps {
 	readonly breadcrumbSeparatorText: string
 	readonly headerLeftWidth: number
 	readonly headerRepoWidth: number
-	readonly homeCrumbHovered: boolean
-	readonly setHomeCrumbHovered: (hovered: boolean) => void
 	readonly goUpWorkspaceScope: () => void
 }
 
-export const WorkspaceHeader = ({
-	selectedRepository,
-	homeCrumb,
-	breadcrumbSeparatorText,
-	headerLeftWidth,
-	headerRepoWidth,
-	homeCrumbHovered,
-	setHomeCrumbHovered,
-	goUpWorkspaceScope,
-}: WorkspaceHeaderProps) => {
+export const WorkspaceHeader = ({ selectedRepository, homeCrumb, breadcrumbSeparatorText, headerLeftWidth, headerRepoWidth, goUpWorkspaceScope }: WorkspaceHeaderProps) => {
+	const [homeCrumbHovered, setHomeCrumbHovered] = useState(false)
 	if (!selectedRepository) {
 		return (
 			<TextLine width={headerLeftWidth}>

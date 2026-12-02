@@ -1,8 +1,7 @@
 import type { ScrollBoxRenderable } from "@opentui/core"
 import type { MutableRefObject } from "react"
 import type { PullRequestItem } from "../domain.js"
-import { type CommentEditorValue } from "../ui/commentEditor.js"
-import type { CommentModalState, SubmitReviewModalState } from "../ui/modals/types.js"
+import type { CommentModalState } from "../ui/modals/types.js"
 
 export interface UseImperativeActionsInput {
 	readonly contentWidth: number
@@ -11,7 +10,6 @@ export interface UseImperativeActionsInput {
 	readonly diffScrollRef: MutableRefObject<ScrollBoxRenderable | null>
 	readonly setDetailScrollOffset: (next: number | ((current: number) => number)) => void
 	readonly setCommentModal: (next: CommentModalState | ((prev: CommentModalState) => CommentModalState)) => void
-	readonly setSubmitReviewModal: (next: SubmitReviewModalState | ((prev: SubmitReviewModalState) => SubmitReviewModalState)) => void
 	readonly setDiffFullView: (next: boolean) => void
 	readonly setDetailFullView: (next: boolean) => void
 	readonly setCommentsViewActive: (next: boolean) => void
@@ -32,7 +30,6 @@ export interface ImperativeActions {
 	readonly scrollDetailFullViewBy: (delta: number) => void
 	readonly scrollDetailFullViewTo: (y: number) => void
 	readonly setCommentEditorValue: (body: string, cursor: number) => void
-	readonly editSubmitReview: (transform: (state: CommentEditorValue) => CommentEditorValue) => void
 	readonly openDiffView: () => void
 }
 
@@ -50,7 +47,6 @@ export const useImperativeActions = ({
 	diffScrollRef,
 	setDetailScrollOffset,
 	setCommentModal,
-	setSubmitReviewModal,
 	setDiffFullView,
 	setDetailFullView,
 	setCommentsViewActive,
@@ -80,13 +76,6 @@ export const useImperativeActions = ({
 	},
 	setCommentEditorValue: (body, cursor) => {
 		setCommentModal((current) => (current.body === body && current.cursor === cursor && current.error === null ? current : { ...current, body, cursor, error: null }))
-	},
-	editSubmitReview: (transform) => {
-		setSubmitReviewModal((current) => {
-			const next = transform({ body: current.body, cursor: current.cursor })
-			if (next.body === current.body && next.cursor === current.cursor && current.error === null) return current
-			return { ...current, body: next.body, cursor: next.cursor, error: null }
-		})
 	},
 	openDiffView: () => {
 		if (!selectedPullRequest) return

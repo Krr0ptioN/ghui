@@ -1,9 +1,11 @@
 import type { MutableRefObject } from "react"
+import { useAtomSet } from "@effect/atom-react"
 import type { IssueItem, PullRequestComment, PullRequestItem } from "../domain.js"
 import { errorMessage } from "../errors.js"
 import { capRecord } from "../recordCap.js"
 import { pullRequestDiffKey } from "../ui/diff.js"
 import type { StoredCommentLoadState } from "../ui/comments/loadState.js"
+import { pullRequestCommentsAtom, pullRequestCommentsLoadedAtom } from "../ui/comments/atoms.js"
 
 // Cap of the in-memory comments cache. One entry per PR/issue ever opened;
 // without a cap, day-long TUI sessions accumulate forever.
@@ -12,11 +14,14 @@ const COMMENTS_CACHE_CAP = 64
 export interface UseCommentsLoaderInput {
 	readonly refreshGenerationRef: MutableRefObject<number>
 	readonly readCommentsLoadState: () => Record<string, StoredCommentLoadState>
-	readonly setPullRequestComments: (next: (prev: Record<string, readonly PullRequestComment[]>) => Record<string, readonly PullRequestComment[]>) => void
-	readonly setPullRequestCommentsLoaded: (next: (prev: Record<string, StoredCommentLoadState>) => Record<string, StoredCommentLoadState>) => void
 	readonly listPullRequestComments: (input: { repository: string; number: number }) => Promise<readonly PullRequestComment[]>
 	readonly listIssueComments: (input: { repository: string; number: number }) => Promise<readonly PullRequestComment[]>
 	readonly flashNotice: (msg: string) => void
+}
+
+export interface CreateCommentsLoaderInput extends UseCommentsLoaderInput {
+	readonly setPullRequestComments: (next: (prev: Record<string, readonly PullRequestComment[]>) => Record<string, readonly PullRequestComment[]>) => void
+	readonly setPullRequestCommentsLoaded: (next: (prev: Record<string, StoredCommentLoadState>) => Record<string, StoredCommentLoadState>) => void
 }
 
 export interface CommentsLoader {
@@ -32,7 +37,7 @@ export interface CommentsLoader {
  *     generation has moved on (a refresh wiped the cache mid-flight).
  *   - On error: retain an actionable error state and any cached data.
  */
-export const useCommentsLoader = ({
+export const createCommentsLoader = ({
 	refreshGenerationRef,
 	readCommentsLoadState,
 	setPullRequestComments,
@@ -40,7 +45,7 @@ export const useCommentsLoader = ({
 	listPullRequestComments,
 	listIssueComments,
 	flashNotice,
-}: UseCommentsLoaderInput): CommentsLoader => {
+}: CreateCommentsLoaderInput): CommentsLoader => {
 	const load = (key: string, fetch: () => Promise<readonly PullRequestComment[]>, force: boolean) => {
 		const previousLoadState = readCommentsLoadState()[key]
 		if (!force && previousLoadState) return
@@ -67,4 +72,10 @@ export const useCommentsLoader = ({
 		loadIssueComments: (issue, force = false) =>
 			load(`issue:${issue.repository}#${issue.number}`, () => listIssueComments({ repository: issue.repository, number: issue.number }), force),
 	}
+}
+
+export const useCommentsLoader = (input: UseCommentsLoaderInput): CommentsLoader => {
+	const setPullRequestComments = useAtomSet(pullRequestCommentsAtom)
+	const setPullRequestCommentsLoaded = useAtomSet(pullRequestCommentsLoadedAtom)
+	return createCommentsLoader({ ...input, setPullRequestComments, setPullRequestCommentsLoaded })
 }

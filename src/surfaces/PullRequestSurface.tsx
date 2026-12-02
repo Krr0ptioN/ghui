@@ -3,7 +3,7 @@ import { DiffFeatureCompound } from "./pullRequest/diff/DiffFeature.js"
 import { DetailsFeature } from "./pullRequest/details/DetailsFeature.js"
 import { DetailsPreviewFeature } from "./pullRequest/details/DetailsPreviewFeature.js"
 import { PullRequestListFeature } from "./pullRequest/list/PullRequestListFeature.js"
-import { RunsFeature } from "./pullRequest/runs/RunsFeature.js"
+import { RunsFeatureCompound } from "./pullRequest/runs/RunsFeature.js"
 import { SplitFeature } from "./pullRequest/split/SplitFeature.js"
 import { PullRequestSurfaceProvider } from "./pullRequest/store.js"
 
@@ -12,7 +12,7 @@ const PullRequestSurfaceRoot = ({ children }: { children: ReactNode }) => <>{chi
 export const PullRequestSurface = Object.assign(PullRequestSurfaceRoot, {
 	Provider: PullRequestSurfaceProvider,
 	Comments: CommentsFeature,
-	Runs: RunsFeature,
+	Runs: RunsFeatureCompound,
 	Diff: DiffFeatureCompound,
 	Details: DetailsFeature,
 	Preview: DetailsPreviewFeature,

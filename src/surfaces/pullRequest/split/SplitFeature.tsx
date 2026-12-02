@@ -4,14 +4,17 @@ import { usePullRequestSurfaceStore } from "../store.js"
 import { useDiffFeatureStore } from "../diff/store.js"
 import { DetailsPreviewFeature } from "../details/DetailsPreviewFeature.js"
 import { PullRequestListFeature } from "../list/PullRequestListFeature.js"
+import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
 
 export const SplitFeature = () => {
-	const viewport = usePullRequestSurfaceStore((state) => state.layout.viewport)
-	const panes = usePullRequestSurfaceStore((state) => state.layout.panes)
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const detailJunctions = useWorkspaceLayout((state) => state.derivations.detailJunctions)
+	const viewport = layout
+	const panes = { ...layout, detailJunctions }
 	const detailsFullView = usePullRequestSurfaceStore((state) => state.pullRequest.detailView.fullScreen)
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
 	const diffFullView = useDiffFeatureStore((state) => state.diffFullView)
-	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.runsView.runsFullView)
+	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
 	if ((comments.commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView || detailsFullView) return null
 
 	if (viewport.isWideLayout) {
