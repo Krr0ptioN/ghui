@@ -9,7 +9,9 @@ import { reviewResumePullRequestAtom } from "../ui/pullRequests/atoms.js"
 
 export const reviewSessionsAtom = Atom.make<readonly ReviewSession[]>([]).pipe(Atom.keepAlive)
 export const reviewSessionsLoadedAtom = Atom.make(false).pipe(Atom.keepAlive)
+export const reviewedHeadRefOidsAtom = Atom.make<Record<string, string | null>>({}).pipe(Atom.keepAlive)
 export const reviewedFilesByPullRequestAtom = Atom.make<Record<string, readonly ReviewedFileState[]>>({}).pipe(Atom.keepAlive)
+export const reviewedHeadRefOidForPullRequestAtom = Atom.family((key: string) => Atom.make((get) => get(reviewedHeadRefOidsAtom)[key] ?? null))
 export const reviewedFilesForPullRequestAtom = Atom.family((key: string) => Atom.make((get) => get(reviewedFilesByPullRequestAtom)[key] ?? []))
 
 export const pullRequestReviewKey = (repository: string, number: number) => `${repository}#${number}`
@@ -76,9 +78,11 @@ export const syncPullRequestReviewDataAtom = githubRuntime.fn<{
 			remoteViewedPaths,
 			pending,
 		})
-		const session = localData.session ? { ...localData.session, headRefOid: input.headRefOid } : null
-		const data: PullRequestReviewData = { ...localData, session, files, pending }
+		const data: PullRequestReviewData = { ...localData, files, pending }
 		yield* cache.writePullRequestReviewData(data)
+		if (localData.reviewedHeadRefOid !== undefined) {
+			yield* Atom.update(reviewedHeadRefOidsAtom, (current) => ({ ...current, [pullRequestReviewKey(input.repository, input.number)]: localData.reviewedHeadRefOid ?? null }))
+		}
 		yield* Atom.update(reviewedFilesByPullRequestAtom, (current) => ({ ...current, [pullRequestReviewKey(input.repository, input.number)]: files }))
 		return files
 	}),
@@ -236,6 +240,26 @@ export const removeReviewSessionAtom = githubRuntime.fn<{ readonly id: string }>
 		}
 		yield* cache.writePullRequestReviewData({ ...data, session: null })
 		yield* Atom.update(reviewSessionsAtom, (current) => current.filter((candidate) => candidate.id !== input.id))
+		yield* Atom.set(reviewSessionsLoadedAtom, true)
+	}),
+)
+
+export const completeReviewSessionAtom = githubRuntime.fn<{ readonly id: string; readonly reviewedHeadRefOid: string | null }>()((input) =>
+	Effect.gen(function* () {
+		const cache = yield* CacheService
+		const sessions = mergeReviewSessions(yield* Atom.get(reviewSessionsAtom), yield* cache.readReviewSessions())
+		const session = sessions.find((candidate) => candidate.id === input.id)
+		if (!session) return
+		const data = (yield* cache.readPullRequestReviewData(session.repository, session.number)) ?? {
+			repository: session.repository,
+			number: session.number,
+			session,
+			files: [],
+			pending: [],
+		}
+		yield* cache.writePullRequestReviewData({ ...data, session: null, reviewedHeadRefOid: input.reviewedHeadRefOid })
+		yield* Atom.update(reviewSessionsAtom, (current) => current.filter((candidate) => candidate.id !== input.id))
+		yield* Atom.update(reviewedHeadRefOidsAtom, (current) => ({ ...current, [pullRequestReviewKey(session.repository, session.number)]: input.reviewedHeadRefOid }))
 		yield* Atom.set(reviewSessionsLoadedAtom, true)
 	}),
 )

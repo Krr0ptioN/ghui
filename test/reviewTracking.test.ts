@@ -1,9 +1,73 @@
 import { describe, expect, test } from "bun:test"
 import { nextUnreviewedFileIndex, patchFingerprint, reconcileViewedFiles, reviewSessionId, toggleViewedFile, type ReviewedFileState } from "../src/reviewTracking.ts"
+import { Effect } from "effect"
+import { resolveReviewWorkflow } from "../src/reviewWorkflow.ts"
 
 const diffFile = (name: string, patch: string) => ({ name, patch, filetype: "ts" })
 
 describe("review tracking", () => {
+	test("waits for persisted sessions to load before choosing an action", () => {
+		expect(
+			Effect.runSync(resolveReviewWorkflow({ sessionsLoaded: false, activeSession: false, reviewedHeadRefOid: null, currentHeadRefOid: "head-1", unreviewedFileCount: 1 })),
+		).toEqual({ _tag: "Loading", action: "none", label: "" })
+	})
+
+	test("uses End review when an unfinished session already exists", () => {
+		expect(
+			Effect.runSync(resolveReviewWorkflow({ sessionsLoaded: true, activeSession: true, reviewedHeadRefOid: null, currentHeadRefOid: "head-1", unreviewedFileCount: 1 })),
+		).toEqual({
+			_tag: "InProgress",
+			action: "end",
+			label: "End review",
+		})
+	})
+
+	test("starts a first review when no completed review exists", () => {
+		expect(
+			Effect.runSync(resolveReviewWorkflow({ sessionsLoaded: true, activeSession: false, reviewedHeadRefOid: null, currentHeadRefOid: "head-1", unreviewedFileCount: 1 })),
+		).toEqual({
+			_tag: "NotStarted",
+			action: "start",
+			label: "Start review",
+		})
+	})
+
+	test("offers Review again after a completed review when the diff has no unreviewed files", () => {
+		expect(
+			Effect.runSync(resolveReviewWorkflow({ sessionsLoaded: true, activeSession: false, reviewedHeadRefOid: "head-1", currentHeadRefOid: "head-1", unreviewedFileCount: 0 })),
+		).toMatchObject({
+			_tag: "Reviewed",
+			action: "start",
+			label: "Review again",
+		})
+		expect(
+			Effect.runSync(resolveReviewWorkflow({ sessionsLoaded: true, activeSession: false, reviewedHeadRefOid: "head-1", currentHeadRefOid: "head-2", unreviewedFileCount: 0 })),
+		).toMatchObject({
+			_tag: "Reviewed",
+			label: "Review again",
+		})
+	})
+
+	test("offers Review updates when a reviewed pull request has a newer unreviewed head", () => {
+		expect(
+			Effect.runSync(resolveReviewWorkflow({ sessionsLoaded: true, activeSession: false, reviewedHeadRefOid: "head-1", currentHeadRefOid: "head-2", unreviewedFileCount: 2 })),
+		).toEqual({
+			_tag: "UpdatesAvailable",
+			action: "start",
+			label: "Review updates",
+			attentionGlyph: "✦",
+			reviewedHeadRefOid: "head-1",
+			currentHeadRefOid: "head-2",
+			unreviewedFileCount: 2,
+		})
+	})
+
+	test("rejects invalid review progress facts", async () => {
+		await expect(
+			Effect.runPromise(resolveReviewWorkflow({ sessionsLoaded: true, activeSession: false, reviewedHeadRefOid: null, currentHeadRefOid: "head-1", unreviewedFileCount: -1 })),
+		).rejects.toThrow()
+	})
+
 	test("clears a local viewed mark when the patch changes", () => {
 		const result = reconcileViewedFiles({
 			files: [diffFile("src/a.ts", "new patch")],

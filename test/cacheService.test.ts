@@ -72,6 +72,7 @@ describe("CacheService", () => {
 		const data: PullRequestReviewData = {
 			repository: "owner/repo",
 			number: 42,
+			reviewedHeadRefOid: "head-reviewed-42",
 			session: {
 				id: "owner/repo#42",
 				repository: "owner/repo",
@@ -113,6 +114,7 @@ describe("CacheService", () => {
 		const data: PullRequestReviewData = {
 			repository: "owner/repo",
 			number: 43,
+			reviewedHeadRefOid: "head-reviewed-43",
 			session: {
 				id: "owner/repo#43",
 				repository: "owner/repo",
@@ -140,6 +142,7 @@ describe("CacheService", () => {
 		)
 
 		expect(afterCancel?.session).toBeNull()
+		expect(afterCancel?.reviewedHeadRefOid).toBe("head-reviewed-43")
 		expect(afterCancel?.files).toEqual(data.files)
 		expect(afterCancel?.pending).toEqual(data.pending)
 	})

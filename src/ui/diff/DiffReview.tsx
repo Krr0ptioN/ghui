@@ -1,6 +1,8 @@
 import { createContext, useContext, type ReactNode } from "react"
+import { TextAttributes } from "@opentui/core"
 import type { DiffFilePatch } from "../diff.js"
 import type { ReviewedFileState } from "../../reviewTracking.js"
+import type { ReviewWorkflowState } from "../../reviewWorkflow.js"
 import { colors, reviewedFileColor } from "../colors.js"
 import { ActionLine, TextLine } from "../primitives.js"
 
@@ -16,7 +18,7 @@ export const diffFileVariantPresentation: Record<DiffFileVariant, { label: strin
 export interface DiffReviewController {
 	readonly reviewedFiles: readonly ReviewedFileState[]
 	readonly collapsedPaths: ReadonlySet<string>
-	readonly activeSession: boolean
+	readonly workflowState: ReviewWorkflowState
 	readonly onToggleViewed: (file: DiffFilePatch) => void
 	readonly onToggleCollapsed: (path: string) => void
 	readonly onStartReview: () => void
@@ -47,9 +49,27 @@ const Progress = () => {
 }
 
 const SessionAction = () => {
-	const { activeSession, onStartReview, onEndReview } = useDiffReview()
-	const label = activeSession ? "End review" : "Start review"
-	return <ActionLine label={label} onClick={activeSession ? onEndReview : onStartReview} variant="primary" />
+	const { workflowState, onStartReview, onEndReview } = useDiffReview()
+	if (workflowState._tag === "Loading") return null
+	const label = workflowState.label
+	const onClick = workflowState.action === "end" ? onEndReview : onStartReview
+	if (workflowState._tag === "UpdatesAvailable") {
+		return (
+			<TextLine
+				width={label.length + 2}
+				onMouseDown={(event) => {
+					event.stopPropagation()
+					onClick()
+				}}
+			>
+				<span fg={colors.count} attributes={TextAttributes.BOLD}>
+					{workflowState.attentionGlyph}
+				</span>
+				<span fg={colors.primary}> {label}</span>
+			</TextLine>
+		)
+	}
+	return <ActionLine label={label} onClick={onClick} variant="primary" />
 }
 
 const FileActions = ({ file, variant }: { file: DiffFilePatch; variant: "reviewed" | "remaining" }) => {

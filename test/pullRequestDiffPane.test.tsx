@@ -70,7 +70,7 @@ describe("PullRequestDiffPane", () => {
 					value={{
 						reviewedFiles: [],
 						collapsedPaths: new Set(),
-						activeSession: false,
+						workflowState: { _tag: "NotStarted", action: "start", label: "Start review" },
 						onToggleViewed: noop,
 						onToggleCollapsed: noop,
 						onStartReview: noop,

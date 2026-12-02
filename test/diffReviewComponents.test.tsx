@@ -1,15 +1,17 @@
 import { describe, expect, test } from "bun:test"
+import { TextAttributes } from "@opentui/core"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
 import { DiffFileHeading } from "../src/ui/diff/DiffFileHeading.js"
 import { DiffReview, diffFileVariantPresentation } from "../src/ui/diff/DiffReview.js"
+import type { ReviewWorkflowState } from "../src/reviewWorkflow.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 describe("DiffReview compound components", () => {
-	test("session action reflects whether the review session is active", async () => {
+	test("session action renders the workflow state and highlights available updates", async () => {
 		const setup = await createTestRenderer({ width: 60, height: 4 })
 		const root = createRoot(setup.renderer)
 		const noop = () => {}
@@ -19,14 +21,14 @@ describe("DiffReview compound components", () => {
 			viewed: index === 0,
 			updatedAt: 1,
 		}))
-		const render = async (activeSession: boolean, files = reviewedFiles) => {
+		const render = async (workflowState: ReviewWorkflowState, files = reviewedFiles) => {
 			act(() => {
 				root.render(
 					<DiffReview.Provider
 						value={{
 							reviewedFiles: files,
 							collapsedPaths: new Set(),
-							activeSession,
+							workflowState,
 							onToggleViewed: noop,
 							onToggleCollapsed: noop,
 							onStartReview: noop,
@@ -44,14 +46,29 @@ describe("DiffReview compound components", () => {
 			return setup.captureCharFrame()
 		}
 
-		const inProgress = await render(false)
+		const inProgress = await render({ _tag: "NotStarted", action: "start", label: "Start review" })
 		expect(inProgress).toContain("1 reviewed")
 		expect(inProgress).toContain("48 remaining")
 		expect(inProgress).toContain("Start review")
 		expect(inProgress).not.toContain("Continue review")
-
-		expect(await render(true)).toContain("End review")
-		expect(await render(false, [])).toContain("Start review")
+		expect(await render({ _tag: "InProgress", action: "end", label: "End review" })).toContain("End review")
+		expect(await render({ _tag: "Reviewed", action: "start", label: "Review again", reviewedHeadRefOid: "head-1" })).toContain("Review again")
+		const updates = await render({
+			_tag: "UpdatesAvailable",
+			action: "start",
+			label: "Review updates",
+			attentionGlyph: "✦",
+			reviewedHeadRefOid: "head-1",
+			currentHeadRefOid: "head-2",
+			unreviewedFileCount: 2,
+		})
+		expect(updates).toContain("✦ Review updates")
+		const updateSpans = setup.captureSpans().lines.flatMap((line) => line.spans)
+		const glyph = updateSpans.find((span) => span.text.includes("✦"))
+		const updateLabel = updateSpans.find((span) => span.text.includes("Review updates"))
+		expect(glyph?.fg).not.toEqual(updateLabel?.fg)
+		expect(glyph?.attributes & TextAttributes.BOLD).toBe(TextAttributes.BOLD)
+		expect(await render({ _tag: "NotStarted", action: "start", label: "Start review" }, [])).toContain("Start review")
 
 		act(() => root.unmount())
 		setup.renderer.destroy()
@@ -68,7 +85,7 @@ describe("DiffReview compound components", () => {
 					value={{
 						reviewedFiles: [{ path: file.name, patchHash: "abc", viewed: true, updatedAt: 1 }],
 						collapsedPaths: new Set([file.name]),
-						activeSession: true,
+						workflowState: { _tag: "InProgress", action: "end", label: "End review" },
 						onToggleViewed: noop,
 						onToggleCollapsed: noop,
 						onStartReview: noop,

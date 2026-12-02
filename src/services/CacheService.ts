@@ -151,6 +151,7 @@ const CachedPullRequestReviewDataSchema = Schema.Struct({
 	repository: Schema.String,
 	number: Schema.Number,
 	session: Schema.NullOr(CachedReviewSessionSchema),
+	reviewedHeadRefOid: Schema.optionalKey(Schema.NullOr(Schema.String)),
 	files: Schema.Array(CachedReviewedFileSchema),
 	pending: Schema.Array(CachedViewedIntentSchema),
 })
@@ -159,6 +160,7 @@ export interface PullRequestReviewData {
 	readonly repository: string
 	readonly number: number
 	readonly session: ReviewSession | null
+	readonly reviewedHeadRefOid?: string | null
 	readonly files: readonly ReviewedFileState[]
 	readonly pending: readonly ViewedFileIntent[]
 }

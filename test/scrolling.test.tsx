@@ -188,8 +188,8 @@ describe("PR list scrolling", () => {
 		expect(captureCharFrame()).not.toContain("1/2 surface")
 		expect(captureCharFrame()).not.toContain("remainingmark")
 		expect(captureCharFrame()).not.toContain("remainingStart review")
-		expect(captureCharFrame()).toContain("End review")
-		expect(captureCharFrame()).not.toContain("Start review")
+		expect(captureCharFrame()).toContain("Start review")
+		expect(captureCharFrame()).not.toContain("End review")
 
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "left" })
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "down" })
@@ -205,13 +205,22 @@ describe("PR list scrolling", () => {
 		renderer.destroy()
 	})
 
-	test("entering a diff starts a session and reviewed files update its progress", async () => {
+	test("starting a review updates its progress and completing it offers Review again", async () => {
 		const { captureCharFrame, mockInput, mockMouse, renderOnce, renderer } = await setupApp(120, 24)
 		await press(mockInput, renderOnce, { kind: "key", name: "d" }, 4)
 
+		const reviewAvailable = await settle(renderOnce, () => captureCharFrame().includes("Start review"))
+		expect(reviewAvailable, captureCharFrame()).toBe(true)
+		const startRowIndex = captureCharFrame()
+			.split("\n")
+			.findIndex((row) => row.includes("Start review"))
+		const startRow = captureCharFrame().split("\n")[startRowIndex] ?? ""
+		await act(async () => {
+			await mockMouse.click(startRow.indexOf("Start review"), startRowIndex)
+			await renderOnce()
+		})
 		const sessionStarted = await settle(renderOnce, () => captureCharFrame().includes("End review"))
 		expect(sessionStarted, captureCharFrame()).toBe(true)
-		expect(captureCharFrame()).not.toContain("Start review")
 
 		await press(mockInput, renderOnce, { kind: "key", name: "r" })
 		const fileMarked = await settle(renderOnce, () => captureCharFrame().includes("1 reviewed") && captureCharFrame().includes("0 remaining"))
@@ -227,7 +236,7 @@ describe("PR list scrolling", () => {
 			await mockMouse.click(actionColumn, actionRowIndex)
 			await renderOnce()
 		})
-		const sessionEnded = await settle(renderOnce, () => captureCharFrame().includes("Start review") && !captureCharFrame().includes("End review"))
+		const sessionEnded = await settle(renderOnce, () => captureCharFrame().includes("Review again") && !captureCharFrame().includes("End review"))
 		expect(sessionEnded, captureCharFrame()).toBe(true)
 		renderer.destroy()
 	})
