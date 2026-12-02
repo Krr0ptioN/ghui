@@ -1,4 +1,4 @@
-import { useAtomValue } from "@effect/atom-react"
+import { useAtomSet, useAtomValue } from "@effect/atom-react"
 import type { AppCommand } from "../commands.js"
 import type { DiffCommentSide } from "../domain.js"
 import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
@@ -17,6 +17,7 @@ import { runsFullViewAtom } from "../ui/runs/atoms.js"
 import { selectedRepositoryAtom, workspaceSurfaceAtom, workspaceTabSurfacesAtom } from "../workspace/atoms.js"
 import { selectedIssueAtom } from "../ui/issues/atoms.js"
 import { selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
+import { diffCommentRangeStartIndexAtom } from "../ui/diff/atoms.js"
 
 export interface UseAppKeymapInput {
 	readonly disabled: boolean
@@ -35,7 +36,7 @@ export interface UseAppKeymapInput {
 	readonly moveMergeSelection: (delta: -1 | 1) => void
 	readonly openDiffCommentModal: () => void
 	readonly scrollCommentThread: (delta: number) => void
-	readonly changedFileResultsLength: number
+	readonly hasChangedFileResults: boolean
 	readonly selectChangedFile: () => void
 	readonly moveChangedFileSelection: (delta: -1 | 1) => void
 	readonly applySelectedFilter: () => void
@@ -61,7 +62,6 @@ export interface UseAppKeymapInput {
 	// Diff actions
 	readonly halfPage: number
 	readonly diffCommentRangeActive: boolean
-	readonly setDiffCommentRangeStartIndex: (next: number | null) => void
 	readonly runCommandById: (id: string, options?: { readonly notifyDisabled?: boolean }) => boolean
 	readonly openSelectedDiffComment: () => void
 	readonly moveDiffCommentAnchor: (delta: number, options?: { readonly preserveViewportRow?: boolean }) => void
@@ -129,6 +129,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const selectedRepository = useAtomValue(selectedRepositoryAtom)
 	const hasSelectedPullRequest = useAtomValue(selectedPullRequestAtom) !== null
 	const hasSelectedIssue = useAtomValue(selectedIssueAtom) !== null
+	const setDiffCommentRangeStartIndex = useAtomSet(diffCommentRangeStartIndexAtom)
 	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
 	const { setSelectedIndex } = useWorkspaceListSelectionActions(activeWorkspaceSurface)
 	useKeymapWiring({
@@ -183,7 +184,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				scrollCommentThread: i.scrollCommentThread,
 			},
 			changedFilesModal: {
-				hasResults: i.changedFileResultsLength > 0,
+				hasResults: i.hasChangedFileResults,
 				closeActiveModal: modalStack.closeActiveModal,
 				selectChangedFile: i.selectChangedFile,
 				moveChangedFileSelection: i.moveChangedFileSelection,
@@ -228,7 +229,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			diff: {
 				halfPage: i.halfPage,
 				diffCommentRangeActive: i.diffCommentRangeActive,
-				setDiffCommentRangeStartIndex: i.setDiffCommentRangeStartIndex,
+				setDiffCommentRangeStartIndex,
 				runCommandById: i.runCommandById,
 				openSelectedDiffComment: i.openSelectedDiffComment,
 				moveDiffCommentAnchor: i.moveDiffCommentAnchor,
