@@ -1,47 +1,21 @@
 import type { AppCommand } from "../commands.js"
 import type { DiffCommentSide } from "../domain.js"
-import type {
-	ChangedFilesModalState,
-	CommandPaletteState,
-	LabelModalState,
-	MergeModalState,
-	OpenRepositoryModalState,
-	SubmitReviewModalState,
-	ThemeModalState,
-} from "../ui/modals/types.js"
 import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
 import type { RunsViewCtx } from "../keymap/runsView.js"
 import type { WorkspaceSurface } from "../workspaceSurfaces.js"
 import { useKeymapWiring } from "./useKeymapWiring.js"
 import type { CommentEditorValue } from "../ui/commentEditor.js"
 import { useFilterState } from "../ui/filter/useFilterState.js"
+import { useModalStack } from "./useModalStack.js"
 
 export interface UseAppKeymapInput {
 	readonly disabled: boolean
 
-	// Active flags
-	readonly closeModalActive: boolean
-	readonly pullRequestStateModalActive: boolean
-	readonly mergeModalActive: boolean
-	readonly commentThreadModalActive: boolean
-	readonly changedFilesModalActive: boolean
-	readonly filterModalActive: boolean
-	readonly submitReviewModalActive: boolean
-	readonly labelModalActive: boolean
-	readonly themeModalActive: boolean
-	readonly openRepositoryModalActive: boolean
-	readonly commentModalActive: boolean
-	readonly deleteCommentModalActive: boolean
-	readonly commandPaletteActive: boolean
 	readonly diffFullView: boolean
 	readonly runsFullView: boolean
 	readonly detailFullView: boolean
 	readonly commentsViewActive: boolean
 
-	// Modal state needed for derived flags
-	readonly themeModal: ThemeModalState
-	readonly submitReviewModal: SubmitReviewModalState
-	readonly mergeModal: MergeModalState
 	readonly commandPaletteSelectedCommand: AppCommand | null
 
 	// Surfaces
@@ -49,7 +23,6 @@ export interface UseAppKeymapInput {
 	readonly workspaceTabSurfaces: readonly WorkspaceSurface[]
 
 	// Modal action handlers
-	readonly closeActiveModal: () => void
 	readonly confirmCloseModal: () => void
 	readonly confirmPullRequestStateChange: () => void
 	readonly movePullRequestStateSelection: () => void
@@ -64,7 +37,6 @@ export interface UseAppKeymapInput {
 	readonly moveChangedFileSelection: (delta: -1 | 1) => void
 	readonly applySelectedFilter: () => void
 	readonly moveFilterSelection: (delta: -1 | 1) => void
-	readonly setSubmitReviewModal: (next: SubmitReviewModalState | ((prev: SubmitReviewModalState) => SubmitReviewModalState)) => void
 	readonly confirmSubmitReview: () => void
 	readonly editSubmitReview: (transform: (value: CommentEditorValue) => CommentEditorValue) => void
 	readonly moveSubmitReviewActionSelection: (delta: -1 | 1) => void
@@ -145,10 +117,6 @@ export interface UseAppKeymapInput {
 	readonly handleQuitOrClose: () => void
 
 	// Text-input dispatch
-	readonly setCommandPalette: (next: CommandPaletteState | ((prev: CommandPaletteState) => CommandPaletteState)) => void
-	readonly setOpenRepositoryModal: (next: OpenRepositoryModalState | ((prev: OpenRepositoryModalState) => OpenRepositoryModalState)) => void
-	readonly setChangedFilesModal: (next: ChangedFilesModalState | ((prev: ChangedFilesModalState) => ChangedFilesModalState)) => void
-	readonly setLabelModal: (next: LabelModalState | ((prev: LabelModalState) => LabelModalState)) => void
 	readonly editThemeQuery: (transform: (query: string) => string) => void
 }
 
@@ -162,83 +130,89 @@ export interface UseAppKeymapInput {
  * over a flat bundle and lets this hook produce the right shape.
  */
 export const useAppKeymap = (i: UseAppKeymapInput): void => {
+	const modalStack = useModalStack()
 	const { filterMode, filterQuery, filterDraft, setFilterDraft, setFilterMode, setFilterQuery } = useFilterState()
 	const comments = useCommentsInteractionState()
 	useKeymapWiring({
 		disabled: i.disabled,
 		ctxInput: {
 			flags: {
-				closeModalActive: i.closeModalActive,
-				pullRequestStateModalActive: i.pullRequestStateModalActive,
-				mergeModalActive: i.mergeModalActive,
-				commentThreadModalActive: i.commentThreadModalActive,
-				changedFilesModalActive: i.changedFilesModalActive,
-				filterModalActive: i.filterModalActive,
-				submitReviewModalActive: i.submitReviewModalActive,
-				labelModalActive: i.labelModalActive,
-				themeModalActive: i.themeModalActive,
-				openRepositoryModalActive: i.openRepositoryModalActive,
-				commentModalActive: i.commentModalActive,
-				deleteCommentModalActive: i.deleteCommentModalActive,
-				commandPaletteActive: i.commandPaletteActive,
+				closeModalActive: modalStack.closeModalActive,
+				pullRequestStateModalActive: modalStack.pullRequestStateModalActive,
+				mergeModalActive: modalStack.mergeModalActive,
+				commentThreadModalActive: modalStack.commentThreadModalActive,
+				changedFilesModalActive: modalStack.changedFilesModalActive,
+				filterModalActive: modalStack.filterModalActive,
+				submitReviewModalActive: modalStack.submitReviewModalActive,
+				labelModalActive: modalStack.labelModalActive,
+				themeModalActive: modalStack.themeModalActive,
+				openRepositoryModalActive: modalStack.openRepositoryModalActive,
+				commentModalActive: modalStack.commentModalActive,
+				deleteCommentModalActive: modalStack.deleteCommentModalActive,
+				commandPaletteActive: modalStack.commandPaletteActive,
 				filterMode,
 				diffFullView: i.diffFullView,
 				runsFullView: i.runsFullView,
 				detailFullView: i.detailFullView,
 				commentsViewActive: i.commentsViewActive,
 				textInputActive:
-					i.commentModalActive ||
-					i.commandPaletteActive ||
-					i.openRepositoryModalActive ||
-					i.changedFilesModalActive ||
-					i.submitReviewModalActive ||
-					i.labelModalActive ||
+					modalStack.commentModalActive ||
+					modalStack.commandPaletteActive ||
+					modalStack.openRepositoryModalActive ||
+					modalStack.changedFilesModalActive ||
+					modalStack.submitReviewModalActive ||
+					modalStack.labelModalActive ||
 					filterMode ||
-					(i.themeModalActive && i.themeModal.filterMode),
+					(modalStack.themeModalActive && modalStack.themeModal.filterMode),
 			},
-			closeModal: { closeActiveModal: i.closeActiveModal, confirmCloseModal: i.confirmCloseModal },
+			closeModal: { closeActiveModal: modalStack.closeActiveModal, confirmCloseModal: i.confirmCloseModal },
 			pullRequestStateModal: {
-				closeActiveModal: i.closeActiveModal,
+				closeActiveModal: modalStack.closeActiveModal,
 				confirmPullRequestStateChange: i.confirmPullRequestStateChange,
 				movePullRequestStateSelection: i.movePullRequestStateSelection,
 			},
 			mergeModal: {
-				mergeModal: i.mergeModal,
+				mergeModal: modalStack.mergeModal,
 				cancelOrCloseMergeModal: i.cancelOrCloseMergeModal,
 				confirmMergeAction: i.confirmMergeAction,
 				cycleMergeMethod: i.cycleMergeMethod,
 				moveMergeSelection: i.moveMergeSelection,
 			},
-			commentThreadModal: { halfPage: i.halfPage, closeActiveModal: i.closeActiveModal, openDiffCommentModal: i.openDiffCommentModal, scrollCommentThread: i.scrollCommentThread },
+			commentThreadModal: {
+				halfPage: i.halfPage,
+				closeActiveModal: modalStack.closeActiveModal,
+				openDiffCommentModal: i.openDiffCommentModal,
+				scrollCommentThread: i.scrollCommentThread,
+			},
 			changedFilesModal: {
 				hasResults: i.changedFileResultsLength > 0,
-				closeActiveModal: i.closeActiveModal,
+				closeActiveModal: modalStack.closeActiveModal,
 				selectChangedFile: i.selectChangedFile,
 				moveChangedFileSelection: i.moveChangedFileSelection,
 			},
-			filterModal: { closeActiveModal: i.closeActiveModal, applySelected: i.applySelectedFilter, moveSelection: i.moveFilterSelection },
+			filterModal: { closeActiveModal: modalStack.closeActiveModal, applySelected: i.applySelectedFilter, moveSelection: i.moveFilterSelection },
 			submitReviewModal: {
-				submitReviewModal: i.submitReviewModal,
-				closeActiveModal: i.closeActiveModal,
-				setSubmitReviewModal: i.setSubmitReviewModal,
+				submitReviewModal: modalStack.submitReviewModal,
+				closeActiveModal: modalStack.closeActiveModal,
+				setSubmitReviewModal: modalStack.setSubmitReviewModal,
 				confirmSubmitReview: i.confirmSubmitReview,
 				editSubmitReview: i.editSubmitReview,
 				moveSubmitReviewActionSelection: i.moveSubmitReviewActionSelection,
 			},
-			labelModal: { closeActiveModal: i.closeActiveModal, toggleLabelAtIndex: i.toggleLabelAtIndex, moveLabelSelection: i.moveLabelSelection },
+			labelModal: { closeActiveModal: modalStack.closeActiveModal, toggleLabelAtIndex: i.toggleLabelAtIndex, moveLabelSelection: i.moveLabelSelection },
 			themeModal: {
-				themeModal: i.themeModal,
+				themeModal: modalStack.themeModal,
 				closeThemeModal: i.closeThemeModal,
 				updateThemeQuery: i.updateThemeQuery,
 				toggleThemeMode: i.toggleThemeMode,
 				toggleThemeTone: i.toggleThemeTone,
 				moveThemeSelection: i.moveThemeSelection,
 			},
-			openRepositoryModal: { closeActiveModal: i.closeActiveModal, openRepositoryFromInput: i.openRepositoryFromInput },
-			commentModal: { closeActiveModal: i.closeActiveModal },
-			deleteCommentModal: { closeActiveModal: i.closeActiveModal, confirmDeleteComment: i.confirmDeleteComment },
+			openRepositoryModal: { closeActiveModal: modalStack.closeActiveModal, openRepositoryFromInput: i.openRepositoryFromInput },
+			commentModal: { closeActiveModal: modalStack.closeActiveModal },
+			deleteCommentModal: { closeActiveModal: modalStack.closeActiveModal, confirmDeleteComment: i.confirmDeleteComment },
 			commandPalette: {
-				closeActiveModal: i.closeActiveModal,
+				closeActiveModal: modalStack.closeActiveModal,
 				selectedCommand: i.commandPaletteSelectedCommand,
 				runCommandPaletteCommand: i.runCommandPaletteCommand,
 				moveCommandPaletteSelection: i.moveCommandPaletteSelection,
@@ -332,25 +306,25 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			handleQuitOrClose: i.handleQuitOrClose,
 		},
 		textInput: {
-			commandPaletteActive: i.commandPaletteActive,
-			openRepositoryModalActive: i.openRepositoryModalActive,
-			themeModalActive: i.themeModalActive,
-			commentModalActive: i.commentModalActive,
-			submitReviewModalActive: i.submitReviewModalActive,
-			changedFilesModalActive: i.changedFilesModalActive,
-			labelModalActive: i.labelModalActive,
+			commandPaletteActive: modalStack.commandPaletteActive,
+			openRepositoryModalActive: modalStack.openRepositoryModalActive,
+			themeModalActive: modalStack.themeModalActive,
+			commentModalActive: modalStack.commentModalActive,
+			submitReviewModalActive: modalStack.submitReviewModalActive,
+			changedFilesModalActive: modalStack.changedFilesModalActive,
+			labelModalActive: modalStack.labelModalActive,
 			detailFullView: i.detailFullView,
 			diffFullView: i.diffFullView,
 			commentsViewActive: i.commentsViewActive,
-			themeModal: i.themeModal,
-			submitReviewModal: i.submitReviewModal,
+			themeModal: modalStack.themeModal,
+			submitReviewModal: modalStack.submitReviewModal,
 			workspaceTabSurfaces: i.workspaceTabSurfaces,
 			activeWorkspaceSurface: i.activeWorkspaceSurface,
 			switchWorkspaceSurface: i.switchWorkspaceSurface,
-			setCommandPalette: i.setCommandPalette,
-			setOpenRepositoryModal: i.setOpenRepositoryModal,
-			setChangedFilesModal: i.setChangedFilesModal,
-			setLabelModal: i.setLabelModal,
+			setCommandPalette: modalStack.setCommandPalette,
+			setOpenRepositoryModal: modalStack.setOpenRepositoryModal,
+			setChangedFilesModal: modalStack.setChangedFilesModal,
+			setLabelModal: modalStack.setLabelModal,
 			editThemeQuery: i.editThemeQuery,
 			editSubmitReview: i.editSubmitReview,
 		},
