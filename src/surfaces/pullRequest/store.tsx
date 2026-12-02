@@ -69,7 +69,6 @@ export interface PullRequestSurfaceStoreState {
 	details: { hydrationError: string | null }
 	comments: {
 		commentsViewActive: boolean
-		commentsViewSelection: number
 		selectedComments: readonly PullRequestComment[]
 		selectedCommentsStatus: DetailCommentsStatus
 		selectedCommentsLoadState: CommentLoadState

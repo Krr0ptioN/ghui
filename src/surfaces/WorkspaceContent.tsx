@@ -35,7 +35,6 @@ export interface WorkspaceContentProps {
 	readonly selectedCommentsLoadState: CommentLoadState
 	readonly detailPlaceholderContent: DetailPlaceholderContent
 	readonly selectedPullRequestDetailError: string | null
-	readonly commentsViewSelection: number
 	readonly selectedCommentSubject: IssueItem | PullRequestItem | null
 	readonly displayedDiffState: PullRequestDiffState | undefined
 	readonly stackedDiffFiles: readonly StackedDiffFilePatch[]
@@ -170,7 +169,6 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 				details: { hydrationError: props.selectedPullRequestDetailError },
 				comments: {
 					commentsViewActive,
-					commentsViewSelection: props.commentsViewSelection,
 					selectedComments: props.selectedComments,
 					selectedCommentsStatus: props.selectedCommentsStatus,
 					selectedCommentsLoadState: props.selectedCommentsLoadState,

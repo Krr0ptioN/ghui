@@ -87,17 +87,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const [filterQuery, setFilterQuery] = useAtom(filterQueryAtom)
 	const [filterDraft, setFilterDraft] = useAtom(filterDraftAtom)
 	const [filterMode, setFilterMode] = useAtom(filterModeAtom)
-	const {
-		detailFullView,
-		setDetailFullView,
-		setDetailScrollOffset,
-		diffFullView,
-		setDiffFullView,
-		commentsViewActive,
-		setCommentsViewActive,
-		commentsViewSelection,
-		setCommentsViewSelection,
-	} = useViewModeState()
+	const { detailFullView, setDetailFullView, setDetailScrollOffset, diffFullView, setDiffFullView, commentsViewActive, setCommentsViewActive } = useViewModeState()
 	const {
 		diffFileIndex,
 		setDiffFileIndex,
@@ -733,13 +723,11 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			selectedIssue,
 			selectedPullRequest,
 			selectedComments,
-			commentsViewSelection,
 			commentsRowCount,
 			selectedOrderedComment,
 			setCommentsViewActive,
 			setDetailFullView,
 			setDiffFullView,
-			setCommentsViewSelection,
 			loadPullRequestComments,
 			loadIssueComments,
 			openNewIssueCommentModal,
@@ -1224,7 +1212,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			selectedCommentsLoadState,
 			detailPlaceholderContent,
 			selectedPullRequestDetailError,
-			commentsViewSelection,
 			selectedCommentSubject,
 			displayedDiffState,
 			stackedDiffFiles,

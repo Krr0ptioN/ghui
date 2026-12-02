@@ -1,3 +1,6 @@
+import { RegistryContext, useAtomSet } from "@effect/atom-react"
+import { useContext } from "react"
+import { commentsViewSelectionAtom } from "../ui/comments/atoms.js"
 import type { IssueItem, PullRequestComment, PullRequestItem } from "../domain.js"
 import { errorMessage } from "../errors.js"
 
@@ -6,13 +9,11 @@ export interface UseCommentsViewActionsInput {
 	readonly selectedIssue: IssueItem | null
 	readonly selectedPullRequest: PullRequestItem | null
 	readonly selectedComments: readonly PullRequestComment[]
-	readonly commentsViewSelection: number
 	readonly commentsRowCount: number
 	readonly selectedOrderedComment: PullRequestComment | null
 	readonly setCommentsViewActive: (next: boolean) => void
 	readonly setDetailFullView: (next: boolean) => void
 	readonly setDiffFullView: (next: boolean) => void
-	readonly setCommentsViewSelection: (next: number | ((current: number) => number)) => void
 	readonly loadPullRequestComments: (pr: PullRequestItem, force?: boolean) => void
 	readonly loadIssueComments: (issue: IssueItem, force?: boolean) => void
 	readonly openNewIssueCommentModal: () => void
@@ -43,13 +44,11 @@ export const useCommentsViewActions = ({
 	selectedIssue,
 	selectedPullRequest,
 	selectedComments,
-	commentsViewSelection,
 	commentsRowCount,
 	selectedOrderedComment,
 	setCommentsViewActive,
 	setDetailFullView,
 	setDiffFullView,
-	setCommentsViewSelection,
 	loadPullRequestComments,
 	loadIssueComments,
 	openNewIssueCommentModal,
@@ -57,6 +56,8 @@ export const useCommentsViewActions = ({
 	openUrl,
 	flashNotice,
 }: UseCommentsViewActionsInput): CommentsViewActions => {
+	const registry = useContext(RegistryContext)
+	const setCommentsViewSelection = useAtomSet(commentsViewSelectionAtom)
 	const openCommentsView = () => {
 		if (activeWorkspaceSurface === "issues") {
 			if (!selectedIssue) return
@@ -85,7 +86,7 @@ export const useCommentsViewActions = ({
 	}
 
 	const confirmCommentSelection = () => {
-		if (commentsViewSelection >= selectedComments.length) {
+		if (registry.get(commentsViewSelectionAtom) >= selectedComments.length) {
 			openNewIssueCommentModal()
 			return
 		}
