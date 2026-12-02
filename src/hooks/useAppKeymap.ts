@@ -15,6 +15,7 @@ import type { RunsViewCtx } from "../keymap/runsView.js"
 import type { WorkspaceSurface } from "../workspaceSurfaces.js"
 import { useKeymapWiring } from "./useKeymapWiring.js"
 import type { CommentEditorValue } from "../ui/commentEditor.js"
+import { useFilterState } from "../ui/filter/useFilterState.js"
 
 export interface UseAppKeymapInput {
 	readonly disabled: boolean
@@ -33,7 +34,6 @@ export interface UseAppKeymapInput {
 	readonly commentModalActive: boolean
 	readonly deleteCommentModalActive: boolean
 	readonly commandPaletteActive: boolean
-	readonly filterMode: boolean
 	readonly diffFullView: boolean
 	readonly runsFullView: boolean
 	readonly detailFullView: boolean
@@ -80,13 +80,6 @@ export interface UseAppKeymapInput {
 	readonly confirmDeleteComment: () => void
 	readonly runCommandPaletteCommand: (command: AppCommand) => void
 	readonly moveCommandPaletteSelection: (delta: -1 | 1) => void
-
-	// Filter-mode actions
-	readonly setFilterDraft: (next: string | ((prev: string) => string)) => void
-	readonly setFilterMode: (next: boolean) => void
-	readonly setFilterQuery: (next: string) => void
-	readonly filterQuery: string
-	readonly filterDraft: string
 
 	// Runs view (pre-built ctx; the runs feature owns its own atom logic)
 	readonly runsViewCtx: RunsViewCtx
@@ -173,6 +166,7 @@ export interface UseAppKeymapInput {
  * over a flat bundle and lets this hook produce the right shape.
  */
 export const useAppKeymap = (i: UseAppKeymapInput): void => {
+	const { filterMode, filterQuery, filterDraft, setFilterDraft, setFilterMode, setFilterQuery } = useFilterState()
 	useKeymapWiring({
 		disabled: i.disabled,
 		ctxInput: {
@@ -190,7 +184,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				commentModalActive: i.commentModalActive,
 				deleteCommentModalActive: i.deleteCommentModalActive,
 				commandPaletteActive: i.commandPaletteActive,
-				filterMode: i.filterMode,
+				filterMode,
 				diffFullView: i.diffFullView,
 				runsFullView: i.runsFullView,
 				detailFullView: i.detailFullView,
@@ -202,7 +196,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 					i.changedFilesModalActive ||
 					i.submitReviewModalActive ||
 					i.labelModalActive ||
-					i.filterMode ||
+					filterMode ||
 					(i.themeModalActive && i.themeModal.filterMode),
 			},
 			closeModal: { closeActiveModal: i.closeActiveModal, confirmCloseModal: i.confirmCloseModal },
@@ -254,12 +248,12 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			},
 			filterModeCtx: {
 				cancelFilter: () => {
-					i.setFilterDraft(i.filterQuery)
-					i.setFilterMode(false)
+					setFilterDraft(filterQuery)
+					setFilterMode(false)
 				},
 				commitFilter: () => {
-					i.setFilterQuery(i.filterDraft)
-					i.setFilterMode(false)
+					setFilterQuery(filterDraft)
+					setFilterMode(false)
 				},
 			},
 			diff: {
@@ -296,7 +290,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			listNav: {
 				halfPage: i.halfPage,
 				visibleCount: i.activeWorkspaceSurface === "repos" ? i.repositoryItemsLength : i.activeWorkspaceSurface === "pullRequests" ? i.visiblePullRequestsLength : i.issuesLength,
-				hasFilter: i.filterQuery.length > 0,
+				hasFilter: filterQuery.length > 0,
 				activeSurface: i.activeWorkspaceSurface,
 				surfaces: i.workspaceTabSurfaces,
 				canGoUpWorkspace: i.selectedRepository !== null,
@@ -348,7 +342,6 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			submitReviewModalActive: i.submitReviewModalActive,
 			changedFilesModalActive: i.changedFilesModalActive,
 			labelModalActive: i.labelModalActive,
-			filterMode: i.filterMode,
 			detailFullView: i.detailFullView,
 			diffFullView: i.diffFullView,
 			commentsViewActive: i.commentsViewActive,
@@ -361,7 +354,6 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			setOpenRepositoryModal: i.setOpenRepositoryModal,
 			setChangedFilesModal: i.setChangedFilesModal,
 			setLabelModal: i.setLabelModal,
-			setFilterDraft: i.setFilterDraft,
 			editThemeQuery: i.editThemeQuery,
 			editSubmitReview: i.editSubmitReview,
 		},

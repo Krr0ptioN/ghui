@@ -84,7 +84,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		const handle = globalThis.setTimeout(() => setNotice((current) => (current === notice ? null : current)), 2500)
 		return () => globalThis.clearTimeout(handle)
 	}, [notice, setNotice])
-	const { filterQuery, setFilterQuery, filterDraft, setFilterDraft, filterMode, setFilterMode, visibleFilterText } = useFilterState()
+	const { filterQuery, setFilterQuery, setFilterDraft, filterMode, setFilterMode, visibleFilterText } = useFilterState()
 	const { detailFullView, setDetailFullView, setDetailScrollOffset, diffFullView, setDiffFullView, commentsViewActive, setCommentsViewActive } = useViewModeState()
 	const {
 		diffFileIndex,
@@ -931,7 +931,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		commentModalActive,
 		deleteCommentModalActive,
 		commandPaletteActive,
-		filterMode,
 		diffFullView,
 		runsFullView: runsView.runsFullView,
 		runsViewCtx: runsView.ctx,
@@ -973,11 +972,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		confirmDeleteComment,
 		runCommandPaletteCommand,
 		moveCommandPaletteSelection,
-		setFilterDraft,
-		setFilterMode,
-		setFilterQuery,
-		filterQuery,
-		filterDraft,
 		halfPage,
 		diffCommentRangeActive,
 		setDiffCommentRangeStartIndex,

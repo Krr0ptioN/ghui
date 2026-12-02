@@ -3,6 +3,7 @@ import type { WorkspaceSurface } from "../workspaceSurfaces.js"
 import { type CommentEditorValue, insertText } from "./commentEditor.js"
 import type { ChangedFilesModalState, CommandPaletteState, LabelModalState, OpenRepositoryModalState, SubmitReviewModalState, ThemeModalState } from "./modals.js"
 import { editSingleLineInput, isSingleLineInputKey, printableKeyText } from "./singleLineInput.js"
+import { useFilterState } from "./filter/useFilterState.js"
 
 export interface UseTextInputDispatcherInput {
 	readonly disabled: boolean
@@ -15,7 +16,6 @@ export interface UseTextInputDispatcherInput {
 	readonly submitReviewModalActive: boolean
 	readonly changedFilesModalActive: boolean
 	readonly labelModalActive: boolean
-	readonly filterMode: boolean
 	readonly detailFullView: boolean
 	readonly diffFullView: boolean
 	readonly commentsViewActive: boolean
@@ -34,7 +34,6 @@ export interface UseTextInputDispatcherInput {
 	readonly setOpenRepositoryModal: (next: OpenRepositoryModalState | ((prev: OpenRepositoryModalState) => OpenRepositoryModalState)) => void
 	readonly setChangedFilesModal: (next: ChangedFilesModalState | ((prev: ChangedFilesModalState) => ChangedFilesModalState)) => void
 	readonly setLabelModal: (next: LabelModalState | ((prev: LabelModalState) => LabelModalState)) => void
-	readonly setFilterDraft: (next: string | ((prev: string) => string)) => void
 	readonly editThemeQuery: (transform: (query: string) => string) => void
 	readonly editSubmitReview: (transform: (state: CommentEditorValue) => CommentEditorValue) => void
 }
@@ -55,6 +54,7 @@ export interface UseTextInputDispatcherInput {
  * accumulation into a query/body string.
  */
 export const useTextInputDispatcher = (input: UseTextInputDispatcherInput): void => {
+	const { filterMode, setFilterDraft } = useFilterState()
 	useKeyboard((key) => {
 		if (input.disabled) return
 
@@ -81,7 +81,7 @@ export const useTextInputDispatcher = (input: UseTextInputDispatcherInput): void
 
 		// Numeric tab shortcuts (1/2/3) — only active in list mode (no modal,
 		// no full-view, no filter editing).
-		if (!input.filterMode && !input.detailFullView && !input.diffFullView && !input.commentsViewActive) {
+		if (!filterMode && !input.detailFullView && !input.diffFullView && !input.commentsViewActive) {
 			const text = printableKeyText(key)
 			if (text === "1") {
 				input.switchWorkspaceSurface(input.workspaceTabSurfaces[0] ?? input.activeWorkspaceSurface)
@@ -134,9 +134,9 @@ export const useTextInputDispatcher = (input: UseTextInputDispatcherInput): void
 			return
 		}
 
-		if (input.filterMode) {
+		if (filterMode) {
 			if (isSingleLineInputKey(key)) {
-				input.setFilterDraft((current) => editSingleLineInput(current, key) ?? current)
+				setFilterDraft((current) => editSingleLineInput(current, key) ?? current)
 			}
 		}
 	})
