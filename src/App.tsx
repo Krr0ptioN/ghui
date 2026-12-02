@@ -1,5 +1,3 @@
-import { LoadingLogoPane } from "./ui/LoadingLogo.js"
-import { colors } from "./ui/colors.js"
 import { WorkspaceFrame, workspaceFrameProps } from "./app/WorkspaceFrame.js"
 import { WorkspaceKeymap } from "./surfaces/WorkspaceKeymap.js"
 import { CommandRuntimeSync } from "./surfaces/CommandRuntimeSync.js"
@@ -14,7 +12,6 @@ const AppParts = {
 	Keymap: WorkspaceKeymap,
 	Runtime: CommandRuntimeSync,
 	TerminalBoundary: AcceptableTerminalSizeBoundary,
-	Loading: LoadingLogoPane,
 	Workspace: WorkspaceFrame,
 }
 
@@ -25,13 +22,7 @@ const AppRoot = ({ systemThemeGeneration = 0 }: AppProps) => {
 			<AppParts.Keymap {...shell.keymapProps} />
 			<AppParts.Runtime snapshot={shell.commandRuntimeSnapshot} />
 			<AppParts.TerminalBoundary>
-				{shell.isInitialLoading ? (
-					<box width={shell.terminalWidth} height={shell.terminalHeight} flexDirection="column" backgroundColor={colors.background}>
-						<AppParts.Loading content={shell.detailPlaceholderContent} width={shell.contentWidth} height={shell.terminalHeight} frame={shell.loadingFrame} />
-					</box>
-				) : (
-					<AppParts.Workspace {...workspaceFrameProps(shell)} />
-				)}
+				<AppParts.Workspace {...workspaceFrameProps(shell)} />
 			</AppParts.TerminalBoundary>
 		</>
 	)
