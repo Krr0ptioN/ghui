@@ -2,6 +2,7 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useMemo } from "react"
 import type { IssueItem, PullRequestItem, RepositoryDetails } from "../../domain.js"
 import { repositoryFilterScore } from "../../ui/filter/scoring.js"
+import { useVisibleFilterText } from "../../ui/filter/useFilterState.js"
 import { useRepositoryDetails } from "../../ui/pullRequests/useRepositoryDetails.js"
 import type { RepositoryListItem } from "../../ui/RepoList.js"
 import { useClampedIndex } from "../../ui/useClampedIndex.js"
@@ -18,7 +19,6 @@ type SetState<T> = (next: T | ((prev: T) => T)) => void
 export interface UseRepoSurfaceInput {
 	readonly pullRequests: readonly PullRequestItem[]
 	readonly allIssues: readonly IssueItem[]
-	readonly visibleFilterText: string
 	readonly activeWorkspaceSurface: WorkspaceSurface
 	readonly detectedRepository: string | null
 	readonly mockRepositoryCatalog: readonly CatalogEntry[]
@@ -55,7 +55,8 @@ export interface RepoSurfaceShell {
 // navigation-driven recents updates) read the atoms or setters exposed
 // in the return value.
 export const useRepoSurface = (input: UseRepoSurfaceInput): RepoSurfaceShell => {
-	const { pullRequests, allIssues, visibleFilterText, activeWorkspaceSurface, detectedRepository, mockRepositoryCatalog, flashNotice } = input
+	const { pullRequests, allIssues, activeWorkspaceSurface, detectedRepository, mockRepositoryCatalog, flashNotice } = input
+	const visibleFilterText = useVisibleFilterText()
 
 	const [selectedRepositoryIndex, setSelectedRepositoryIndex] = useAtom(selectedRepositoryIndexAtom)
 	const [favoriteRepositories, setFavoriteRepositories] = useAtom(favoriteRepositoriesAtom)

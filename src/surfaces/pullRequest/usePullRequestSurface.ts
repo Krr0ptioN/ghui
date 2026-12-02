@@ -16,6 +16,7 @@ import { RetryProgress } from "../../ui/FooterHints.js"
 import { pullRequestCommentsAtom, pullRequestCommentsLoadedAtom } from "../../ui/comments/atoms.js"
 import { noticeAtom } from "../../ui/notice/atoms.js"
 import { effectiveFilterQueryAtom } from "../../ui/filter/atoms.js"
+import { useVisibleFilterText } from "../../ui/filter/useFilterState.js"
 import {
 	activeViewAtom,
 	activeViewsAtom,
@@ -58,7 +59,6 @@ export interface UsePullRequestSurfaceInput {
 	readonly refreshGenerationRef: MutableRefObject<number>
 	readonly username: string | null
 	readonly setQueueSelection: SetState<Partial<Record<string, number>>>
-	readonly visibleFilterText: string
 	readonly activeWorkspaceSurface: WorkspaceSurface
 	readonly detailFullView: boolean
 	readonly diffFullView: boolean
@@ -142,7 +142,6 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 		refreshGenerationRef,
 		username,
 		setQueueSelection,
-		visibleFilterText,
 		activeWorkspaceSurface,
 		detailFullView,
 		diffFullView,
@@ -151,6 +150,7 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 		prListScrollRef,
 		prListScrollPersistedRef,
 	} = input
+	const visibleFilterText = useVisibleFilterText()
 	const registry = useContext(RegistryContext)
 	const [selectedIndex, setSelectedIndex] = useAtom(selectedIndexAtom)
 

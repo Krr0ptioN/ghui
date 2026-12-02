@@ -1,5 +1,12 @@
-import { useAtom } from "@effect/atom-react"
+import { useAtom, useAtomValue } from "@effect/atom-react"
 import { filterDraftAtom, filterModeAtom, filterQueryAtom } from "./atoms.js"
+
+export const useVisibleFilterText = () => {
+	const filterQuery = useAtomValue(filterQueryAtom)
+	const filterDraft = useAtomValue(filterDraftAtom)
+	const filterMode = useAtomValue(filterModeAtom)
+	return filterMode ? filterDraft : filterQuery
+}
 
 export const useFilterState = () => {
 	const [filterQuery, setFilterQuery] = useAtom(filterQueryAtom)

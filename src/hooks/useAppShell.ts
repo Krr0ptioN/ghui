@@ -237,7 +237,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		refreshGenerationRef,
 		username,
 		setQueueSelection,
-		visibleFilterText,
 		activeWorkspaceSurface,
 		detailFullView,
 		diffFullView,
@@ -328,7 +327,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const repo = useRepoSurface({
 		pullRequests,
 		allIssues,
-		visibleFilterText,
 		activeWorkspaceSurface,
 		detectedRepository,
 		mockRepositoryCatalog,
