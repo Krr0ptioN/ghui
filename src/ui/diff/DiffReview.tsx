@@ -47,8 +47,10 @@ const Progress = () => {
 }
 
 const SessionAction = () => {
-	const { activeSession, onStartReview, onEndReview } = useDiffReview()
-	return <ActionLine label={activeSession ? "End review" : "Start review"} onClick={activeSession ? onEndReview : onStartReview} variant="primary" />
+	const { reviewedFiles, activeSession, onStartReview, onEndReview } = useDiffReview()
+	const hasReviewedFiles = reviewedFiles.some((file) => file.viewed)
+	const label = activeSession ? "End review" : hasReviewedFiles ? "Continue review" : "Start review"
+	return <ActionLine label={label} onClick={activeSession ? onEndReview : onStartReview} variant="primary" />
 }
 
 const FileActions = ({ file, variant }: { file: DiffFilePatch; variant: "reviewed" | "remaining" }) => {

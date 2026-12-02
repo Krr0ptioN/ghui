@@ -9,6 +9,54 @@ import { DiffReview, diffFileVariantPresentation } from "../src/ui/diff/DiffRevi
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 describe("DiffReview compound components", () => {
+	test("session action reflects review progress and active session state", async () => {
+		const setup = await createTestRenderer({ width: 60, height: 4 })
+		const root = createRoot(setup.renderer)
+		const noop = () => {}
+		const reviewedFiles = Array.from({ length: 49 }, (_, index) => ({
+			path: `src/file-${index}.ts`,
+			patchHash: `hash-${index}`,
+			viewed: index === 0,
+			updatedAt: 1,
+		}))
+		const render = async (activeSession: boolean, files = reviewedFiles) => {
+			act(() => {
+				root.render(
+					<DiffReview.Provider
+						value={{
+							reviewedFiles: files,
+							collapsedPaths: new Set(),
+							activeSession,
+							onToggleViewed: noop,
+							onToggleCollapsed: noop,
+							onStartReview: noop,
+							onEndReview: noop,
+						}}
+					>
+						<box flexDirection="column">
+							<DiffReview.Progress />
+							<DiffReview.SessionAction />
+						</box>
+					</DiffReview.Provider>,
+				)
+			})
+			await act(async () => setup.renderOnce())
+			return setup.captureCharFrame()
+		}
+
+		const inProgress = await render(false)
+		expect(inProgress).toContain("1 reviewed")
+		expect(inProgress).toContain("48 remaining")
+		expect(inProgress).toContain("Continue review")
+		expect(inProgress).not.toContain("Start review")
+
+		expect(await render(true)).toContain("End review")
+		expect(await render(false, [])).toContain("Start review")
+
+		act(() => root.unmount())
+		setup.renderer.destroy()
+	})
+
 	test("composes progress, session, and per-file controls from one scoped review capability", async () => {
 		const setup = await createTestRenderer({ width: 60, height: 8 })
 		const root = createRoot(setup.renderer)
