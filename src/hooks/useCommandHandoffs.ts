@@ -11,6 +11,7 @@ export interface UseCommandHandoffsInput {
 	readonly refreshIssues: () => void
 	readonly loadMorePullRequests: () => boolean | Promise<void> | void
 	readonly loadPullRequestDiff: (pr: PullRequestItem, options?: { readonly force?: boolean; readonly includeComments?: boolean }) => void
+	readonly markCurrentDiffFileReviewed: () => void
 	readonly flashNotice: (message: string) => void
 	readonly switchViewTo: (view: PullRequestView) => void
 	readonly openThemeModal: () => void
@@ -45,6 +46,7 @@ export const useCommandHandoffs = ({
 	refreshIssues,
 	loadMorePullRequests,
 	loadPullRequestDiff,
+	markCurrentDiffFileReviewed,
 	flashNotice,
 	switchViewTo,
 	openThemeModal,
@@ -79,6 +81,7 @@ export const useCommandHandoffs = ({
 			}),
 		[selectedPullRequest, loadPullRequestDiff, flashNotice],
 	)
+	useEffect(() => registerHandoff("markCurrentDiffFileReviewed", markCurrentDiffFileReviewed), [markCurrentDiffFileReviewed])
 	useEffect(() => registerHandoff("openChangedFilesModal", openChangedFilesModal), [openChangedFilesModal])
 	useEffect(() => registerHandoff("toggleDiffFilePanel", toggleDiffFilePanel), [toggleDiffFilePanel])
 	useEffect(() => registerHandoff("jumpDiffFileNext", () => jumpDiffFile(1)), [jumpDiffFile])

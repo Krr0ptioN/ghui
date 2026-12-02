@@ -1,7 +1,7 @@
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useRenderer } from "@opentui/react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
-import { useContext, useEffect, useRef, useState } from "react"
+import { useContext, useEffect, useMemo, useRef, useState } from "react"
 import { clampCommandIndex, type AppCommand } from "../commands.js"
 import { parseRepositoryInput } from "../pullRequestViews.js"
 
@@ -25,6 +25,7 @@ import { useCommentMutations } from "../ui/comments/useCommentMutations.js"
 import { pullRequestDetailKey, queueSelectionAtom, usernameAtom } from "../ui/pullRequests/atoms.js"
 
 import { useGitHubActions } from "./useGitHubActions.js"
+import { reviewSubmissionRestriction } from "../reviewSubmission.js"
 import { useImperativeActions } from "./useImperativeActions.js"
 import { useScrollRefs } from "./useScrollRefs.js"
 import { useCommentsLoader } from "./useCommentsLoader.js"
@@ -47,7 +48,7 @@ import { useDiffSelectionSync } from "./useDiffSelectionSync.js"
 import { useDiffViewState } from "./useDiffViewState.js"
 import { useViewModeState } from "./useViewModeState.js"
 import { useFilterModal } from "../ui/filter/useFilterModal.js"
-import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "../ui/diff/atoms.js"
+import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, expandedReviewedFilePathsAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "../ui/diff/atoms.js"
 import { runsFullViewAtom } from "../ui/runs/atoms.js"
 import { diffCommentThreadMapKey } from "../ui/diff/comments.js"
 import { useDiffLineColors } from "../ui/diff/useDiffLineColors.js"
@@ -65,14 +66,25 @@ import { useItemModalActions } from "../item/useItemModalActions.js"
 import { repositoryWorkspaceSurfaces, userWorkspaceSurfaces, type WorkspaceSurface } from "../workspaceSurfaces.js"
 import { detectedRepository, mockRepositoryCatalog, mockWorkspacePreferencesPath } from "../services/runtime.js"
 import { useTerminalView } from "./use-terminal-view.ts"
+import { reviewedFilesForPullRequestAtom, setReviewedFileViewedAtom, syncPendingReviewedFilesAtom } from "../reviews/atoms.js"
+import { loadReviewPullRequestAtom, loadReviewSessionsAtom, reviewSessionsAtom } from "../reviews/atoms.js"
+import { nextUnreviewedFileIndex } from "../reviewTracking.js"
 
 export interface UseAppShellInput {
 	readonly systemThemeGeneration: number
 }
 
+const getActiveListLength = (surface: WorkspaceSurface, lengths: Readonly<Record<WorkspaceSurface, number>>) => lengths[surface]
+
 export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const renderer = useRenderer()
 	const registry = useContext(RegistryContext)
+	const reviewSessions = useAtomValue(reviewSessionsAtom)
+	const loadReviewSessions = useAtomSet(loadReviewSessionsAtom, { mode: "promise" })
+	const loadReviewPullRequest = useAtomSet(loadReviewPullRequestAtom, { mode: "promise" })
+	useEffect(() => {
+		void loadReviewSessions().catch(() => undefined)
+	}, [loadReviewSessions])
 
 	const setQueueSelection = useAtomSet(queueSelectionAtom)
 	const [notice, setNotice] = useAtom(noticeAtom)
@@ -337,6 +349,16 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const { toggleFavoriteRepository, removeSelectedRepository } = repo.actions
 	const selectedDiffKey = useAtomValue(selectedDiffKeyAtom)
 	const selectedDiffState = useAtomValue(selectedDiffStateAtom)
+	const selectedReviewKey = selectedPullRequest ? `${selectedPullRequest.repository}#${selectedPullRequest.number}` : ""
+	const reviewedFiles = useAtomValue(reviewedFilesForPullRequestAtom(selectedReviewKey))
+	const setReviewedFileViewed = useAtomSet(setReviewedFileViewedAtom, { mode: "promise" })
+	const syncPendingReviewedFiles = useAtomSet(syncPendingReviewedFilesAtom, { mode: "promise" })
+	const expandedReviewedFilePaths = useAtomValue(expandedReviewedFilePathsAtom)
+	const setExpandedReviewedFilePaths = useAtomSet(expandedReviewedFilePathsAtom)
+	const collapsedReviewedFilePaths = useMemo(
+		() => new Set(reviewedFiles.filter((file) => file.viewed && !(expandedReviewedFilePaths[selectedReviewKey] ?? []).includes(file.path)).map((file) => file.path)),
+		[reviewedFiles, expandedReviewedFilePaths, selectedReviewKey],
+	)
 	const {
 		selectedCommentSubject,
 		selectedItemLabels,
@@ -380,6 +402,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		diffCommentRangeStartIndex,
 		selectedDiffKey,
 		diffCommentThreads,
+		collapsedFilePaths: collapsedReviewedFilePaths,
 	})
 	const getCurrentGroupIndex = (current: number) => groupIndexAt(groupStarts, current)
 	const { headerRight, headerLeftWidth, footerNotice, homeCrumb, breadcrumbSeparatorText, headerRepoWidth } = computeHeaderDerivations({
@@ -426,6 +449,13 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		resetHydration,
 		resetLoadingMore,
 	})
+	const resumeReviewSession = (session: import("../reviewTracking.js").ReviewSession) => {
+		switchViewTo({ _tag: "Repository", repository: session.repository })
+		switchWorkspaceSurface("pullRequests")
+		void loadReviewPullRequest({ repository: session.repository, number: session.number })
+			.then(() => setDiffFullView(true))
+			.catch(() => flashNotice(`Could not resume review for ${session.repository}#${session.number}`))
+	}
 	const openSelectedRepository = () => {
 		if (!selectedRepositoryItem) return
 		switchViewTo({ _tag: "Repository", repository: selectedRepositoryItem.repository })
@@ -544,6 +574,15 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [diffFullView])
 	const selectedPullRequestDetailKey = selectedPullRequest ? pullRequestDetailKey(selectedPullRequest) : null
+	const submitReviewTarget =
+		submitReviewModal.repository && submitReviewModal.number !== null
+			? pullRequests.find((pullRequest) => pullRequest.repository === submitReviewModal.repository && pullRequest.number === submitReviewModal.number)
+			: undefined
+	const approveReviewDisabledReason = reviewSubmissionRestriction({
+		event: "APPROVE",
+		pullRequestAuthor: submitReviewTarget?.author ?? null,
+		viewerLogin: username,
+	})
 	const { selectedPullRequestDetailError, isActiveSurfaceLoading, loadingFrame, loadingIndicator } = useLoadingStatus({
 		selectedPullRequestDetailKey,
 		detailHydrationState,
@@ -591,7 +630,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 
 	useDiffPrefetch({
 		pullRequest: selectedPullRequest,
-		skip: diffFullView,
+		skip: diffFullView || activeWorkspaceSurface !== "pullRequests",
 		onPrefetch: (pr) => loadPullRequestDiff(pr),
 	})
 
@@ -702,6 +741,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		labelModal,
 		setLabelModal,
 		submitReviewModal,
+		viewerLogin: username,
 		setSubmitReviewModal,
 		submitReviewOptions,
 		reviewStatusAfterSubmit,
@@ -816,6 +856,27 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		refreshIssues: refreshIssuesIfIdle,
 		loadMorePullRequests,
 		loadPullRequestDiff,
+		markCurrentDiffFileReviewed: () => {
+			const file = readyDiffFiles[diffFileIndex]
+			if (!selectedPullRequest || !file) return
+			const alreadyReviewed = reviewedFiles.some((reviewedFile) => reviewedFile.path === file.name && reviewedFile.viewed)
+			const markReviewed = alreadyReviewed
+				? Promise.resolve()
+				: setReviewedFileViewed({ repository: selectedPullRequest.repository, number: selectedPullRequest.number, path: file.name, patch: file.patch, viewed: true })
+			void markReviewed
+				.then(() => {
+					if (!alreadyReviewed) void syncPendingReviewedFiles({ repository: selectedPullRequest.repository, number: selectedPullRequest.number }).catch(() => undefined)
+					setExpandedReviewedFilePaths((current) => ({
+						...current,
+						[selectedReviewKey]: (current[selectedReviewKey] ?? []).filter((path) => path !== file.name),
+					}))
+					const statuses = readyDiffFiles.map((candidate) => candidate.name === file.name || reviewedFiles.some((entry) => entry.path === candidate.name && entry.viewed))
+					const next = nextUnreviewedFileIndex(statuses, diffFileIndex)
+					if (next !== null) selectDiffFile(next)
+					else if (!alreadyReviewed) flashNotice(`Marked ${file.name} reviewed`)
+				})
+				.catch(() => flashNotice(`Could not mark ${file.name} reviewed`))
+		},
 		flashNotice,
 		switchViewTo,
 		openThemeModal,
@@ -862,7 +923,14 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			setSelectedIssueIndex,
 			setSelectedRepositoryIndex,
 		})
+	const activeListLengths: Record<WorkspaceSurface, number> = {
+		repos: repositoryItems.length,
+		pullRequests: visiblePullRequests.length,
+		issues: issues.length,
+		reviews: reviewSessions.length,
+	}
 	const openActiveListSelection = () => {
+		if (activeWorkspaceSurface === "reviews") return
 		if (activeWorkspaceSurface === "repos") openSelectedRepository()
 		else if (activeWorkspaceSurface === "pullRequests" && loadMoreRowSelected) loadMorePullRequests()
 		else if (activeWorkspaceSurface === "issues" && loadMoreIssueRowSelected) loadMoreIssues()
@@ -909,7 +977,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openSelectedCommentInBrowser,
 		refreshSelectedComments,
 		confirmCommentSelection,
-		activeListLength: activeWorkspaceSurface === "repos" ? repositoryItems.length : activeWorkspaceSurface === "pullRequests" ? visiblePullRequests.length : issues.length,
+		activeListLength: getActiveListLength(activeWorkspaceSurface, activeListLengths),
 		canScrollRepositoryPreview: !isWideLayout && selectedRepositoryItem !== null,
 		openActiveListSelection,
 		toggleFavoriteRepository,
@@ -960,6 +1028,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		runsFullView,
 		commentsViewActive,
 		activeWorkspaceSurface,
+		reviewSessionCount: reviewSessions.length,
 		workspaceTabSurfaces,
 		selectedPullRequest,
 		selectedIssue,
@@ -1099,6 +1168,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			systemThemeGeneration,
 			scrollRefs: { prListScrollRef, detailScrollRef, detailPreviewScrollRef, diffScrollRef, issueListScrollRef },
 			openInlineLink,
+			onResumeReviewSession: resumeReviewSession,
 			diffFilePanel: {
 				visible: diffFilePanelVisible,
 				width: diffFilePanelEffectiveWidth,
@@ -1115,6 +1185,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		footerProps,
 		modalsProps: {
 			loadingIndicator,
+			approveReviewDisabledReason,
 			selectedItemLabels,
 			commentAnchorLabel,
 			selectedDiffCommentThread,

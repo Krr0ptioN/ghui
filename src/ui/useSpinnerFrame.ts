@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
+import { useRenderer } from "@opentui/react"
 import { SPINNER_INTERVAL_MS } from "./spinner.js"
 
 export interface UseSpinnerFrameInput {
@@ -7,7 +8,12 @@ export interface UseSpinnerFrameInput {
 }
 
 export const useSpinnerFrame = ({ active, reset }: UseSpinnerFrameInput): number => {
+	const renderer = useRenderer()
 	const [frame, setFrame] = useState(0)
+
+	useLayoutEffect(() => {
+		if (active) renderer.requestRender()
+	}, [active, frame, renderer])
 
 	useEffect(() => {
 		if (!active) return
@@ -15,7 +21,7 @@ export const useSpinnerFrame = ({ active, reset }: UseSpinnerFrameInput): number
 			setFrame((current) => current + 1)
 		}, SPINNER_INTERVAL_MS)
 		return () => globalThis.clearInterval(interval)
-	}, [active])
+	}, [active, renderer])
 
 	useEffect(() => {
 		if (reset) setFrame(0)

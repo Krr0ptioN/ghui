@@ -33,6 +33,7 @@ export interface UseDiffCommentDerivationsInput {
 	readonly diffCommentRangeStartIndex: number | null
 	readonly selectedDiffKey: string | null
 	readonly diffCommentThreads: Record<string, readonly PullRequestReviewComment[]>
+	readonly collapsedFilePaths: ReadonlySet<string>
 }
 
 export interface DiffCommentDerivations {
@@ -64,6 +65,7 @@ export const useDiffCommentDerivations = (input: UseDiffCommentDerivationsInput)
 		diffCommentRangeStartIndex,
 		selectedDiffKey,
 		diffCommentThreads,
+		collapsedFilePaths,
 	} = input
 
 	const displayedDiffState = useMemo(
@@ -72,12 +74,15 @@ export const useDiffCommentDerivations = (input: UseDiffCommentDerivationsInput)
 		[selectedDiffState, readyDiffFiles],
 	)
 	const stackedDiffFiles = useMemo(
-		() => buildStackedDiffFiles(readyDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth),
-		[readyDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth],
+		() => buildStackedDiffFiles(readyDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth, collapsedFilePaths),
+		[readyDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth, collapsedFilePaths],
 	)
 	const diffCommentAnchors = useMemo(
-		() => (diffFullView ? getStackedDiffCommentAnchors(stackedDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth) : []),
-		[diffFullView, stackedDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth],
+		() =>
+			diffFullView
+				? getStackedDiffCommentAnchors(stackedDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth).filter((anchor) => !collapsedFilePaths.has(anchor.path))
+				: [],
+		[diffFullView, stackedDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth, collapsedFilePaths],
 	)
 	const selectedDiffCommentAnchorIndex = Math.max(0, Math.min(diffCommentAnchorIndex, diffCommentAnchors.length - 1))
 	const selectedDiffCommentAnchor = diffCommentAnchors[selectedDiffCommentAnchorIndex] ?? null

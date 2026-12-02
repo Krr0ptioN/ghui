@@ -1,4 +1,5 @@
 import { Effect } from "effect"
+import { useRef } from "react"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import type { PullRequestItem, PullRequestReviewComment } from "../domain.js"
 import { errorMessage } from "../errors.js"
@@ -7,6 +8,7 @@ import { diffCommentsLoadedAtom, pullRequestDiffCacheAtom, pullRequestDiffForRev
 import { PullRequestDiffState, pullRequestDiffKey, splitPatchFiles, type PullRequestDiffState as PullRequestDiffStateType } from "../ui/diff.js"
 import { groupDiffCommentThreads, isLocalDiffComment } from "../ui/diff/comments.js"
 import { pullRequestRevisionAtomKey } from "../ui/pullRequests/atoms.js"
+import { devLog } from "../devLog.js"
 
 // Cap of the in-memory diff/threads caches. One entry per PR-revision
 // (url + headRefOid) ever opened — without a cap, day-long sessions
@@ -37,6 +39,8 @@ export interface DiffLoader {
  * set.
  */
 export const useDiffLoader = ({ registry, setPullRequestDiffCache, setDiffCommentsLoaded, setDiffCommentThreads, flashNotice }: UseDiffLoaderInput): DiffLoader => {
+	const inFlightDiffs = useRef(new Set<string>())
+
 	const loadPullRequestReviewComments = (pullRequest: PullRequestItem, force = false) => {
 		const key = pullRequestDiffKey(pullRequest)
 		const previousLoadState = registry.get(diffCommentsLoadedAtom)[key]
@@ -84,8 +88,17 @@ export const useDiffLoader = ({ registry, setPullRequestDiffCache, setDiffCommen
 		const key = pullRequestDiffKey(pullRequest)
 		const existing = registry.get(pullRequestDiffCacheAtom)[key]
 		if (includeComments) loadPullRequestReviewComments(pullRequest, force)
-		if (!force && existing && (existing._tag === "Ready" || existing._tag === "Loading")) return
+		if (!force && existing?._tag === "Ready") {
+			devLog("pullRequestDiff:cache-hit", { key })
+			return
+		}
+		if (inFlightDiffs.current.has(key)) {
+			devLog("pullRequestDiff:in-flight", { key, force })
+			return
+		}
 
+		inFlightDiffs.current.add(key)
+		devLog("pullRequestDiff:request-start", { key, force })
 		setPullRequestDiffCache((current) => capRecord({ ...current, [key]: PullRequestDiffState.Loading() }, DIFF_CACHE_CAP))
 		const diffAtom = pullRequestDiffForRevision(pullRequestRevisionAtomKey(pullRequest))
 		if (force) registry.refresh(diffAtom)
@@ -102,6 +115,7 @@ export const useDiffLoader = ({ registry, setPullRequestDiffCache, setDiffCommen
 				)
 			})
 			.catch((error) => {
+				devLog("pullRequestDiff:request-error", { key, error: errorMessage(error) })
 				setPullRequestDiffCache((current) =>
 					capRecord(
 						{
@@ -112,6 +126,10 @@ export const useDiffLoader = ({ registry, setPullRequestDiffCache, setDiffCommen
 					),
 				)
 				flashNotice(errorMessage(error))
+			})
+			.finally(() => {
+				inFlightDiffs.current.delete(key)
+				devLog("pullRequestDiff:request-finished", { key })
 			})
 	}
 

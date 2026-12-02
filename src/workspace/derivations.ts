@@ -26,6 +26,7 @@ export interface WorkspaceDerivationsInput {
 	readonly runsFullView: boolean
 	readonly commentsViewActive: boolean
 	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly reviewSessionCount: number
 	readonly workspaceTabSurfaces: readonly WorkspaceSurface[]
 	readonly selectedPullRequest: PullRequestItem | null
 	readonly selectedIssue: IssueItem | null
@@ -103,7 +104,7 @@ export interface WorkspaceDerivations {
 	readonly narrowIssueListNeedsScroll: boolean
 	readonly repoListNeedsScroll: boolean
 	readonly narrowRepoListNeedsScroll: boolean
-	readonly workspaceTabCounts: { readonly repos: number; readonly pullRequests: number | string; readonly issues: number | string }
+	readonly workspaceTabCounts: { readonly repos: number; readonly pullRequests: number | string; readonly issues: number | string; readonly reviews: number }
 	readonly filterPlaceholder: string
 	readonly workspaceTabJunctions: readonly number[]
 	readonly workspaceTopDividerJunctions: readonly { readonly at: number; readonly char: string }[]
@@ -116,14 +117,24 @@ export const computeWorkspaceDerivations = (input: WorkspaceDerivationsInput): W
 	const pullRequest = computePullRequestDerivations(input)
 	const issue = computeIssueDerivations(input)
 	const repo = computeRepoDerivations(input)
-	const showPaneSplit = pullRequest.showWideSplit || issue.showIssueSplit || repo.showRepoSplit
+	const showPaneSplit =
+		(input.activeWorkspaceSurface === "pullRequests" && pullRequest.showWideSplit) ||
+		(input.activeWorkspaceSurface === "issues" && issue.showIssueSplit) ||
+		(input.activeWorkspaceSurface === "repos" && repo.showRepoSplit)
 	const workspaceTabCounts = {
 		repos: input.repositoryItems.length,
 		pullRequests: input.hasMorePullRequests ? `${input.visiblePullRequests.length}+` : input.visiblePullRequests.length,
 		issues: input.hasMoreIssues ? `${input.issues.length}+` : input.issues.length,
+		reviews: input.reviewSessionCount,
 	}
 	const filterPlaceholder =
-		input.activeWorkspaceSurface === "pullRequests" ? "filter pull requests" : input.activeWorkspaceSurface === "issues" ? "filter issues" : "filter repositories"
+		input.activeWorkspaceSurface === "pullRequests"
+			? "filter pull requests"
+			: input.activeWorkspaceSurface === "issues"
+				? "filter issues"
+				: input.activeWorkspaceSurface === "reviews"
+					? "filter reviews"
+					: "filter repositories"
 	const workspaceTabJunctions = workspaceTabSeparatorColumns(workspaceTabCounts, input.workspaceTabSurfaces)
 	const workspaceTopDividerJunctions = [
 		...(input.showWorkspaceTabs ? workspaceTabJunctions.map((at) => ({ at, char: "┬" })) : []),

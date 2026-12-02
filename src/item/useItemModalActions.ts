@@ -2,6 +2,7 @@ import type { IssueItem, PullRequestItem, PullRequestLabel, SubmitPullRequestRev
 import { errorMessage } from "../errors.js"
 import { filterLabels } from "../ui/modals/shared.js"
 import type { CloseModalState, LabelModalState, PullRequestStateModalState, SubmitReviewModalState } from "../ui/modals/types.js"
+import { reviewSubmissionRestriction } from "../reviewSubmission.js"
 
 interface SubmitReviewOption {
 	readonly event: SubmitPullRequestReviewInput["event"]
@@ -15,6 +16,7 @@ export interface UseItemModalActionsInput {
 	readonly labelModal: LabelModalState
 	readonly setLabelModal: (next: LabelModalState | ((prev: LabelModalState) => LabelModalState)) => void
 	readonly submitReviewModal: SubmitReviewModalState
+	readonly viewerLogin: string | null
 	readonly setSubmitReviewModal: (next: SubmitReviewModalState | ((prev: SubmitReviewModalState) => SubmitReviewModalState)) => void
 	readonly submitReviewOptions: readonly SubmitReviewOption[]
 	readonly reviewStatusAfterSubmit: Readonly<Record<string, PullRequestItem["reviewStatus"] | null>>
@@ -61,6 +63,7 @@ export const useItemModalActions = (input: UseItemModalActionsInput): ItemModalA
 		labelModal,
 		setLabelModal,
 		submitReviewModal,
+		viewerLogin,
 		setSubmitReviewModal,
 		submitReviewOptions,
 		reviewStatusAfterSubmit,
@@ -184,6 +187,11 @@ export const useItemModalActions = (input: UseItemModalActionsInput): ItemModalA
 		const number = submitReviewModal.number
 		const body = submitReviewModal.body.trim()
 		const targetPullRequest = pullRequests.find((pullRequest) => pullRequest.repository === repository && pullRequest.number === number) ?? null
+		const restriction = reviewSubmissionRestriction({ event: option.event, pullRequestAuthor: targetPullRequest?.author ?? null, viewerLogin })
+		if (restriction) {
+			setSubmitReviewModal((current) => ({ ...current, running: false, error: restriction }))
+			return
+		}
 		const nextReviewStatus = reviewStatusAfterSubmit[option.event]
 
 		setSubmitReviewModal((current) => ({ ...current, running: true, error: null }))

@@ -20,7 +20,7 @@ import { noticeAtom } from "../ui/notice/atoms.js"
 import type { PullRequestUserQueueMode } from "../domain.js"
 import { pullRequestQueueModes } from "../domain.js"
 import { issueMetadataText, pullRequestMetadataText } from "../ui/pullRequests.js"
-import { labelCacheAtom, selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
+import { labelCacheAtom, reviewResumePullRequestAtom, selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
 import { selectedRepositoryAtom, workspaceSurfaceAtom, workspaceTabSurfacesAtom } from "../workspace/atoms.js"
 import { type WorkspaceSurface, workspaceSurfaceLabels, workspaceSurfaces } from "../workspaceSurfaces.js"
 import {
@@ -33,10 +33,12 @@ import {
 	diffOpenCommentTargetTitleAtom,
 	diffOpenRequiredReasonAtom,
 	diffReloadDisabledReasonAtom,
+	diffMarkReviewedDisabledReasonAtom,
 	diffThreadReasonAtom,
 	diffThreadSubtitleAtom,
 	diffToggleRangeTitleAtom,
 	filterClearDisabledReasonAtom,
+	filterOpenDisabledReasonAtom,
 	filterTitleAtom,
 	issueSelectedReasonAtom,
 	issueSurfaceReasonAtom,
@@ -148,6 +150,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 		subtitle: "Search the visible surface",
 		shortcut: "/",
 		keywords: ["search"],
+		disabledReason: filterOpenDisabledReasonAtom,
 		run: openFilterEditingEffect,
 	}),
 	defineCommand({
@@ -242,6 +245,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 		disabledReason: diffCloseDisabledReasonAtom,
 		run: Effect.gen(function* () {
 			yield* Atom.set(diffFullViewAtom, false)
+			yield* Atom.set(reviewResumePullRequestAtom, null)
 			yield* Atom.set(diffCommentRangeStartIndexAtom, null)
 		}),
 	}),
@@ -636,11 +640,21 @@ export const globalCommands: readonly CommandDefinition[] = [
 
 	// === Diff cluster ===
 	defineCommand({
+		id: "diff.mark-reviewed",
+		title: "Mark current file reviewed",
+		scope: "Diff",
+		subtitle: selectedPullRequestLabelAtom,
+		shortcut: "r",
+		disabledReason: diffMarkReviewedDisabledReasonAtom,
+		keywords: ["review", "file", "viewed", "next"],
+		run: Effect.sync(() => invokeHandoff("markCurrentDiffFileReviewed")),
+	}),
+	defineCommand({
 		id: "diff.reload",
 		title: "Reload diff",
 		scope: "Diff",
 		subtitle: selectedPullRequestLabelAtom,
-		shortcut: "r",
+		shortcut: "ctrl+r",
 		disabledReason: diffReloadDisabledReasonAtom,
 		keywords: ["refresh", "comments"],
 		run: Effect.sync(() => invokeHandoff("reloadDiff")),

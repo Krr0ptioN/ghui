@@ -4,9 +4,13 @@ import { DiffFeatureProvider, useDiffFeatureStore } from "./store.js"
 import { analyzeDiffConflicts, stackedDiffFileIndexAtLine } from "../../../ui/diff.js"
 import { DiffFilePanel, diffFilePanelDividerRows } from "../../../ui/diff/DiffFilePanel.js"
 import { PullRequestDiffPane, type PullRequestDiffPaneProps } from "./DiffPane.js"
+import { DiffReview, useDiffReview } from "../../../ui/diff/DiffReview.js"
 import { SeparatorColumn } from "../../../ui/primitives.js"
 import { usePullRequestSurfaceStore } from "../store.js"
 import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
+import { useDiffReviewController } from "./useDiffReviewController.js"
+import { SPINNER_FRAMES } from "../../../ui/spinner.js"
+import { useSpinnerFrame } from "../../../ui/useSpinnerFrame.js"
 
 export const useDiffConflictSummaries = () => {
 	const diffState = useDiffFeatureStore((state) => state.displayedDiffState)
@@ -32,12 +36,13 @@ const DiffPaneSlot = () => {
 	const selectLine = useDiffFeatureStore((snapshot) => snapshot.selectDiffCommentLine)
 	const scroll = useDiffFeatureStore((snapshot) => snapshot.diffScrollRef)
 	const setDiff = useDiffFeatureStore((snapshot) => snapshot.setDiffRenderableRef)
-	const loadingIndicator = useDiffFeatureStore((snapshot) => snapshot.loadingIndicator)
 	const themeId = useDiffFeatureStore((snapshot) => snapshot.themeId)
 	const themeGeneration = useDiffFeatureStore((snapshot) => snapshot.themeGeneration)
 	const showScrollbar = showScrollbars
 	const height = layout.wideBodyHeight
 	const summaries = useDiffConflictSummaries()
+	const loadingFrame = useSpinnerFrame({ active: state?._tag === "Loading", reset: state?._tag !== "Loading" })
+	const loadingIndicator = SPINNER_FRAMES[loadingFrame % SPINNER_FRAMES.length]!
 	const pane: PullRequestDiffPaneProps = {
 		identity: { pullRequest, loadingIndicator },
 		layout: { paneWidth: panelVisible ? panelWidth : contentWidth, height, showScrollbar },
@@ -50,6 +55,8 @@ const DiffPaneSlot = () => {
 }
 
 const DiffFileRail = () => {
+	const review = useDiffReview()
+	const reviewedPaths = useMemo(() => review.reviewedFiles.filter((file) => file.viewed).map((file) => file.path), [review.reviewedFiles])
 	const panel = useDiffFeatureStore((state) => state.filePanel)
 	const files = useDiffFeatureStore((state) => state.stackedDiffFiles)
 	const scrollTop = useDiffFeatureStore((state) => state.diffScrollTop)
@@ -58,7 +65,7 @@ const DiffFileRail = () => {
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)
 	const summaries = useDiffConflictSummaries()
 	const railJunctions = useMemo(() => {
-		const chromeOffset = 2 + (pullRequest?.mergeStatus === "conflicting" || summaries.length > 0 ? 1 : 0)
+		const chromeOffset = 3 + (pullRequest?.mergeStatus === "conflicting" || summaries.length > 0 ? 1 : 0)
 		const scrollLine = Math.floor(scrollTop)
 		const fileRows: number[] = []
 		for (const file of files) {
@@ -95,6 +102,8 @@ const DiffFileRail = () => {
 				pickerSelectedIndex={panel.pickerSelectedIndex}
 				pickerResults={panel.pickerResults}
 				mergeConflictSummaries={summaries}
+				reviewedPaths={reviewedPaths}
+				reviewedCount={reviewedPaths.length}
 				onSelectFile={panel.onSelectFile}
 			/>
 			<SeparatorColumn height={height} junctions={railJunctions} />
@@ -103,7 +112,7 @@ const DiffFileRail = () => {
 	)
 }
 
-export const DiffFeature = () => {
+const DiffFeatureContent = () => {
 	const isFullView = useDiffFeatureStore((state) => state.diffFullView)
 	const commentsActive = usePullRequestSurfaceStore((state) => state.comments.commentsViewActive && state.comments.commentSubject !== null)
 	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
@@ -118,6 +127,19 @@ export const DiffFeature = () => {
 		</box>
 	) : (
 		<DiffPaneSlot />
+	)
+}
+
+export const DiffFeature = () => {
+	const isFullView = useDiffFeatureStore((state) => state.diffFullView)
+	const commentsActive = usePullRequestSurfaceStore((state) => state.comments.commentsViewActive && state.comments.commentSubject !== null)
+	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
+	const reviewEnabled = isFullView && !commentsActive && !runsFullView
+
+	return (
+		<DiffReview.Provider value={useDiffReviewController(reviewEnabled)}>
+			<DiffFeatureContent />
+		</DiffReview.Provider>
 	)
 }
 

@@ -1,6 +1,6 @@
 # Plans
 
-One markdown file per multi-commit feature or larger redesign. The aim is to capture *intent + design + open questions* before the work starts so the implementer (Kit, an agent, or a contributor) can pick it up cold.
+One markdown file per multi-commit feature or larger redesign. The aim is to capture _intent + design + open questions_ before the work starts so the implementer (Kit, an agent, or a contributor) can pick it up cold.
 
 ## Format
 
@@ -10,7 +10,7 @@ Each plan should cover:
 - **What we'd ship** — bullet-level description of the user-visible end state.
 - **API / architecture mapping** — concrete endpoints, services, atoms, types.
 - **Open questions** — design choices that aren't decided yet.
-- **Out of scope (for v1)** — what we're explicitly *not* doing first time round.
+- **Out of scope (for v1)** — what we're explicitly _not_ doing first time round.
 - **Status** — `Not started` / `In progress` / `Shipped — see <commit/PR>`.
 
 When a plan ships, leave the file in place and update the **Status** line so we can read the history.
@@ -36,3 +36,4 @@ When a plan ships, leave the file in place and update the **Status** line so we 
 - [`open-in-editor.md`](./open-in-editor.md) — open a PR in a configurable editor command (nvim/diffview/octo, code, …) via `e`, with `repoPaths` mapping and TUI suspend/resume.
 - [`pr-runs-view-mockups.md`](./pr-runs-view-mockups.md) — UI mock-ups for the per-PR GitHub Actions runs view.
 - [`github-actions-runs.md`](./github-actions-runs.md) — per-PR workflow runs view (`a`): runs list → jobs/steps/log investigation, as a diff-view-peer PR view mode.
+- [`review-ui-components.md`](./review-ui-components.md) — reusable diff review UI components, variants, and provider boundaries.

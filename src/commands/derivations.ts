@@ -25,6 +25,7 @@ import { commandRuntimeAtom } from "./runtimeAtom.js"
 // command can compose the same gating without redoing the logic.
 
 export const activeSurfaceLabelAtom = Atom.make((get) => workspaceSurfaceLabels[get(workspaceSurfaceAtom)].toLowerCase())
+export const filterOpenDisabledReasonAtom = Atom.make((get) => (get(workspaceSurfaceAtom) === "reviews" ? "Use the repository filter in Reviews to narrow active sessions." : null))
 
 // `null` when the pull request surface is active. Otherwise a sentence telling
 // the user that PR commands won't run in the current surface. Used as the
@@ -141,6 +142,12 @@ export const diffOpenReadyReasonAtom = Atom.make((get): string | null => {
 // `diff.reload` only needs the diff to be open with a PR selected; we don't
 // require the diff to be parsed since reload IS what loads it.
 export const diffReloadDisabledReasonAtom = Atom.make((get) => (get(diffFullViewAtom) && get(selectedPullRequestAtom) ? null : "Open a pull request diff first."))
+
+export const diffMarkReviewedDisabledReasonAtom = Atom.make((get): string | null => {
+	const upstream = get(diffOpenReadyReasonAtom)
+	if (upstream !== null) return upstream
+	return get(commandRuntimeAtom).readyDiffFileCount > 0 ? null : "No changed files loaded."
+})
 
 export const selectedDiffLineReasonAtom = Atom.make((get): string | null => {
 	const upstream = get(diffOpenReadyReasonAtom)

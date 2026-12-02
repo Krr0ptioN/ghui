@@ -1484,6 +1484,8 @@ export const colors: ResolvedColorPalette = {
 	secondary: ghuiColors.secondary ?? ghuiColors.link,
 }
 
+export const reviewedFileColor = "#a855f7"
+
 export const getThemeDefinition = (id: ThemeId) => themeDefinitions.find((theme) => theme.id === id) ?? themeDefinitions[0]!
 
 export const isThemeId = (value: unknown): value is ThemeId => typeof value === "string" && themeDefinitions.some((theme) => theme.id === value)

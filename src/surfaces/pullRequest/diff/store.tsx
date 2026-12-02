@@ -22,7 +22,6 @@ export interface DiffFeatureState {
 	selectDiffCommentLine: (renderLine: number, side: DiffCommentSide | null) => void
 	setDiffRenderableRef: (index: number, diff: DiffRenderable | null) => void
 	diffScrollRef: { current: ScrollBoxRenderable | null }
-	loadingIndicator: string
 	themeId: ThemeId
 	themeGeneration: number
 	filePanel: DiffFilePanelState

@@ -34,6 +34,7 @@ export const buildDiffViewCtx = ({
 	toggleView: () => runCommandById("diff.toggle-view"),
 	toggleWrap: () => runCommandById("diff.toggle-wrap"),
 	reload: () => runCommandById("diff.reload"),
+	markCurrentFileReviewed: () => runCommandById("diff.mark-reviewed"),
 	nextThread: () => runCommandById("diff.next-thread"),
 	previousThread: () => runCommandById("diff.previous-thread"),
 	moveAnchor: moveDiffCommentAnchor,

@@ -10,6 +10,8 @@ import type { WorkspaceDerivations } from "../workspace/derivations.js"
 import { IssueSurface } from "./IssueSurface.js"
 import { PullRequestSurface } from "./PullRequestSurface.js"
 import type { RunsViewModel } from "../hooks/useRunsView.js"
+import { ReviewsSurface } from "./ReviewsSurface.js"
+import type { ReviewSession } from "../reviewTracking.js"
 import { RepoSurface } from "./RepoSurface.js"
 import type { DiffFilePanelState } from "./pullRequest/diff/store.js"
 import { WorkspaceLayoutProvider, useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
@@ -58,6 +60,7 @@ export interface WorkspaceContentProps {
 	}
 	readonly openInlineLink: (url: string) => void
 	readonly diffFilePanel: DiffFilePanelState
+	readonly onResumeReviewSession: (session: ReviewSession) => void
 }
 
 const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
@@ -67,6 +70,7 @@ const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
 	const detailFullView = useAtomValue(detailFullViewAtom)
 	const themeId = useAtomValue(themeIdAtom)
 	const derivations = useWorkspaceLayout((state) => state.derivations)
+	const layout = useWorkspaceLayout((state) => state.layout)
 	if (activeWorkspaceSurface === "repos" && !commentsViewActive && !diffFullView && !detailFullView) {
 		return (
 			<RepoSurface
@@ -91,6 +95,9 @@ const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
 				onLinkOpen={props.openInlineLink}
 			/>
 		)
+	}
+	if (activeWorkspaceSurface === "reviews" && !commentsViewActive && !diffFullView && !detailFullView) {
+		return <ReviewsSurface width={layout.contentWidth} height={layout.wideBodyHeight} onResume={props.onResumeReviewSession} />
 	}
 	return (
 		<PullRequestSurface.Provider
@@ -137,7 +144,6 @@ const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
 					selectDiffCommentLine: props.selectDiffCommentLine,
 					setDiffRenderableRef: props.setDiffRenderableRef,
 					filePanel: props.diffFilePanel,
-					loadingIndicator: props.loadingIndicator,
 					themeId,
 					themeGeneration: props.systemThemeGeneration,
 					diffScrollRef: props.scrollRefs.diffScrollRef,

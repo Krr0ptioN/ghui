@@ -14,7 +14,7 @@ export const useWorkspaceListSelectionActions = (surface: WorkspaceSurface): { r
 	const setSelectedIndex: SetIndex = (next) => {
 		if (surface === "repos") setRepositoryIndex(next)
 		else if (surface === "issues") setIssueIndex(next)
-		else setPullRequestIndex(next)
+		else if (surface === "pullRequests") setPullRequestIndex(next)
 	}
 
 	return { setSelectedIndex }

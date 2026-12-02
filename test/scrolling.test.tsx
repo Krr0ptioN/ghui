@@ -152,6 +152,10 @@ describe("PR list scrolling", () => {
 		expect(captureCharFrame()).not.toContain("1/2 surface")
 		expect(captureCharFrame()).not.toContain("tab surface")
 
+		await press(mockInput, renderOnce, { kind: "key", name: "4" }, 2)
+		expect(captureCharFrame()).toContain("REVIEWS")
+		expect(captureCharFrame()).toContain("No active reviews")
+
 		await press(mockInput, renderOnce, { kind: "key", name: "2" }, 2)
 		expect(captureCharFrame()).toContain("REPOS 4 │ PULL REQUESTS 80")
 		renderer.destroy()
@@ -182,6 +186,10 @@ describe("PR list scrolling", () => {
 		expect(captureCharFrame()).not.toContain("PULL REQUESTS")
 		expect(captureCharFrame()).not.toContain("ISSUES")
 		expect(captureCharFrame()).not.toContain("1/2 surface")
+		expect(captureCharFrame()).not.toContain("remainingmark")
+		expect(captureCharFrame()).not.toContain("remainingStart review")
+		expect(captureCharFrame()).toContain("Start review")
+		expect(captureCharFrame()).not.toContain("End review")
 
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "left" })
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "down" })
@@ -193,6 +201,57 @@ describe("PR list scrolling", () => {
 
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "right" })
 		expect(captureCharFrame()).toContain("→ +4")
+		expect(captureCharFrame()).not.toContain("remainingmark")
+		renderer.destroy()
+	})
+
+	test("starting a review updates its progress and completing it offers Review again", async () => {
+		const { captureCharFrame, mockInput, mockMouse, renderOnce, renderer } = await setupApp(120, 24)
+		await press(mockInput, renderOnce, { kind: "key", name: "d" }, 4)
+
+		const reviewAvailable = await settle(renderOnce, () => captureCharFrame().includes("Start review"))
+		expect(reviewAvailable, captureCharFrame()).toBe(true)
+		const startRowIndex = captureCharFrame()
+			.split("\n")
+			.findIndex((row) => row.includes("Start review"))
+		const startRow = captureCharFrame().split("\n")[startRowIndex] ?? ""
+		await act(async () => {
+			await mockMouse.click(startRow.indexOf("Start review"), startRowIndex)
+			await renderOnce()
+		})
+		const sessionStarted = await settle(renderOnce, () => captureCharFrame().includes("End review"))
+		expect(sessionStarted, captureCharFrame()).toBe(true)
+
+		await press(mockInput, renderOnce, { kind: "key", name: "r" })
+		const fileMarked = await settle(renderOnce, () => captureCharFrame().includes("1 reviewed") && captureCharFrame().includes("0 remaining"))
+		expect(fileMarked, captureCharFrame()).toBe(true)
+		expect(captureCharFrame()).toContain("End review")
+
+		const actionRowIndex = captureCharFrame()
+			.split("\n")
+			.findIndex((row) => row.includes("End review"))
+		const actionRow = captureCharFrame().split("\n")[actionRowIndex] ?? ""
+		const actionColumn = actionRow.indexOf("End review")
+		await act(async () => {
+			await mockMouse.click(actionColumn, actionRowIndex)
+			await renderOnce()
+		})
+		const sessionEnded = await settle(renderOnce, () => captureCharFrame().includes("Review again") && !captureCharFrame().includes("End review"))
+		expect(sessionEnded, captureCharFrame()).toBe(true)
+		renderer.destroy()
+	})
+
+	test("sticky diff file heading stays opaque above scrolled diff content", async () => {
+		const { captureCharFrame, mockInput, renderOnce, renderer } = await setupApp(120, 24)
+		await press(mockInput, renderOnce, { kind: "key", name: "d" }, 4)
+		for (let i = 0; i < 12; i++) await press(mockInput, renderOnce, { kind: "arrow", dir: "down" })
+
+		const headingRow = captureCharFrame()
+			.split("\n")
+			.find((line) => line.includes("1/1 src/mockDiff.ts"))
+		expect(headingRow).toBeDefined()
+		expect(headingRow).not.toContain("const newOne")
+		expect(headingRow).not.toContain("sameName")
 		renderer.destroy()
 	})
 

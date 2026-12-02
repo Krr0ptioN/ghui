@@ -31,6 +31,7 @@ export const lastUsedMergeMethodAtom = Atom.make<Record<string, PullRequestMerge
 export const pullRequestOverridesAtom = Atom.make<Record<string, PullRequestItem>>({}).pipe(Atom.keepAlive)
 export const recentlyCompletedPullRequestsAtom = Atom.make<Record<string, PullRequestItem>>({}).pipe(Atom.keepAlive)
 export const repositoryDetailsCacheAtom = Atom.make<Record<string, RepositoryDetails>>({}).pipe(Atom.keepAlive)
+export const reviewResumePullRequestAtom = Atom.make<PullRequestItem | null>(null).pipe(Atom.keepAlive)
 
 // === Atom-key helpers (shared with diff atoms) ===
 export const pullRequestRevisionAtomKey = (pullRequest: PullRequestItem) => `${pullRequest.repository}\u0000${pullRequest.number}\u0000${pullRequest.headRefOid}`
@@ -352,6 +353,8 @@ export const groupStartsAtom = Atom.make((get) => {
 })
 
 export const selectedPullRequestAtom = Atom.make((get) => {
+	const resumedPullRequest = get(reviewResumePullRequestAtom)
+	if (resumedPullRequest) return resumedPullRequest
 	const pullRequests = get(visiblePullRequestsAtom)
 	const index = get(selectedIndexAtom)
 	return pullRequests[index] ?? null

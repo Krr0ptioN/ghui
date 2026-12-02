@@ -30,6 +30,7 @@ type Handoff =
 	| "openDeleteSelectedComment"
 	| "openDiffView"
 	| "reloadDiff"
+	| "markCurrentDiffFileReviewed"
 	| "openChangedFilesModal"
 	| "toggleDiffFilePanel"
 	| "jumpDiffFileNext"
