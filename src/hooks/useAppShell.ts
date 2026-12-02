@@ -18,7 +18,7 @@ import { computeHeaderDerivations, groupIndexAt } from "../workspace/headerDeriv
 import { useWorkspacePreferencesPersistence } from "../workspace/useWorkspacePreferencesPersistence.js"
 import { commentsRowCountAtom, pullRequestCommentsAtom, pullRequestCommentsLoadedAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
 import { useIssueSurface } from "../surfaces/issue/useIssueSurface.js"
-import { filterDraftAtom, filterModeAtom, filterQueryAtom } from "../ui/filter/atoms.js"
+import { useFilterState } from "../ui/filter/useFilterState.js"
 import { noticeAtom } from "../ui/notice/atoms.js"
 import { useFlashNotice } from "../ui/notice/useFlashNotice.js"
 import { useCommentMutations } from "../ui/comments/useCommentMutations.js"
@@ -84,9 +84,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		const handle = globalThis.setTimeout(() => setNotice((current) => (current === notice ? null : current)), 2500)
 		return () => globalThis.clearTimeout(handle)
 	}, [notice, setNotice])
-	const [filterQuery, setFilterQuery] = useAtom(filterQueryAtom)
-	const [filterDraft, setFilterDraft] = useAtom(filterDraftAtom)
-	const [filterMode, setFilterMode] = useAtom(filterModeAtom)
+	const { filterQuery, setFilterQuery, filterDraft, setFilterDraft, filterMode, setFilterMode, visibleFilterText } = useFilterState()
 	const { detailFullView, setDetailFullView, setDetailScrollOffset, diffFullView, setDiffFullView, commentsViewActive, setCommentsViewActive } = useViewModeState()
 	const {
 		diffFileIndex,
@@ -232,7 +230,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	)
 
 	const [activeWorkspaceSurface, setActiveWorkspaceSurface] = useAtom(workspaceSurfaceAtom)
-	const visibleFilterText = filterMode ? filterDraft : filterQuery
 	const username = AsyncResult.isSuccess(usernameResult) ? usernameResult.value : null
 
 	const prSurface = usePullRequestSurface({
