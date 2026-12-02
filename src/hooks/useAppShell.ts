@@ -601,28 +601,26 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	// the comment under the cursor is the one immediately below the previously
 	// highlighted row, regardless of where it lives in the flat array. Derived
 	// in `ui/comments/atoms.ts` and read here as plain atom values.
-	const { scrollDetailPreviewBy, scrollDetailPreviewTo, scrollDetailFullViewBy, scrollDetailFullViewTo, setCommentEditorValue, editSubmitReview, openDiffView } =
-		useImperativeActions({
-			contentWidth,
-			detailScrollRef,
-			detailPreviewScrollRef,
-			diffScrollRef,
-			setDetailScrollOffset,
-			setCommentModal,
-			setSubmitReviewModal,
-			setDiffFullView,
-			setDetailFullView,
-			setCommentsViewActive,
-			setDiffFileIndex,
-			setDiffScrollTop,
-			setDiffCommentAnchorIndex,
-			setDiffPreferredSide,
-			setDiffCommentRangeStartIndex,
-			setDiffRenderView,
-			selectedPullRequest,
-			resetDiffLineColors,
-			loadPullRequestDiff,
-		})
+	const { scrollDetailPreviewBy, scrollDetailPreviewTo, scrollDetailFullViewBy, scrollDetailFullViewTo, setCommentEditorValue, openDiffView } = useImperativeActions({
+		contentWidth,
+		detailScrollRef,
+		detailPreviewScrollRef,
+		diffScrollRef,
+		setDetailScrollOffset,
+		setCommentModal,
+		setDiffFullView,
+		setDetailFullView,
+		setCommentsViewActive,
+		setDiffFileIndex,
+		setDiffScrollTop,
+		setDiffCommentAnchorIndex,
+		setDiffPreferredSide,
+		setDiffCommentRangeStartIndex,
+		setDiffRenderView,
+		selectedPullRequest,
+		resetDiffLineColors,
+		loadPullRequestDiff,
+	})
 
 	const diffNav = useDiffCommentNavigator({
 		diffFullView,
@@ -887,7 +885,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		selectChangedFile,
 		applySelectedFilter,
 		confirmSubmitReview,
-		editSubmitReview,
 		toggleLabelAtIndex,
 		closeThemeModal,
 		updateThemeQuery,

@@ -37,7 +37,6 @@ export interface UseAppKeymapInput {
 	readonly selectChangedFile: () => void
 	readonly applySelectedFilter: () => void
 	readonly confirmSubmitReview: () => void
-	readonly editSubmitReview: (transform: (value: CommentEditorValue) => CommentEditorValue) => void
 	readonly toggleLabelAtIndex: () => void
 	readonly closeThemeModal: (apply: boolean) => void
 	readonly updateThemeQuery: (query: string, options?: { readonly previewFirst?: boolean; readonly filterMode?: boolean }) => void
@@ -138,6 +137,12 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
 	const { setSelectedIndex } = useWorkspaceListSelectionActions(activeWorkspaceSurface)
 	const openRepositoryPicker = () => modalStack.setOpenRepositoryModal({ query: selectedRepository ?? "", error: null })
+	const editSubmitReview = (transform: (value: CommentEditorValue) => CommentEditorValue) =>
+		modalStack.setSubmitReviewModal((current) => {
+			const next = transform({ body: current.body, cursor: current.cursor })
+			if (next.body === current.body && next.cursor === current.cursor && current.error === null) return current
+			return { ...current, body: next.body, cursor: next.cursor, error: null }
+		})
 	const handleQuitOrClose = () => {
 		if (modalStack.themeModalActive) {
 			i.closeThemeModal(false)
@@ -212,7 +217,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				closeActiveModal: modalStack.closeActiveModal,
 				setSubmitReviewModal: modalStack.setSubmitReviewModal,
 				confirmSubmitReview: i.confirmSubmitReview,
-				editSubmitReview: i.editSubmitReview,
+				editSubmitReview,
 				moveSubmitReviewActionSelection: modalSelectionMovers.moveSubmitReviewActionSelection,
 			},
 			labelModal: { closeActiveModal: modalStack.closeActiveModal, toggleLabelAtIndex: i.toggleLabelAtIndex, moveLabelSelection: modalSelectionMovers.moveLabelSelection },
@@ -332,7 +337,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			setChangedFilesModal: modalStack.setChangedFilesModal,
 			setLabelModal: modalStack.setLabelModal,
 			editThemeQuery: i.editThemeQuery,
-			editSubmitReview: i.editSubmitReview,
+			editSubmitReview,
 		},
 	})
 }
