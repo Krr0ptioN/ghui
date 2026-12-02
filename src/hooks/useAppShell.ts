@@ -73,6 +73,8 @@ export interface UseAppShellInput {
 	readonly systemThemeGeneration: number
 }
 
+const getActiveListLength = (surface: WorkspaceSurface, lengths: Readonly<Record<WorkspaceSurface, number>>) => lengths[surface]
+
 export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const renderer = useRenderer()
 	const registry = useContext(RegistryContext)
@@ -910,6 +912,12 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			setSelectedIssueIndex,
 			setSelectedRepositoryIndex,
 		})
+	const activeListLengths: Record<WorkspaceSurface, number> = {
+		repos: repositoryItems.length,
+		pullRequests: visiblePullRequests.length,
+		issues: issues.length,
+		reviews: reviewSessions.length,
+	}
 	const openActiveListSelection = () => {
 		if (activeWorkspaceSurface === "reviews") return
 		if (activeWorkspaceSurface === "repos") openSelectedRepository()
@@ -958,14 +966,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openSelectedCommentInBrowser,
 		refreshSelectedComments,
 		confirmCommentSelection,
-		activeListLength:
-			activeWorkspaceSurface === "repos"
-				? repositoryItems.length
-				: activeWorkspaceSurface === "pullRequests"
-					? visiblePullRequests.length
-					: activeWorkspaceSurface === "issues"
-						? issues.length
-						: 0,
+		activeListLength: getActiveListLength(activeWorkspaceSurface, activeListLengths),
 		canScrollRepositoryPreview: !isWideLayout && selectedRepositoryItem !== null,
 		openActiveListSelection,
 		toggleFavoriteRepository,

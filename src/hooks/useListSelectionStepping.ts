@@ -70,56 +70,33 @@ export const useListSelectionStepping = ({
 			if (currentGroup >= groupStarts.length - 1) return groupStarts[0]!
 			return groupStarts[currentGroup + 1]!
 		})
-	const stepSelected = (delta: number) =>
-		activeWorkspaceSurface === "reviews"
-			? undefined
-			: activeWorkspaceSurface === "repos"
-				? setSelectedRepositoryIndex((current) => {
-						if (repositoryItems.length === 0) return 0
-						return Math.max(0, Math.min(repositoryItems.length - 1, current + delta))
-					})
-				: activeWorkspaceSurface === "issues"
-					? setSelectedIssueIndex((current) => {
-							if (issues.length === 0) return 0
-							return Math.max(0, Math.min(issueMaxIndex(), current + delta))
-						})
-					: setSelectedIndex((current) => {
-							if (visiblePullRequests.length === 0) return 0
-							return Math.max(0, Math.min(prMaxIndex(), current + delta))
-						})
+	const wrapDown = (length: number, maxIndex: number, setIndex: (next: (current: number) => number) => void) => {
+		setIndex((current) => (length === 0 ? 0 : current >= maxIndex ? 0 : current + 1))
+	}
+	const selectionActionsBySurface = {
+		repos: {
+			step: (delta: number) => setSelectedRepositoryIndex((current) => (repositoryItems.length === 0 ? 0 : Math.max(0, Math.min(repositoryItems.length - 1, current + delta)))),
+			stepDownWithWrap: () => wrapDown(repositoryItems.length, repositoryItems.length - 1, setSelectedRepositoryIndex),
+			stepUpWithClamp: () => setSelectedRepositoryIndex((current) => Math.max(0, current - 1)),
+		},
+		pullRequests: {
+			step: (delta: number) => setSelectedIndex((current) => (visiblePullRequests.length === 0 ? 0 : Math.max(0, Math.min(prMaxIndex(), current + delta)))),
+			stepDownWithWrap: () => wrapDown(visiblePullRequests.length, prMaxIndex(), setSelectedIndex),
+			stepUpWithClamp: () => setSelectedIndex((current) => Math.max(0, current - 1)),
+		},
+		issues: {
+			step: (delta: number) => setSelectedIssueIndex((current) => (issues.length === 0 ? 0 : Math.max(0, Math.min(issueMaxIndex(), current + delta)))),
+			stepDownWithWrap: () => wrapDown(issues.length, issueMaxIndex(), setSelectedIssueIndex),
+			stepUpWithClamp: () => setSelectedIssueIndex((current) => Math.max(0, current - 1)),
+		},
+		reviews: { step: () => {}, stepDownWithWrap: () => {}, stepUpWithClamp: () => {} },
+	} satisfies Record<WorkspaceSurface, { step: (delta: number) => void; stepDownWithWrap: () => void; stepUpWithClamp: () => void }>
+	const selectionActions = selectionActionsBySurface[activeWorkspaceSurface]
+	const stepSelected = (delta: number) => selectionActions.step(delta)
 	const stepSelectedDown = (count = 1) => stepSelected(count)
 	const stepSelectedUp = (count = 1) => stepSelected(-count)
-	const stepSelectedDownWithLoadMore = () => {
-		if (activeWorkspaceSurface === "reviews") return
-		if (activeWorkspaceSurface === "repos") {
-			setSelectedRepositoryIndex((current) => {
-				if (repositoryItems.length === 0) return 0
-				return current >= repositoryItems.length - 1 ? 0 : current + 1
-			})
-			return
-		}
-		if (activeWorkspaceSurface === "issues") {
-			setSelectedIssueIndex((current) => {
-				if (issues.length === 0) return 0
-				const max = issueMaxIndex()
-				return current >= max ? 0 : current + 1
-			})
-			return
-		}
-		setSelectedIndex((current) => {
-			if (visiblePullRequests.length === 0) return 0
-			const max = prMaxIndex()
-			return current >= max ? 0 : current + 1
-		})
-	}
-	const stepSelectedUpWrap = () =>
-		activeWorkspaceSurface === "reviews"
-			? undefined
-			: activeWorkspaceSurface === "repos"
-				? setSelectedRepositoryIndex((current) => Math.max(0, current - 1))
-				: activeWorkspaceSurface === "issues"
-					? setSelectedIssueIndex((current) => Math.max(0, current - 1))
-					: setSelectedIndex((current) => Math.max(0, current - 1))
+	const stepSelectedDownWithLoadMore = () => selectionActions.stepDownWithWrap()
+	const stepSelectedUpWrap = () => selectionActions.stepUpWithClamp()
 
 	return { stepSelected, stepSelectedDown, stepSelectedUp, stepSelectedDownWithLoadMore, stepSelectedUpWrap, moveSelectedToPreviousGroup, moveSelectedToNextGroup }
 }
