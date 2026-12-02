@@ -73,6 +73,7 @@ const actionLineColors: Record<ActionLineVariant, () => string> = {
 
 export const ActionLine = ({ label, variant = "primary", onClick }: { label: string; variant?: ActionLineVariant; onClick: () => void }) => (
 	<TextLine
+		width={label.length}
 		onMouseDown={(event) => {
 			event.stopPropagation()
 			onClick()

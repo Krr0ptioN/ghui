@@ -3,7 +3,7 @@ import { memo, useMemo, type ReactNode, type Ref } from "react"
 import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "../../../domain.js"
 import { colors, lineNumberTextColor, type ThemeId } from "../../../ui/colors.js"
 import { DiffFileHeading } from "../../../ui/diff/DiffFileHeading.js"
-import { DiffReview, useDiffReview } from "../../../ui/diff/DiffReview.js"
+import { DiffReview, diffReviewFileActionsWidth, useDiffReview } from "../../../ui/diff/DiffReview.js"
 import { CommentBodyLine, commentCountText, commentMetaSegments, CommentSegmentsLine } from "../../../ui/comments.js"
 import {
 	createDiffSyntaxStyle,
@@ -121,7 +121,7 @@ const DiffFileContent = memo(
 											file={stackedFile.file}
 											index={stackedFile.index}
 											count={fileCount}
-											width={paneWidth}
+											width={Math.max(1, paneWidth - diffReviewFileActionsWidth(reviewed ? "reviewed" : "remaining") - 2)}
 											variant={isMergeConflictFile ? "conflict" : reviewed ? "reviewed" : "remaining"}
 										/>
 									</PaddedRow>

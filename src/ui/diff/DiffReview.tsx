@@ -38,7 +38,7 @@ const Progress = () => {
 	const reviewedCount = reviewedFiles.filter((file) => file.viewed).length
 	const remainingCount = Math.max(0, reviewedFiles.length - reviewedCount)
 	return (
-		<TextLine>
+		<TextLine width={`✓ ${reviewedCount} reviewed · ${remainingCount} remaining`.length}>
 			<span fg={reviewedFileColor}>
 				✓ {reviewedCount} reviewed · {remainingCount} remaining
 			</span>
@@ -68,3 +68,6 @@ export const DiffReview = Object.assign(Provider, {
 	SessionAction,
 	FileActions,
 })
+
+export const diffReviewFileActionsWidth = (variant: "reviewed" | "remaining") =>
+	(variant === "reviewed" ? "collapse".length : 0) + (variant === "reviewed" ? "unmark" : "mark").length

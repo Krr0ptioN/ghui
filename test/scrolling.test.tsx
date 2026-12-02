@@ -186,6 +186,7 @@ describe("PR list scrolling", () => {
 		expect(captureCharFrame()).not.toContain("PULL REQUESTS")
 		expect(captureCharFrame()).not.toContain("ISSUES")
 		expect(captureCharFrame()).not.toContain("1/2 surface")
+		expect(captureCharFrame()).not.toContain("remainingmark")
 
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "left" })
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "down" })
@@ -197,6 +198,7 @@ describe("PR list scrolling", () => {
 
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "right" })
 		expect(captureCharFrame()).toContain("→ +4")
+		expect(captureCharFrame()).not.toContain("remainingmark")
 		renderer.destroy()
 	})
 

@@ -33,6 +33,7 @@ import {
 	diffOpenCommentTargetTitleAtom,
 	diffOpenRequiredReasonAtom,
 	diffReloadDisabledReasonAtom,
+	diffMarkReviewedDisabledReasonAtom,
 	diffThreadReasonAtom,
 	diffThreadSubtitleAtom,
 	diffToggleRangeTitleAtom,
@@ -639,11 +640,21 @@ export const globalCommands: readonly CommandDefinition[] = [
 
 	// === Diff cluster ===
 	defineCommand({
+		id: "diff.mark-reviewed",
+		title: "Mark current file reviewed",
+		scope: "Diff",
+		subtitle: selectedPullRequestLabelAtom,
+		shortcut: "r",
+		disabledReason: diffMarkReviewedDisabledReasonAtom,
+		keywords: ["review", "file", "viewed", "next"],
+		run: Effect.sync(() => invokeHandoff("markCurrentDiffFileReviewed")),
+	}),
+	defineCommand({
 		id: "diff.reload",
 		title: "Reload diff",
 		scope: "Diff",
 		subtitle: selectedPullRequestLabelAtom,
-		shortcut: "r",
+		shortcut: "ctrl+r",
 		disabledReason: diffReloadDisabledReasonAtom,
 		keywords: ["refresh", "comments"],
 		run: Effect.sync(() => invokeHandoff("reloadDiff")),

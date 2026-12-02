@@ -16,6 +16,12 @@ The review experience currently combines diff layout, reviewed-file controls, vi
 
 `src/surfaces/pullRequest/diff/useDiffReviewController.ts` adapts the PR/diff stores and Effect atoms into a UI-only capability. `src/ui/diff/DiffReview.tsx` exposes that capability through a provider-scoped React context and compound parts (`Progress`, `SessionAction`, `FileActions`). `ActionLine` provides reusable visual/action variants; `DiffFileHeading` owns reviewed, remaining, conflict, and sticky-comment presentation variants. `DiffPaneFrame` shares the common loading/error/empty/ready chrome. The Reviews inbox reuses `ActionLine` for filtering and session actions.
 
+## Follow-up: diff review controls and sticky file header
+
+Give the file heading only the width left after its compact, intrinsic-width review controls. Keep action rows content-sized so labels cannot paint over the heading. Render the sticky file header above the scrolling diff with an opaque background. In diff scope, bind `r` to idempotently mark the current file reviewed and advance to the next remaining file, `Ctrl+R` to reload the diff, and `R` (`Shift+R`) to open review submission.
+
+The reviewed status remains owned by the existing Effect review atoms/cache and pending GitHub sync queue; the key command routes through the app handoff to the same review persistence, then selects the next file through the existing diff navigator. Command availability is scoped to an open, loaded diff. Regression coverage should protect rendered heading/action layout and the three shortcut dispatches.
+
 Durable state remains owned by `src/reviews/atoms.ts`; transient expanded paths remain in `src/ui/diff/atoms.ts`. The UI context contains only a read-only projection and command capabilities. It does not mirror state or depend on PR/GitHub service types beyond the generic file and reviewed-state models.
 
 ## Open questions

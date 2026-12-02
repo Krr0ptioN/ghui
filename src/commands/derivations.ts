@@ -143,6 +143,12 @@ export const diffOpenReadyReasonAtom = Atom.make((get): string | null => {
 // require the diff to be parsed since reload IS what loads it.
 export const diffReloadDisabledReasonAtom = Atom.make((get) => (get(diffFullViewAtom) && get(selectedPullRequestAtom) ? null : "Open a pull request diff first."))
 
+export const diffMarkReviewedDisabledReasonAtom = Atom.make((get): string | null => {
+	const upstream = get(diffOpenReadyReasonAtom)
+	if (upstream !== null) return upstream
+	return get(commandRuntimeAtom).readyDiffFileCount > 0 ? null : "No changed files loaded."
+})
+
 export const selectedDiffLineReasonAtom = Atom.make((get): string | null => {
 	const upstream = get(diffOpenReadyReasonAtom)
 	if (upstream !== null) return upstream

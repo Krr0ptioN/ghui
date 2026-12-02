@@ -103,6 +103,33 @@ export const toggleReviewedFileAtom = githubRuntime.fn<{
 	}),
 )
 
+export const setReviewedFileViewedAtom = githubRuntime.fn<{
+	repository: string
+	number: number
+	path: string
+	patch: string
+	viewed: boolean
+}>()((input) =>
+	Effect.gen(function* () {
+		const cache = yield* CacheService
+		const key = pullRequestReviewKey(input.repository, input.number)
+		const data = (yield* cache.readPullRequestReviewData(input.repository, input.number)) ?? {
+			repository: input.repository,
+			number: input.number,
+			session: null,
+			files: [],
+			pending: [],
+		}
+		const patchHash = patchFingerprint(input.patch)
+		const intent: ViewedFileIntent = { path: input.path, patchHash, viewed: input.viewed, updatedAt: Date.now() }
+		const files = data.files.filter((file) => file.path !== input.path || file.patchHash !== patchHash).concat(intent)
+		const pending = data.pending.filter((item) => item.path !== input.path).concat(intent)
+		yield* cache.writePullRequestReviewData({ ...data, files, pending })
+		yield* Atom.update(reviewedFilesByPullRequestAtom, (current) => ({ ...current, [key]: files }))
+		return input.viewed
+	}),
+)
+
 export const syncPendingReviewedFilesAtom = githubRuntime.fn<{ readonly repository: string; readonly number: number }>()((input) =>
 	Effect.gen(function* () {
 		const cache = yield* CacheService

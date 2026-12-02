@@ -65,8 +65,9 @@ import { useItemModalActions } from "../item/useItemModalActions.js"
 import { repositoryWorkspaceSurfaces, userWorkspaceSurfaces, type WorkspaceSurface } from "../workspaceSurfaces.js"
 import { detectedRepository, mockRepositoryCatalog, mockWorkspacePreferencesPath } from "../services/runtime.js"
 import { useTerminalView } from "./use-terminal-view.ts"
-import { reviewedFilesForPullRequestAtom } from "../reviews/atoms.js"
+import { reviewedFilesForPullRequestAtom, setReviewedFileViewedAtom, syncPendingReviewedFilesAtom } from "../reviews/atoms.js"
 import { loadReviewPullRequestAtom, loadReviewSessionsAtom, reviewSessionsAtom } from "../reviews/atoms.js"
+import { nextUnreviewedFileIndex } from "../reviewTracking.js"
 
 export interface UseAppShellInput {
 	readonly systemThemeGeneration: number
@@ -347,7 +348,10 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const selectedDiffState = useAtomValue(selectedDiffStateAtom)
 	const selectedReviewKey = selectedPullRequest ? `${selectedPullRequest.repository}#${selectedPullRequest.number}` : ""
 	const reviewedFiles = useAtomValue(reviewedFilesForPullRequestAtom(selectedReviewKey))
+	const setReviewedFileViewed = useAtomSet(setReviewedFileViewedAtom, { mode: "promise" })
+	const syncPendingReviewedFiles = useAtomSet(syncPendingReviewedFilesAtom, { mode: "promise" })
 	const expandedReviewedFilePaths = useAtomValue(expandedReviewedFilePathsAtom)
+	const setExpandedReviewedFilePaths = useAtomSet(expandedReviewedFilePathsAtom)
 	const collapsedReviewedFilePaths = useMemo(
 		() => new Set(reviewedFiles.filter((file) => file.viewed && !(expandedReviewedFilePaths[selectedReviewKey] ?? []).includes(file.path)).map((file) => file.path)),
 		[reviewedFiles, expandedReviewedFilePaths, selectedReviewKey],
@@ -839,6 +843,27 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		refreshIssues: refreshIssuesIfIdle,
 		loadMorePullRequests,
 		loadPullRequestDiff,
+		markCurrentDiffFileReviewed: () => {
+			const file = readyDiffFiles[diffFileIndex]
+			if (!selectedPullRequest || !file) return
+			const alreadyReviewed = reviewedFiles.some((reviewedFile) => reviewedFile.path === file.name && reviewedFile.viewed)
+			const markReviewed = alreadyReviewed
+				? Promise.resolve()
+				: setReviewedFileViewed({ repository: selectedPullRequest.repository, number: selectedPullRequest.number, path: file.name, patch: file.patch, viewed: true })
+			void markReviewed
+				.then(() => {
+					if (!alreadyReviewed) void syncPendingReviewedFiles({ repository: selectedPullRequest.repository, number: selectedPullRequest.number }).catch(() => undefined)
+					setExpandedReviewedFilePaths((current) => ({
+						...current,
+						[selectedReviewKey]: (current[selectedReviewKey] ?? []).filter((path) => path !== file.name),
+					}))
+					const statuses = readyDiffFiles.map((candidate) => candidate.name === file.name || reviewedFiles.some((entry) => entry.path === candidate.name && entry.viewed))
+					const next = nextUnreviewedFileIndex(statuses, diffFileIndex)
+					if (next !== null) selectDiffFile(next)
+					else if (!alreadyReviewed) flashNotice(`Marked ${file.name} reviewed`)
+				})
+				.catch(() => flashNotice(`Could not mark ${file.name} reviewed`))
+		},
 		flashNotice,
 		switchViewTo,
 		openThemeModal,
