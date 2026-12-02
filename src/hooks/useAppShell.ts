@@ -691,15 +691,14 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			diffCommentThreadMapKey,
 		})
 
-	const { openCommentsView, closeCommentsView, moveCommentsSelection, setCommentsSelection, confirmCommentSelection, openSelectedCommentInBrowser, refreshSelectedComments } =
-		useCommentsViewActions({
-			loadPullRequestComments,
-			loadIssueComments,
-			openNewIssueCommentModal,
-			openReplyToSelectedComment,
-			openUrl,
-			flashNotice,
-		})
+	const { openCommentsView, closeCommentsView, confirmCommentSelection, openSelectedCommentInBrowser, refreshSelectedComments } = useCommentsViewActions({
+		loadPullRequestComments,
+		loadIssueComments,
+		openNewIssueCommentModal,
+		openReplyToSelectedComment,
+		openUrl,
+		flashNotice,
+	})
 
 	const { movePullRequestStateSelection, confirmPullRequestStateChange, confirmCloseModal, toggleLabelAtIndex, confirmSubmitReview } = useItemModalActions({
 		pullRequestStateModal,
@@ -939,8 +938,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		selectDiffCommentSide,
 		scrollDetailFullViewBy,
 		scrollDetailFullViewTo,
-		moveCommentsSelection,
-		setCommentsSelection,
 		closeCommentsView,
 		openSelectedCommentInBrowser,
 		refreshSelectedComments,

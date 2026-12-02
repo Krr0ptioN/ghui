@@ -1,13 +1,14 @@
 import { RegistryContext, useAtomSet } from "@effect/atom-react"
 import { useContext } from "react"
 import type { IssueItem, PullRequestItem } from "../domain.js"
-import { commentsRowCountAtom, commentsViewActiveAtom, commentsViewSelectionAtom, selectedCommentsAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
+import { commentsViewActiveAtom, commentsViewSelectionAtom, selectedCommentsAtom, selectedOrderedCommentAtom } from "../ui/comments/atoms.js"
 import { detailFullViewAtom } from "../ui/detail/atoms.js"
 import { diffFullViewAtom } from "../ui/diff/atoms.js"
 import { selectedIssueAtom } from "../ui/issues/atoms.js"
 import { selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
 import { workspaceSurfaceAtom } from "../workspace/atoms.js"
 import { errorMessage } from "../errors.js"
+import { useCommentsViewSelectionActions } from "../ui/comments/useCommentsViewSelectionActions.js"
 
 export interface UseCommentsViewActionsInput {
 	readonly loadPullRequestComments: (pr: PullRequestItem, force?: boolean) => void
@@ -44,10 +45,10 @@ export const useCommentsViewActions = ({
 	flashNotice,
 }: UseCommentsViewActionsInput): CommentsViewActions => {
 	const registry = useContext(RegistryContext)
-	const setCommentsViewSelection = useAtomSet(commentsViewSelectionAtom)
 	const setCommentsViewActive = useAtomSet(commentsViewActiveAtom)
 	const setDetailFullView = useAtomSet(detailFullViewAtom)
 	const setDiffFullView = useAtomSet(diffFullViewAtom)
+	const { moveCommentsSelection, setCommentsSelection } = useCommentsViewSelectionActions()
 	const openCommentsView = () => {
 		const activeWorkspaceSurface = registry.get(workspaceSurfaceAtom)
 		if (activeWorkspaceSurface === "issues") {
@@ -62,21 +63,10 @@ export const useCommentsViewActions = ({
 		setCommentsViewActive(true)
 		setDetailFullView(false)
 		setDiffFullView(false)
-		setCommentsViewSelection(0)
+		setCommentsSelection(0)
 	}
 
 	const closeCommentsView = () => setCommentsViewActive(false)
-
-	const moveCommentsSelection = (delta: number) =>
-		setCommentsViewSelection((current) => {
-			const max = registry.get(commentsRowCountAtom) - 1
-			return Math.max(0, Math.min(max, current + delta))
-		})
-
-	const setCommentsSelection = (index: number) => {
-		const max = registry.get(commentsRowCountAtom) - 1
-		setCommentsViewSelection(Math.max(0, Math.min(max, index)))
-	}
 
 	const confirmCommentSelection = () => {
 		if (registry.get(commentsViewSelectionAtom) >= registry.get(selectedCommentsAtom).length) {
