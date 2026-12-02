@@ -1073,10 +1073,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	})()
 	const footerProps = computeFooterProps({
 		footerNotice,
-		filterMode,
-		visibleFilterText,
 		filterPlaceholder,
-		filterQuery,
 		detailFullView,
 		diffFullView,
 		diffCommentRangeActive,

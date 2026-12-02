@@ -8,10 +8,7 @@ import type { WorkspaceSurface } from "../workspaceSurfaces.js"
 
 export interface ComputeFooterPropsInput {
 	readonly footerNotice: string | null
-	readonly filterMode: boolean
-	readonly visibleFilterText: string
 	readonly filterPlaceholder: string
-	readonly filterQuery: string
 	readonly detailFullView: boolean
 	readonly diffFullView: boolean
 	readonly diffCommentRangeActive: boolean
@@ -40,10 +37,7 @@ export interface ComputeFooterPropsInput {
  */
 export const computeFooterProps = (input: ComputeFooterPropsInput): WorkspaceFooterProps => ({
 	footerNotice: input.footerNotice,
-	filterMode: input.filterMode,
-	visibleFilterText: input.visibleFilterText,
 	filterPlaceholder: input.filterPlaceholder,
-	showFilterClear: input.filterMode || input.filterQuery.length > 0,
 	detailFullView: input.detailFullView,
 	diffFullView: input.diffFullView,
 	diffRangeActive: input.diffCommentRangeActive,

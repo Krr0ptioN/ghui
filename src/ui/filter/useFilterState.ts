@@ -8,6 +8,18 @@ export const useVisibleFilterText = () => {
 	return filterMode ? filterDraft : filterQuery
 }
 
+export const useFilterPresentation = () => {
+	const filterQuery = useAtomValue(filterQueryAtom)
+	const filterDraft = useAtomValue(filterDraftAtom)
+	const filterMode = useAtomValue(filterModeAtom)
+
+	return {
+		filterMode,
+		visibleFilterText: filterMode ? filterDraft : filterQuery,
+		showFilterClear: filterMode || filterQuery.length > 0,
+	}
+}
+
 export const useFilterState = () => {
 	const [filterQuery, setFilterQuery] = useAtom(filterQueryAtom)
 	const [filterDraft, setFilterDraft] = useAtom(filterDraftAtom)

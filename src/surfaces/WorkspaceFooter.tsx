@@ -2,13 +2,11 @@ import { colors } from "../ui/colors.js"
 import { FooterHints, type RetryProgress } from "../ui/FooterHints.js"
 import { PlainLine } from "../ui/primitives.js"
 import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
+import { useFilterPresentation } from "../ui/filter/useFilterState.js"
 
 export interface WorkspaceFooterProps {
 	readonly footerNotice: string | null
-	readonly filterMode: boolean
-	readonly visibleFilterText: string
 	readonly filterPlaceholder: string
-	readonly showFilterClear: boolean
 	readonly detailFullView: boolean
 	readonly diffFullView: boolean
 	readonly diffRangeActive: boolean
@@ -28,16 +26,17 @@ export interface WorkspaceFooterProps {
 
 export const WorkspaceFooter = ({ footerNotice, ...hints }: WorkspaceFooterProps) => {
 	const comments = useCommentsInteractionState()
+	const filter = useFilterPresentation()
 	return (
 		<box paddingLeft={1} paddingRight={1} backgroundColor={colors.background}>
 			{footerNotice ? (
 				<PlainLine text={footerNotice} fg={colors.count} />
 			) : (
 				<FooterHints
-					filterEditing={hints.filterMode}
-					filterText={hints.visibleFilterText}
+					filterEditing={filter.filterMode}
+					filterText={filter.visibleFilterText}
 					filterPlaceholder={hints.filterPlaceholder}
-					showFilterClear={hints.showFilterClear}
+					showFilterClear={filter.showFilterClear}
 					detailFullView={hints.detailFullView}
 					diffFullView={hints.diffFullView}
 					diffRangeActive={hints.diffRangeActive}
