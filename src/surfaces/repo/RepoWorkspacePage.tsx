@@ -1,20 +1,20 @@
 import type { ScrollBoxRenderable } from "@opentui/core"
 import type { ComponentProps, MutableRefObject } from "react"
-import type { RepositoryDetails } from "../domain.js"
-import { DETAIL_BODY_SCROLL_LIMIT } from "../ui/DetailsPane.js"
-import { SplitPane } from "../ui/paneLayout.js"
-import { Divider } from "../ui/primitives.js"
-import { getRepoDetailJunctionRows, RepoDetailPane, RepoList, type RepositoryListItem } from "../ui/RepoList.js"
-import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
+import type { RepositoryDetails } from "../../domain.js"
+import { DETAIL_BODY_SCROLL_LIMIT } from "../../ui/DetailsPane.js"
+import { SplitPane } from "../../ui/paneLayout.js"
+import { Divider } from "../../ui/primitives.js"
+import { getRepoDetailJunctionRows, RepoDetailPane, RepoList, type RepositoryListItem } from "../../ui/RepoList.js"
+import { useWorkspaceLayout } from "../../workspace/WorkspaceLayoutContext.js"
 
-export interface RepoSurfaceProps {
+export interface RepoWorkspacePageProps {
 	readonly repoListProps: Omit<ComponentProps<typeof RepoList>, "contentWidth">
 	readonly selectedRepositoryItem: RepositoryListItem | null
 	readonly selectedRepositoryDetails: RepositoryDetails | null
 	readonly detailPreviewScrollRef: MutableRefObject<ScrollBoxRenderable | null>
 }
 
-export const RepoSurface = ({ repoListProps, selectedRepositoryItem, selectedRepositoryDetails, detailPreviewScrollRef }: RepoSurfaceProps) => {
+export const RepoWorkspacePage = ({ repoListProps, selectedRepositoryItem, selectedRepositoryDetails, detailPreviewScrollRef }: RepoWorkspacePageProps) => {
 	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
 	const layout = useWorkspaceLayout((state) => state.layout)
 	const derivations = useWorkspaceLayout((state) => state.derivations)
