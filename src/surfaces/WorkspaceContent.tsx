@@ -21,6 +21,7 @@ import { commentsViewActiveAtom } from "../ui/comments/atoms.js"
 import { detailFullViewAtom } from "../ui/detail/atoms.js"
 import { diffFullViewAtom } from "../ui/diff/atoms.js"
 import { themeIdAtom } from "../ui/theme/atoms.js"
+import { Workspace } from "../workspace/Workspace.js"
 
 export interface WorkspaceContentProps {
 	readonly runsView: RunsViewModel
@@ -71,94 +72,95 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 	const themeId = useAtomValue(themeIdAtom)
 	const derivations = useWorkspaceLayout((state) => state.derivations)
 	const layout = useWorkspaceLayout((state) => state.layout)
-	if (activeWorkspaceSurface === "repos" && !commentsViewActive && !diffFullView && !detailFullView) {
-		return (
-			<RepoSurface
-				repoListProps={derivations.repoListProps}
-				selectedRepositoryItem={props.selectedRepositoryItem}
-				selectedRepositoryDetails={props.selectedRepositoryDetails}
-				detailPreviewScrollRef={props.scrollRefs.detailPreviewScrollRef}
-			/>
-		)
-	}
-	if (activeWorkspaceSurface === "issues" && !commentsViewActive && !diffFullView) {
-		return (
-			<IssueSurface
-				activeFilterLabel={props.issueActiveFilterLabel}
-				issueJunctions={derivations.issueJunctions}
-				issueListProps={derivations.issueListProps}
-				selectedIssue={props.selectedIssue}
-				issueListScrollRef={props.scrollRefs.issueListScrollRef}
-				detailScrollRef={props.scrollRefs.detailScrollRef}
-				detailPreviewScrollRef={props.scrollRefs.detailPreviewScrollRef}
-				detailFullView={detailFullView}
-				onLinkOpen={props.openInlineLink}
-			/>
-		)
-	}
-	if (activeWorkspaceSurface === "reviews" && !commentsViewActive && !diffFullView && !detailFullView) {
-		return <ReviewsSurface width={layout.contentWidth} height={layout.wideBodyHeight} onResume={props.onResumeReviewSession} />
-	}
+	const activePage = commentsViewActive || diffFullView || (detailFullView && activeWorkspaceSurface !== "issues") ? "pullRequests" : activeWorkspaceSurface
 	return (
-		<PullRequestSurface.Provider
-			initialState={{
-				environment: {
-					appearance: { loadingIndicator: props.loadingIndicator, themeId, systemThemeGeneration: props.systemThemeGeneration },
-					scrollRefs: {
-						prListScrollRef: props.scrollRefs.prListScrollRef,
-						detailScrollRef: props.scrollRefs.detailScrollRef,
-						detailPreviewScrollRef: props.scrollRefs.detailPreviewScrollRef,
-						diffScrollRef: props.scrollRefs.diffScrollRef,
-					},
-					links: { onLinkOpen: props.openInlineLink },
-				},
-				pullRequest: {
-					list: { activeFilterLabel: props.pullRequestActiveFilterLabel, prListProps: derivations.prListProps },
-					selection: { selectedPullRequest: props.selectedPullRequest },
-					detailView: { fullScreen: detailFullView },
-					placeholder: { detail: props.detailPlaceholderContent },
-				},
-				details: { hydrationError: props.selectedPullRequestDetailError },
-				comments: {
-					commentsViewActive,
-					selectedComments: props.selectedComments,
-					selectedCommentsStatus: props.selectedCommentsStatus,
-					selectedCommentsLoadState: props.selectedCommentsLoadState,
-					commentSubject: props.selectedCommentSubject,
-				},
-				runs: { fullScreenActive: props.runsView.runsFullView },
-			}}
-		>
-			<PullRequestSurface.Diff.Provider
-				initialState={{
-					diffFullView,
-					displayedDiffState: props.displayedDiffState,
-					stackedDiffFiles: props.stackedDiffFiles,
-					diffScrollTop: props.diffScrollTop,
-					effectiveDiffRenderView: props.effectiveDiffRenderView,
-					diffWhitespaceMode: props.diffWhitespaceMode,
-					diffWrapMode: props.diffWrapMode,
-					selectedDiffCommentAnchor: props.selectedDiffCommentAnchor,
-					selectedDiffCommentLabel: props.selectedDiffCommentLabel,
-					selectedDiffCommentThread: props.selectedDiffCommentThread,
-					selectDiffCommentLine: props.selectDiffCommentLine,
-					setDiffRenderableRef: props.setDiffRenderableRef,
-					filePanel: props.diffFilePanel,
-					themeId,
-					themeGeneration: props.systemThemeGeneration,
-					diffScrollRef: props.scrollRefs.diffScrollRef,
-				}}
-			>
-				<PullRequestSurface>
-					<PullRequestSurface.Comments />
-					<PullRequestSurface.Runs.Provider initialState={props.runsView}>
-						<PullRequestSurface.Runs />
-					</PullRequestSurface.Runs.Provider>
-					<PullRequestSurface.Diff />
-					<PullRequestSurface.Details />
-					<PullRequestSurface.Split />
-				</PullRequestSurface>
-			</PullRequestSurface.Diff.Provider>
-		</PullRequestSurface.Provider>
+		<Workspace.Root activePage={activePage}>
+			<Workspace.Page id="repos">
+				<RepoSurface
+					repoListProps={derivations.repoListProps}
+					selectedRepositoryItem={props.selectedRepositoryItem}
+					selectedRepositoryDetails={props.selectedRepositoryDetails}
+					detailPreviewScrollRef={props.scrollRefs.detailPreviewScrollRef}
+				/>
+			</Workspace.Page>
+			<Workspace.Page id="pullRequests">
+				<PullRequestSurface.Provider
+					initialState={{
+						environment: {
+							appearance: { loadingIndicator: props.loadingIndicator, themeId, systemThemeGeneration: props.systemThemeGeneration },
+							scrollRefs: {
+								prListScrollRef: props.scrollRefs.prListScrollRef,
+								detailScrollRef: props.scrollRefs.detailScrollRef,
+								detailPreviewScrollRef: props.scrollRefs.detailPreviewScrollRef,
+								diffScrollRef: props.scrollRefs.diffScrollRef,
+							},
+							links: { onLinkOpen: props.openInlineLink },
+						},
+						pullRequest: {
+							list: { activeFilterLabel: props.pullRequestActiveFilterLabel, prListProps: derivations.prListProps },
+							selection: { selectedPullRequest: props.selectedPullRequest },
+							detailView: { fullScreen: detailFullView },
+							placeholder: { detail: props.detailPlaceholderContent },
+						},
+						details: { hydrationError: props.selectedPullRequestDetailError },
+						comments: {
+							commentsViewActive,
+							selectedComments: props.selectedComments,
+							selectedCommentsStatus: props.selectedCommentsStatus,
+							selectedCommentsLoadState: props.selectedCommentsLoadState,
+							commentSubject: props.selectedCommentSubject,
+						},
+						runs: { fullScreenActive: props.runsView.runsFullView },
+					}}
+				>
+					<PullRequestSurface.Diff.Provider
+						initialState={{
+							diffFullView,
+							displayedDiffState: props.displayedDiffState,
+							stackedDiffFiles: props.stackedDiffFiles,
+							diffScrollTop: props.diffScrollTop,
+							effectiveDiffRenderView: props.effectiveDiffRenderView,
+							diffWhitespaceMode: props.diffWhitespaceMode,
+							diffWrapMode: props.diffWrapMode,
+							selectedDiffCommentAnchor: props.selectedDiffCommentAnchor,
+							selectedDiffCommentLabel: props.selectedDiffCommentLabel,
+							selectedDiffCommentThread: props.selectedDiffCommentThread,
+							selectDiffCommentLine: props.selectDiffCommentLine,
+							setDiffRenderableRef: props.setDiffRenderableRef,
+							filePanel: props.diffFilePanel,
+							themeId,
+							themeGeneration: props.systemThemeGeneration,
+							diffScrollRef: props.scrollRefs.diffScrollRef,
+						}}
+					>
+						<PullRequestSurface>
+							<PullRequestSurface.Comments />
+							<PullRequestSurface.Runs.Provider initialState={props.runsView}>
+								<PullRequestSurface.Runs />
+							</PullRequestSurface.Runs.Provider>
+							<PullRequestSurface.Diff />
+							<PullRequestSurface.Details />
+							<PullRequestSurface.Split />
+						</PullRequestSurface>
+					</PullRequestSurface.Diff.Provider>
+				</PullRequestSurface.Provider>
+			</Workspace.Page>
+			<Workspace.Page id="issues">
+				<IssueSurface
+					activeFilterLabel={props.issueActiveFilterLabel}
+					issueJunctions={derivations.issueJunctions}
+					issueListProps={derivations.issueListProps}
+					selectedIssue={props.selectedIssue}
+					issueListScrollRef={props.scrollRefs.issueListScrollRef}
+					detailScrollRef={props.scrollRefs.detailScrollRef}
+					detailPreviewScrollRef={props.scrollRefs.detailPreviewScrollRef}
+					detailFullView={detailFullView}
+					onLinkOpen={props.openInlineLink}
+				/>
+			</Workspace.Page>
+			<Workspace.Page id="reviews">
+				<ReviewsSurface width={layout.contentWidth} height={layout.wideBodyHeight} onResume={props.onResumeReviewSession} />
+			</Workspace.Page>
+		</Workspace.Root>
 	)
 }
