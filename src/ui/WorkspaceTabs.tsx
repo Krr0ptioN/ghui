@@ -5,11 +5,14 @@ import { Tabs, type TabsStyle, type TabsTriggerState, type TabsVariant } from ".
 import { visibleWorkspacePagesAtom, workspacePageTabMetadata, workspacePages } from "../workspace/pageRegistry.js"
 import type { WorkspacePageId } from "../workspace/pageRegistry.js"
 import type { WorkspaceSurface } from "../workspaceSurfaces.js"
+import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
 
 export type WorkspaceSurfaceCounts = Partial<Record<WorkspaceSurface, number | string>>
 export type WorkspaceTabRender = (surface: WorkspaceSurface, state: TabsTriggerState) => ReactNode
 export type WorkspaceTabWidth = (surface: WorkspaceSurface, defaultWidth: number) => number
 const activeCountColor = () => mixHex(colors.separator, colors.primary, 0.45)
+const selectWorkspaceTabWidth = (state: { readonly layout: { readonly contentWidth: number } }) => Math.max(24, state.layout.contentWidth - 1)
+const selectWorkspaceTabCounts = (state: { readonly derivations: { readonly workspaceTabCounts: WorkspaceSurfaceCounts } }) => state.derivations.workspaceTabCounts
 
 const tabText = (surface: WorkspaceSurface, label: string, counts: WorkspaceSurfaceCounts) => {
 	const count = counts[surface]
@@ -62,9 +65,6 @@ const WorkspaceTabContent = ({ title, count, state }: { title: string; count: nu
 
 export const WorkspaceTabs = ({
 	activeSurface,
-	width,
-	surfaces: surfaceOverride,
-	counts = {},
 	onSelect,
 	variant = "workspace",
 	styles,
@@ -74,9 +74,6 @@ export const WorkspaceTabs = ({
 	getTabWidth,
 }: {
 	activeSurface: WorkspacePageId
-	width: number
-	surfaces?: readonly WorkspaceSurface[]
-	counts?: WorkspaceSurfaceCounts
 	onSelect: (surface: WorkspaceSurface) => void
 	variant?: TabsVariant
 	styles?: Readonly<Record<string, Partial<TabsStyle> | undefined>>
@@ -85,9 +82,10 @@ export const WorkspaceTabs = ({
 	renderTab?: WorkspaceTabRender
 	getTabWidth?: WorkspaceTabWidth
 }) => {
+	const width = useWorkspaceLayout(selectWorkspaceTabWidth)
+	const counts = useWorkspaceLayout(selectWorkspaceTabCounts)
 	const registeredPages = useAtomValue(visibleWorkspacePagesAtom)
-	const visiblePages = surfaceOverride ? registeredPages.filter((page) => surfaceOverride.includes(page.id)) : registeredPages
-	const pages = workspacePageTabMetadata(visiblePages, counts)
+	const pages = workspacePageTabMetadata(registeredPages, counts)
 	const getWidth = (surface: WorkspaceSurface, title: string) =>
 		Math.max(1, getTabWidth?.(surface, defaultTabWidth(surface, title, counts)) ?? defaultTabWidth(surface, title, counts))
 	const textWidth = pages.reduce((sum, page) => sum + getWidth(page.id, page.title), 0) + pages.length

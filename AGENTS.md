@@ -41,6 +41,13 @@
 - If formatting fails, run `bunx oxfmt src/ test/ dev/` or format only the touched files, then rerun `bun run format:check`.
 - CI enforces formatting with `bun run format:check`; do not rely on manual review to catch formatting drift.
 
+## Development Workflow
+
+- Follow [.agents/skills/ghui-development/SKILL.md](.agents/skills/ghui-development/SKILL.md) from repository inspection through implementation, verification, PR creation, and review follow-up.
+- Before editing, inspect the working tree and preserve unrelated changes. Use `$implement` for ticket-driven implementation; load `$create-component`, `$state-management`, `$effect-ts`, `$opentui`, or `$clean-code` when the work touches those areas.
+- Use `$create-pr` for every PR create, update, review, or merge task. After opening a PR and whenever resuming work on one, inspect GitHub inline review comments, reviews, and issue comments with `gh`; implement clear requested changes on the same branch, verify them, push, and recheck CI.
+- Do not claim to monitor GitHub while the agent session is inactive. Do not reply to, dismiss, or resolve review threads unless the user asks.
+
 ## Pull Requests
 
 - Use `$create-pr` whenever preparing, reviewing, updating, or merging a pull request. Follow `.agents/skills/create-pr/SKILL.md` for branch readiness, commit messages, PR summaries, validation, and merge steps.

@@ -3,6 +3,7 @@ import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
+import { RegistryProvider } from "@effect/atom-react"
 import { WorkspaceTabs, workspaceTabSeparatorColumns } from "../src/ui/WorkspaceTabs.js"
 import { Tabs } from "../src/ui/tabs/index.js"
 import {
@@ -15,6 +16,7 @@ import {
 	type WorkspacePage,
 } from "../src/workspace/pageRegistry.js"
 import { workspaceScopeAtom } from "../src/workspace/atoms.js"
+import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "../src/workspace/WorkspaceLayoutContext.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -53,11 +55,22 @@ describe("WorkspaceTabs", () => {
 		expect(repositoryPages.map(({ id }) => id)).toEqual(["reviews", "issues"])
 	})
 
-	test("renders scoped tabs with counts and fills the available row", async () => {
+	test("renders registered tabs with owner counts and fills the available row", async () => {
 		const setup = await createTestRenderer({ width: 60, height: 2 })
 		const root = createRoot(setup.renderer)
+		const layoutState = {
+			showScrollbars: false,
+			layout: { contentWidth: 61 },
+			derivations: { workspaceTabCounts: { pullRequests: 12, issues: 4 } },
+		} as WorkspaceLayoutState
 		act(() => {
-			root.render(<WorkspaceTabs activeSurface="pullRequests" width={60} surfaces={["pullRequests", "issues"]} counts={{ pullRequests: 12, issues: 4 }} onSelect={() => {}} />)
+			root.render(
+				<RegistryProvider initialValues={[[workspacePageRegistryAtom, createWorkspacePageRegistry()]]}>
+					<WorkspaceLayoutProvider initialState={layoutState}>
+						<WorkspaceTabs activeSurface="pullRequests" onSelect={() => {}} />
+					</WorkspaceLayoutProvider>
+				</RegistryProvider>,
+			)
 		})
 		await act(async () => setup.renderOnce())
 
