@@ -14,13 +14,13 @@ import { ReviewsSurface } from "./ReviewsSurface.js"
 import type { ReviewSession } from "../reviewTracking.js"
 import { RepoSurface } from "./RepoSurface.js"
 import type { DiffFilePanelState } from "./pullRequest/diff/store.js"
-import { WorkspaceLayoutProvider, useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
+import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
 import { workspaceSurfaceAtom } from "../workspace/atoms.js"
 import { commentsViewActiveAtom } from "../ui/comments/atoms.js"
 import { detailFullViewAtom } from "../ui/detail/atoms.js"
 import { diffFullViewAtom } from "../ui/diff/atoms.js"
-import { showScrollbarsAtom, themeIdAtom } from "../ui/theme/atoms.js"
+import { themeIdAtom } from "../ui/theme/atoms.js"
 
 export interface WorkspaceContentProps {
 	readonly runsView: RunsViewModel
@@ -63,7 +63,7 @@ export interface WorkspaceContentProps {
 	readonly onResumeReviewSession: (session: ReviewSession) => void
 }
 
-const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
+export const WorkspaceContent = (props: WorkspaceContentProps) => {
 	const activeWorkspaceSurface = useAtomValue(workspaceSurfaceAtom)
 	const commentsViewActive = useAtomValue(commentsViewActiveAtom)
 	const diffFullView = useAtomValue(diffFullViewAtom)
@@ -160,14 +160,5 @@ const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
 				</PullRequestSurface>
 			</PullRequestSurface.Diff.Provider>
 		</PullRequestSurface.Provider>
-	)
-}
-
-export const WorkspaceContent = (props: WorkspaceContentProps) => {
-	const showScrollbars = useAtomValue(showScrollbarsAtom)
-	return (
-		<WorkspaceLayoutProvider initialState={{ showScrollbars, layout: props.layout, derivations: props.derivations }}>
-			<WorkspaceSurfaceContent {...props} />
-		</WorkspaceLayoutProvider>
 	)
 }

@@ -7,6 +7,7 @@ import { parseRepositoryInput } from "../pullRequestViews.js"
 
 import { colors } from "../ui/colors.js"
 import { workspaceSurfaceAtom } from "../workspace/atoms.js"
+import { visibleWorkspacePagesAtom } from "../workspace/pageRegistry.js"
 import { useRepoSurface } from "../surfaces/repo/useRepoSurface.js"
 import { usePullRequestSurface } from "../surfaces/pullRequest/usePullRequestSurface.js"
 import { computeLayout, diffFilePanelWidthFor } from "../workspace/layout.js"
@@ -326,6 +327,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	}
 
 	const workspaceTabSurfaces: readonly WorkspaceSurface[] = selectedRepository ? repositoryWorkspaceSurfaces : userWorkspaceSurfaces
+	const workspaceTabPages = useAtomValue(visibleWorkspacePagesAtom)
 	const repo = useRepoSurface({
 		pullRequests,
 		allIssues,
@@ -1030,6 +1032,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		activeWorkspaceSurface,
 		reviewSessionCount: reviewSessions.length,
 		workspaceTabSurfaces,
+		workspaceTabPages,
 		selectedPullRequest,
 		selectedIssue,
 		selectedRepository,

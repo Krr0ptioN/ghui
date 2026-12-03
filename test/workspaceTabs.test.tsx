@@ -2,18 +2,75 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
+import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
+import { RegistryProvider } from "@effect/atom-react"
 import { WorkspaceTabs, workspaceTabSeparatorColumns } from "../src/ui/WorkspaceTabs.js"
 import { Tabs } from "../src/ui/tabs/index.js"
+import {
+	createWorkspacePageRegistry,
+	registerPage,
+	workspacePageTabMetadata,
+	unregisterPage,
+	visibleWorkspacePagesAtom,
+	workspacePageRegistryAtom,
+	type WorkspacePage,
+} from "../src/workspace/pageRegistry.js"
+import { workspaceScopeAtom } from "../src/workspace/atoms.js"
+import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "../src/workspace/WorkspaceLayoutContext.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 describe("WorkspaceTabs", () => {
-	test("renders scoped tabs with counts and fills the available row", async () => {
+	test("registry registration is idempotent, updates metadata, and stale cleanup preserves replacements", () => {
+		const original: WorkspacePage = { id: "issues", title: "ISSUES", order: 2, scope: "both" }
+		const replacement: WorkspacePage = { ...original, title: "TRACKERS", order: 1 }
+		const initial = createWorkspacePageRegistry([original])
+		expect(registerPage(initial, original)).toBe(initial)
+		const updated = registerPage(initial, replacement)
+		expect(updated.get("issues")).toEqual(replacement)
+		expect(unregisterPage(updated, "issues", original)).toBe(updated)
+		expect(unregisterPage(updated, "issues", replacement).has("issues")).toBe(false)
+	})
+
+	test("tab metadata joins declared count keys to current owner values", () => {
+		const metadata = workspacePageTabMetadata([{ id: "issues", title: "Issues", order: 1, scope: "both", countKey: "issues" }], { issues: "12+" })
+		expect(metadata).toEqual([{ id: "issues", title: "Issues", order: 1, scope: "both", countKey: "issues", count: "12+" }])
+	})
+
+	test("visible registry pages follow declared order and scope", async () => {
+		const registry = AtomRegistry.make()
+		registry.set(
+			workspacePageRegistryAtom,
+			createWorkspacePageRegistry([
+				{ id: "issues", title: "Issues", order: 2, scope: "both" },
+				{ id: "repos", title: "Repos", order: 0, scope: "user" },
+				{ id: "reviews", title: "Reviews", order: 1, scope: "repository" },
+			]),
+		)
+		const userPages = registry.get(visibleWorkspacePagesAtom)
+		expect(userPages.map(({ id }) => id)).toEqual(["repos", "issues"])
+		registry.set(workspaceScopeAtom, { _tag: "Repository", repository: "owner/repo" })
+		const repositoryPages = registry.get(visibleWorkspacePagesAtom)
+		expect(repositoryPages.map(({ id }) => id)).toEqual(["reviews", "issues"])
+	})
+
+	test("renders registered tabs with owner counts and fills the available row", async () => {
 		const setup = await createTestRenderer({ width: 60, height: 2 })
 		const root = createRoot(setup.renderer)
+		const layoutState = {
+			showScrollbars: false,
+			layout: { contentWidth: 61 },
+			derivations: { workspaceTabCounts: { pullRequests: 12, issues: 4 } },
+		} as WorkspaceLayoutState
 		act(() => {
-			root.render(<WorkspaceTabs activeSurface="pullRequests" width={60} surfaces={["pullRequests", "issues"]} counts={{ pullRequests: 12, issues: 4 }} onSelect={() => {}} />)
+			root.render(
+				<RegistryProvider initialValues={[[workspacePageRegistryAtom, createWorkspacePageRegistry()]]}>
+					<WorkspaceLayoutProvider initialState={layoutState}>
+						<WorkspaceTabs activeSurface="pullRequests" onSelect={() => {}} />
+					</WorkspaceLayoutProvider>
+				</RegistryProvider>,
+			)
 		})
 		await act(async () => setup.renderOnce())
 
