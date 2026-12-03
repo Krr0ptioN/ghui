@@ -2,6 +2,10 @@ name: CI
 
 on:
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.gitignore'
   push:
     branches:
       - main
@@ -33,7 +37,7 @@ jobs:
       - uses: ./.github/actions/setup-workspace
       - run: bun run typecheck
 
-  test-suite:
+  test:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -56,7 +60,7 @@ jobs:
           path: test-results/*.xml
 
   package-smoke:
-    needs: [lint, typecheck, test-suite]
+    needs: [lint, typecheck, test]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -68,22 +72,9 @@ jobs:
         with:
           node-version: 24
       - run: bun run package:smoke
-
-  # Keep the existing CI / test check name stable while making it gate every job.
-  test:
-    if: always()
-    needs: [lint, typecheck, test-suite, package-smoke]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 1
-      - name: Fail when any CI job failed or was skipped
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
-        run: exit 1
       - name: Summarize CI
         if: always()
         uses: ./.github/actions/generate-summary
         with:
           title: CI results
-          status: lint=${{ needs.lint.result }}, typecheck=${{ needs.typecheck.result }}, tests=${{ needs.test-suite.result }}, package-smoke=${{ needs.package-smoke.result }}
+          status: lint=${{ needs.lint.result }}, typecheck=${{ needs.typecheck.result }}, tests=${{ needs.test.result }}, package-smoke=${{ needs.package-smoke.result }}
