@@ -8,7 +8,7 @@ import { IssueSurface } from "./IssueSurface.js"
 import { PullRequestWorkspacePage } from "./pullRequest/PullRequestWorkspacePage.js"
 import { ReviewsSurface } from "./ReviewsSurface.js"
 import type { ReviewSession } from "../reviewTracking.js"
-import { RepoSurface } from "./RepoSurface.js"
+import { RepoWorkspacePage } from "./repo/RepoWorkspacePage.js"
 import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
 import { workspaceSurfaceAtom } from "../workspace/atoms.js"
@@ -53,7 +53,7 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 	return (
 		<Workspace.Root activePage={activePage}>
 			<Workspace.Page id="repos">
-				<RepoSurface
+				<RepoWorkspacePage
 					repoListProps={derivations.repoListProps}
 					selectedRepositoryItem={props.selectedRepositoryItem}
 					selectedRepositoryDetails={props.selectedRepositoryDetails}

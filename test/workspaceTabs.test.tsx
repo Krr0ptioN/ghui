@@ -18,11 +18,17 @@ import {
 import { workspaceScopeAtom } from "../src/workspace/atoms.js"
 import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "../src/workspace/WorkspaceLayoutContext.js"
 import { pullRequestWorkspacePage } from "../src/surfaces/pullRequest/page.js"
+import { repoWorkspacePage } from "../src/surfaces/repo/page.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 describe("WorkspaceTabs", () => {
+	test("Repos page owns its identity and tab metadata", () => {
+		expect(repoWorkspacePage).toEqual({ id: "repos", title: "REPOS", order: 0, scope: "user", countKey: "repos" })
+		expect(createWorkspacePageRegistry().get("repos")).toBe(repoWorkspacePage)
+	})
+
 	test("Pull Requests page owns its identity and tab metadata", () => {
 		expect(pullRequestWorkspacePage).toEqual({ id: "pullRequests", title: "PULL REQUESTS", order: 1, scope: "both", countKey: "pullRequests" })
 		expect(createWorkspacePageRegistry().get("pullRequests")).toBe(pullRequestWorkspacePage)
