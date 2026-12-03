@@ -102,7 +102,6 @@ export const WorkspaceFrame = (props: WorkspaceFrameProps) => {
 						<WorkspaceTabs
 							activeSurface={tabs.activeWorkspaceSurface}
 							width={Math.max(24, viewport.contentWidth - 1)}
-							surfaces={tabs.workspaceTabSurfaces}
 							counts={tabs.workspaceTabCounts}
 							onSelect={tabs.switchWorkspaceSurface}
 						/>
