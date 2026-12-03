@@ -63,7 +63,7 @@ export interface WorkspaceContentProps {
 	readonly onResumeReviewSession: (session: ReviewSession) => void
 }
 
-const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
+export const WorkspaceContent = (props: WorkspaceContentProps) => {
 	const activeWorkspaceSurface = useAtomValue(workspaceSurfaceAtom)
 	const commentsViewActive = useAtomValue(commentsViewActiveAtom)
 	const diffFullView = useAtomValue(diffFullViewAtom)
@@ -161,8 +161,4 @@ const WorkspaceSurfaceContent = (props: WorkspaceContentProps) => {
 			</PullRequestSurface.Diff.Provider>
 		</PullRequestSurface.Provider>
 	)
-}
-
-export const WorkspaceContent = (props: WorkspaceContentProps) => {
-	return <WorkspaceSurfaceContent {...props} />
 }

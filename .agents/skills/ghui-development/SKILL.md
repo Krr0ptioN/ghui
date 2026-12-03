@@ -37,7 +37,7 @@ Use `$create-pr` and follow `.agents/skills/create-pr/SKILL.md`:
 2. Use Conventional Commits and PR titles. Link and close the issue when the PR resolves it.
 3. Include **Objective**, **Implemented**, and **Validation** in the PR body. List only checks that actually passed.
 4. Push the branch and inspect the resulting PR title, body, base/head, diff, mergeability, and CI status.
-5. Do not merge unless the user asks to merge.
+5. Do not merge unless the user asks to merge. **IMCP** means “if merge checks pass”: when the user requests a merge IMCP, merge only after all required checks pass and GitHub reports the PR mergeable, then verify the merged state.
 
 ## 4. Follow GitHub review feedback
 

@@ -46,6 +46,7 @@
 - Follow [.agents/skills/ghui-development/SKILL.md](.agents/skills/ghui-development/SKILL.md) from repository inspection through implementation, verification, PR creation, and review follow-up.
 - Before editing, inspect the working tree and preserve unrelated changes. Use `$implement` for ticket-driven implementation; load `$create-component`, `$state-management`, `$effect-ts`, `$opentui`, or `$clean-code` when the work touches those areas.
 - Use `$create-pr` for every PR create, update, review, or merge task. After opening a PR and whenever resuming work on one, inspect GitHub inline review comments, reviews, and issue comments with `gh`; implement clear requested changes on the same branch, verify them, push, and recheck CI.
+- IMCP means “if merge checks pass.” For an explicit merge IMCP request, merge only after required checks pass and GitHub reports the PR mergeable; verify the merged state afterward.
 - Do not claim to monitor GitHub while the agent session is inactive. Do not reply to, dismiss, or resolve review threads unless the user asks.
 
 ## Pull Requests
