@@ -20,6 +20,9 @@ import { filterByScore, pullRequestFilterScore } from "../filter/scoring.js"
 import { initialRetryProgress, RetryProgress } from "../FooterHints.js"
 import { groupBy } from "../pullRequests.js"
 
+export type DetailHydrationState = { readonly _tag: "Loading" } | { readonly _tag: "Error"; readonly message: string }
+export const detailHydrationStateAtom = Atom.make<Record<string, DetailHydrationState>>({}).pipe(Atom.keepAlive)
+
 const MAX_REPOSITORY_CACHE_ENTRIES = 8
 
 export const selectedIndexAtom = Atom.make(0)

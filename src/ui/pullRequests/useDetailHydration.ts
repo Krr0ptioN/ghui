@@ -2,16 +2,17 @@ import { RegistryContext } from "@effect/atom-react"
 import { Effect } from "effect"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import { type MutableRefObject, useContext, useEffect, useRef, useState } from "react"
+import { useAtom } from "@effect/atom-react"
 import type { LoadStatus, PullRequestItem } from "../../domain.js"
 import { errorMessage } from "../../errors.js"
-import { pullRequestDetailKey, pullRequestDetailsForRevision, pullRequestRevisionAtomKey } from "./atoms.js"
+import { detailHydrationStateAtom, pullRequestDetailKey, pullRequestDetailsForRevision, pullRequestRevisionAtomKey, type DetailHydrationState } from "./atoms.js"
 
 const DETAIL_PREFETCH_BEHIND = 1
 const DETAIL_PREFETCH_AHEAD = 3
 const DETAIL_PREFETCH_CONCURRENCY = 3
 const DETAIL_PREFETCH_DELAY_MS = 120
 
-export type DetailHydrationState = { readonly _tag: "Loading" } | { readonly _tag: "Error"; readonly message: string }
+export type { DetailHydrationState } from "./atoms.js"
 
 interface DetailHydration {
 	readonly abortController: AbortController
@@ -61,7 +62,7 @@ export const useDetailHydration = ({
 }: UseDetailHydrationInput): UseDetailHydrationResult => {
 	const registry = useContext(RegistryContext)
 
-	const [detailHydrationState, setDetailHydrationState] = useState<Record<string, DetailHydrationState>>({})
+	const [detailHydrationState, setDetailHydrationState] = useAtom(detailHydrationStateAtom)
 	const [hydrationResetEpoch, setHydrationResetEpoch] = useState(0)
 	const detailHydrationRef = useRef(new Map<string, DetailHydration>())
 	const selectedHydrationKeyRef = useRef<string | null>(null)

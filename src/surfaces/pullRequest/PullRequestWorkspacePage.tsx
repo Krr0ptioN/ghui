@@ -1,0 +1,259 @@
+import type { DiffRenderable } from "@opentui/core"
+import type { MutableRefObject } from "react"
+import type { DiffCommentSide, LoadStatus } from "../../domain.js"
+import type { DiffView } from "../../ui/diff.js"
+import type { DiffFilePanelState } from "./diff/store.js"
+import type { ScrollBoxRenderable } from "@opentui/core"
+import { PullRequestSurface } from "../PullRequestSurface.js"
+import { useAtomValue } from "@effect/atom-react"
+import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
+import { Cause } from "effect"
+import { useMemo } from "react"
+import { commentsViewActiveAtom, selectedCommentsAtom, selectedCommentsLoadStateAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom } from "../../ui/comments/atoms.js"
+import { detailFullViewAtom } from "../../ui/detail/atoms.js"
+import { diffFullViewAtom } from "../../ui/diff/atoms.js"
+import { themeIdAtom } from "../../ui/theme/atoms.js"
+import { activeViewAtom, selectedPullRequestAtom } from "../../ui/pullRequests/atoms.js"
+import {
+	isLoadingMorePullRequestsAtom,
+	loadMoreRowSelectedAtom,
+	loadedPullRequestCountAtom,
+	pullRequestLoadMoreSlotAvailableAtom,
+	pullRequestsAtom,
+	queueLoadCacheAtom,
+	resolveLoad,
+	visiblePullRequestsAtom,
+	retryProgressAtom,
+	detailHydrationStateAtom,
+	pullRequestDetailKey,
+	visibleGroupsAtom,
+} from "../../ui/pullRequests/atoms.js"
+import { useVisibleFilterText } from "../../ui/filter/useFilterState.js"
+import { errorMessage } from "../../errors.js"
+import { getDetailPlaceholderContent } from "../../workspace/placeholders.js"
+import { useWorkspaceLayout } from "../../workspace/WorkspaceLayoutContext.js"
+import {
+	diffCommentAnchorIndexAtom,
+	diffCommentRangeStartIndexAtom,
+	diffCommentThreadsAtom,
+	diffFileIndexAtom,
+	diffRenderViewAtom,
+	diffWhitespaceModeAtom,
+	diffWrapModeAtom,
+	expandedReviewedFilePathsAtom,
+	readyDiffFilesAtom,
+	selectedDiffKeyAtom,
+	selectedDiffStateAtom,
+	diffScrollTopAtom,
+} from "../../ui/diff/atoms.js"
+import { useDiffCommentDerivations } from "../../hooks/useDiffCommentDerivations.js"
+import { pullRequestReviewKey, reviewedFilesForPullRequestAtom } from "../../reviews/atoms.js"
+import { selectedRepositoryAtom } from "../../workspace/atoms.js"
+import { useRunsView } from "../../hooks/useRunsView.js"
+import { useModalStack } from "../../hooks/useModalStack.js"
+import { filterChangedFiles } from "../../ui/modals/shared.js"
+export { pullRequestWorkspacePage } from "./page.js"
+
+export interface PullRequestWorkspacePageProps {
+	readonly selectPullRequestByUrl: (url: string) => void
+	readonly onSelectLoadMore: () => void
+	readonly selectDiffCommentLine: (renderLine: number, side: DiffCommentSide | null) => void
+	readonly setDiffRenderableRef: (index: number, diff: DiffRenderable | null) => void
+	readonly loadingIndicator: string
+	readonly systemThemeGeneration: number
+	readonly scrollRefs: {
+		readonly prListScrollRef: MutableRefObject<ScrollBoxRenderable | null>
+		readonly detailScrollRef: MutableRefObject<ScrollBoxRenderable | null>
+		readonly detailPreviewScrollRef: MutableRefObject<ScrollBoxRenderable | null>
+		readonly diffScrollRef: MutableRefObject<ScrollBoxRenderable | null>
+	}
+	readonly openInlineLink: (url: string) => void
+	readonly selectDiffFile: (index: number) => void
+}
+
+/** Pull Requests declares its workspace identity and owns its body composition. */
+export const PullRequestWorkspacePage = (props: PullRequestWorkspacePageProps) => {
+	const layout = useWorkspaceLayout((state) => state.layout)
+	const selectedPullRequest = useAtomValue(selectedPullRequestAtom)
+	const detailHydrationState = useAtomValue(detailHydrationStateAtom)
+	const selectedDetailHydrationKey = selectedPullRequest ? pullRequestDetailKey(selectedPullRequest) : null
+	const selectedDetailHydration = selectedDetailHydrationKey ? detailHydrationState[selectedDetailHydrationKey] : null
+	const hydrationError = selectedDetailHydration?._tag === "Error" ? selectedDetailHydration.message : null
+	const runsView = useRunsView(selectedPullRequest, Math.max(1, Math.floor(layout.wideBodyHeight / 2)))
+	const selectedComments = useAtomValue(selectedCommentsAtom)
+	const selectedCommentsStatus = useAtomValue(selectedCommentsStatusAtom)
+	const selectedCommentsLoadState = useAtomValue(selectedCommentsLoadStateAtom)
+	const selectedCommentSubject = useAtomValue(selectedCommentSubjectAtom)
+	const detailFullView = useAtomValue(detailFullViewAtom)
+	const commentsViewActive = useAtomValue(commentsViewActiveAtom)
+	const diffFullView = useAtomValue(diffFullViewAtom)
+	const themeId = useAtomValue(themeIdAtom)
+	const activeView = useAtomValue(activeViewAtom)
+	const selectedRepository = useAtomValue(selectedRepositoryAtom)
+	const pullRequestActiveFilterLabel = selectedRepository !== null && activeView._tag === "Queue" && activeView.mode === "authored" ? "author:@me" : null
+	const pullRequestResult = useAtomValue(pullRequestsAtom)
+	const visiblePullRequests = useAtomValue(visiblePullRequestsAtom)
+	const retryProgress = useAtomValue(retryProgressAtom)
+	const queueLoadCache = useAtomValue(queueLoadCacheAtom)
+	const pullRequestLoad = useMemo(() => resolveLoad(activeView, queueLoadCache, pullRequestResult), [activeView, queueLoadCache, pullRequestResult])
+	const visibleGroups = useAtomValue(visibleGroupsAtom)
+	const loadMoreRowSelected = useAtomValue(loadMoreRowSelectedAtom)
+	const isLoadingMorePullRequests = useAtomValue(isLoadingMorePullRequestsAtom)
+	const loadedPullRequestCount = useAtomValue(loadedPullRequestCountAtom)
+	const loadMoreSlotAvailable = useAtomValue(pullRequestLoadMoreSlotAvailableAtom)
+	const visibleFilterText = useVisibleFilterText()
+	const pullRequestStatus: LoadStatus =
+		pullRequestResult.waiting && pullRequestLoad === null ? "loading" : AsyncResult.isFailure(pullRequestResult) && pullRequestLoad === null ? "error" : "ready"
+	const pullRequestError = AsyncResult.isFailure(pullRequestResult) ? errorMessage(Cause.squash(pullRequestResult.cause)) : null
+	const detailPlaceholderContent = getDetailPlaceholderContent({
+		status: pullRequestStatus,
+		retryProgress,
+		loadingIndicator: props.loadingIndicator,
+		visibleCount: visiblePullRequests.length,
+		filterText: visibleFilterText,
+	})
+	const compactPullRequestRows = activeView._tag === "Queue" && activeView.mode === "authored"
+	const prListProps = useMemo(
+		() => ({
+			groups: visibleGroups,
+			selectedUrl: selectedPullRequest?.url ?? null,
+			loadMoreSelected: loadMoreRowSelected,
+			status: pullRequestStatus,
+			error: pullRequestError,
+			filterText: visibleFilterText,
+			loadedCount: loadedPullRequestCount,
+			hasMore: loadMoreSlotAvailable,
+			isLoadingMore: isLoadingMorePullRequests,
+			loadingIndicator: props.loadingIndicator,
+			onSelectPullRequest: props.selectPullRequestByUrl,
+			onSelectLoadMore: props.onSelectLoadMore,
+			showTitle: false,
+			showRepositoryGroups: selectedRepository === null,
+			compact: compactPullRequestRows,
+		}),
+		[
+			visibleGroups,
+			selectedPullRequest,
+			loadMoreRowSelected,
+			pullRequestStatus,
+			pullRequestError,
+			visibleFilterText,
+			loadedPullRequestCount,
+			loadMoreSlotAvailable,
+			isLoadingMorePullRequests,
+			props.loadingIndicator,
+			props.selectPullRequestByUrl,
+			props.onSelectLoadMore,
+			selectedRepository,
+			compactPullRequestRows,
+		],
+	)
+	const selectedDiffState = useAtomValue(selectedDiffStateAtom)
+	const readyDiffFiles = useAtomValue(readyDiffFilesAtom)
+	const selectedDiffKey = useAtomValue(selectedDiffKeyAtom)
+	const diffFileIndex = useAtomValue(diffFileIndexAtom)
+	const diffRenderView = useAtomValue(diffRenderViewAtom)
+	const diffWhitespaceMode = useAtomValue(diffWhitespaceModeAtom)
+	const diffWrapMode = useAtomValue(diffWrapModeAtom)
+	const diffCommentAnchorIndex = useAtomValue(diffCommentAnchorIndexAtom)
+	const diffCommentRangeStartIndex = useAtomValue(diffCommentRangeStartIndexAtom)
+	const diffCommentThreads = useAtomValue(diffCommentThreadsAtom)
+	const expandedReviewedFilePaths = useAtomValue(expandedReviewedFilePathsAtom)
+	const selectedReviewKey = selectedPullRequest ? pullRequestReviewKey(selectedPullRequest.repository, selectedPullRequest.number) : ""
+	const reviewedFiles = useAtomValue(reviewedFilesForPullRequestAtom(selectedReviewKey))
+	const collapsedFilePaths = useMemo(
+		() => new Set(reviewedFiles.filter((file) => file.viewed && !(expandedReviewedFilePaths[selectedReviewKey] ?? []).includes(file.path)).map((file) => file.path)),
+		[reviewedFiles, expandedReviewedFilePaths, selectedReviewKey],
+	)
+	const effectiveDiffRenderView: DiffView = layout.contentWidth >= 100 ? diffRenderView : "unified"
+	const diffPaneWidth = diffFullView && layout.diffFilePanelEffectiveWidth > 0 ? layout.diffPaneWidth : layout.contentWidth
+	const diffCommentDerivations = useDiffCommentDerivations({
+		selectedDiffState,
+		readyDiffFiles,
+		effectiveDiffRenderView,
+		diffWrapMode,
+		diffWhitespaceMode,
+		diffPaneWidth,
+		diffFullView,
+		diffCommentAnchorIndex,
+		diffCommentRangeStartIndex,
+		selectedDiffKey,
+		diffCommentThreads,
+		collapsedFilePaths,
+	})
+	const diffScrollTop = useAtomValue(diffScrollTopAtom)
+	const { changedFilesModal, changedFilesModalActive } = useModalStack()
+	const changedFileResults = useMemo(
+		() => (changedFilesModalActive ? filterChangedFiles(readyDiffFiles, changedFilesModal.query) : []),
+		[changedFilesModalActive, readyDiffFiles, changedFilesModal.query],
+	)
+	const filePanel: DiffFilePanelState = {
+		visible: diffFullView && layout.diffFilePanelEffectiveWidth > 0,
+		width: layout.diffFilePanelEffectiveWidth,
+		diffPaneWidth: layout.diffPaneWidth,
+		files: readyDiffFiles,
+		currentFileIndex: diffFileIndex,
+		pickerActive: changedFilesModalActive,
+		pickerQuery: changedFilesModal.query,
+		pickerSelectedIndex: changedFilesModal.selectedIndex,
+		pickerResults: changedFileResults,
+		onSelectFile: props.selectDiffFile,
+	}
+	return (
+		<PullRequestSurface.Provider
+			initialState={{
+				environment: {
+					appearance: { loadingIndicator: props.loadingIndicator, themeId, systemThemeGeneration: props.systemThemeGeneration },
+					scrollRefs: props.scrollRefs,
+					links: { onLinkOpen: props.openInlineLink },
+				},
+				pullRequest: {
+					list: { activeFilterLabel: pullRequestActiveFilterLabel, prListProps },
+					selection: { selectedPullRequest },
+					detailView: { fullScreen: detailFullView },
+					placeholder: { detail: detailPlaceholderContent },
+				},
+				details: { hydrationError },
+				comments: {
+					commentsViewActive,
+					selectedComments,
+					selectedCommentsStatus,
+					selectedCommentsLoadState,
+					commentSubject: selectedCommentSubject,
+				},
+				runs: { fullScreenActive: runsView.runsFullView },
+			}}
+		>
+			<PullRequestSurface.Diff.Provider
+				initialState={{
+					diffFullView,
+					displayedDiffState: diffCommentDerivations.displayedDiffState,
+					stackedDiffFiles: diffCommentDerivations.stackedDiffFiles,
+					diffScrollTop,
+					effectiveDiffRenderView,
+					diffWhitespaceMode,
+					diffWrapMode,
+					selectedDiffCommentAnchor: diffCommentDerivations.selectedDiffCommentAnchor,
+					selectedDiffCommentLabel: diffCommentDerivations.selectedDiffCommentLabel,
+					selectedDiffCommentThread: diffCommentDerivations.selectedDiffCommentThread,
+					selectDiffCommentLine: props.selectDiffCommentLine,
+					setDiffRenderableRef: props.setDiffRenderableRef,
+					filePanel,
+					themeId,
+					themeGeneration: props.systemThemeGeneration,
+					diffScrollRef: props.scrollRefs.diffScrollRef,
+				}}
+			>
+				<PullRequestSurface>
+					<PullRequestSurface.Comments />
+					<PullRequestSurface.Runs.Provider initialState={runsView}>
+						<PullRequestSurface.Runs />
+					</PullRequestSurface.Runs.Provider>
+					<PullRequestSurface.Diff />
+					<PullRequestSurface.Details />
+					<PullRequestSurface.Split />
+				</PullRequestSurface>
+			</PullRequestSurface.Diff.Provider>
+		</PullRequestSurface.Provider>
+	)
+}

@@ -1,6 +1,8 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
 import type { AtomRegistry as AtomRegistryType } from "effect/unstable/reactivity/AtomRegistry"
 import { workspaceScopeAtom } from "./atoms.js"
+import { pullRequestWorkspacePage } from "../surfaces/pullRequest/page.js"
+import { repoWorkspacePage } from "../surfaces/repo/page.js"
 
 export type WorkspacePageId = "repos" | "pullRequests" | "issues" | "reviews"
 export type WorkspacePageScope = "user" | "repository" | "both"
@@ -14,8 +16,8 @@ export interface WorkspacePage {
 }
 
 export const workspacePages: readonly WorkspacePage[] = [
-	{ id: "repos", title: "REPOS", order: 0, scope: "user", countKey: "repos" },
-	{ id: "pullRequests", title: "PULL REQUESTS", order: 1, scope: "both", countKey: "pullRequests" },
+	repoWorkspacePage,
+	pullRequestWorkspacePage,
 	{ id: "issues", title: "ISSUES", order: 2, scope: "both", countKey: "issues" },
 	{ id: "reviews", title: "REVIEWS", order: 3, scope: "both", countKey: "reviews" },
 ]
