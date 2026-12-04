@@ -19,6 +19,7 @@ import { workspaceScopeAtom } from "../src/workspace/atoms.js"
 import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "../src/workspace/WorkspaceLayoutContext.js"
 import { pullRequestWorkspacePage } from "../src/surfaces/pullRequest/page.js"
 import { repoWorkspacePage } from "../src/surfaces/repo/page.js"
+import { issueWorkspacePage } from "../src/surfaces/issue/page.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -32,6 +33,11 @@ describe("WorkspaceTabs", () => {
 	test("Pull Requests page owns its identity and tab metadata", () => {
 		expect(pullRequestWorkspacePage).toEqual({ id: "pullRequests", title: "PULL REQUESTS", order: 1, scope: "both", countKey: "pullRequests" })
 		expect(createWorkspacePageRegistry().get("pullRequests")).toBe(pullRequestWorkspacePage)
+	})
+
+	test("Issues page owns its identity and tab metadata", () => {
+		expect(issueWorkspacePage).toEqual({ id: "issues", title: "ISSUES", order: 2, scope: "both", countKey: "issues" })
+		expect(createWorkspacePageRegistry().get("issues")).toBe(issueWorkspacePage)
 	})
 
 	test("registry registration is idempotent, updates metadata, and stale cleanup preserves replacements", () => {
