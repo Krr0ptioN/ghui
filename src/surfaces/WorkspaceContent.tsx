@@ -4,7 +4,7 @@ import type { DiffCommentSide, IssueItem, RepositoryDetails } from "../domain.js
 import type { RepositoryListItem } from "../ui/RepoList.js"
 import type { WorkspaceLayout } from "../workspace/layout.js"
 import type { WorkspaceDerivations } from "../workspace/derivations.js"
-import { IssueSurface } from "./IssueSurface.js"
+import { IssueWorkspacePage } from "./issue/IssueWorkspacePage.js"
 import { PullRequestWorkspacePage } from "./pullRequest/PullRequestWorkspacePage.js"
 import { ReviewsSurface } from "./ReviewsSurface.js"
 import type { ReviewSession } from "../reviewTracking.js"
@@ -79,7 +79,7 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 				/>
 			</Workspace.Page>
 			<Workspace.Page id="issues">
-				<IssueSurface
+				<IssueWorkspacePage
 					activeFilterLabel={props.issueActiveFilterLabel}
 					issueJunctions={derivations.issueJunctions}
 					issueListProps={derivations.issueListProps}
