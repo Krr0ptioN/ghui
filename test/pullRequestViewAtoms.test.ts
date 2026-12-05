@@ -175,7 +175,7 @@ describe("item view atoms", () => {
 			import { activeIssueViewAtom, issueListAtom, issueQueueLoadCacheAtom, selectedIssueAtom } from "./src/ui/issues/atoms.ts"
 			import { filterQueryAtom } from "./src/ui/filter/atoms.ts"
 			import { selectedIssueIndexAtom } from "./src/ui/issues/atoms.ts"
-			import { workspaceSurfaceAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			import { selectedCommentSubjectAtom } from "./src/ui/comments/atoms.ts"
 			import { issueViewCacheKey } from "./src/issueViews.ts"
 			const registry = AtomRegistry.make()
@@ -183,7 +183,7 @@ describe("item view atoms", () => {
 			const item = (number, title) => ({ repository: "anomalyco/opencode", author: "kitlangton", number, state: "open", title, body: "", labels: [], commentCount: 0, createdAt: new Date(2026, 0, number), updatedAt: new Date(2026, 0, number), url: String(number) })
 			registry.set(issueQueueLoadCacheAtom, { [issueViewCacheKey(view)]: { view, data: [item(1, "First"), item(2, "Needle")], fetchedAt: new Date(), endCursor: null, hasNextPage: false } })
 			registry.set(activeIssueViewAtom, view)
-			registry.set(workspaceSurfaceAtom, "issues")
+			registry.set(activeWorkspacePageAtom, "issues")
 			registry.set(filterQueryAtom, "needle")
 			registry.set(selectedIssueIndexAtom, 0)
 			const visible = registry.get(issueListAtom)
@@ -198,14 +198,14 @@ describe("item view atoms", () => {
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { activeIssueViewAtom, issueQueueLoadCacheAtom, selectedIssueAtom } from "./src/ui/issues/atoms.ts"
 			import { selectedIssueIndexAtom } from "./src/ui/issues/atoms.ts"
-			import { workspaceSurfaceAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			import { issueViewCacheKey } from "./src/issueViews.ts"
 			const registry = AtomRegistry.make()
 			const view = { _tag: "Queue", mode: "authored", repository: null }
 			const issue = { repository: "owner/repo", author: "kit", number: 1, state: "open", title: "Issue", body: "", labels: [], commentCount: 0, createdAt: new Date(), updatedAt: new Date(), url: "1" }
 			registry.set(issueQueueLoadCacheAtom, { [issueViewCacheKey(view)]: { view, data: [issue], fetchedAt: new Date(), endCursor: "next", hasNextPage: true } })
 			registry.set(activeIssueViewAtom, view)
-			registry.set(workspaceSurfaceAtom, "issues")
+			registry.set(activeWorkspacePageAtom, "issues")
 			registry.set(selectedIssueIndexAtom, 1)
 			console.log(registry.get(selectedIssueAtom) === null)
 		`

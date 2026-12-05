@@ -21,12 +21,13 @@ export const commandSnapshotsAtom = Atom.make((get): readonly CommandSnapshot[] 
 	const snapshots: CommandSnapshot[] = []
 	for (const command of allCommands) {
 		if (command.when && !get(command.when)) continue
+		const shortcut = typeof command.shortcut === "string" ? command.shortcut : command.shortcut ? (get(command.shortcut) ?? undefined) : undefined
 		const snapshot: CommandSnapshot = {
 			id: command.id,
 			title: typeof command.title === "string" ? command.title : get(command.title),
 			scope: command.scope,
 			...(command.subtitle !== undefined && { subtitle: typeof command.subtitle === "string" ? command.subtitle : get(command.subtitle) }),
-			...(command.shortcut !== undefined && { shortcut: command.shortcut }),
+			...(shortcut !== undefined && { shortcut }),
 			...(command.keywords !== undefined && { keywords: command.keywords }),
 			disabledReason: command.disabledReason ? get(command.disabledReason) : null,
 		}

@@ -8,7 +8,7 @@ describe("Workspace Scope", () => {
 		expect(workspaceScopeRepository(workspaceScopeForRepository("kitlangton/ghui"))).toBe("kitlangton/ghui")
 	})
 
-	test("owns repository selection and reachable Surface tabs", async () => {
+	test("owns repository selection and reachable registered pages", async () => {
 		// Application atoms bind their runtime at import time. Isolate this graph
 		// so importing workspace atoms cannot select the live runtime before the
 		// terminal-render suite installs its mock environment.

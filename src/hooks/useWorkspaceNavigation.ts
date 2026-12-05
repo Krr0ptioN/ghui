@@ -1,22 +1,19 @@
 import type { MutableRefObject } from "react"
-import type * as Atom from "effect/unstable/reactivity/Atom"
+import type { AtomRegistry } from "effect/unstable/reactivity/AtomRegistry"
 import { useAtomSet } from "@effect/atom-react"
 import { devLog } from "../devLog.js"
 import type { PullRequestItem } from "../domain.js"
 import { type PullRequestView, nextView, viewCacheKey, viewEquals } from "../pullRequestViews.js"
 import { issueViewForPullRequestView } from "../viewSync.js"
-import { type WorkspaceSurface, nextWorkspaceSurface } from "../workspaceSurfaces.js"
+import { availableWorkspaceSurface, type WorkspaceSurface, nextWorkspaceSurface } from "../workspaceSurfaces.js"
 import { queueSelectionAtom } from "../ui/pullRequests/atoms.js"
-import { recentRepositoriesAtom, workspaceScopeAtom } from "../workspace/atoms.js"
+import { recentRepositoriesAtom } from "../workspace/atoms.js"
 import type { IssueView } from "../issueViews.js"
 import { workspaceScopeForRepository } from "../workspaceScope.js"
-
-interface AtomRegistryShape {
-	get<T>(atom: Atom.Atom<T>): T
-}
+import { setWorkspaceScopeAndEnsureVisiblePage } from "../workspace/pageRegistry.js"
 
 export interface UseWorkspaceNavigationInput {
-	readonly registry: AtomRegistryShape
+	readonly registry: AtomRegistry
 	readonly activeView: PullRequestView
 	readonly activeViews: readonly PullRequestView[]
 	readonly currentQueueCacheKey: string
@@ -93,12 +90,11 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		resetLoadingMore,
 	} = input
 	const setRecentRepositories = useAtomSet(recentRepositoriesAtom)
-	const setWorkspaceScope = useAtomSet(workspaceScopeAtom)
 
 	const switchViewTo = (view: PullRequestView) => {
 		devLog("switchViewTo:enter", { from: activeView, to: view, equal: viewEquals(view, activeView) })
 		if (viewEquals(view, activeView)) {
-			if (view.repository !== selectedRepository) setWorkspaceScope(workspaceScopeForRepository(view.repository))
+			if (view.repository !== selectedRepository) setWorkspaceScopeAndEnsureVisiblePage(registry, workspaceScopeForRepository(view.repository))
 			return
 		}
 		refreshGenerationRef.current += 1
@@ -106,7 +102,7 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		const issueView = issueViewForPullRequestView(view)
 		setActiveView(view)
 		setActiveIssueView(issueView)
-		setWorkspaceScope(workspaceScopeForRepository(view.repository))
+		setWorkspaceScopeAndEnsureVisiblePage(registry, workspaceScopeForRepository(view.repository))
 		setSelectedIndex(registry.get(queueSelectionAtom)[viewCacheKey(view)] ?? 0)
 		setSelectedIssueIndex(0)
 		setRecentlyCompletedPullRequests({})
@@ -129,9 +125,9 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 	const switchQueueMode = (delta: 1 | -1) => switchViewTo(nextView(activeView, activeViews, delta))
 
 	const switchWorkspaceSurface = (surface: WorkspaceSurface) => {
-		if (!workspaceTabSurfaces.includes(surface)) return
-		if (surface === activeWorkspaceSurface) return
-		setActiveWorkspaceSurface(surface)
+		const target = availableWorkspaceSurface(surface, workspaceTabSurfaces)
+		if (!target || target === activeWorkspaceSurface) return
+		setActiveWorkspaceSurface(target)
 		setDetailFullView(false)
 		setDiffFullView(false)
 		setCommentsViewActive(false)
@@ -152,7 +148,10 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		// shrunk in the meantime.
 	}
 
-	const cycleWorkspaceSurface = (delta: 1 | -1) => switchWorkspaceSurface(nextWorkspaceSurface(activeWorkspaceSurface, delta, workspaceTabSurfaces))
+	const cycleWorkspaceSurface = (delta: 1 | -1) => {
+		if (workspaceTabSurfaces.length === 0) return
+		switchWorkspaceSurface(nextWorkspaceSurface(activeWorkspaceSurface, delta, workspaceTabSurfaces))
+	}
 
 	const goUpWorkspaceScope = (): boolean => {
 		if (!selectedRepository) return false

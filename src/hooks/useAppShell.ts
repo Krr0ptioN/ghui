@@ -6,7 +6,7 @@ import { clampCommandIndex, type AppCommand } from "../commands.js"
 import { parseRepositoryInput } from "../pullRequestViews.js"
 
 import { colors } from "../ui/colors.js"
-import { workspaceSurfaceAtom } from "../workspace/atoms.js"
+import { activeWorkspacePageAtom } from "../workspace/atoms.js"
 import { visibleWorkspacePagesAtom } from "../workspace/pageRegistry.js"
 import { useRepoSurface } from "../surfaces/repo/useRepoSurface.js"
 import { usePullRequestSurface } from "../surfaces/pullRequest/usePullRequestSurface.js"
@@ -64,7 +64,7 @@ import { useCommandHandoffs } from "./useCommandHandoffs.js"
 import { useDiffCommentDerivations } from "./useDiffCommentDerivations.js"
 import { useDiffCommentNavigator } from "./useDiffCommentNavigator.js"
 import { useItemModalActions } from "../item/useItemModalActions.js"
-import { repositoryWorkspaceSurfaces, userWorkspaceSurfaces, type WorkspaceSurface } from "../workspaceSurfaces.js"
+import type { WorkspaceSurface } from "../workspaceSurfaces.js"
 import { detectedRepository, mockRepositoryCatalog, mockWorkspacePreferencesPath } from "../services/runtime.js"
 import { useTerminalView } from "./use-terminal-view.ts"
 import { reviewedFilesForPullRequestAtom, setReviewedFileViewedAtom, syncPendingReviewedFilesAtom } from "../reviews/atoms.js"
@@ -231,7 +231,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		[],
 	)
 
-	const [activeWorkspaceSurface, setActiveWorkspaceSurface] = useAtom(workspaceSurfaceAtom)
+	const [activeWorkspaceSurface, setActiveWorkspaceSurface] = useAtom(activeWorkspacePageAtom)
 	const username = AsyncResult.isSuccess(usernameResult) ? usernameResult.value : null
 
 	const prSurface = usePullRequestSurface({
@@ -325,8 +325,8 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		if (!issueFetchInFlight && !isLoadingMoreIssues) refreshIssues()
 	}
 
-	const workspaceTabSurfaces: readonly WorkspaceSurface[] = selectedRepository ? repositoryWorkspaceSurfaces : userWorkspaceSurfaces
 	const workspaceTabPages = useAtomValue(visibleWorkspacePagesAtom)
+	const workspaceTabSurfaces: readonly WorkspaceSurface[] = workspaceTabPages.map((page) => page.id)
 	const repo = useRepoSurface({
 		pullRequests,
 		allIssues,
