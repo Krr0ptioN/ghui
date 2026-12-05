@@ -4,6 +4,7 @@ import { workspaceScopeAtom } from "./atoms.js"
 import { issueWorkspacePage } from "../surfaces/issue/page.js"
 import { pullRequestWorkspacePage } from "../surfaces/pullRequest/page.js"
 import { repoWorkspacePage } from "../surfaces/repo/page.js"
+import { reviewsWorkspacePage } from "../surfaces/reviews/page.js"
 
 export type WorkspacePageId = "repos" | "pullRequests" | "issues" | "reviews"
 export type WorkspacePageScope = "user" | "repository" | "both"
@@ -16,12 +17,7 @@ export interface WorkspacePage {
 	readonly countKey?: WorkspacePageId
 }
 
-export const workspacePages: readonly WorkspacePage[] = [
-	repoWorkspacePage,
-	pullRequestWorkspacePage,
-	issueWorkspacePage,
-	{ id: "reviews", title: "REVIEWS", order: 3, scope: "both", countKey: "reviews" },
-]
+export const workspacePages: readonly WorkspacePage[] = [repoWorkspacePage, pullRequestWorkspacePage, issueWorkspacePage, reviewsWorkspacePage]
 
 export interface WorkspacePageTabMetadata extends WorkspacePage {
 	readonly count: number | string | undefined

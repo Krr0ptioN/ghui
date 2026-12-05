@@ -5,6 +5,7 @@ import { RegistryProvider } from "@effect/atom-react"
 import { act } from "react"
 import { Workspace } from "../src/workspace/Workspace.js"
 import { createWorkspacePageRegistry, workspacePageRegistryAtom } from "../src/workspace/pageRegistry.js"
+import { runIsolatedProbe } from "./isolatedProbe.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -70,5 +71,55 @@ describe("Workspace composition", () => {
 
 		act(() => root.unmount())
 		setup.renderer.destroy()
+	})
+
+	test("Reviews workspace page forwards inbox resume without owning session state", async () => {
+		const probe = `
+			process.env.GHUI_MOCK_PR_COUNT = "0"
+			process.env.GHUI_MOCK_WORKSPACE_PREFERENCES_PATH = "off"
+			process.env.GHUI_MOCK_FIXTURE_PATH = "/tmp/ghui-reviews-page-test-no-fixture.json"
+			globalThis.IS_REACT_ACT_ENVIRONMENT = true
+			const React = await import("react")
+			const { act } = React
+			const { RegistryProvider } = await import("@effect/atom-react")
+			const { createTestRenderer } = await import("@opentui/core/testing")
+			const { createRoot } = await import("@opentui/react")
+			const { ReviewsWorkspacePage } = await import("./src/surfaces/reviews/ReviewsWorkspacePage.tsx")
+			const { reviewSessionsAtom } = await import("./src/reviews/atoms.ts")
+			const session = {
+				id: "kitlangton/ghui#28",
+				repository: "kitlangton/ghui",
+				number: 28,
+				title: "Migrate Reviews into the workspace page system",
+				url: "https://github.com/kitlangton/ghui/pull/28",
+				headRefOid: "abc123",
+				startedAt: 1,
+				lastOpenedAt: 2,
+				lastFilePath: "src/reviews/atoms.ts",
+				scrollTop: 0,
+			}
+			const setup = await createTestRenderer({ width: 120, height: 6 })
+			const root = createRoot(setup.renderer)
+			const resumed = []
+			await act(async () => {
+				root.render(React.createElement(RegistryProvider, { initialValues: [[reviewSessionsAtom, [session]]] },
+					React.createElement(ReviewsWorkspacePage, { width: 120, height: 6, onResume: (value) => resumed.push(value) })))
+				await setup.renderOnce()
+			})
+			const frame = setup.captureCharFrame()
+			const row = frame.split("\\n").findIndex((line) => line.includes("resume"))
+			const column = frame.split("\\n")[row].indexOf("resume")
+			await act(async () => {
+				await setup.mockMouse.click(column, row)
+				await setup.renderOnce()
+			})
+			console.log(JSON.stringify({ frame, resumed: resumed.map(({ id }) => id) }))
+			act(() => root.unmount())
+			setup.renderer.destroy()
+		`
+		const result = JSON.parse(await runIsolatedProbe(probe)) as { frame: string; resumed: string[] }
+		expect(result.frame).toContain("Repository: All repositories")
+		expect(result.frame).toContain("#28 Migrate Reviews into the workspace page")
+		expect(result.resumed).toEqual(["kitlangton/ghui#28"])
 	})
 })
