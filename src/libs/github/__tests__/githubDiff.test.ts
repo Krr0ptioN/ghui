@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { pullRequestFilesToPatch } from "@/libs/github/githubNormalize.js"
-import { splitPatchFiles } from "@/libs/github/src/ui/diff.js"
+import { splitPatchFiles } from "@/ui/diff.js"
 
 describe("pullRequestFilesToPatch", () => {
 	test("builds a parseable multi-file diff from paginated files API data", () => {

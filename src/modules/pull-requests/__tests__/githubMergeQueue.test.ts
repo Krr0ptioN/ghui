@@ -55,7 +55,7 @@ describe("production merge flow", () => {
 		for (const isDraft of [false, true]) {
 			test(`failed queue lookup blocks ${directConfirm ? "direct confirmation" : "Enter"} for ${isDraft ? "draft" : "ready"} PRs`, async () => {
 				const stdout = await runIsolatedProbe(`
-					import { probeMergeFlow } from "@/modules/pull-requests/__tests__/src/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
+					import { probeMergeFlow } from "@/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
 					console.log(JSON.stringify(await probeMergeFlow(${JSON.stringify({ queueEnabled: true, kind: "auto", lookupFailure: true, directConfirm, isDraft })})))
 				`)
 				const result = JSON.parse(stdout)
@@ -78,7 +78,7 @@ describe("production merge flow", () => {
 		for (const kind of ["now", "auto", "admin"] as const) {
 			test(`${queueEnabled ? "queue" : "ordinary"} ${kind} keeps truthful pending and successful state`, async () => {
 				const stdout = await runIsolatedProbe(`
-					import { probeMergeFlow } from "@/modules/pull-requests/__tests__/src/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
+					import { probeMergeFlow } from "@/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
 					console.log(JSON.stringify(await probeMergeFlow(${JSON.stringify({ queueEnabled, kind })})))
 				`)
 				const result = JSON.parse(stdout)
@@ -99,7 +99,7 @@ describe("production merge flow", () => {
 
 	test("queue failure leaves the PR open and reports the error", async () => {
 		const stdout = await runIsolatedProbe(`
-			import { probeMergeFlow } from "@/modules/pull-requests/__tests__/src/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
+			import { probeMergeFlow } from "@/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
 			console.log(JSON.stringify(await probeMergeFlow({ queueEnabled: true, kind: "now", fail: true })))
 		`)
 		const result = JSON.parse(stdout)
@@ -113,7 +113,7 @@ describe("production merge flow", () => {
 
 	test("ordinary merge failure still rolls back optimistic completion", async () => {
 		const stdout = await runIsolatedProbe(`
-			import { probeMergeFlow } from "@/modules/pull-requests/__tests__/src/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
+			import { probeMergeFlow } from "@/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
 			console.log(JSON.stringify(await probeMergeFlow({ queueEnabled: false, kind: "now", fail: true })))
 		`)
 		const result = JSON.parse(stdout)
@@ -125,7 +125,7 @@ describe("production merge flow", () => {
 
 	test("draft queue action still confirms twice and marks ready before requesting the queue", async () => {
 		const stdout = await runIsolatedProbe(`
-				import { probeMergeFlow } from "@/modules/pull-requests/__tests__/src/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
+				import { probeMergeFlow } from "@/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
 			console.log(JSON.stringify(await probeMergeFlow({ queueEnabled: true, kind: "now", isDraft: true })))
 		`)
 		const result = JSON.parse(stdout)
@@ -139,7 +139,7 @@ describe("production merge flow", () => {
 
 	test("draft queue failure after marking ready refreshes rather than restoring draft state", async () => {
 		const stdout = await runIsolatedProbe(`
-				import { probeMergeFlow } from "@/modules/pull-requests/__tests__/src/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
+				import { probeMergeFlow } from "@/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
 			console.log(JSON.stringify(await probeMergeFlow({ queueEnabled: true, kind: "now", isDraft: true, fail: true })))
 		`)
 		const result = JSON.parse(stdout)
@@ -152,7 +152,7 @@ describe("production merge flow", () => {
 
 	test("pending checks request the queue without claiming auto-merge or completion", async () => {
 		const stdout = await runIsolatedProbe(`
-				import { probeMergeFlow } from "@/modules/pull-requests/__tests__/src/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
+				import { probeMergeFlow } from "@/modules/pull-requests/__tests__/mergeQueueFlowProbe.js"
 			console.log(JSON.stringify(await probeMergeFlow({ queueEnabled: true, kind: "auto", pendingChecks: true })))
 		`)
 		const result = JSON.parse(stdout)
