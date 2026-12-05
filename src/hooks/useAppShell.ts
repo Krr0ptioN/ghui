@@ -6,9 +6,15 @@ import { clampCommandIndex, type AppCommand } from "../commands.js"
 import { parseRepositoryInput } from "../pullRequestViews.js"
 
 import { colors } from "../ui/colors.js"
-import { workspaceSurfaceAtom } from "../workspace/atoms.js"
-import { setWorkspacePagePath, setWorkspaceTopLevelPage, visibleWorkspacePagePathAtom, type WorkspacePageId } from "../workspace/pageRegistry.js"
-import { visibleWorkspacePagesAtom } from "../workspace/pageRegistry.js"
+import {
+	activeWorkspacePageIdAtom,
+	setWorkspacePagePath,
+	setWorkspaceTopLevelPage,
+	visibleWorkspacePagePathAtom,
+	visibleWorkspacePagesAtom,
+	type WorkspacePageId,
+	type WorkspaceTopLevelPageId,
+} from "../workspace/pageRegistry.js"
 import { useRepoSurface } from "../surfaces/repo/useRepoSurface.js"
 import { usePullRequestSurface } from "../surfaces/pullRequest/usePullRequestSurface.js"
 import { computeLayout, diffFilePanelWidthFor } from "../workspace/layout.js"
@@ -66,7 +72,6 @@ import { useCommandHandoffs } from "./useCommandHandoffs.js"
 import { useDiffCommentDerivations } from "./useDiffCommentDerivations.js"
 import { useDiffCommentNavigator } from "./useDiffCommentNavigator.js"
 import { useItemModalActions } from "../item/useItemModalActions.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
 import { detectedRepository, mockRepositoryCatalog, mockWorkspacePreferencesPath } from "../services/runtime.js"
 import { useTerminalView } from "./use-terminal-view.ts"
 import { reviewedFilesForPullRequestAtom, setReviewedFileViewedAtom, syncPendingReviewedFilesAtom } from "../reviews/atoms.js"
@@ -77,7 +82,7 @@ export interface UseAppShellInput {
 	readonly systemThemeGeneration: number
 }
 
-const getActiveListLength = (surface: WorkspaceSurface, lengths: Readonly<Record<WorkspaceSurface, number>>) => lengths[surface]
+const getActiveListLength = (page: WorkspaceTopLevelPageId, lengths: Readonly<Record<WorkspaceTopLevelPageId, number>>) => lengths[page]
 
 export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const renderer = useRenderer()
@@ -238,11 +243,11 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		[],
 	)
 
-	const activeWorkspaceSurface = useAtomValue(workspaceSurfaceAtom)
-	const setActiveWorkspaceSurface = (surface: WorkspaceSurface) => {
+	const activeWorkspacePageId = useAtomValue(activeWorkspacePageIdAtom)
+	const setActiveWorkspacePageId = (surface: WorkspaceTopLevelPageId) => {
 		setWorkspaceTopLevelPage(registry, surface)
 	}
-	const switchWorkspacePage = (page: WorkspacePageId) => {
+	const activateWorkspacePage = (page: WorkspacePageId) => {
 		if (!setWorkspacePagePath(registry, page)) return
 		setDetailFullView(page === "pullRequestSummary")
 		setDiffFullView(page === "pullRequestChanges")
@@ -257,7 +262,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		refreshGenerationRef,
 		username,
 		setQueueSelection,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		detailFullView,
 		diffFullView,
 		commentsViewActive,
@@ -305,7 +310,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 
 	const issueSurface = useIssueSurface({
 		username,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		detailFullView,
 		diffFullView,
 		commentsViewActive,
@@ -338,17 +343,17 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		isLoadingMoreIssues,
 		resetLoadingMoreIssues,
 	} = issueSurface
-	const retryProgress = activeWorkspaceSurface === "issues" ? issueRetryProgress : pullRequestRetryProgress
+	const retryProgress = activeWorkspacePageId === "issues" ? issueRetryProgress : pullRequestRetryProgress
 	const refreshIssuesIfIdle = () => {
 		if (!issueFetchInFlight && !isLoadingMoreIssues) refreshIssues()
 	}
 
 	const workspaceTabPages = useAtomValue(visibleWorkspacePagesAtom)
-	const workspaceTabSurfaces: readonly WorkspaceSurface[] = workspaceTabPages.map((page) => page.id)
+	const workspaceTabPageIds: readonly WorkspaceTopLevelPageId[] = workspaceTabPages.map((page) => page.id)
 	const repo = useRepoSurface({
 		pullRequests,
 		allIssues,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		detectedRepository,
 		mockRepositoryCatalog,
 		flashNotice,
@@ -429,7 +434,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setRecentlyCompletedPullRequests,
 	})
 
-	const { switchViewTo, switchQueueMode, switchWorkspaceSurface, cycleWorkspaceSurface, goUpWorkspaceScope } = useWorkspaceNavigation({
+	const { switchViewTo, switchQueueMode, switchWorkspaceTopLevelPage, cycleWorkspacePages, goUpWorkspaceScope } = useWorkspaceNavigation({
 		registry,
 		activeView,
 		activeViews,
@@ -445,8 +450,8 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setRunsFullView,
 		setCommentsViewActive,
 		setDiffCommentRangeStartIndex,
-		activeWorkspaceSurface,
-		workspaceTabSurfaces,
+		activeWorkspacePageId,
+		workspaceTabPageIds,
 		setFilterDraft,
 		setFilterMode,
 		setNotice,
@@ -454,7 +459,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		filterQuery,
 		filterMode,
 		setRecentlyCompletedPullRequests,
-		setActiveWorkspaceSurface,
+		setActiveWorkspacePageId,
 		selectedRepository,
 		refreshGenerationRef,
 		resetHydration,
@@ -462,7 +467,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	})
 	const resumeReviewSession = (session: import("../reviewTracking.js").ReviewSession) => {
 		switchViewTo({ _tag: "Repository", repository: session.repository })
-		switchWorkspaceSurface("pullRequests")
+		switchWorkspaceTopLevelPage("pullRequests")
 		setWorkspacePagePath(registry, "pullRequestChanges")
 		void loadReviewPullRequest({ repository: session.repository, number: session.number })
 			.then(() => setDiffFullView(true))
@@ -473,7 +478,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		switchViewTo({ _tag: "Repository", repository: selectedRepositoryItem.repository })
 	}
 	const { openFilterModal, applySelectedFilter } = useFilterModal({
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		activeView,
 		activeIssueView,
 		selectedRepository,
@@ -614,7 +619,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		isLoadingMorePullRequests,
 		issueFetchInFlight,
 		isLoadingMoreIssues,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		selectedCommentsStatus,
 		selectedDiffState,
 		labelModal,
@@ -651,7 +656,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 
 	useDiffPrefetch({
 		pullRequest: selectedPullRequest,
-		skip: diffFullView || activeWorkspaceSurface !== "pullRequests",
+		skip: diffFullView || activeWorkspacePageId !== "pullRequests",
 		onPrefetch: (pr) => loadPullRequestDiff(pr),
 	})
 
@@ -667,7 +672,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setDetailScrollOffset,
 		setCommentModal,
 		setDiffFullView,
-		setActiveWorkspacePage: switchWorkspacePage,
+		setActiveWorkspacePage: activateWorkspacePage,
 		setDetailFullView,
 		setCommentsViewActive,
 		setDiffFileIndex,
@@ -793,7 +798,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		allIssues,
 		pullRequests,
 		selectedRepository,
-		setActiveWorkspaceSurface,
+		setActiveWorkspacePageId,
 		setSelectedIssueIndex,
 		setDetailFullView,
 		setFilterQuery,
@@ -933,7 +938,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	}
 	const { stepSelected, stepSelectedDown, stepSelectedUp, stepSelectedDownWithLoadMore, stepSelectedUpWrap, moveSelectedToPreviousGroup, moveSelectedToNextGroup } =
 		useListSelectionStepping({
-			activeWorkspaceSurface,
+			activeWorkspacePageId,
 			visiblePullRequests,
 			issues,
 			repositoryItems,
@@ -945,17 +950,17 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			setSelectedIssueIndex,
 			setSelectedRepositoryIndex,
 		})
-	const activeListLengths: Record<WorkspaceSurface, number> = {
+	const activeListLengths: Record<WorkspaceTopLevelPageId, number> = {
 		repos: repositoryItems.length,
 		pullRequests: visiblePullRequests.length,
 		issues: issues.length,
 		reviews: reviewSessions.length,
 	}
 	const openActiveListSelection = () => {
-		if (activeWorkspaceSurface === "reviews") return
-		if (activeWorkspaceSurface === "repos") openSelectedRepository()
-		else if (activeWorkspaceSurface === "pullRequests" && loadMoreRowSelected) loadMorePullRequests()
-		else if (activeWorkspaceSurface === "issues" && loadMoreIssueRowSelected) loadMoreIssues()
+		if (activeWorkspacePageId === "reviews") return
+		if (activeWorkspacePageId === "repos") openSelectedRepository()
+		else if (activeWorkspacePageId === "pullRequests" && loadMoreRowSelected) loadMorePullRequests()
+		else if (activeWorkspacePageId === "issues" && loadMoreIssueRowSelected) loadMoreIssues()
 		else runCommandById("detail.open")
 	}
 
@@ -999,7 +1004,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openSelectedCommentInBrowser,
 		refreshSelectedComments,
 		confirmCommentSelection,
-		activeListLength: getActiveListLength(activeWorkspaceSurface, activeListLengths),
+		activeListLength: getActiveListLength(activeWorkspacePageId, activeListLengths),
 		canScrollRepositoryPreview: !isWideLayout && selectedRepositoryItem !== null,
 		openActiveListSelection,
 		toggleFavoriteRepository,
@@ -1007,9 +1012,9 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openFilterModal,
 		goUpWorkspaceScope,
 		switchQueueMode,
-		switchWorkspaceSurface,
-		switchWorkspacePage,
-		cycleWorkspaceSurface,
+		switchWorkspaceTopLevelPage,
+		switchWorkspacePage: activateWorkspacePage,
+		cycleWorkspacePages,
 		moveCommitSelection,
 		scrollDetailPreviewBy,
 		scrollDetailPreviewTo,
@@ -1051,9 +1056,9 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		diffFullView,
 		runsFullView,
 		commentsViewActive,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		reviewSessionCount: reviewSessions.length,
-		workspaceTabSurfaces,
+		workspaceTabPageIds,
 		workspaceTabPages,
 		selectedPullRequest,
 		selectedIssue,
@@ -1126,7 +1131,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		runsFullView,
 		runsInDetail: runsView.inDetail,
 		commentsViewActive,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		selectedRepositoryItem,
 		selectedRepository,
 		selectedPullRequest,
@@ -1152,12 +1157,12 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		showWorkspaceTabs,
 		workspaceBreadcrumbLabel,
 		showTopLevelWorkspaceTabs,
-		workspaceTabSurfaces,
+		workspaceTabPageIds,
 		workspaceTabCounts,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		activeWorkspacePagePath,
-		switchWorkspacePage,
-		switchWorkspaceSurface,
+		switchWorkspaceTopLevelPage,
+		activateWorkspacePage,
 		workspaceTopDividerJunctions,
 		workspaceBottomDividerJunctions,
 		preFooterDividerJunctions,

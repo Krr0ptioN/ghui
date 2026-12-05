@@ -5,7 +5,7 @@ import type { IssueList } from "../ui/IssueList.js"
 import type { PullRequestGroups, PullRequestListRow } from "../ui/PullRequestList.js"
 import type { PullRequestList } from "../ui/PullRequestList.js"
 import type { RepoList, RepositoryListItem } from "../ui/RepoList.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
+import type { WorkspacePageId } from "../workspace/pageRegistry.js"
 import type { WorkspaceTopLevelPage } from "./pageRegistry.js"
 import { computeIssueDerivations } from "./issueDerivations.js"
 import { computePullRequestDerivations } from "./pullRequestDerivations.js"
@@ -25,9 +25,9 @@ export interface WorkspaceDerivationsInput {
 	readonly diffFullView: boolean
 	readonly runsFullView: boolean
 	readonly commentsViewActive: boolean
-	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly activeWorkspacePageId: WorkspacePageId
 	readonly reviewSessionCount: number
-	readonly workspaceTabSurfaces: readonly WorkspaceSurface[]
+	readonly workspaceTabPageIds: readonly WorkspacePageId[]
 	readonly workspaceTabPages: readonly WorkspaceTopLevelPage[]
 	readonly selectedPullRequest: PullRequestItem | null
 	readonly selectedIssue: IssueItem | null
@@ -118,9 +118,9 @@ export const computeWorkspaceDerivations = (input: WorkspaceDerivationsInput): W
 	const issue = computeIssueDerivations(input)
 	const repo = computeRepoDerivations(input)
 	const showPaneSplit =
-		(input.activeWorkspaceSurface === "pullRequests" && pullRequest.showWideSplit) ||
-		(input.activeWorkspaceSurface === "issues" && issue.showIssueSplit) ||
-		(input.activeWorkspaceSurface === "repos" && repo.showRepoSplit)
+		(input.activeWorkspacePageId === "pullRequests" && pullRequest.showWideSplit) ||
+		(input.activeWorkspacePageId === "issues" && issue.showIssueSplit) ||
+		(input.activeWorkspacePageId === "repos" && repo.showRepoSplit)
 	const workspaceTabCounts = {
 		repos: input.repositoryItems.length,
 		pullRequests: input.hasMorePullRequests ? `${input.visiblePullRequests.length}+` : input.visiblePullRequests.length,
@@ -128,11 +128,11 @@ export const computeWorkspaceDerivations = (input: WorkspaceDerivationsInput): W
 		reviews: input.reviewSessionCount,
 	}
 	const filterPlaceholder =
-		input.activeWorkspaceSurface === "pullRequests"
+		input.activeWorkspacePageId === "pullRequests"
 			? "filter pull requests"
-			: input.activeWorkspaceSurface === "issues"
+			: input.activeWorkspacePageId === "issues"
 				? "filter issues"
-				: input.activeWorkspaceSurface === "reviews"
+				: input.activeWorkspacePageId === "reviews"
 					? "filter reviews"
 					: "filter repositories"
 	const workspaceTopDividerJunctions = input.diffFilePanelDividerColumn !== null ? [{ at: input.diffFilePanelDividerColumn, char: "┬" }] : []

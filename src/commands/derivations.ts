@@ -15,9 +15,9 @@ import {
 	pullRequestStatusAtom,
 	selectedPullRequestAtom,
 } from "../ui/pullRequests/atoms.js"
-import { selectedRepositoryAtom, workspaceSurfaceAtom } from "../workspace/atoms.js"
+import { selectedRepositoryAtom } from "../workspace/atoms.js"
 import { workspacePageAvailableReasonAtom } from "../workspace/pageRegistry.js"
-import { type WorkspaceSurface, workspaceSurfaceLabels } from "../workspaceSurfaces.js"
+import { activeWorkspacePageIdAtom, type WorkspacePageId, workspacePageLabels } from "../workspace/pageRegistry.js"
 import { commandRuntimeAtom } from "./runtimeAtom.js"
 
 // Shared derivations that command titles / subtitles / disabledReason fields
@@ -25,14 +25,16 @@ import { commandRuntimeAtom } from "./runtimeAtom.js"
 // short (just `disabledReason: pullRequestSurfaceReasonAtom`) and any future
 // command can compose the same gating without redoing the logic.
 
-export const activeSurfaceLabelAtom = Atom.make((get) => workspaceSurfaceLabels[get(workspaceSurfaceAtom)].toLowerCase())
-export const filterOpenDisabledReasonAtom = Atom.make((get) => (get(workspaceSurfaceAtom) === "reviews" ? "Use the repository filter in Reviews to narrow active sessions." : null))
+export const activePageIdLabelAtom = Atom.make((get) => workspacePageLabels[get(activeWorkspacePageIdAtom)].toLowerCase())
+export const filterOpenDisabledReasonAtom = Atom.make((get) =>
+	get(activeWorkspacePageIdAtom) === "reviews" ? "Use the repository filter in Reviews to narrow active sessions." : null,
+)
 
 // `null` when the pull request surface is active. Otherwise a sentence telling
 // the user that PR commands won't run in the current surface. Used as the
 // base layer for every PR-specific command's disabled chain.
-export const pullRequestSurfaceReasonAtom = Atom.make((get) => (get(workspaceSurfaceAtom) === "pullRequests" ? null : "Pull request surface is not active."))
-export const issueSurfaceReasonAtom = Atom.make((get) => (get(workspaceSurfaceAtom) === "issues" ? null : "Issue surface is not active."))
+export const pullRequestSurfaceReasonAtom = Atom.make((get) => (get(activeWorkspacePageIdAtom) === "pullRequests" ? null : "Pull request surface is not active."))
+export const issueSurfaceReasonAtom = Atom.make((get) => (get(activeWorkspacePageIdAtom) === "issues" ? null : "Issue surface is not active."))
 
 // Layered reason chains, mirroring the structure that lived in
 // appCommands.ts. Each is `null` when the command can run; otherwise the
@@ -52,7 +54,7 @@ export const noOpenPullRequestReasonAtom = Atom.make((get): string | null => {
 })
 
 export const noSelectedItemReasonAtom = Atom.make((get): string | null => {
-	if (get(workspaceSurfaceAtom) === "issues") return get(selectedIssueAtom) ? null : "Select an issue first."
+	if (get(activeWorkspacePageIdAtom) === "issues") return get(selectedIssueAtom) ? null : "Select an issue first."
 	return get(noPullRequestReasonAtom)
 })
 
@@ -70,7 +72,7 @@ export const commentsViewActiveReasonAtom = Atom.make((get) => (get(commentsView
 
 export const pullRequestRefreshTitleAtom = Atom.make((get) => (get(pullRequestStatusAtom) === "error" ? "Retry loading pull requests" : "Refresh pull requests"))
 
-export const filterTitleAtom = Atom.make((get) => `Filter ${get(activeSurfaceLabelAtom)}`)
+export const filterTitleAtom = Atom.make((get) => `Filter ${get(activePageIdLabelAtom)}`)
 
 export const repositoryOpenSubtitleAtom = Atom.make((get) => {
 	const repo = get(selectedRepositoryAtom)
@@ -88,18 +90,18 @@ export const selectedIssueLabelAtom = Atom.make((get) => {
 	return issue ? `#${issue.number} ${issue.repository}` : "No issue selected"
 })
 
-export const selectedItemLabelAtom = Atom.make((get) => (get(workspaceSurfaceAtom) === "issues" ? get(selectedIssueLabelAtom) : get(selectedPullRequestLabelAtom)))
+export const selectedItemLabelAtom = Atom.make((get) => (get(activeWorkspacePageIdAtom) === "issues" ? get(selectedIssueLabelAtom) : get(selectedPullRequestLabelAtom)))
 
 // Workspace surface helpers — generated per surface so commands can be data.
-export const workspaceSurfaceAlreadyActiveReasonAtom = (surface: WorkspaceSurface): Atom.Atom<string | null> =>
-	Atom.make((get) => get(workspacePageAvailableReasonAtom(surface)) ?? (get(workspaceSurfaceAtom) === surface ? "Already showing this surface." : null))
+export const workspacePageAlreadyActiveReasonAtom = (surface: WorkspacePageId): Atom.Atom<string | null> =>
+	Atom.make((get) => get(workspacePageAvailableReasonAtom(surface)) ?? (get(activeWorkspacePageIdAtom) === surface ? "Already showing this surface." : null))
 
-export const workspaceSurfaceSubtitleAtom = (surface: WorkspaceSurface): Atom.Atom<string> =>
-	Atom.make((get) => (get(workspaceSurfaceAtom) === surface ? "Already showing this surface" : "Switch project surface"))
+export const workspacePageSubtitleAtom = (surface: WorkspacePageId): Atom.Atom<string> =>
+	Atom.make((get) => (get(activeWorkspacePageIdAtom) === surface ? "Already showing this surface" : "Switch project surface"))
 
 // Issue-only commands need a slightly different gating: only enabled when the
 // issues surface is active *and* there's a selected issue.
-export const issueSelectedReasonAtom = Atom.make((get) => (get(workspaceSurfaceAtom) === "issues" && get(selectedIssueAtom) ? null : "Select an issue first."))
+export const issueSelectedReasonAtom = Atom.make((get) => (get(activeWorkspacePageIdAtom) === "issues" && get(selectedIssueAtom) ? null : "Select an issue first."))
 
 export const noOpenIssueReasonAtom = Atom.make((get): string | null => {
 	const surface = get(issueSurfaceReasonAtom)

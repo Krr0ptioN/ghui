@@ -45,11 +45,11 @@ describe("Issue command derivations", () => {
 	test("disables navigation commands for pages unavailable in the current scope", async () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { workspaceSurfaceAlreadyActiveReasonAtom } from "./src/commands/derivations.ts"
+			import { workspacePageAlreadyActiveReasonAtom } from "./src/commands/derivations.ts"
 			import { workspaceScopeAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make()
 			registry.set(workspaceScopeAtom, { _tag: "Repository", repository: "owner/repo" })
-			console.log(registry.get(workspaceSurfaceAlreadyActiveReasonAtom("repos")))
+			console.log(registry.get(workspacePageAlreadyActiveReasonAtom("repos")))
 		`
 		const stdout = await runIsolatedProbe(probe)
 		expect(stdout).toBe("This page is not available in the current workspace scope.")

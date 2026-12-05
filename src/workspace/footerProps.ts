@@ -4,7 +4,7 @@ import type { RetryProgress } from "../ui/FooterHints.js"
 import type { CloseModalState, MergeModalState, PullRequestStateModalState, SubmitReviewModalState } from "../ui/modals/types.js"
 import type { RepositoryListItem } from "../ui/RepoList.js"
 import type { WorkspaceFooterProps } from "../surfaces/WorkspaceFooter.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
+import type { WorkspacePageId } from "../workspace/pageRegistry.js"
 
 export interface ComputeFooterPropsInput {
 	readonly footerNotice: string | null
@@ -15,7 +15,7 @@ export interface ComputeFooterPropsInput {
 	readonly runsFullView: boolean
 	readonly runsInDetail: boolean
 	readonly commentsViewActive: boolean
-	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly activeWorkspacePageId: WorkspacePageId
 	readonly selectedRepositoryItem: RepositoryListItem | null
 	readonly selectedRepository: string | null
 	readonly selectedPullRequest: PullRequestItem | null
@@ -44,13 +44,12 @@ export const computeFooterProps = (input: ComputeFooterPropsInput): WorkspaceFoo
 	runsFullView: input.runsFullView,
 	runsInDetail: input.runsInDetail,
 	commentsViewActive: input.commentsViewActive,
-	canOpenRepository: input.activeWorkspaceSurface === "repos" && input.selectedRepositoryItem !== null,
-	canAddRepository: input.activeWorkspaceSurface === "repos",
-	canRemoveRepository: input.activeWorkspaceSurface === "repos" && input.selectedRepositoryItem !== null,
-	canCycleScopeFilter: input.selectedRepository !== null && (input.activeWorkspaceSurface === "pullRequests" || input.activeWorkspaceSurface === "issues"),
-	canOpenDiff: input.activeWorkspaceSurface === "pullRequests" && input.selectedPullRequest !== null,
-	hasError:
-		(input.activeWorkspaceSurface === "pullRequests" && input.pullRequestStatus === "error") || (input.activeWorkspaceSurface === "issues" && input.issuesStatus === "error"),
+	canOpenRepository: input.activeWorkspacePageId === "repos" && input.selectedRepositoryItem !== null,
+	canAddRepository: input.activeWorkspacePageId === "repos",
+	canRemoveRepository: input.activeWorkspacePageId === "repos" && input.selectedRepositoryItem !== null,
+	canCycleScopeFilter: input.selectedRepository !== null && (input.activeWorkspacePageId === "pullRequests" || input.activeWorkspacePageId === "issues"),
+	canOpenDiff: input.activeWorkspacePageId === "pullRequests" && input.selectedPullRequest !== null,
+	hasError: (input.activeWorkspacePageId === "pullRequests" && input.pullRequestStatus === "error") || (input.activeWorkspacePageId === "issues" && input.issuesStatus === "error"),
 	isLoading: input.isActiveSurfaceLoading || input.closeModal.running || input.pullRequestStateModal.running || input.mergeModal.running || input.submitReviewModal.running,
 	loadingIndicator: input.loadingIndicator,
 	retryProgress: input.retryProgress,

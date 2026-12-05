@@ -1,14 +1,14 @@
 import { devLog } from "../../devLog.js"
 import { type IssueView, issueViewEquals } from "../../issueViews.js"
 import type { PullRequestView } from "../../pullRequestViews.js"
-import type { WorkspaceSurface } from "../../workspaceSurfaces.js"
+import type { WorkspacePageId } from "../../workspace/pageRegistry.js"
 import { filterOptions } from "../modals/FilterModal.js"
 import type { FilterModalState } from "../modals/types.js"
 
 // Duplicated in App.tsx, useMergeFlow, and useThemeModal — small enough to
 // not warrant its own module yet.
 export interface UseFilterModalInput {
-	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly activeWorkspacePageId: WorkspacePageId
 	readonly activeView: PullRequestView
 	readonly activeIssueView: IssueView
 	readonly selectedRepository: string | null
@@ -40,7 +40,7 @@ export interface UseFilterModalResult {
  * issue surfaces never share state through the filter modal itself.
  */
 export const useFilterModal = ({
-	activeWorkspaceSurface,
+	activeWorkspacePageId,
 	activeView,
 	activeIssueView,
 	selectedRepository,
@@ -54,13 +54,13 @@ export const useFilterModal = ({
 	bumpRefreshGeneration,
 }: UseFilterModalInput): UseFilterModalResult => {
 	const openFilterModal = () => {
-		if (!selectedRepository || (activeWorkspaceSurface !== "pullRequests" && activeWorkspaceSurface !== "issues")) return
+		if (!selectedRepository || (activeWorkspacePageId !== "pullRequests" && activeWorkspacePageId !== "issues")) return
 		const isMine =
-			activeWorkspaceSurface === "pullRequests"
+			activeWorkspacePageId === "pullRequests"
 				? activeView._tag === "Queue" && activeView.mode === "authored"
 				: activeIssueView._tag === "Queue" && activeIssueView.mode === "authored"
 		setFilterModal({
-			surface: activeWorkspaceSurface,
+			surface: activeWorkspacePageId,
 			selectedIndex: Math.max(
 				0,
 				filterOptions.findIndex((option) => option.value === (isMine ? "mine" : "all")),

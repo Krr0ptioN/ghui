@@ -13,7 +13,8 @@ import { type IssueView, initialIssueView, issueViewCacheKey, issueViewMode, iss
 import { CacheService } from "../../services/CacheService.js"
 import { GitHubService } from "../../services/GitHubService.js"
 import { githubRuntime, pullRequestPageSize } from "../../services/runtime.js"
-import { selectedRepositoryAtom, workspaceSurfaceAtom } from "../../workspace/atoms.js"
+import { selectedRepositoryAtom } from "../../workspace/atoms.js"
+import { activeWorkspacePageIdAtom } from "../../workspace/pageRegistry.js"
 import { effectiveFilterQueryAtom } from "../filter/atoms.js"
 import { filterByScore, issueFilterScore } from "../filter/scoring.js"
 import { initialRetryProgress, RetryProgress } from "../FooterHints.js"
@@ -92,7 +93,7 @@ export const allIssuesAtom = Atom.make((get): readonly IssueItem[] => {
 // visible Issue different from the Issue an action targets.
 export const issueListAtom = Atom.make((get): readonly IssueItem[] => {
 	const issues = get(allIssuesAtom)
-	const query = get(workspaceSurfaceAtom) === "issues" ? get(effectiveFilterQueryAtom) : ""
+	const query = get(activeWorkspacePageIdAtom) === "issues" ? get(effectiveFilterQueryAtom) : ""
 	if (query.length === 0) return issues
 	return orderIssuesForDisplay(
 		filterByScore(issues, query, issueFilterScore, (issue) => issue.updatedAt.getTime()),
@@ -132,7 +133,7 @@ export const loadMoreIssueRowSelectedAtom = Atom.make((get) => {
 })
 
 export const issueLoadMoreSlotAvailableAtom = Atom.make((get) => {
-	const filterActive = get(workspaceSurfaceAtom) === "issues" && get(effectiveFilterQueryAtom).length > 0
+	const filterActive = get(activeWorkspacePageIdAtom) === "issues" && get(effectiveFilterQueryAtom).length > 0
 	return !get(issueFetchInFlightAtom) && !filterActive && get(hasMoreIssuesAtom) && get(issueListAtom).length > 0
 })
 

@@ -5,7 +5,7 @@ import { githubRuntime } from "../../services/runtime.js"
 import { pullRequestDiffKey } from "../diff.js"
 import { selectedIssueAtom } from "../issues/atoms.js"
 import { selectedPullRequestAtom } from "../pullRequests/atoms.js"
-import { workspaceSurfaceAtom } from "../../workspace/atoms.js"
+import { activeWorkspacePageIdAtom } from "../../workspace/pageRegistry.js"
 import { commentsViewRowCount, orderCommentsForDisplay, type OrderedComment } from "../CommentsPane.js"
 import { idleCommentLoadState, type CommentLoadState, type StoredCommentLoadState } from "./loadState.js"
 
@@ -23,14 +23,14 @@ export const pullRequestCommentsLoadedAtom = Atom.make<Record<string, StoredComm
 // atoms means CommentsPane / footer / keymap can subscribe directly instead of
 // receiving them as props through useAppShell.
 export const selectedCommentSubjectAtom = Atom.make((get): IssueItem | PullRequestItem | null => {
-	const surface = get(workspaceSurfaceAtom)
+	const surface = get(activeWorkspacePageIdAtom)
 	if (surface === "issues") return get(selectedIssueAtom)
 	if (surface === "pullRequests") return get(selectedPullRequestAtom)
 	return null
 })
 
 export const selectedCommentKeyAtom = Atom.make((get): string | null => {
-	const surface = get(workspaceSurfaceAtom)
+	const surface = get(activeWorkspacePageIdAtom)
 	if (surface === "issues") {
 		const issue = get(selectedIssueAtom)
 		return issue ? `issue:${issue.repository}#${issue.number}` : null
