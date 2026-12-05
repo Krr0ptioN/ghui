@@ -1,5 +1,5 @@
 import { TextAttributes } from "@opentui/core"
-import { formatRelativeDate } from "../date.js"
+import { formatRelativeDate } from "../common/date.ts"
 import type { DiffCommentSide } from "../domain.js"
 import { colors } from "./colors.js"
 import { fitCell, TextLine } from "./primitives.js"

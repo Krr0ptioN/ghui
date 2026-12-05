@@ -1,7 +1,7 @@
 import { TextAttributes, type BoxRenderable, type MouseEvent } from "@opentui/core"
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { useRenderer } from "@opentui/react"
-import { daysOpen, formatRelativeDate } from "../date.js"
+import { daysOpen, formatRelativeDate } from "../common/date.ts"
 import type { IssueItem, LoadStatus } from "../domain.js"
 import { colors } from "./colors.js"
 import { CommentSegments } from "./comments.js"

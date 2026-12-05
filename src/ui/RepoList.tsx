@@ -1,6 +1,6 @@
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
 import { type RefObject } from "react"
-import { daysOpen } from "../date.js"
+import { daysOpen } from "../common/date.ts"
 import type { RepositoryDetails } from "../domain.js"
 import { colors } from "./colors.js"
 import { wrapText } from "./DetailsPane.js"
