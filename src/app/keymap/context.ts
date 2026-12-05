@@ -12,6 +12,7 @@ import { buildListNavCtx, type BuildListNavCtxInput } from "@/workspace/keymap/i
 import { buildMergeModalCtx, type BuildMergeModalCtxInput } from "@/modules/pull-requests/index.js"
 import { buildPullRequestStateModalCtx, type BuildPullRequestStateModalCtxInput } from "@/modules/pull-requests/keymap/index.js"
 import { buildSubmitReviewModalCtx, type BuildSubmitReviewModalCtxInput } from "@/modules/pull-requests/keymap/index.js"
+import type { ReviewCompletionModalCtx } from "@/modules/pull-requests/keymap/reviewCompletionModal.js"
 import { buildThemeModalCtx, type BuildThemeModalCtxInput } from "@/libs/theme/keymap/index.js"
 
 // Five modal contexts are pure rename adapters from App's local handler names
@@ -54,6 +55,7 @@ export interface BuildAppCtxFlags {
 	readonly changedFilesModalActive: boolean
 	readonly filterModalActive: boolean
 	readonly submitReviewModalActive: boolean
+	readonly reviewCompletionModalActive: boolean
 	readonly labelModalActive: boolean
 	readonly themeModalActive: boolean
 	readonly openRepositoryModalActive: boolean
@@ -77,6 +79,7 @@ export interface BuildAppCtxInput {
 	readonly changedFilesModal: BuildChangedFilesModalCtxInput
 	readonly filterModal: BuildFilterModalCtxInput
 	readonly submitReviewModal: BuildSubmitReviewModalCtxInput
+	readonly reviewCompletionModal: ReviewCompletionModalCtx
 	readonly labelModal: BuildLabelModalCtxInput
 	readonly themeModal: BuildThemeModalCtxInput
 	readonly openRepositoryModal: BuildOpenRepositoryModalCtxInput
@@ -106,6 +109,7 @@ export const buildAppCtx = (input: BuildAppCtxInput): AppCtx => ({
 		moveSelection: input.filterModal.moveSelection,
 	},
 	submitReviewModal: buildSubmitReviewModalCtx(input.submitReviewModal),
+	reviewCompletionModal: input.reviewCompletionModal,
 	labelModal: {
 		closeModal: input.labelModal.closeActiveModal,
 		toggleSelected: input.labelModal.toggleLabelAtIndex,

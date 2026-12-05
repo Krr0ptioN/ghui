@@ -77,8 +77,8 @@ const FileActions = ({ file, variant }: { file: DiffFilePatch; variant: "reviewe
 	const collapsed = collapsedPaths.has(file.name)
 	return (
 		<box flexDirection="row">
-			{variant === "reviewed" ? <ActionLine label={collapsed ? "expand" : "collapse"} onClick={() => onToggleCollapsed(file.name)} variant="reviewed" /> : null}
-			<ActionLine label={variant === "reviewed" ? "unmark" : "mark"} onClick={() => onToggleViewed(file)} variant={variant} />
+			{variant === "reviewed" && <ActionLine label={collapsed ? " expand " : " collapse "} onClick={() => onToggleCollapsed(file.name)} variant="reviewed" />}
+			<ActionLine label={variant === "reviewed" ? " unmark " : " mark "} onClick={() => onToggleViewed(file)} variant={variant} />
 		</box>
 	)
 }

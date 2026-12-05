@@ -235,8 +235,13 @@ describe("PR list scrolling", () => {
 		expect(sessionStarted, captureCharFrame()).toBe(true)
 
 		await press(mockInput, renderOnce, { kind: "key", name: "r" })
-		const fileMarked = await settle(renderOnce, () => captureCharFrame().includes("1 reviewed") && captureCharFrame().includes("0 remaining"))
+		const fileMarked = await settle(renderOnce, () => captureCharFrame().includes("Review complete"))
 		expect(fileMarked, captureCharFrame()).toBe(true)
+		expect(captureCharFrame()).toContain("1 reviewed")
+		expect(captureCharFrame()).toContain("Review complete")
+		await press(mockInput, renderOnce, { kind: "key", name: "n" })
+		const completionDismissed = await settle(renderOnce, () => !captureCharFrame().includes("Review complete"))
+		expect(completionDismissed).toBe(true)
 		expect(captureCharFrame()).toContain("End review")
 
 		const actionRowIndex = captureCharFrame()

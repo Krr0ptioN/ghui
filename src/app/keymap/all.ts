@@ -17,6 +17,7 @@ import { openRepositoryModalKeymap, type OpenRepositoryModalCtx } from "@/module
 import { pullRequestStateModalKeymap, type PullRequestStateModalCtx } from "@/modules/pull-requests/keymap/index.js"
 import { runsViewKeymap, type RunsViewCtx } from "@/modules/pull-requests/keymap/index.js"
 import { submitReviewModalKeymap, type SubmitReviewModalCtx } from "@/modules/pull-requests/keymap/index.js"
+import { reviewCompletionModalKeymap, type ReviewCompletionModalCtx } from "@/modules/pull-requests/keymap/reviewCompletionModal.js"
 import { themeModalKeymap, type ThemeModalCtx } from "@/libs/theme/keymap/index.js"
 
 export interface AppCtx {
@@ -28,6 +29,7 @@ export interface AppCtx {
 	readonly changedFilesModalActive: boolean
 	readonly filterModalActive: boolean
 	readonly submitReviewModalActive: boolean
+	readonly reviewCompletionModalActive: boolean
 	readonly labelModalActive: boolean
 	readonly themeModalActive: boolean
 	readonly openRepositoryModalActive: boolean
@@ -52,6 +54,7 @@ export interface AppCtx {
 	readonly changedFilesModal: ChangedFilesModalCtx
 	readonly filterModal: FilterModalCtx
 	readonly submitReviewModal: SubmitReviewModalCtx
+	readonly reviewCompletionModal: ReviewCompletionModalCtx
 	readonly labelModal: LabelModalCtx
 	readonly themeModal: ThemeModalCtx
 	readonly openRepositoryModal: OpenRepositoryModalCtx
@@ -80,6 +83,7 @@ const modalActive = (a: AppCtx): boolean =>
 	a.changedFilesModalActive ||
 	a.filterModalActive ||
 	a.submitReviewModalActive ||
+	a.reviewCompletionModalActive ||
 	a.labelModalActive ||
 	a.themeModalActive ||
 	a.openRepositoryModalActive ||
@@ -117,6 +121,7 @@ export const appKeymap = App(
 	changedFilesModalKeymap.scope((a) => a.changedFilesModalActive && a.changedFilesModal),
 	filterModalKeymap.scope((a) => a.filterModalActive && a.filterModal),
 	submitReviewModalKeymap.scope((a) => a.submitReviewModalActive && a.submitReviewModal),
+	reviewCompletionModalKeymap.scope((a) => a.reviewCompletionModalActive && a.reviewCompletionModal),
 	labelModalKeymap.scope((a) => a.labelModalActive && a.labelModal),
 	themeModalKeymap.scope((a) => a.themeModalActive && a.themeModal),
 	openRepositoryModalKeymap.scope((a) => a.openRepositoryModalActive && a.openRepositoryModal),

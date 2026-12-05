@@ -204,6 +204,11 @@ export const startReviewSessionAtom = githubRuntime.fn<{
 		const sessions = yield* Atom.get(reviewSessionsAtom)
 		const existingSession = sessions.find((candidate) => candidate.id === session.id)
 		if (existingSession) return existingSession
+		if (data.session?.id === session.id) {
+			yield* Atom.set(reviewSessionsAtom, mergeReviewSessions(sessions, [data.session]))
+			yield* Atom.set(reviewSessionsLoadedAtom, true)
+			return data.session
+		}
 		yield* cache.writePullRequestReviewData({ ...data, session })
 		yield* Atom.set(reviewSessionsAtom, mergeReviewSessions(sessions, [session]))
 		yield* Atom.set(reviewSessionsLoadedAtom, true)

@@ -36,6 +36,7 @@ import { pullRequestDetailKey, queueSelectionAtom, usernameAtom } from "@/ui/pul
 
 import { useGitHubActions } from "@/hooks/useGitHubActions.js"
 import { reviewSubmissionRestriction } from "@/modules/pull-requests/reviews/reviewSubmission.js"
+import { expandReviewCompletionPaths, submitReviewModalForCompletion } from "@/modules/pull-requests/reviews/reviewCompletion.js"
 import { useImperativeActions } from "@/hooks/useImperativeActions.js"
 import { useScrollRefs } from "@/hooks/useScrollRefs.js"
 import { useCommentsLoader } from "@/hooks/useCommentsLoader.js"
@@ -72,10 +73,18 @@ import { useDiffCommentNavigator } from "@/hooks/useDiffCommentNavigator.js"
 import { useItemModalActions } from "@/item/useItemModalActions.js"
 import { detectedRepository, mockRepositoryCatalog, mockWorkspacePreferencesPath } from "@/services/runtime.js"
 import { useTerminalView } from "@/hooks/use-terminal-view.js"
-import { reviewedFilesForPullRequestAtom, setReviewedFileViewedAtom, syncPendingReviewedFilesAtom } from "@/modules/pull-requests/reviews/atoms.js"
-import { loadReviewPullRequestAtom, loadReviewSessionsAtom } from "@/modules/pull-requests/reviews/atoms.js"
+import {
+	loadReviewPullRequestAtom,
+	loadReviewSessionsAtom,
+	reviewSessionsAtom,
+	reviewedFilesForPullRequestAtom,
+	setReviewedFileViewedAtom,
+	startReviewSessionAtom,
+	syncPendingReviewedFilesAtom,
+} from "@/modules/pull-requests/reviews/atoms.js"
 import { workspacePageCountsAtom } from "@/workspace/pageRegistry.js"
-import { nextUnreviewedFileIndex } from "@/modules/pull-requests/reviews/reviewTracking.js"
+import { nextUnreviewedFileIndex, patchFingerprint, type ReviewSession } from "@/modules/pull-requests/reviews/reviewTracking.js"
+import { markReviewedFileAndStartSession } from "@/modules/pull-requests/reviews/reviewMarking.js"
 
 export interface UseAppShellInput {
 	readonly systemThemeGeneration: number
@@ -155,6 +164,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		changedFilesModal,
 		filterModal,
 		submitReviewModal,
+		reviewCompletionModal,
 		themeModal,
 		commandPalette,
 		openRepositoryModal,
@@ -167,6 +177,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setChangedFilesModal,
 		setFilterModal,
 		setSubmitReviewModal,
+		setReviewCompletionModal,
 		setThemeModal,
 		setCommandPalette,
 		setOpenRepositoryModal,
@@ -383,10 +394,14 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const selectedDiffState = useAtomValue(selectedDiffStateAtom)
 	const selectedReviewKey = selectedPullRequest ? `${selectedPullRequest.repository}#${selectedPullRequest.number}` : ""
 	const reviewedFiles = useAtomValue(reviewedFilesForPullRequestAtom(selectedReviewKey))
+	const reviewSessions = useAtomValue(reviewSessionsAtom)
 	const setReviewedFileViewed = useAtomSet(setReviewedFileViewedAtom, { mode: "promise" })
+	const startReviewSession = useAtomSet(startReviewSessionAtom, { mode: "promise" })
 	const syncPendingReviewedFiles = useAtomSet(syncPendingReviewedFilesAtom, { mode: "promise" })
 	const expandedReviewedFilePaths = useAtomValue(expandedReviewedFilePathsAtom)
 	const setExpandedReviewedFilePaths = useAtomSet(expandedReviewedFilePathsAtom)
+	const pendingShortcutReviewStart = useRef<{ key: string; promise: Promise<ReviewSession> } | null>(null)
+	const promptedShortcutCompletionKey = useRef<string | null>(null)
 	const collapsedReviewedFilePaths = useMemo(
 		() => new Set(reviewedFiles.filter((file) => file.viewed && !(expandedReviewedFilePaths[selectedReviewKey] ?? []).includes(file.path)).map((file) => file.path)),
 		[reviewedFiles, expandedReviewedFilePaths, selectedReviewKey],
@@ -398,6 +413,14 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			changedFilesModalActive,
 			changedFilesQuery: changedFilesModal.query,
 		})
+	useEffect(() => {
+		if (
+			readyDiffFiles.length === 0 ||
+			readyDiffFiles.some((file) => !reviewedFiles.some((reviewed) => reviewed.path === file.name && reviewed.patchHash === patchFingerprint(file.patch) && reviewed.viewed))
+		) {
+			promptedShortcutCompletionKey.current = null
+		}
+	}, [selectedReviewKey, selectedPullRequest?.headRefOid, readyDiffFiles, reviewedFiles])
 	const {
 		stackedDiffFiles,
 		diffCommentAnchors,
@@ -887,21 +910,54 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		markCurrentDiffFileReviewed: () => {
 			const file = readyDiffFiles[diffFileIndex]
 			if (!selectedPullRequest || !file) return
-			const alreadyReviewed = reviewedFiles.some((reviewedFile) => reviewedFile.path === file.name && reviewedFile.viewed)
-			const markReviewed = alreadyReviewed
-				? Promise.resolve()
-				: setReviewedFileViewed({ repository: selectedPullRequest.repository, number: selectedPullRequest.number, path: file.name, patch: file.patch, viewed: true })
-			void markReviewed
-				.then(() => {
-					if (!alreadyReviewed) void syncPendingReviewedFiles({ repository: selectedPullRequest.repository, number: selectedPullRequest.number }).catch(() => undefined)
+			const ensureReviewSession = () => {
+				const existing = reviewSessions.find((session) => session.id === selectedReviewKey)
+				if (existing) return Promise.resolve(existing)
+				if (pendingShortcutReviewStart.current?.key === selectedReviewKey) return pendingShortcutReviewStart.current.promise
+				const promise = startReviewSession({
+					repository: selectedPullRequest.repository,
+					number: selectedPullRequest.number,
+					title: selectedPullRequest.title,
+					url: selectedPullRequest.url,
+					headRefOid: selectedPullRequest.headRefOid,
+					lastFilePath: file.name,
+				})
+				pendingShortcutReviewStart.current = { key: selectedReviewKey, promise }
+				const clearPending = () => {
+					if (pendingShortcutReviewStart.current?.promise === promise) pendingShortcutReviewStart.current = null
+				}
+				void promise.then(clearPending, clearPending)
+				return promise
+			}
+			void markReviewedFileAndStartSession({
+				files: readyDiffFiles,
+				reviewedFiles,
+				currentFile: file,
+				mark: () => setReviewedFileViewed({ repository: selectedPullRequest.repository, number: selectedPullRequest.number, path: file.name, patch: file.patch, viewed: true }),
+				startSession: ensureReviewSession,
+			})
+				.then((allReviewed) => {
+					if (!reviewedFiles.some((reviewed) => reviewed.path === file.name && reviewed.patchHash === patchFingerprint(file.patch) && reviewed.viewed)) {
+						void syncPendingReviewedFiles({ repository: selectedPullRequest.repository, number: selectedPullRequest.number }).catch(() => undefined)
+					}
 					setExpandedReviewedFilePaths((current) => ({
 						...current,
 						[selectedReviewKey]: (current[selectedReviewKey] ?? []).filter((path) => path !== file.name),
 					}))
-					const statuses = readyDiffFiles.map((candidate) => candidate.name === file.name || reviewedFiles.some((entry) => entry.path === candidate.name && entry.viewed))
+					if (allReviewed) {
+						const completionKey = `${selectedReviewKey}:${selectedPullRequest.headRefOid}`
+						if (promptedShortcutCompletionKey.current !== completionKey) {
+							promptedShortcutCompletionKey.current = completionKey
+							setReviewCompletionModal({ repository: selectedPullRequest.repository, number: selectedPullRequest.number, paths: readyDiffFiles.map((candidate) => candidate.name) })
+						}
+					}
+					const statuses = readyDiffFiles.map(
+						(candidate) =>
+							candidate.name === file.name || reviewedFiles.some((entry) => entry.path === candidate.name && entry.patchHash === patchFingerprint(candidate.patch) && entry.viewed),
+					)
 					const next = nextUnreviewedFileIndex(statuses, diffFileIndex)
 					if (next !== null) selectDiffFile(next)
-					else if (!alreadyReviewed) flashNotice(`Marked ${file.name} reviewed`)
+					else flashNotice(`Marked ${file.name} reviewed`)
 				})
 				.catch(() => flashNotice(`Could not mark ${file.name} reviewed`))
 		},
@@ -954,6 +1010,21 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		selectChangedFile,
 		applySelectedFilter,
 		confirmSubmitReview,
+		submitCompletedReview: () => {
+			setSubmitReviewModal(
+				submitReviewModalForCompletion(
+					reviewCompletionModal,
+					Math.max(
+						0,
+						submitReviewOptions.findIndex((option) => option.event === "APPROVE"),
+					),
+				),
+			)
+		},
+		keepReviewingCompletedDiff: () => {
+			setExpandedReviewedFilePaths((current) => expandReviewCompletionPaths(current, reviewCompletionModal))
+			closeActiveModal()
+		},
 		toggleLabelAtIndex,
 		closeThemeModal,
 		updateThemeQuery,
