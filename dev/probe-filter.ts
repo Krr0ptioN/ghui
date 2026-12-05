@@ -8,7 +8,7 @@
 import { Effect, Layer } from "effect"
 import { config } from "@/config.js"
 import { searchQualifier } from "@/libs/github/index.js"
-import { type PullRequestView, viewToListInput } from "@/pullRequestViews.js"
+import { type PullRequestView, viewToListInput } from "@/modules/pull-requests/pullRequestViews.js"
 import { CommandRunner } from "@/libs/command-runner/index.js"
 import { GitHubService } from "@/libs/github/index.js"
 

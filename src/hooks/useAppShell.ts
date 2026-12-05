@@ -5,7 +5,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react"
 import type { AppCommand } from "@/commands/palette.js"
 import { clampCommandIndex } from "@/libs/command-runner/index.js"
 import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
-import { parseRepositoryInput } from "@/pullRequestViews.js"
+import { parseRepositoryInput } from "@/modules/pull-requests/pullRequestViews.js"
 
 import { colors } from "@/ui/colors.js"
 import {
@@ -35,7 +35,7 @@ import { useCommentMutations } from "@/ui/comments/useCommentMutations.js"
 import { pullRequestDetailKey, queueSelectionAtom, usernameAtom } from "@/ui/pullRequests/atoms.js"
 
 import { useGitHubActions } from "@/hooks/useGitHubActions.js"
-import { reviewSubmissionRestriction } from "@/reviewSubmission.js"
+import { reviewSubmissionRestriction } from "@/modules/pull-requests/reviews/reviewSubmission.js"
 import { useImperativeActions } from "@/hooks/useImperativeActions.js"
 import { useScrollRefs } from "@/hooks/useScrollRefs.js"
 import { useCommentsLoader } from "@/hooks/useCommentsLoader.js"
@@ -64,7 +64,7 @@ import { useDiffPrefetch } from "@/ui/diff/useDiffPrefetch.js"
 import { pullRequestCommitSelectionFor, pullRequestCommitsFor, pullRequestCommitsKey } from "@/ui/commits/atoms.js"
 import { themeIdAtom } from "@/ui/theme/atoms.js"
 import { useThemeModal } from "@/ui/theme/useThemeModal.js"
-import { useMergeFlow } from "@/ui/merge/useMergeFlow.js"
+import { useMergeFlow } from "@/modules/pull-requests/index.js"
 import { initialCommentModalState, submitReviewOptions } from "@/ui/modals.js"
 import { useClampedIndex } from "@/ui/useClampedIndex.js"
 import { useCommandHandoffs } from "@/hooks/useCommandHandoffs.js"
@@ -73,10 +73,10 @@ import { useDiffCommentNavigator } from "@/hooks/useDiffCommentNavigator.js"
 import { useItemModalActions } from "@/item/useItemModalActions.js"
 import { detectedRepository, mockRepositoryCatalog, mockWorkspacePreferencesPath } from "@/services/runtime.js"
 import { useTerminalView } from "@/hooks/use-terminal-view.js"
-import { reviewedFilesForPullRequestAtom, setReviewedFileViewedAtom, syncPendingReviewedFilesAtom } from "@/reviews/atoms.js"
-import { loadReviewPullRequestAtom, loadReviewSessionsAtom } from "@/reviews/atoms.js"
+import { reviewedFilesForPullRequestAtom, setReviewedFileViewedAtom, syncPendingReviewedFilesAtom } from "@/modules/pull-requests/reviews/atoms.js"
+import { loadReviewPullRequestAtom, loadReviewSessionsAtom } from "@/modules/pull-requests/reviews/atoms.js"
 import { workspacePageCountsAtom } from "@/workspace/pageRegistry.js"
-import { nextUnreviewedFileIndex } from "@/reviewTracking.js"
+import { nextUnreviewedFileIndex } from "@/modules/pull-requests/reviews/reviewTracking.js"
 
 export interface UseAppShellInput {
 	readonly systemThemeGeneration: number
@@ -470,7 +470,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		resetHydration,
 		resetLoadingMore,
 	})
-	const resumeReviewSession = (session: import("@/reviewTracking.js").ReviewSession) => {
+	const resumeReviewSession = (session: import("@/modules/pull-requests/reviews/reviewTracking.js").ReviewSession) => {
 		switchViewTo({ _tag: "Repository", repository: session.repository })
 		switchWorkspaceTopLevelPage("pullRequests")
 		setWorkspacePagePath(registry, "pullRequestChanges")

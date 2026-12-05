@@ -19,10 +19,10 @@ import {
 } from "@/domain.js"
 import type { IssueLoad } from "@/issueLoad.js"
 import { type IssueView, issueViewCacheKey } from "@/issueViews.js"
-import { mergeCachedDetails } from "@/pullRequestCache.js"
-import type { ReviewSession, ReviewedFileState, ViewedFileIntent } from "@/reviewTracking.js"
-import type { PullRequestLoad } from "@/pullRequestLoad.js"
-import { type PullRequestView, viewCacheKey } from "@/pullRequestViews.js"
+import { mergeCachedDetails } from "@/modules/pull-requests/pullRequestCache.js"
+import type { ReviewSession, ReviewedFileState, ViewedFileIntent } from "@/modules/pull-requests/reviews/reviewTracking.js"
+import type { PullRequestLoad } from "@/modules/pull-requests/pullRequestLoad.js"
+import { type PullRequestView, viewCacheKey } from "@/modules/pull-requests/pullRequestViews.js"
 import { makeWorkspacePreferences, WorkspacePreferences, type ViewerId, type WorkspacePreferencesInput } from "@/workspacePreferences.js"
 
 export interface PullRequestCacheKey {

@@ -1,6 +1,6 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
 import type { PullRequestUserQueueMode } from "@/domain.js"
-import { type PullRequestView, viewEquals, viewLabel } from "@/pullRequestViews.js"
+import { type PullRequestView, viewEquals, viewLabel } from "@/modules/pull-requests/pullRequestViews.js"
 import { selectedCommentSubjectAtom } from "@/ui/comments/atoms.js"
 import { diffReadyAtom } from "@/ui/diff/atoms.js"
 import { filterModeAtom, filterQueryAtom } from "@/ui/filter/atoms.js"

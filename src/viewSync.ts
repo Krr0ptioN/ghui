@@ -1,5 +1,5 @@
 import type { IssueView } from "@/issueViews.js"
-import type { PullRequestView } from "@/pullRequestViews.js"
+import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
 
 // Project a pull-request view onto the matching issue view. The two surfaces
 // share a single notion of "what repository am I scoped to" but the issue

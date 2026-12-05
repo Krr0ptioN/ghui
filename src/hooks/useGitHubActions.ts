@@ -1,13 +1,7 @@
 import { RegistryContext, useAtomSet } from "@effect/atom-react"
 import { useCallback, useContext } from "react"
-import {
-	addPullRequestLabelAtom,
-	closePullRequestAtom,
-	prewarmRepositoryDetailsAtom,
-	pruneCacheAtom,
-	removePullRequestLabelAtom,
-	toggleDraftAtom,
-} from "@/ui/pullRequests/atoms.js"
+import { addPullRequestLabelAtom, closePullRequestAtom, prewarmRepositoryDetailsAtom, pruneCacheAtom, removePullRequestLabelAtom } from "@/ui/pullRequests/atoms.js"
+import { toggleDraftAtom } from "@/modules/pull-requests/index.js"
 import { addIssueLabelAtom, closeIssueAtom, issuesAtom, removeIssueLabelAtom } from "@/ui/issues/atoms.js"
 import { listIssueCommentsAtom, listPullRequestCommentsAtom } from "@/ui/comments/atoms.js"
 import { openUrlAtom, submitPullRequestReviewAtom } from "@/services/systemAtoms.js"

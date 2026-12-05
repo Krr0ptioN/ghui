@@ -1,8 +1,8 @@
 import { createContext, useContext, type ReactNode } from "react"
 import { TextAttributes } from "@opentui/core"
 import type { DiffFilePatch } from "@/ui/diff.js"
-import type { ReviewedFileState } from "@/reviewTracking.js"
-import type { ReviewWorkflowState } from "@/reviewWorkflow.js"
+import type { ReviewedFileState } from "@/modules/pull-requests/reviews/reviewTracking.js"
+import type { ReviewWorkflowState } from "@/modules/pull-requests/reviews/reviewWorkflow.js"
 import { colors, reviewedFileColor } from "@/ui/colors.js"
 import { ActionLine, TextLine } from "@/ui/primitives.js"
 

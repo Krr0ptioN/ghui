@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { registerHandoff } from "@/commands/handoffs.js"
 import type { PullRequestItem } from "@/domain.js"
-import type { PullRequestView } from "@/pullRequestViews.js"
+import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
 
 export interface UseCommandHandoffsInput {
 	readonly renderer: { destroy: () => void }

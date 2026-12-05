@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { reviewSubmissionRestriction } from "@/reviewSubmission.js"
+import { reviewSubmissionRestriction } from "@/modules/pull-requests/reviews/reviewSubmission.js"
 
 describe("reviewSubmissionRestriction", () => {
 	test("blocks approving your own pull request case-insensitively", () => {

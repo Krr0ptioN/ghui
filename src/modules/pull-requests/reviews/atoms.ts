@@ -3,7 +3,14 @@ import { Effect } from "effect"
 import { CacheService, type PullRequestReviewData } from "@/services/CacheService.js"
 import { GitHubService } from "@/libs/github/index.js"
 import { githubRuntime } from "@/services/runtime.js"
-import { patchFingerprint, reconcileViewedFiles, reviewSessionId, type ReviewSession, type ReviewedFileState, type ViewedFileIntent } from "@/reviewTracking.js"
+import {
+	patchFingerprint,
+	reconcileViewedFiles,
+	reviewSessionId,
+	type ReviewSession,
+	type ReviewedFileState,
+	type ViewedFileIntent,
+} from "@/modules/pull-requests/reviews/reviewTracking.js"
 import type { DiffFilePatch } from "@/ui/diff.js"
 import { reviewResumePullRequestAtom } from "@/ui/pullRequests/atoms.js"
 

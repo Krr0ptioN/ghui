@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import type { PullRequestItem } from "@/domain.js"
-import type { CloseModalState, LabelModalState, MergeModalState, PullRequestStateModalState, SubmitReviewModalState } from "@/ui/modals/types.js"
+import type { CloseModalState, LabelModalState, PullRequestStateModalState, SubmitReviewModalState } from "@/ui/modals/types.js"
+import type { MergeModalState } from "@/modules/pull-requests/index.js"
 import type { PullRequestDiffState } from "@/ui/diff.js"
 import type { DetailHydrationState } from "@/ui/pullRequests/useDetailHydration.js"
 import { SPINNER_FRAMES } from "@/ui/spinner.js"

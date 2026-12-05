@@ -47,7 +47,7 @@ import {
 	diffScrollTopAtom,
 } from "@/ui/diff/atoms.js"
 import { useDiffCommentDerivations } from "@/hooks/useDiffCommentDerivations.js"
-import { pullRequestReviewKey, reviewedFilesForPullRequestAtom } from "@/reviews/atoms.js"
+import { pullRequestReviewKey, reviewedFilesForPullRequestAtom } from "@/modules/pull-requests/reviews/atoms.js"
 import { selectedRepositoryAtom } from "@/workspace/atoms.js"
 import { useRunsView } from "@/hooks/useRunsView.js"
 import { useModalStack } from "@/hooks/useModalStack.js"

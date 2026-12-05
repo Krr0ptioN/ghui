@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import type { PullRequestItem } from "@/domain.js"
 import type { ItemPage } from "@/libs/items/query.js"
-import type { PullRequestLoad } from "@/pullRequestLoad.js"
-import { nextLoadAfterPage } from "@/pullRequestCache.js"
+import type { PullRequestLoad } from "@/modules/pull-requests/pullRequestLoad.js"
+import { nextLoadAfterPage } from "@/modules/pull-requests/pullRequestCache.js"
 
 const samplePullRequest = (number: number): PullRequestItem => ({
 	repository: "anomalyco/opencode",

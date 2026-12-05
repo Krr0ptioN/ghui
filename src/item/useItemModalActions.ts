@@ -2,7 +2,7 @@ import type { IssueItem, PullRequestItem, PullRequestLabel, SubmitPullRequestRev
 import { errorMessage } from "@/common/error/index.js"
 import { filterLabels } from "@/ui/modals/shared.js"
 import type { CloseModalState, LabelModalState, PullRequestStateModalState, SubmitReviewModalState } from "@/ui/modals/types.js"
-import { reviewSubmissionRestriction } from "@/reviewSubmission.js"
+import { reviewSubmissionRestriction } from "@/modules/pull-requests/reviews/reviewSubmission.js"
 
 interface SubmitReviewOption {
 	readonly event: SubmitPullRequestReviewInput["event"]

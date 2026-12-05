@@ -24,8 +24,8 @@ import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { activeViewAtom, displayedPullRequestsAtom, pullRequestsAtom, queueLoadCacheAtom, resolveLoad, visiblePullRequestsAtom } from "@/ui/pullRequests/atoms.js"
 import { filteredPullRequestsAtom } from "@/ui/pullRequests/atoms.js"
-import type { PullRequestView } from "@/pullRequestViews.js"
-import { viewCacheKey } from "@/pullRequestViews.js"
+import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
+import { viewCacheKey } from "@/modules/pull-requests/pullRequestViews.js"
 
 const REPO = process.argv[2] ?? "anomalyco/opencode"
 

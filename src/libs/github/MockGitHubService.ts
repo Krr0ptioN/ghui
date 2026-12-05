@@ -13,7 +13,7 @@ import type {
 	ReviewStatus,
 } from "@/domain.js"
 import type { ItemListInput } from "@/libs/items/query.js"
-import { mergeInfoFromPullRequest } from "@/modules/pull-requests/index.js"
+import { mergeInfoFromPullRequest } from "@/modules/pull-requests/mergeActions.js"
 import { mockAuthor, mockBody, mockIssueTitle, mockLabels, mockPullRequestBranch, mockPullRequestTitle } from "@/libs/github/mockData.js"
 import { mockWorkflowRunDetails, mockWorkflowRuns } from "@/libs/github/mockRuns.js"
 import { GitHubService } from "@/libs/github/GitHubService.js"

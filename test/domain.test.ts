@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { pullRequestQueueSearchQualifier } from "@/domain.js"
-import { viewCacheKey } from "@/pullRequestViews.js"
+import { viewCacheKey } from "@/modules/pull-requests/pullRequestViews.js"
 
 describe("pullRequestQueueSearchQualifier", () => {
 	test("repository mode with repository → repo: qualifier", () => {

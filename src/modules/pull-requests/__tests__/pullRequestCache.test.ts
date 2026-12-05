@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { PullRequestItem } from "@/domain.js"
-import { freshPullRequestLoad, mergeCachedDetails, mergePullRequestDetail } from "@/pullRequestCache.js"
+import { freshPullRequestLoad, mergeCachedDetails, mergePullRequestDetail } from "@/modules/pull-requests/pullRequestCache.js"
 
 const pullRequest = (overrides: Partial<PullRequestItem> = {}): PullRequestItem => ({
 	repository: "owner/repo",

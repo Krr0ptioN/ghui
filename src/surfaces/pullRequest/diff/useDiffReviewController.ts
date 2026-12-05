@@ -16,10 +16,10 @@ import {
 	syncPullRequestReviewDataAtom,
 	toggleReviewedFileAtom,
 	updateReviewSessionAtom,
-} from "@/reviews/atoms.js"
-import { nextUnreviewedFileIndex, patchFingerprint } from "@/reviewTracking.js"
-import type { ReviewSession } from "@/reviewTracking.js"
-import { resolveReviewWorkflow } from "@/reviewWorkflow.js"
+} from "@/modules/pull-requests/reviews/atoms.js"
+import { nextUnreviewedFileIndex, patchFingerprint } from "@/modules/pull-requests/reviews/reviewTracking.js"
+import type { ReviewSession } from "@/modules/pull-requests/reviews/reviewTracking.js"
+import { resolveReviewWorkflow } from "@/modules/pull-requests/reviews/reviewWorkflow.js"
 import type { DiffReviewController } from "@/ui/diff/DiffReview.js"
 
 export const useDiffReviewController = (enabled: boolean): DiffReviewController => {

@@ -5,8 +5,8 @@ import { clampCommandIndex, commandEnabled, definePaletteCommand, filterPaletteC
 import { sortCommandsByActiveScope } from "@/commands/palette.js"
 import { commandSnapshotsAtom } from "@/commands/atoms.js"
 import { dispatchCommandAtom } from "@/commands/dispatch.js"
-import type { PullRequestView } from "@/pullRequestViews.js"
-import { parseRepositoryInput } from "@/pullRequestViews.js"
+import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
+import { parseRepositoryInput } from "@/modules/pull-requests/pullRequestViews.js"
 
 interface CommandPaletteShape {
 	readonly query: string

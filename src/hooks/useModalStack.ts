@@ -9,7 +9,6 @@ import {
 	initialDeleteCommentModalState,
 	initialFilterModalState,
 	initialLabelModalState,
-	initialMergeModalState,
 	initialModal,
 	initialOpenRepositoryModalState,
 	initialPullRequestStateModalState,
@@ -22,12 +21,12 @@ import {
 	type DeleteCommentModalState,
 	type FilterModalState,
 	type LabelModalState,
-	type MergeModalState,
 	type OpenRepositoryModalState,
 	type PullRequestStateModalState,
 	type SubmitReviewModalState,
 	type ThemeModalState,
 } from "@/ui/modals/types.js"
+import { initialMergeModalState, type MergeModalState } from "@/modules/pull-requests/mergeModalState.js"
 
 export interface ModalStack {
 	readonly activeModal: Modal

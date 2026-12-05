@@ -15,10 +15,10 @@ import {
 	type WorkflowRun,
 	type WorkflowRunDetails,
 } from "@/domain.js"
-import type { PullRequestMergeAction } from "@/modules/pull-requests/index.js"
+import type { PullRequestMergeAction } from "@/modules/pull-requests/domain.js"
 import { type ItemListInput, type ItemPage } from "@/libs/items/query.js"
 import { searchQualifier } from "@/libs/github/search.js"
-import { mergeActionCliArgs } from "@/modules/pull-requests/index.js"
+import { mergeActionCliArgs } from "@/modules/pull-requests/mergeActions.js"
 import { CommandError, CommandRunner, type JsonParseError } from "@/libs/command-runner/index.js"
 import { githubCommandTelemetryAttributes } from "@/libs/github/telemetry.js"
 import {

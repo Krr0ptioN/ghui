@@ -52,4 +52,4 @@ Module-to-module calls use the owning module's public API or an explicit shared 
 
 ## Status
 
-In progress — `App` and common utilities have started moving into `app/` and `common/`. The Pull Requests merge-domain move is the first module slice and is being completed before moving module services, state, hooks, and UI.
+In progress — `App` and common utilities have started moving into `app/` and `common/`. The generic GitHub and command-runner libraries are extracted. Pull Requests now owns its cache/load/view policies, merge workflow state/actions/hook/UI/keymap, and review tracking/workflow state; the application still composes its UI into the global workspace and modal stack. Pull Request list atoms and page composition remain in their current locations for subsequent slices. Issue cache/load/view files remain at the source root and are the next domain ownership move.

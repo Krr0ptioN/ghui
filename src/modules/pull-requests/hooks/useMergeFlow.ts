@@ -12,7 +12,7 @@ import {
 	type PullRequestMergeAction,
 	type PullRequestMergeMethod,
 } from "@/modules/pull-requests/index.js"
-import type { MergeModalState } from "@/ui/modals.js"
+import type { MergeModalState } from "@/modules/pull-requests/mergeModalState.js"
 import {
 	getPullRequestMergeInfoAtom,
 	getRepositoryMergeMethodsAtom,
@@ -20,7 +20,7 @@ import {
 	mergePullRequestAtom,
 	repoMergeMethodsCacheAtom,
 	toggleDraftAtom,
-} from "@/ui/pullRequests/atoms.js"
+} from "@/modules/pull-requests/state/mergeAtoms.js"
 
 const wrapIndex = (index: number, length: number) => (length === 0 ? 0 : ((index % length) + length) % length)
 

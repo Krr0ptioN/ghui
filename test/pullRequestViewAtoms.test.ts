@@ -9,7 +9,7 @@ describe("item view atoms", () => {
 			import { activeIssueViewAtom, issuesAtom, issueQueueLoadCacheAtom } from "./src/ui/issues/atoms.ts"
 			import { activeViewAtom, pullRequestsAtom, queueLoadCacheAtom } from "./src/ui/pullRequests/atoms.ts"
 			import { issueViewCacheKey } from "./src/issueViews.ts"
-			import { viewCacheKey } from "./src/pullRequestViews.ts"
+			import { viewCacheKey } from "./src/modules/pull-requests/pullRequestViews.ts"
 			const registry = AtomRegistry.make()
 			const waitFor = (atom) => new Promise((resolve, reject) => {
 				const settle = (result) => {
@@ -121,7 +121,7 @@ describe("item view atoms", () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { activeViewAtom, loadedPullRequestCountAtom, queueLoadCacheAtom, visiblePullRequestsAtom } from "./src/ui/pullRequests/atoms.ts"
-			import { viewCacheKey } from "./src/pullRequestViews.ts"
+			import { viewCacheKey } from "./src/modules/pull-requests/pullRequestViews.ts"
 			const registry = AtomRegistry.make()
 			const repositoryView = { _tag: "Repository", repository: "anomalyco/opencode" }
 			const authoredView = { _tag: "Queue", mode: "authored", repository: "anomalyco/opencode" }

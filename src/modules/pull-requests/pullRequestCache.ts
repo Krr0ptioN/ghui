@@ -1,8 +1,8 @@
 import type { PullRequestItem } from "@/domain.js"
 import type { ItemPage } from "@/libs/items/query.js"
 import { freshItemLoad, nextItemLoadAfterPage } from "@/libs/items/load.js"
-import type { PullRequestLoad } from "@/pullRequestLoad.js"
-import type { PullRequestView } from "@/pullRequestViews.js"
+import type { PullRequestLoad } from "@/modules/pull-requests/pullRequestLoad.js"
+import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
 
 // When a fresh summary page arrives, fold in fields that only the detail
 // query carries (body, labels, line counts, status checks) from a cached

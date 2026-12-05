@@ -213,5 +213,6 @@ export interface PullRequestMergeInfo {
 // Transitional compatibility exports while consumers move to module APIs.
 export * from "@/modules/issues/index.js"
 export * from "@/modules/items/index.js"
-export * from "@/modules/pull-requests/index.js"
+export * from "@/modules/pull-requests/domain.js"
+export * from "@/modules/pull-requests/mergeActions.js"
 export * from "@/modules/repositories/index.js"

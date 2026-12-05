@@ -1,7 +1,14 @@
 import { describe, expect, test } from "bun:test"
-import { nextUnreviewedFileIndex, patchFingerprint, reconcileViewedFiles, reviewSessionId, toggleViewedFile, type ReviewedFileState } from "@/reviewTracking.js"
+import {
+	nextUnreviewedFileIndex,
+	patchFingerprint,
+	reconcileViewedFiles,
+	reviewSessionId,
+	toggleViewedFile,
+	type ReviewedFileState,
+} from "@/modules/pull-requests/reviews/reviewTracking.js"
 import { Effect } from "effect"
-import { resolveReviewWorkflow } from "@/reviewWorkflow.js"
+import { resolveReviewWorkflow } from "@/modules/pull-requests/reviews/reviewWorkflow.js"
 
 const diffFile = (name: string, patch: string) => ({ name, patch, filetype: "ts" })
 

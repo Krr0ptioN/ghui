@@ -1,7 +1,6 @@
 import { Data } from "effect"
-import type { DiffCommentSide, PullRequestLabel, PullRequestMergeInfo } from "@/domain.js"
-import type { PullRequestMergeKind, PullRequestMergeMethod } from "@/modules/pull-requests/index.js"
-import type { RepositoryMergeMethods } from "@/modules/repositories/index.js"
+import type { DiffCommentSide, PullRequestLabel } from "@/domain.js"
+import { initialMergeModalState, type MergeModalState } from "@/modules/pull-requests/mergeModalState.js"
 import type { ThemeConfig, ThemeMode } from "@/themeConfig.js"
 import type { ThemeId, ThemeTone } from "@/ui/colors.js"
 import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
@@ -19,19 +18,6 @@ export interface LabelModalState {
 	readonly selectedIndex: number
 	readonly availableLabels: readonly PullRequestLabel[]
 	readonly loading: boolean
-}
-
-export interface MergeModalState {
-	readonly repository: string | null
-	readonly number: number | null
-	readonly selectedIndex: number
-	readonly loading: boolean
-	readonly running: boolean
-	readonly info: PullRequestMergeInfo | null
-	readonly error: string | null
-	readonly selectedMethod: PullRequestMergeMethod
-	readonly allowedMethods: RepositoryMergeMethods | null
-	readonly pendingConfirm: { readonly kind: PullRequestMergeKind; readonly method: PullRequestMergeMethod } | null
 }
 
 export interface CloseModalState {
@@ -151,19 +137,6 @@ export const initialLabelModalState: LabelModalState = {
 	selectedIndex: 0,
 	availableLabels: [],
 	loading: false,
-}
-
-export const initialMergeModalState: MergeModalState = {
-	repository: null,
-	number: null,
-	selectedIndex: 0,
-	loading: false,
-	running: false,
-	info: null,
-	error: null,
-	selectedMethod: "squash",
-	allowedMethods: null,
-	pendingConfirm: null,
 }
 
 export const initialCloseModalState: CloseModalState = {

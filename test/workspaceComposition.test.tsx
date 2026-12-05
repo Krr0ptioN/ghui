@@ -141,7 +141,7 @@ describe("Workspace composition", () => {
 			const { createTestRenderer } = await import("@opentui/core/testing")
 			const { createRoot } = await import("@opentui/react")
 			const { ReviewsWorkspacePage } = await import("./src/surfaces/reviews/ReviewsWorkspacePage.tsx")
-			const { reviewSessionsAtom } = await import("./src/reviews/atoms.ts")
+			const { reviewSessionsAtom } = await import("./src/modules/pull-requests/reviews/atoms.ts")
 			const session = {
 				id: "kitlangton/ghui#28",
 				repository: "kitlangton/ghui",
@@ -151,7 +151,7 @@ describe("Workspace composition", () => {
 				headRefOid: "abc123",
 				startedAt: 1,
 				lastOpenedAt: 2,
-				lastFilePath: "src/reviews/atoms.ts",
+				lastFilePath: "src/modules/pull-requests/reviews/atoms.ts",
 				scrollTop: 0,
 			}
 			const setup = await createTestRenderer({ width: 120, height: 6 })

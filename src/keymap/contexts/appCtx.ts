@@ -9,7 +9,7 @@ import { buildDiffViewCtx, type BuildDiffViewCtxInput } from "@/keymap/contexts/
 import type { RunsViewCtx } from "@/keymap/runsView.js"
 import { buildFilterModeCtx, type BuildFilterModeCtxInput } from "@/keymap/contexts/filterModeCtx.js"
 import { buildListNavCtx, type BuildListNavCtxInput } from "@/keymap/contexts/listNavCtx.js"
-import { buildMergeModalCtx, type BuildMergeModalCtxInput } from "@/keymap/contexts/mergeModalCtx.js"
+import { buildMergeModalCtx, type BuildMergeModalCtxInput } from "@/modules/pull-requests/index.js"
 import { buildPullRequestStateModalCtx, type BuildPullRequestStateModalCtxInput } from "@/keymap/contexts/pullRequestStateModalCtx.js"
 import { buildSubmitReviewModalCtx, type BuildSubmitReviewModalCtxInput } from "@/keymap/contexts/submitReviewModalCtx.js"
 import { buildThemeModalCtx, type BuildThemeModalCtxInput } from "@/keymap/contexts/themeModalCtx.js"

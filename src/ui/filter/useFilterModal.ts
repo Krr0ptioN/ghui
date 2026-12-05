@@ -1,6 +1,6 @@
 import { devLog } from "@/common/devLog.js"
 import { type IssueView, issueViewEquals } from "@/issueViews.js"
-import type { PullRequestView } from "@/pullRequestViews.js"
+import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
 import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
 import { filterOptions } from "@/ui/modals/FilterModal.js"
 import type { FilterModalState } from "@/ui/modals/types.js"
