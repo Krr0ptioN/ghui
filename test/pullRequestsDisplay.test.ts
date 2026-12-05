@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { PullRequestItem, ReviewStatus } from "@/domain.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { failingCheckNames, pullRequestMetadataText, pullRequestRowDisplay, reviewIcon, reviewLabel } from "@/ui/pullRequests.js"
 
 const open: PullRequestItem = {
