@@ -38,7 +38,7 @@ describe("command runtime", () => {
 			import { detailFullViewAtom } from "./src/ui/detail/atoms.ts"
 			import { diffCommentRangeStartIndexAtom, diffFullViewAtom } from "./src/ui/diff/atoms.ts"
 			import { filterModeAtom } from "./src/ui/filter/atoms.ts"
-			import { workspaceSurfaceAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make()
 			registry.set(detailFullViewAtom, true)
 			registry.set(diffFullViewAtom, true)
@@ -46,7 +46,7 @@ describe("command runtime", () => {
 			registry.set(diffCommentRangeStartIndexAtom, 4)
 			registry.set(filterModeAtom, true)
 			await Effect.runPromise(dispatchCommand("workspace.issues").pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
-			const first = { surface: registry.get(workspaceSurfaceAtom), detail: registry.get(detailFullViewAtom), diff: registry.get(diffFullViewAtom), comments: registry.get(commentsViewActiveAtom), range: registry.get(diffCommentRangeStartIndexAtom), filter: registry.get(filterModeAtom) }
+			const first = { surface: registry.get(activeWorkspacePageAtom), detail: registry.get(detailFullViewAtom), diff: registry.get(diffFullViewAtom), comments: registry.get(commentsViewActiveAtom), range: registry.get(diffCommentRangeStartIndexAtom), filter: registry.get(filterModeAtom) }
 			registry.set(detailFullViewAtom, true)
 			await Effect.runPromise(dispatchCommand("workspace.issues").pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
 			console.log(JSON.stringify({ first, disabledDetail: registry.get(detailFullViewAtom) }))
@@ -66,9 +66,9 @@ describe("command runtime", () => {
 			import { Clipboard } from "./src/services/Clipboard.ts"
 			import { noticeAtom } from "./src/ui/notice/atoms.ts"
 			import { selectedPullRequestAtom } from "./src/ui/pullRequests/atoms.ts"
-			import { workspaceSurfaceAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [
-				[workspaceSurfaceAtom, "pullRequests"],
+				[activeWorkspacePageAtom, "pullRequests"],
 				[selectedPullRequestAtom, {
 					repository: "owner/repo", number: 42, title: "Fix metadata copying",
 					url: "https://github.com/owner/repo/pull/42",
@@ -115,9 +115,9 @@ describe("command runtime", () => {
 			import { Clipboard } from "./src/services/Clipboard.ts"
 			import { selectedIssueAtom } from "./src/ui/issues/atoms.ts"
 			import { noticeAtom } from "./src/ui/notice/atoms.ts"
-			import { workspaceSurfaceAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [
-				[workspaceSurfaceAtom, "issues"],
+				[activeWorkspacePageAtom, "issues"],
 				[selectedIssueAtom, {
 					repository: "owner/repo", number: 43, title: "Missing clipboard fields",
 					url: "https://github.com/owner/repo/issues/43", commentCount: 3,

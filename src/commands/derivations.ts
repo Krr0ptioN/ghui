@@ -16,6 +16,7 @@ import {
 	selectedPullRequestAtom,
 } from "../ui/pullRequests/atoms.js"
 import { selectedRepositoryAtom, workspaceSurfaceAtom } from "../workspace/atoms.js"
+import { workspacePageAvailableReasonAtom } from "../workspace/pageRegistry.js"
 import { type WorkspaceSurface, workspaceSurfaceLabels } from "../workspaceSurfaces.js"
 import { commandRuntimeAtom } from "./runtimeAtom.js"
 
@@ -91,7 +92,7 @@ export const selectedItemLabelAtom = Atom.make((get) => (get(workspaceSurfaceAto
 
 // Workspace surface helpers — generated per surface so commands can be data.
 export const workspaceSurfaceAlreadyActiveReasonAtom = (surface: WorkspaceSurface): Atom.Atom<string | null> =>
-	Atom.make((get) => (get(workspaceSurfaceAtom) === surface ? "Already showing this surface." : null))
+	Atom.make((get) => get(workspacePageAvailableReasonAtom(surface)) ?? (get(workspaceSurfaceAtom) === surface ? "Already showing this surface." : null))
 
 export const workspaceSurfaceSubtitleAtom = (surface: WorkspaceSurface): Atom.Atom<string> =>
 	Atom.make((get) => (get(workspaceSurfaceAtom) === surface ? "Already showing this surface" : "Switch project surface"))

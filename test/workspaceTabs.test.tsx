@@ -15,17 +15,29 @@ import {
 	workspacePageRegistryAtom,
 	type WorkspacePage,
 } from "../src/workspace/pageRegistry.js"
-import { workspaceScopeAtom } from "../src/workspace/atoms.js"
+import { activeWorkspacePageAtom, workspaceScopeAtom } from "../src/workspace/atoms.js"
+import { setWorkspaceScopeAndEnsureVisiblePage } from "../src/workspace/pageRegistry.js"
 import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "../src/workspace/WorkspaceLayoutContext.js"
 import { pullRequestWorkspacePage } from "../src/surfaces/pullRequest/page.js"
 import { repoWorkspacePage } from "../src/surfaces/repo/page.js"
 import { issueWorkspacePage } from "../src/surfaces/issue/page.js"
 import { reviewsWorkspacePage } from "../src/surfaces/reviews/page.js"
+import { availableWorkspaceSurface, nextWorkspaceSurface } from "../src/workspaceSurfaces.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 describe("WorkspaceTabs", () => {
+	test("cycles registered page IDs and falls back when the active page is unavailable", () => {
+		const repositoryPages = ["pullRequests", "issues", "reviews"] as const
+		expect(nextWorkspaceSurface("pullRequests", 1, repositoryPages)).toBe("issues")
+		expect(nextWorkspaceSurface("reviews", 1, repositoryPages)).toBe("pullRequests")
+		expect(nextWorkspaceSurface("repos", 1, repositoryPages)).toBe("pullRequests")
+		expect(availableWorkspaceSurface("repos", repositoryPages)).toBe("pullRequests")
+		expect(availableWorkspaceSurface("issues", repositoryPages)).toBe("issues")
+		expect(availableWorkspaceSurface("repos", [])).toBeNull()
+	})
+
 	test("Repos page owns its identity and tab metadata", () => {
 		expect(repoWorkspacePage).toEqual({ id: "repos", title: "REPOS", order: 0, scope: "user", countKey: "repos" })
 		expect(createWorkspacePageRegistry().get("repos")).toBe(repoWorkspacePage)
@@ -77,6 +89,20 @@ describe("WorkspaceTabs", () => {
 		registry.set(workspaceScopeAtom, { _tag: "Repository", repository: "owner/repo" })
 		const repositoryPages = registry.get(visibleWorkspacePagesAtom)
 		expect(repositoryPages.map(({ id }) => id)).toEqual(["reviews", "issues"])
+	})
+
+	test("scope transitions keep the active page visible and preserve valid pages", () => {
+		const registry = AtomRegistry.make()
+		registry.set(activeWorkspacePageAtom, "repos")
+
+		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "Repository", repository: "owner/repo" })
+		expect(registry.get(activeWorkspacePageAtom)).toBe("pullRequests")
+		expect(registry.get(visibleWorkspacePagesAtom).map(({ id }) => id)).toContain(registry.get(activeWorkspacePageAtom))
+
+		registry.set(activeWorkspacePageAtom, "issues")
+		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "User" })
+		expect(registry.get(activeWorkspacePageAtom)).toBe("issues")
+		expect(registry.get(visibleWorkspacePagesAtom).map(({ id }) => id)).toContain(registry.get(activeWorkspacePageAtom))
 	})
 
 	test("renders registered tabs with owner counts and fills the available row", async () => {

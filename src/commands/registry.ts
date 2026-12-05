@@ -24,7 +24,7 @@ import type { GitHubService } from "../services/GitHubService.js"
 export interface CommandDefinition {
 	readonly id: string
 	readonly scope: CommandScope
-	readonly shortcut?: string
+	readonly shortcut?: string | Atom.Atom<string | null>
 	readonly keywords?: readonly string[]
 	readonly title: string | Atom.Atom<string>
 	readonly subtitle?: string | Atom.Atom<string>

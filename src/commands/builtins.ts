@@ -21,8 +21,9 @@ import type { PullRequestUserQueueMode } from "../domain.js"
 import { pullRequestQueueModes } from "../domain.js"
 import { issueMetadataText, pullRequestMetadataText } from "../ui/pullRequests.js"
 import { labelCacheAtom, reviewResumePullRequestAtom, selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
-import { selectedRepositoryAtom, workspaceSurfaceAtom, workspaceTabSurfacesAtom } from "../workspace/atoms.js"
-import { type WorkspaceSurface, workspaceSurfaceLabels, workspaceSurfaces } from "../workspaceSurfaces.js"
+import { activeWorkspacePageAtom, selectedRepositoryAtom, workspaceSurfaceAtom } from "../workspace/atoms.js"
+import { visibleWorkspacePagesAtom, workspacePageShortcutAtom, workspacePages } from "../workspace/pageRegistry.js"
+import { type WorkspaceSurface, workspaceSurfaceLabels } from "../workspaceSurfaces.js"
 import {
 	changedFilesReasonAtom,
 	changedFilesSubtitleAtom,
@@ -97,15 +98,15 @@ const queueViewCommands = pullRequestQueueModes.map(
 		}),
 )
 
-const workspaceSurfaceCommands = workspaceSurfaces.map((surface, index): CommandDefinition => {
+const workspaceSurfaceCommands = workspacePages.map(({ id: surface, title }): CommandDefinition => {
 	const subtitleAtom = workspaceSurfaceSubtitleAtom(surface)
 	const disabledAtom = workspaceSurfaceAlreadyActiveReasonAtom(surface)
 	return defineCommand({
 		id: `workspace.${surface}`,
-		title: `Show ${workspaceSurfaceLabels[surface]}`,
+		title: `Show ${title}`,
 		scope: "View",
 		subtitle: subtitleAtom,
-		shortcut: `${index + 1}`,
+		shortcut: workspacePageShortcutAtom(surface),
 		keywords: [workspaceSurfaceLabels[surface], "workspace", "surface", "tab"],
 		disabledReason: disabledAtom,
 		run: switchWorkspaceSurfaceEffect(surface),
@@ -114,11 +115,11 @@ const workspaceSurfaceCommands = workspaceSurfaces.map((surface, index): Command
 
 function switchWorkspaceSurfaceEffect(surface: WorkspaceSurface) {
 	return Effect.gen(function* () {
-		const allowed = yield* Atom.get(workspaceTabSurfacesAtom)
-		if (!allowed.includes(surface)) return
-		const current = yield* Atom.get(workspaceSurfaceAtom)
+		const allowed = yield* Atom.get(visibleWorkspacePagesAtom)
+		if (!allowed.some((page) => page.id === surface)) return
+		const current = yield* Atom.get(activeWorkspacePageAtom)
 		if (current === surface) return
-		yield* Atom.set(workspaceSurfaceAtom, surface)
+		yield* Atom.set(activeWorkspacePageAtom, surface)
 		yield* Atom.set(detailFullViewAtom, false)
 		yield* Atom.set(diffFullViewAtom, false)
 		yield* Atom.set(commentsViewActiveAtom, false)
