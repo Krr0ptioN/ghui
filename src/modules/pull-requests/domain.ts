@@ -1,4 +1,3 @@
-
 import type { RepositoryMergeMethods } from "@/modules/repositories/index.js"
 
 export const pullRequestMergeMethods = ["squash", "merge", "rebase"] as const

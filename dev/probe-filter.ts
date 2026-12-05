@@ -8,7 +8,7 @@
 import { Effect, Layer } from "effect"
 import { searchQualifier } from "@/libs/github/index.js"
 import { type PullRequestView, viewToListInput } from "@/pullRequestViews.js"
-import { CommandRunner } from "@/services/CommandRunner.js"
+import { CommandRunner } from "@/libs/command-runner/index.js"
 import { GitHubService } from "@/libs/github/index.js"
 
 const repo = process.argv[2] ?? "anomalyco/opencode"

@@ -28,7 +28,7 @@ import {
 	selectedIssueIndexAtom,
 	showIssueRepositoryGroupsAtom,
 } from "@/ui/issues/atoms.js"
-import type { RetryProgress } from "@/ui/FooterHints.js"
+import type { RetryProgress } from "@/libs/items/retry.js"
 import { useMemo } from "react"
 import { issueListRowIndex } from "@/ui/IssueList.js"
 import { useClampedIndex } from "@/ui/useClampedIndex.js"

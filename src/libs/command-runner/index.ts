@@ -1,7 +1,6 @@
 import { Context, Effect, Layer, Schema } from "effect"
 import { config } from "@/config.js"
 import { errorMessage } from "@/common/error/index.js"
-import { classifyGitHubRateLimit } from "@/libs/github/githubRateLimit.js"
 
 export interface CommandResult {
 	readonly stdout: string
@@ -36,29 +35,10 @@ const readStream = async (stream: ReadableStream | null | undefined) => {
 	return Bun.readableStreamToText(stream)
 }
 
-const valueAfter = (args: readonly string[], flag: string, prefix: string) => {
-	for (let index = 0; index < args.length - 1; index++) {
-		if (args[index] === flag && args[index + 1]?.startsWith(prefix)) return args[index + 1]!.slice(prefix.length)
-	}
-	return null
-}
-
-const firstRestApiPath = (args: readonly string[]) => args.find((arg) => /^[a-z0-9_.-]+\//i.test(arg) || arg.startsWith("user")) ?? null
-
-export const commandTelemetryAttributes = (command: string, args: readonly string[]) => {
-	const githubKind = command !== "gh" ? "none" : args[0] === "api" && args[1] === "graphql" ? "graphql" : args[0] === "api" ? "rest" : (args[0] ?? "unknown")
-	const first = valueAfter(args, "-F", "first=")
-	const limit = valueAfter(args, "--limit", "")
-	return {
-		"process.command": command,
-		"process.argv.count": args.length,
-		"github.command.kind": githubKind,
-		"github.graphql.has_cursor": args.some((arg) => arg.startsWith("after=")),
-		...(first ? { "github.page_size": Number.parseInt(first, 10) } : {}),
-		...(limit ? { "github.limit": Number.parseInt(limit, 10) } : {}),
-		...(githubKind === "rest" ? { "github.rest.path": firstRestApiPath(args) ?? "unknown" } : {}),
-	}
-}
+const processTelemetryAttributes = (command: string, args: readonly string[]) => ({
+	"process.command": command,
+	"process.argv.count": args.length,
+})
 
 export class CommandRunner extends Context.Service<
 	CommandRunner,
@@ -128,14 +108,13 @@ export class CommandRunner extends Context.Service<
 
 			const run = Effect.fn("CommandRunner.run")(function* (command: string, args: readonly string[], options?: RunOptions) {
 				const startedAt = Date.now()
-				const attributes = commandTelemetryAttributes(command, args)
+				const attributes = processTelemetryAttributes(command, args)
 				const result = yield* runProcess(command, args, options?.stdin).pipe(
 					Effect.tap((result) =>
 						Effect.annotateCurrentSpan({
 							...attributes,
 							"process.duration_ms": Date.now() - startedAt,
 							"process.exit_code": result.exitCode,
-							...(result.exitCode === 0 ? {} : { "github.rate_limit.kind": classifyGitHubRateLimit(result.stderr || result.stdout) ?? "none" }),
 						}),
 					),
 					Effect.withSpan("ghui.command.runProcess", {

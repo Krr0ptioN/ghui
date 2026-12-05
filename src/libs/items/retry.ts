@@ -1,19 +1,22 @@
-import { Effect, Schedule } from "effect"
+import { Data, Effect, Schedule } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { isCommandTimeoutError } from "@/services/CommandRunner.js"
-import { isGitHubRateLimitError } from "@/libs/github/index.js"
-import { initialRetryProgress, RetryProgress } from "@/ui/FooterHints.js"
+
+export type RetryProgress = Data.TaggedEnum<{
+	Idle: {}
+	Retrying: { readonly attempt: number; readonly max: number }
+}>
+
+export const RetryProgress = Data.taggedEnum<RetryProgress>()
+export const initialRetryProgress: RetryProgress = RetryProgress.Idle()
 
 export const ITEM_QUEUE_FETCH_RETRIES = 6
 
-export const shouldRetryItemQueueFetch = (error: unknown): boolean => !isGitHubRateLimitError(error) && !isCommandTimeoutError(error)
-
-export const retryItemQueueFirstPage = <A, E, R>(effect: Effect.Effect<A, E, R>, retryProgressAtom: Atom.Writable<RetryProgress>) =>
+export const retryItemQueueFirstPage = <A, E, R>(effect: Effect.Effect<A, E, R>, retryProgressAtom: Atom.Writable<RetryProgress>, shouldRetry: (error: unknown) => boolean) =>
 	Effect.gen(function* () {
 		yield* Atom.set(retryProgressAtom, initialRetryProgress)
 		return yield* effect.pipe(
 			Effect.tapError((error) =>
-				shouldRetryItemQueueFetch(error)
+				shouldRetry(error)
 					? Atom.update(retryProgressAtom, (current) =>
 							RetryProgress.Retrying({
 								attempt: Math.min(RetryProgress.$match(current, { Idle: () => 0, Retrying: ({ attempt }) => attempt }) + 1, ITEM_QUEUE_FETCH_RETRIES),
@@ -22,7 +25,7 @@ export const retryItemQueueFirstPage = <A, E, R>(effect: Effect.Effect<A, E, R>,
 						)
 					: Effect.void,
 			),
-			Effect.retry({ times: ITEM_QUEUE_FETCH_RETRIES, schedule: Schedule.exponential("300 millis", 2), while: shouldRetryItemQueueFetch }),
+			Effect.retry({ times: ITEM_QUEUE_FETCH_RETRIES, schedule: Schedule.exponential("300 millis", 2), while: shouldRetry }),
 			Effect.ensuring(Atom.set(retryProgressAtom, initialRetryProgress)),
 		)
 	})

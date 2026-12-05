@@ -1,5 +1,5 @@
 import { Context, Effect, Layer, Schema } from "effect"
-import { CommandRunner } from "@/services/CommandRunner.js"
+import { CommandRunner } from "@/libs/command-runner/index.js"
 
 export class ClipboardError extends Schema.TaggedErrorClass<ClipboardError>()("ClipboardError", {
 	detail: Schema.String,

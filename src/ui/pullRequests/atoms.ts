@@ -9,7 +9,7 @@ import { itemQueryCacheKeyHasRepository, type ItemListInput } from "@/libs/items
 import { searchQualifier } from "@/libs/github/index.js"
 import { resolveItemLoad, trimItemLoadCache } from "@/libs/items/load.js"
 import { loadItemQueue } from "@/libs/items/queue.js"
-import { retryItemQueueFirstPage } from "@/libs/items/retry.js"
+import { initialRetryProgress, retryItemQueueFirstPage, RetryProgress } from "@/libs/items/retry.js"
 import { freshPullRequestLoad, mergePullRequestDetail } from "@/pullRequestCache.js"
 export { nextLoadAfterPage } from "@/pullRequestCache.js"
 import type { PullRequestLoad } from "@/pullRequestLoad.js"
@@ -19,7 +19,7 @@ import { GitHubService } from "@/libs/github/index.js"
 import { githubRuntime, pullRequestPageSize } from "@/services/runtime.js"
 import { effectiveFilterQueryAtom } from "@/ui/filter/atoms.js"
 import { filterByScore, pullRequestFilterScore } from "@/ui/filter/scoring.js"
-import { initialRetryProgress, RetryProgress } from "@/ui/FooterHints.js"
+import { shouldRetryGitHubRequest } from "@/libs/github/index.js"
 import { groupBy } from "@/ui/pullRequests.js"
 
 export type DetailHydrationState = { readonly _tag: "Loading" } | { readonly _tag: "Error"; readonly message: string }
@@ -80,7 +80,7 @@ export const pullRequestsAtom = githubRuntime.atom(
 				Effect.gen(function* () {
 					const listInput = viewToListInput(queueView, null, Math.min(pullRequestPageSize, config.prFetchLimit))
 					devLog("pullRequestsAtom:fetch", { cacheKey, listInput, query: searchQualifier(listInput) })
-					return yield* retryItemQueueFirstPage(github.listPullRequestPage(listInput), retryProgressAtom)
+					return yield* retryItemQueueFirstPage(github.listPullRequestPage(listInput), retryProgressAtom, shouldRetryGitHubRequest)
 				}),
 			freshLoad: (queueView, page, existing) => freshPullRequestLoad(queueView, page, existing, config.prFetchLimit),
 			trimCache: trimQueueLoadCache,

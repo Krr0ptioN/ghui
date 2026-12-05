@@ -7,7 +7,7 @@ import { BrowserOpener } from "@/services/BrowserOpener.js"
 import { CacheService } from "@/services/CacheService.js"
 import { Clipboard } from "@/services/Clipboard.js"
 import { EditorOpener } from "@/services/EditorOpener.js"
-import { CommandRunner } from "@/services/CommandRunner.js"
+import { CommandRunner } from "@/libs/command-runner/index.js"
 import { GitHubService } from "@/libs/github/index.js"
 
 const parseOptionalPositiveInt = (value: string | undefined, fallback: number | null) => {

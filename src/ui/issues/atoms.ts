@@ -6,7 +6,7 @@ import type { IssueItem } from "@/domain.js"
 import { itemQueryCacheKeyHasRepository, type ItemListInput } from "@/libs/items/query.js"
 import { resolveItemLoad, trimItemLoadCache } from "@/libs/items/load.js"
 import { loadItemQueue } from "@/libs/items/queue.js"
-import { retryItemQueueFirstPage } from "@/libs/items/retry.js"
+import { initialRetryProgress, retryItemQueueFirstPage, RetryProgress } from "@/libs/items/retry.js"
 import type { IssueLoad } from "@/issueLoad.js"
 import { freshIssueLoad } from "@/issueCache.js"
 import { type IssueView, initialIssueView, issueViewCacheKey, issueViewMode, issueViewRepository, issueViewToListInput, issueViewToQuery } from "@/issueViews.js"
@@ -17,7 +17,7 @@ import { selectedRepositoryAtom } from "@/workspace/atoms.js"
 import { activeWorkspacePageIdAtom } from "@/workspace/pageRegistry.js"
 import { effectiveFilterQueryAtom } from "@/ui/filter/atoms.js"
 import { filterByScore, issueFilterScore } from "@/ui/filter/scoring.js"
-import { initialRetryProgress, RetryProgress } from "@/ui/FooterHints.js"
+import { shouldRetryGitHubRequest } from "@/libs/github/index.js"
 import { orderIssuesForDisplay } from "@/ui/IssueList.js"
 
 export const selectedIssueIndexAtom = Atom.make(0)
@@ -54,7 +54,11 @@ export const issuesAtom = githubRuntime.atom(
 			readCached: (viewer, issueView) => cacheService.readIssueQueue(viewer, issueView),
 			writeCached: (viewer, load) => cacheService.writeIssueQueue(viewer, load),
 			fetchFirstPage: (issueView) =>
-				retryItemQueueFirstPage(github.listIssuePage(issueViewToListInput(issueView, null, Math.min(pullRequestPageSize, config.prFetchLimit))), issueRetryProgressAtom),
+				retryItemQueueFirstPage(
+					github.listIssuePage(issueViewToListInput(issueView, null, Math.min(pullRequestPageSize, config.prFetchLimit))),
+					issueRetryProgressAtom,
+					shouldRetryGitHubRequest,
+				),
 			freshLoad: (issueView, page) => freshIssueLoad(issueView, page, config.prFetchLimit),
 			trimCache: trimIssueQueueLoadCache,
 		})

@@ -19,7 +19,8 @@ import type { PullRequestMergeAction } from "@/modules/pull-requests/index.js"
 import { type ItemListInput, type ItemPage } from "@/libs/items/query.js"
 import { searchQualifier } from "@/libs/github/search.js"
 import { mergeActionCliArgs } from "@/modules/pull-requests/index.js"
-import { CommandError, CommandRunner, commandTelemetryAttributes, type JsonParseError } from "@/services/CommandRunner.js"
+import { CommandError, CommandRunner, type JsonParseError } from "@/libs/command-runner/index.js"
+import { githubCommandTelemetryAttributes } from "@/libs/github/telemetry.js"
 import {
 	fallbackCreatedComment,
 	fallbackEditedReviewComment,
@@ -159,7 +160,7 @@ export class GitHubService extends Context.Service<
 			const command = yield* CommandRunner
 
 			const githubApiAttributes = (label: string, args: readonly string[]) => ({
-				...commandTelemetryAttributes("gh", args),
+				...githubCommandTelemetryAttributes(args),
 				"github.operation": label,
 			})
 

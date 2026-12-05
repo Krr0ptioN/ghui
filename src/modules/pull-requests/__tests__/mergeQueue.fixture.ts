@@ -1,6 +1,6 @@
 import { Effect, Layer, Schema } from "effect"
 import type { PullRequestItem } from "@/domain.js"
-import { CommandError, CommandRunner } from "@/services/CommandRunner.js"
+import { CommandError, CommandRunner } from "@/libs/command-runner/index.js"
 
 export const mergeQueuePullRequest: PullRequestItem = {
 	repository: "example/queue-demo",

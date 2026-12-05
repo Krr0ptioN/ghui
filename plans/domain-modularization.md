@@ -23,6 +23,7 @@ Feature code currently crosses technical folders: domain types live in `domain.t
 - `src/libs/items/`: generic item query construction, pagination, queue, retry, and load-cache utilities; this library has no feature UI or GitHub service implementation.
 - `src/libs/items/__tests__/` and `src/modules/<feature>/__tests__/`: focused tests and fixtures live beside their owning library/module; only genuinely cross-cutting test harnesses remain in root `test/`.
 - `src/libs/github/`: the GitHub SDK boundary, including the service contract and CLI adapter, mock adapter, schemas, query documents, result normalization, rate-limit handling, and GitHub search syntax. Application code uses its public API through `@/libs/github/`; implementation details stay inside the library.
+- `src/libs/command-runner/`: generic command execution, JSON/schema decoding, timeout behavior, and command errors, exposed through its library entry point. GitHub request telemetry and retry policy remain in `libs/github`.
 - `src/common/error/`: shared error formatting used across adapters and features.
 - `src/modules/workspace/`: page registry, scope, navigation, shared workspace composition, and layout contracts.
 - `src/common/`, `src/libs/`, and `src/platform/`: domain-neutral utilities and external system adapters. The existing `src/services/` contents are audited before relocation so cross-cutting runners and feature-specific GitHub operations do not get grouped indiscriminately.

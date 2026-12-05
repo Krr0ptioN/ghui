@@ -1,5 +1,6 @@
 import { colors } from "@/ui/colors.js"
-import { FooterHints, type RetryProgress } from "@/ui/FooterHints.js"
+import { FooterHints } from "@/ui/FooterHints.js"
+import type { RetryProgress } from "@/libs/items/retry.js"
 import { PlainLine } from "@/ui/primitives.js"
 import { useCommentsInteractionState } from "@/ui/comments/useCommentsInteractionState.js"
 import { useFilterPresentation } from "@/ui/filter/useFilterState.js"

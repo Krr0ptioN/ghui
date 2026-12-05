@@ -2,8 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { Effect } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-import { retryItemQueueFirstPage } from "@/libs/items/retry.js"
-import { initialRetryProgress, type RetryProgress } from "@/ui/FooterHints.js"
+import { initialRetryProgress, retryItemQueueFirstPage, RetryProgress } from "@/libs/items/retry.js"
 
 const makeRetryProgressAtom = () => Atom.make<RetryProgress>(initialRetryProgress).pipe(Atom.keepAlive)
 
@@ -20,7 +19,7 @@ describe("Item queue first-page retry", () => {
 			return Effect.succeed("loaded")
 		})
 
-		const result = await Effect.runPromise(retryItemQueueFirstPage(effect, retryProgressAtom).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
+		const result = await Effect.runPromise(retryItemQueueFirstPage(effect, retryProgressAtom, () => true).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
 
 		expect(result).toBe("loaded")
 		expect(attempts).toBe(2)
@@ -38,7 +37,7 @@ describe("Item queue first-page retry", () => {
 				return Effect.fail(error)
 			})
 
-			const exit = await Effect.runPromiseExit(retryItemQueueFirstPage(effect, retryProgressAtom).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
+			const exit = await Effect.runPromiseExit(retryItemQueueFirstPage(effect, retryProgressAtom, () => false).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
 
 			expect(exit._tag).toBe("Failure")
 			expect(attempts).toBe(1)

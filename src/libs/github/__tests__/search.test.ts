@@ -1,12 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import {
-	issueQueryToListInput,
-	itemQueryCacheKey,
-	pullRequestQueryToListInput,
-	type IssueQuery,
-	type ItemListInput,
-	type PullRequestQuery,
-} from "@/libs/items/query.js"
+import { issueQueryToListInput, itemQueryCacheKey, pullRequestQueryToListInput, type IssueQuery, type ItemListInput, type PullRequestQuery } from "@/libs/items/query.js"
 import { IllegalQueryError, searchQualifier } from "@/libs/github/search.js"
 
 const prInput = (overrides: Partial<ItemListInput<"pullRequest">> = {}): ItemListInput<"pullRequest"> => ({

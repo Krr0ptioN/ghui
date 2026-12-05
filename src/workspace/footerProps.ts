@@ -1,6 +1,6 @@
 import type { PullRequestItem } from "@/domain.js"
 import type { LoadStatus } from "@/domain.js"
-import type { RetryProgress } from "@/ui/FooterHints.js"
+import type { RetryProgress } from "@/libs/items/retry.js"
 import type { CloseModalState, MergeModalState, PullRequestStateModalState, SubmitReviewModalState } from "@/ui/modals/types.js"
 import type { RepositoryListItem } from "@/ui/RepoList.js"
 import type { WorkspaceFooterProps } from "@/surfaces/WorkspaceFooter.js"

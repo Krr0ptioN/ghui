@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { Effect, Layer, Schema } from "effect"
-import { CommandRunner, type CommandResult } from "@/services/CommandRunner.js"
+import { CommandRunner, type CommandResult } from "@/libs/command-runner/index.js"
 import { GitHubService, isGitHubRateLimitError } from "@/libs/github/index.js"
 import { classifyGitHubRateLimit } from "@/libs/github/githubRateLimit.js"
 
