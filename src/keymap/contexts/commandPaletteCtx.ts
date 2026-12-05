@@ -1,4 +1,4 @@
-import type { AppCommand } from "@/commands/palette.js"
+import type { AppCommand } from "@/libs/command-runner/commands/palette.js"
 import type { CommandPaletteCtx } from "@/keymap/commandPalette.js"
 
 export interface BuildCommandPaletteCtxInput {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { runIsolatedProbe } from "./isolatedProbe.ts"
+import { runIsolatedProbe } from "@/test/isolatedProbe.js"
 
 describe("item view atoms", () => {
 	test("reactive queue atoms publish each settled mock View under its own cache key", async () => {

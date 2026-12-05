@@ -2,7 +2,7 @@ import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom
 import { useRenderer } from "@opentui/react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { useContext, useEffect, useMemo, useRef, useState } from "react"
-import type { AppCommand } from "@/commands/palette.js"
+import type { AppCommand } from "@/libs/command-runner/commands/palette.js"
 import { clampCommandIndex } from "@/libs/command-runner/index.js"
 import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 import { parseRepositoryInput } from "@/modules/pull-requests/pullRequestViews.js"

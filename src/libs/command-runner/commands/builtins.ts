@@ -75,9 +75,9 @@ import {
 	runsCloseDisabledReasonAtom,
 	workspacePageAlreadyActiveReasonAtom,
 	workspacePageSubtitleAtom,
-} from "@/commands/derivations.js"
-import { invokeHandoff } from "@/commands/handoffs.js"
-import { defineCommand, type CommandDefinition } from "@/commands/registry.js"
+} from "@/libs/command-runner/commands/derivations.js"
+import { invokeHandoff } from "@/libs/command-runner/commands/handoffs.js"
+import { defineCommand, type CommandDefinition } from "@/libs/command-runner/commands/registry.js"
 
 // Most commands fall into one of three shapes:
 //   1. "Open this modal": yield* Atom.set(activeModalAtom, Modal.X(...))

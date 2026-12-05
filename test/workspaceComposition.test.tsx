@@ -7,7 +7,7 @@ import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import { act, useContext } from "react"
 import { Workspace } from "@/workspace/Workspace.js"
 import { createWorkspacePageRegistry, setWorkspacePageRegistration, workspacePageRegistryAtom } from "@/workspace/pageRegistry.js"
-import { runIsolatedProbe } from "./isolatedProbe.js"
+import { runIsolatedProbe } from "@/test/isolatedProbe.js"
 import { activeWorkspacePageAtom } from "@/workspace/atoms.js"
 import { pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
 

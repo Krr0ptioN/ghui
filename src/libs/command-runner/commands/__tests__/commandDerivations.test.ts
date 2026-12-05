@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test"
-import { runIsolatedProbe } from "./isolatedProbe.ts"
+import { runIsolatedProbe } from "@/test/isolatedProbe.js"
 
 describe("PR command derivations", () => {
 	test("workspace command shortcuts match the registered page order in each scope", async () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { commandSnapshotsAtom } from "./src/commands/atoms.ts"
+			import { commandSnapshotsAtom } from "./src/libs/command-runner/commands/atoms.ts"
 			import { workspaceScopeAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make()
 			const shortcuts = () => Object.fromEntries(registry.get(commandSnapshotsAtom).filter((command) => command.id.startsWith("workspace.")).map((command) => [command.id, command.shortcut ?? null]))
@@ -25,7 +25,7 @@ describe("PR command derivations", () => {
 		// isolation so terminal-render tests can select their mock runtime later.
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { noOpenPullRequestReasonAtom } from "./src/commands/derivations.ts"
+			import { noOpenPullRequestReasonAtom } from "./src/libs/command-runner/commands/derivations.ts"
 			import { activeViewAtom, queueLoadCacheAtom } from "./src/ui/pullRequests/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make()
@@ -45,7 +45,7 @@ describe("Issue command derivations", () => {
 	test("disables navigation commands for pages unavailable in the current scope", async () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { workspacePageAlreadyActiveReasonAtom } from "./src/commands/derivations.ts"
+			import { workspacePageAlreadyActiveReasonAtom } from "./src/libs/command-runner/commands/derivations.ts"
 			import { workspaceScopeAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make()
 			registry.set(workspaceScopeAtom, { _tag: "Repository", repository: "owner/repo" })
@@ -58,7 +58,7 @@ describe("Issue command derivations", () => {
 	test("disables closing an already closed issue", async () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { noOpenIssueReasonAtom } from "./src/commands/derivations.ts"
+			import { noOpenIssueReasonAtom } from "./src/libs/command-runner/commands/derivations.ts"
 			import { activeIssueViewAtom, issueQueueLoadCacheAtom } from "./src/ui/issues/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { workspaceScopeForRepository, workspaceScopeRepository } from "@/workspaceScope.js"
-import { runIsolatedProbe } from "./isolatedProbe.ts"
+import { runIsolatedProbe } from "@/test/isolatedProbe.js"
 
 describe("Workspace Scope", () => {
 	test("represents User and Repository scope explicitly", () => {

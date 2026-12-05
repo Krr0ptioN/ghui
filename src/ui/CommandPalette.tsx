@@ -1,6 +1,6 @@
 import { TextAttributes, type MouseEvent } from "@opentui/core"
 import { useEffect, useMemo, useState } from "react"
-import type { AppCommand } from "@/commands/palette.js"
+import type { AppCommand } from "@/libs/command-runner/commands/palette.js"
 import { clampCommandIndex } from "@/libs/command-runner/index.js"
 import { colors } from "@/ui/colors.js"
 import { scrollTopForVisibleLine } from "@/ui/diff.js"

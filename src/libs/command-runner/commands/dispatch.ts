@@ -1,7 +1,7 @@
 import { Effect } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
 import { githubRuntime } from "@/services/runtime.js"
-import { commandsById } from "@/commands/index.js"
+import { commandsById } from "@/libs/command-runner/commands/index.js"
 
 // Dispatch a registered command by id. Lookup is O(1), gating is checked
 // against `disabledReason` (a no-op if the command is currently disabled),

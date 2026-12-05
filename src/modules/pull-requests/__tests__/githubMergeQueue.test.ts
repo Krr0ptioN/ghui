@@ -3,7 +3,7 @@ import { Effect, Layer } from "effect"
 import { pullRequestMergeMethods } from "@/modules/pull-requests/index.js"
 import { GitHubService } from "@/libs/github/index.js"
 import { mergeQueueCommandLayer } from "@/modules/pull-requests/__tests__/mergeQueue.fixture.js"
-import { runIsolatedProbe } from "../../../../test/isolatedProbe.ts"
+import { runIsolatedProbe } from "@/test/isolatedProbe.js"
 
 describe("GitHubService merge queue", () => {
 	for (const queueEnabled of [false, true]) {

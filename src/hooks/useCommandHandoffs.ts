@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { registerHandoff } from "@/commands/handoffs.js"
+import { registerHandoff } from "@/libs/command-runner/commands/handoffs.js"
 import type { PullRequestItem } from "@/domain.js"
 import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
 

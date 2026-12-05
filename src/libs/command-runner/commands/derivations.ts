@@ -17,7 +17,7 @@ import { selectedRepositoryAtom } from "@/workspace/atoms.js"
 import { workspacePageAvailableReasonAtom } from "@/workspace/pageRegistry.js"
 import { activeWorkspacePageIdAtom, type WorkspacePageId, workspacePageLabels } from "@/workspace/pageRegistry.js"
 import { pullRequestChecksActiveAtom, pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
-import { commandRuntimeAtom } from "@/commands/runtimeAtom.js"
+import { commandRuntimeAtom } from "@/libs/command-runner/commands/runtimeAtom.js"
 
 // Shared derivations that command titles / subtitles / disabledReason fields
 // read from. Centralising them here means a command's data declaration stays

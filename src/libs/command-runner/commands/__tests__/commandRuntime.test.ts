@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { invokeHandoff, registerHandoff } from "@/commands/handoffs.js"
-import { runIsolatedProbe } from "./isolatedProbe.ts"
+import { invokeHandoff, registerHandoff } from "@/libs/command-runner/commands/handoffs.js"
+import { runIsolatedProbe } from "@/test/isolatedProbe.js"
 
 describe("command runtime", () => {
 	test("runs actions own view-mode and cursor resets", async () => {
@@ -8,7 +8,7 @@ describe("command runtime", () => {
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { closeRunsViewEffect, openRunsViewEffect } from "./src/ui/runs/actions.ts"
-			import { registerHandoff } from "./src/commands/handoffs.ts"
+			import { registerHandoff } from "./src/libs/command-runner/commands/handoffs.ts"
 			import { runDetailSelectionAtom, runsListSelectionAtom, selectedRunIdAtom } from "./src/ui/runs/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make()
@@ -30,8 +30,8 @@ describe("command runtime", () => {
 		const probe = `
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { dispatchCommand } from "./src/commands/dispatch.ts"
-			import { registerHandoff } from "./src/commands/handoffs.ts"
+			import { dispatchCommand } from "./src/libs/command-runner/commands/dispatch.ts"
+			import { registerHandoff } from "./src/libs/command-runner/commands/handoffs.ts"
 			import { diffCommentRangeStartIndexAtom } from "./src/ui/diff/atoms.ts"
 			import { filterModeAtom } from "./src/ui/filter/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
@@ -57,7 +57,7 @@ describe("command runtime", () => {
 		const probe = `
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { commandsById } from "./src/commands/index.ts"
+			import { commandsById } from "./src/libs/command-runner/commands/index.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [[activeWorkspacePageAtom, ["pullRequests"]]] })
 			const run = async (id) => {
@@ -82,7 +82,7 @@ describe("command runtime", () => {
 		const probe = `
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { commandsById } from "./src/commands/index.ts"
+			import { commandsById } from "./src/libs/command-runner/commands/index.ts"
 			import { reviewResumePullRequestAtom } from "./src/ui/pullRequests/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [[activeWorkspacePageAtom, ["pullRequests"]]] })
@@ -109,7 +109,7 @@ describe("command runtime", () => {
 		const probe = `
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { dispatchCommand } from "./src/commands/dispatch.ts"
+			import { dispatchCommand } from "./src/libs/command-runner/commands/dispatch.ts"
 			import { Clipboard } from "./src/services/Clipboard.ts"
 			import { noticeAtom } from "./src/ui/notice/atoms.ts"
 			import { selectedPullRequestAtom } from "./src/ui/pullRequests/atoms.ts"
@@ -158,7 +158,7 @@ describe("command runtime", () => {
 		const probe = `
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { dispatchCommand } from "./src/commands/dispatch.ts"
+			import { dispatchCommand } from "./src/libs/command-runner/commands/dispatch.ts"
 			import { Clipboard } from "./src/services/Clipboard.ts"
 			import { selectedIssueAtom } from "./src/ui/issues/atoms.ts"
 			import { noticeAtom } from "./src/ui/notice/atoms.ts"
