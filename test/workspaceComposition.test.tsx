@@ -2,10 +2,15 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { RegistryProvider } from "@effect/atom-react"
-import { act } from "react"
+import { RegistryContext, useAtomValue } from "@effect/atom-react"
+import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
+import { act, useContext } from "react"
 import { Workspace } from "../src/workspace/Workspace.js"
-import { createWorkspacePageRegistry, workspacePageRegistryAtom } from "../src/workspace/pageRegistry.js"
+import { createWorkspacePageRegistry, setWorkspacePageRegistration, workspacePageRegistryAtom } from "../src/workspace/pageRegistry.js"
 import { runIsolatedProbe } from "./isolatedProbe.js"
+import { activeWorkspacePageAtom } from "../src/workspace/atoms.js"
+import { detailFullViewAtom } from "../src/ui/detail/atoms.js"
+import { diffFullViewAtom } from "../src/ui/diff/atoms.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -68,6 +73,62 @@ describe("Workspace composition", () => {
 
 		expect(setup.captureCharFrame()).not.toContain("Unregistered body")
 		expect(bodyRenders).toBe(0)
+
+		act(() => root.unmount())
+		setup.renderer.destroy()
+	})
+
+	test("registration fallback clears nested PR mode before the parent page renders", async () => {
+		const setup = await createTestRenderer({ width: 40, height: 3 })
+		const root = createRoot(setup.renderer)
+		let workspaceRegistry: ReturnType<typeof AtomRegistry.make> | undefined
+		const CaptureRegistry = () => {
+			workspaceRegistry = useContext(RegistryContext)
+			useAtomValue(activeWorkspacePageAtom)
+			return null
+		}
+		const PullRequestPageBody = () => {
+			const summaryActive = useAtomValue(detailFullViewAtom)
+			const changesActive = useAtomValue(diffFullViewAtom)
+			return <text>{summaryActive ? "Pull Request summary" : changesActive ? "Pull Request changes" : "Pull Request queue"}</text>
+		}
+
+		act(() => {
+			root.render(
+				<RegistryProvider
+					initialValues={[
+						[workspacePageRegistryAtom, createWorkspacePageRegistry()],
+						[detailFullViewAtom, true],
+					]}
+				>
+					<CaptureRegistry />
+					<Workspace.Root activePage="pullRequests">
+						<Workspace.Page id="pullRequests">
+							<PullRequestPageBody />
+						</Workspace.Page>
+					</Workspace.Root>
+				</RegistryProvider>,
+			)
+		})
+		await act(async () => setup.renderOnce())
+		expect(setup.captureCharFrame()).toContain("Pull Request summary")
+		if (!workspaceRegistry) throw new Error("Expected the workspace registry to be available")
+
+		act(() => {
+			workspaceRegistry!.set(activeWorkspacePageAtom, ["pullRequests", "pullRequestSummary"])
+			const replacement = { ...workspaceRegistry!.get(workspacePageRegistryAtom).get("pullRequestSummary")!, title: "Summary replacement" }
+			const cleanup = setWorkspacePageRegistration(workspaceRegistry!, replacement, () => {
+				workspaceRegistry!.set(detailFullViewAtom, false)
+				workspaceRegistry!.set(diffFullViewAtom, false)
+			})
+			cleanup()
+		})
+		await act(async () => setup.renderOnce())
+
+		expect(workspaceRegistry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+		expect(workspaceRegistry.get(detailFullViewAtom)).toBe(false)
+		expect(setup.captureCharFrame()).toContain("Pull Request queue")
+		expect(setup.captureCharFrame()).not.toContain("Pull Request summary")
 
 		act(() => root.unmount())
 		setup.renderer.destroy()

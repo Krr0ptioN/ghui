@@ -1,12 +1,15 @@
 import { context } from "@ghui/keymap"
 import { countedVerticalBindings } from "./helpers.ts"
 import type { WorkspaceSurface } from "../workspaceSurfaces.ts"
+import type { WorkspacePagePath } from "../workspace/pageRegistry.js"
 
 export interface ListNavCtx {
 	readonly halfPage: number
 	readonly visibleCount: number
 	readonly hasFilter: boolean
 	readonly activeSurface: WorkspaceSurface
+	readonly activeWorkspacePagePath: WorkspacePagePath
+	readonly moveCommitSelection: (delta: number) => void
 	readonly surfaces: readonly WorkspaceSurface[]
 	readonly canGoUpWorkspace: boolean
 	readonly canScrollDetailPreview: boolean
@@ -39,7 +42,7 @@ const reposActive = (s: ListNavCtx) => s.activeSurface === "repos"
 const filterableSurfaceActive = (s: ListNavCtx) => s.canGoUpWorkspace && (s.activeSurface === "pullRequests" || s.activeSurface === "issues")
 const pullRequestsActive = (s: ListNavCtx) => s.activeSurface === "pullRequests"
 const issuesActive = (s: ListNavCtx) => s.activeSurface === "issues"
-const surfaceAt = (s: ListNavCtx, index: number) => s.surfaces[index] ?? null
+const commitsActive = (s: ListNavCtx) => s.activeWorkspacePagePath.at(-1) === "pullRequestCommits"
 const goHome = (s: ListNavCtx) => {
 	if (s.canGoUpWorkspace) s.goUpWorkspace()
 	else s.switchWorkspaceSurface("repos")
@@ -47,10 +50,6 @@ const goHome = (s: ListNavCtx) => {
 
 export const listNavKeymap = List(
 	// Single-key command shortcuts (delegate to existing AppCommand registry)
-	{ id: "workspace.first", title: "First surface", keys: ["1"], run: (s) => (surfaceAt(s, 0) ? s.switchWorkspaceSurface(surfaceAt(s, 0)!) : undefined) },
-	{ id: "workspace.second", title: "Second surface", keys: ["2"], run: (s) => (surfaceAt(s, 1) ? s.switchWorkspaceSurface(surfaceAt(s, 1)!) : undefined) },
-	{ id: "workspace.third", title: "Third surface", keys: ["3"], run: (s) => (surfaceAt(s, 2) ? s.switchWorkspaceSurface(surfaceAt(s, 2)!) : undefined) },
-	{ id: "workspace.fourth", title: "Fourth surface", keys: ["4"], run: (s) => (surfaceAt(s, 3) ? s.switchWorkspaceSurface(surfaceAt(s, 3)!) : undefined) },
 	{ id: "workspace.next-tab", title: "Next surface", keys: ["tab"], run: (s) => s.cycleWorkspaceSurface(1) },
 	{ id: "workspace.prev-tab", title: "Previous surface", keys: ["shift+tab"], run: (s) => s.cycleWorkspaceSurface(-1) },
 	{ id: "workspace.go-home", title: "Go home", keys: ["g h"], run: goHome },
@@ -139,25 +138,29 @@ export const listNavKeymap = List(
 	},
 
 	// Half-page steps
-	{ id: "list.half-up", title: "Half page up", keys: ["ctrl+u"], run: (s) => s.stepSelected(-s.halfPage) },
-	{ id: "list.half-down", title: "Half page down", keys: ["ctrl+d"], run: (s) => s.stepSelected(s.halfPage) },
+	{ id: "list.half-up", title: "Half page up", keys: ["ctrl+u"], run: (s) => (commitsActive(s) ? s.moveCommitSelection(-s.halfPage) : s.stepSelected(-s.halfPage)) },
+	{ id: "list.half-down", title: "Half page down", keys: ["ctrl+d"], run: (s) => (commitsActive(s) ? s.moveCommitSelection(s.halfPage) : s.stepSelected(s.halfPage)) },
 
 	// Vim count prefixes
 	...countedVerticalBindings<ListNavCtx>((s, delta) => {
+		if (commitsActive(s)) {
+			s.moveCommitSelection(delta)
+			return
+		}
 		if (delta < 0) s.stepSelectedUp(-delta)
 		else s.stepSelectedDown(delta)
 	}),
 
 	// Single-step (with wrap up, load-more on down)
-	{ id: "list.up", title: "Up", keys: ["up", "k"], run: (s) => s.stepSelectedUpWrap() },
-	{ id: "list.down", title: "Down", keys: ["down", "j"], run: (s) => s.stepSelectedDownWithLoadMore() },
+	{ id: "list.up", title: "Up", keys: ["up", "k"], run: (s) => (commitsActive(s) ? s.moveCommitSelection(-1) : s.stepSelectedUpWrap()) },
+	{ id: "list.down", title: "Down", keys: ["down", "j"], run: (s) => (commitsActive(s) ? s.moveCommitSelection(1) : s.stepSelectedDownWithLoadMore()) },
 
 	// Top / bottom
-	{ id: "list.top", title: "Top", keys: ["g g"], run: (s) => s.setSelected(0) },
+	{ id: "list.top", title: "Top", keys: ["g g"], run: (s) => (commitsActive(s) ? s.moveCommitSelection(-Number.MAX_SAFE_INTEGER) : s.setSelected(0)) },
 	{
 		id: "list.bottom",
 		title: "Bottom",
 		keys: ["shift+g"],
-		run: (s) => s.setSelected(s.visibleCount === 0 ? 0 : s.visibleCount - 1),
+		run: (s) => (commitsActive(s) ? s.moveCommitSelection(Number.MAX_SAFE_INTEGER) : s.setSelected(s.visibleCount === 0 ? 0 : s.visibleCount - 1)),
 	},
 )

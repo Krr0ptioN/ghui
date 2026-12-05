@@ -1,9 +1,12 @@
 import { useKeyboard } from "@opentui/react"
 import type { WorkspaceSurface } from "../workspaceSurfaces.js"
+import type { WorkspacePageId, WorkspacePagePath } from "../workspace/pageRegistry.js"
 import { type CommentEditorValue, insertText } from "./commentEditor.js"
 import type { ChangedFilesModalState, CommandPaletteState, LabelModalState, OpenRepositoryModalState, SubmitReviewModalState, ThemeModalState } from "./modals.js"
 import { editSingleLineInput, isSingleLineInputKey, printableKeyText } from "./singleLineInput.js"
 import { useFilterState } from "./filter/useFilterState.js"
+import { selectWorkspaceShortcut } from "../keymap/workspaceShortcut.js"
+import { workspaceShortcutIndex } from "../keymap/workspaceShortcut.js"
 
 export interface UseTextInputDispatcherInput {
 	readonly disabled: boolean
@@ -28,6 +31,10 @@ export interface UseTextInputDispatcherInput {
 	readonly workspaceTabSurfaces: readonly WorkspaceSurface[]
 	readonly activeWorkspaceSurface: WorkspaceSurface
 	readonly switchWorkspaceSurface: (surface: WorkspaceSurface) => void
+	readonly activeWorkspacePagePath: WorkspacePagePath
+	readonly pullRequestDetailPages: readonly WorkspacePageId[]
+	readonly switchWorkspacePage: (page: WorkspacePageId) => void
+	readonly workspaceShortcutsEnabled: boolean
 
 	// Per-modal text-input setters
 	readonly setCommandPalette: (next: CommandPaletteState | ((prev: CommandPaletteState) => CommandPaletteState)) => void
@@ -79,26 +86,19 @@ export const useTextInputDispatcher = (input: UseTextInputDispatcherInput): void
 			return
 		}
 
-		// Numeric tab shortcuts — only active in list mode (no modal,
-		// no full-view, no filter editing).
-		if (!filterMode && !input.detailFullView && !input.diffFullView && !input.commentsViewActive) {
-			const text = printableKeyText(key)
-			if (text === "1") {
-				input.switchWorkspaceSurface(input.workspaceTabSurfaces[0] ?? input.activeWorkspaceSurface)
-				return
-			}
-			if (text === "2") {
-				input.switchWorkspaceSurface(input.workspaceTabSurfaces[1] ?? input.activeWorkspaceSurface)
-				return
-			}
-			if (text === "3") {
-				input.switchWorkspaceSurface(input.workspaceTabSurfaces[2] ?? input.activeWorkspaceSurface)
-				return
-			}
-			if (text === "4") {
-				input.switchWorkspaceSurface(input.workspaceTabSurfaces[3] ?? input.activeWorkspaceSurface)
-				return
-			}
+		const text = printableKeyText(key)
+		const shortcutIndex = workspaceShortcutIndex(text, input.workspaceShortcutsEnabled)
+		if (shortcutIndex !== null) {
+			selectWorkspaceShortcut(
+				shortcutIndex,
+				input.activeWorkspacePagePath,
+				input.workspaceTabSurfaces,
+				input.activeWorkspaceSurface,
+				input.pullRequestDetailPages,
+				input.switchWorkspaceSurface,
+				input.switchWorkspacePage,
+			)
+			return
 		}
 
 		if (input.themeModalActive) {

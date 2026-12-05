@@ -8,6 +8,7 @@ export interface LayoutInput {
 	readonly terminalWidth: number
 	readonly terminalHeight: number
 	readonly showWorkspaceTabs: boolean
+	readonly workspaceTabRows?: number
 	readonly showDiffFilePanel: boolean
 	readonly diffFilePanelWidth: number
 }
@@ -48,7 +49,14 @@ export const isTerminalTooSmall = (terminalWidth: number, terminalHeight: number
 // terminal at ~44 cols, leaving the diff ~155 cols.
 export const diffFilePanelWidthFor = (terminalWidth: number): number => Math.min(60, Math.max(28, Math.floor(terminalWidth * 0.22)))
 
-export const computeLayout = ({ terminalWidth, terminalHeight, showWorkspaceTabs, showDiffFilePanel, diffFilePanelWidth }: LayoutInput): WorkspaceLayout => {
+export const computeLayout = ({
+	terminalWidth,
+	terminalHeight,
+	showWorkspaceTabs,
+	workspaceTabRows = showWorkspaceTabs ? 2 : 0,
+	showDiffFilePanel,
+	diffFilePanelWidth,
+}: LayoutInput): WorkspaceLayout => {
 	const contentWidth = Math.max(1, terminalWidth)
 	const isWideLayout = terminalWidth >= WIDE_BREAKPOINT
 	const splitGap = 1
@@ -59,7 +67,7 @@ export const computeLayout = ({ terminalWidth, terminalHeight, showWorkspaceTabs
 	const leftContentWidth = isWideLayout ? Math.max(24, leftPaneWidth - 2) : Math.max(24, contentWidth - sectionPadding * 2)
 	const rightContentWidth = isWideLayout ? Math.max(24, rightPaneWidth - sectionPadding * 2) : Math.max(24, contentWidth - sectionPadding * 2)
 	const wideDetailLines = Math.max(8, terminalHeight - 10)
-	const wideBodyHeight = Math.max(8, terminalHeight - (showWorkspaceTabs ? 6 : 4))
+	const wideBodyHeight = Math.max(8, terminalHeight - (workspaceTabRows + 4))
 	const headerFooterWidth = Math.max(24, contentWidth - 2)
 	const fullscreenContentWidth = Math.max(24, contentWidth - 2)
 	const fullscreenBodyLines = Math.max(8, terminalHeight - 8)

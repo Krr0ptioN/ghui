@@ -52,6 +52,7 @@ import { selectedRepositoryAtom } from "../../workspace/atoms.js"
 import { useRunsView } from "../../hooks/useRunsView.js"
 import { useModalStack } from "../../hooks/useModalStack.js"
 import { filterChangedFiles } from "../../ui/modals/shared.js"
+import { PullRequestCommitsPane } from "../../ui/commits/CommitsPane.js"
 export { pullRequestWorkspacePage } from "./page.js"
 
 export interface PullRequestWorkspacePageProps {
@@ -252,6 +253,7 @@ export const PullRequestWorkspacePage = (props: PullRequestWorkspacePageProps) =
 					<PullRequestSurface.Diff />
 					<PullRequestSurface.Details />
 					<PullRequestSurface.Split />
+					<PullRequestCommitsPane />
 				</PullRequestSurface>
 			</PullRequestSurface.Diff.Provider>
 		</PullRequestSurface.Provider>

@@ -33,7 +33,7 @@ describe("PR command derivations", () => {
 			const pr = { repository: "owner/repo", author: "kit", headRefOid: "abc", headRefName: "feature", baseRefName: "main", defaultBranchName: "main", number: 1, title: "Open PR", body: "", labels: [], additions: 0, deletions: 0, changedFiles: 0, state: "open", reviewStatus: "none", checkStatus: "none", checkSummary: null, checks: [], autoMergeEnabled: false, mergeStatus: "unknown", detailLoaded: false, createdAt: new Date(), updatedAt: new Date(), closedAt: null, url: "https://github.com/owner/repo/pull/1" }
 			registry.set(activeViewAtom, view)
 			registry.set(queueLoadCacheAtom, { "pullRequest:all:owner/repo": { view, data: [pr], fetchedAt: new Date(), endCursor: null, hasNextPage: false } })
-			registry.set(activeWorkspacePageAtom, "issues")
+			registry.set(activeWorkspacePageAtom, ["issues"])
 			console.log(registry.get(noOpenPullRequestReasonAtom))
 		`
 		const stdout = await runIsolatedProbe(probe)
@@ -67,7 +67,7 @@ describe("Issue command derivations", () => {
 			const issue = { repository: "owner/repo", author: "kit", number: 1, state: "closed", title: "Closed", body: "", labels: [], commentCount: 0, createdAt: new Date(), updatedAt: new Date(), url: "1" }
 			registry.set(activeIssueViewAtom, view)
 			registry.set(issueQueueLoadCacheAtom, { [issueViewCacheKey(view)]: { view, data: [issue], fetchedAt: new Date(), endCursor: null, hasNextPage: false } })
-			registry.set(activeWorkspacePageAtom, "issues")
+			registry.set(activeWorkspacePageAtom, ["issues"])
 			console.log(registry.get(noOpenIssueReasonAtom))
 		`
 		const stdout = await runIsolatedProbe(probe)

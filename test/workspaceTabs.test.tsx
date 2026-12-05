@@ -4,18 +4,30 @@ import { createRoot } from "@opentui/react"
 import { act } from "react"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import { RegistryProvider } from "@effect/atom-react"
-import { WorkspaceTabs, workspaceTabSeparatorColumns } from "../src/ui/WorkspaceTabs.js"
+import { WorkspaceTabs } from "../src/ui/WorkspaceTabs.js"
 import { Tabs } from "../src/ui/tabs/index.js"
 import {
 	createWorkspacePageRegistry,
 	registerPage,
 	workspacePageTabMetadata,
 	unregisterPage,
+	setWorkspacePagePath,
+	resetNestedWorkspacePathForViewChange,
+	setWorkspacePageRegistration,
+	moveToWorkspacePageSibling,
+	goToWorkspacePageParent,
+	workspacePageBreadcrumbsAtom,
+	visibleWorkspacePagePathAtom,
+	normalizeWorkspacePagePath,
+	type WorkspacePageId,
 	visibleWorkspacePagesAtom,
 	workspacePageRegistryAtom,
 	type WorkspacePage,
 } from "../src/workspace/pageRegistry.js"
 import { activeWorkspacePageAtom, workspaceScopeAtom } from "../src/workspace/atoms.js"
+import { detailFullViewAtom } from "../src/ui/detail/atoms.js"
+import { diffFullViewAtom } from "../src/ui/diff/atoms.js"
+import { reviewResumePullRequestAtom } from "../src/ui/pullRequests/atoms.js"
 import { setWorkspaceScopeAndEnsureVisiblePage } from "../src/workspace/pageRegistry.js"
 import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "../src/workspace/WorkspaceLayoutContext.js"
 import { pullRequestWorkspacePage } from "../src/surfaces/pullRequest/page.js"
@@ -93,16 +105,87 @@ describe("WorkspaceTabs", () => {
 
 	test("scope transitions keep the active page visible and preserve valid pages", () => {
 		const registry = AtomRegistry.make()
-		registry.set(activeWorkspacePageAtom, "repos")
+		registry.set(activeWorkspacePageAtom, ["repos"])
 
-		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "Repository", repository: "owner/repo" })
-		expect(registry.get(activeWorkspacePageAtom)).toBe("pullRequests")
-		expect(registry.get(visibleWorkspacePagesAtom).map(({ id }) => id)).toContain(registry.get(activeWorkspacePageAtom))
+		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "Repository", repository: "owner/repo" }, () => {})
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+		expect(registry.get(visibleWorkspacePagesAtom).map(({ id }) => id)).toContain(registry.get(activeWorkspacePageAtom)[0])
 
-		registry.set(activeWorkspacePageAtom, "issues")
-		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "User" })
-		expect(registry.get(activeWorkspacePageAtom)).toBe("issues")
-		expect(registry.get(visibleWorkspacePagesAtom).map(({ id }) => id)).toContain(registry.get(activeWorkspacePageAtom))
+		registry.set(activeWorkspacePageAtom, ["issues"])
+		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "User" }, () => {})
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["issues"])
+		expect(registry.get(visibleWorkspacePagesAtom).map(({ id }) => id)).toContain(registry.get(activeWorkspacePageAtom)[0])
+	})
+
+	test("selects nested paths, derives breadcrumbs, and navigates siblings and parent", () => {
+		const registry = AtomRegistry.make()
+		expect(setWorkspacePagePath(registry, "pullRequestChanges")).toBe(true)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestChanges"])
+		expect(registry.get(visibleWorkspacePagePathAtom)).toEqual(["pullRequests", "pullRequestChanges"])
+		expect(registry.get(workspacePageBreadcrumbsAtom).map(({ id }) => id)).toEqual(["pullRequests", "pullRequestChanges"])
+		expect(moveToWorkspacePageSibling(registry, -1)).toBe(true)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestChecks"])
+		expect(moveToWorkspacePageSibling(registry, -1)).toBe(true)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestCommits"])
+		expect(moveToWorkspacePageSibling(registry, -1)).toBe(true)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestSummary"])
+		expect(goToWorkspacePageParent(registry)).toBe(true)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+	})
+
+	test("resets nested page selection when switching PR queue views", () => {
+		const registry = AtomRegistry.make()
+		setWorkspacePagePath(registry, "pullRequestChanges")
+		expect(resetNestedWorkspacePathForViewChange(registry)).toBe(true)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+	})
+
+	test("registration cleanup falls back from a removed active child and ignores stale cleanup", () => {
+		const registry = AtomRegistry.make()
+		const child: WorkspacePage = { id: "pullRequestSummary", title: "Summary v2", order: 0, scope: "both", parent: "pullRequests" }
+		const cleanup = setWorkspacePageRegistration(registry, child, () => {})
+		setWorkspacePagePath(registry, "pullRequestSummary")
+		const newer: WorkspacePage = { ...child, title: "Summary latest" }
+		registry.set(detailFullViewAtom, true)
+		const cleanupNewer = setWorkspacePageRegistration(registry, newer, () => {
+			registry.set(detailFullViewAtom, false)
+			registry.set(diffFullViewAtom, false)
+		})
+		cleanup()
+		expect(registry.get(workspacePageRegistryAtom).get("pullRequestSummary")).toEqual(newer)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestSummary"])
+		cleanupNewer()
+		expect(registry.get(workspacePageRegistryAtom).has("pullRequestSummary")).toBe(false)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+		expect(registry.get(detailFullViewAtom)).toBe(false)
+		expect(registry.get(diffFullViewAtom)).toBe(false)
+	})
+
+	test("idempotent page registration cleanup cannot unregister the existing page", () => {
+		const registry = AtomRegistry.make()
+		const existing = registry.get(workspacePageRegistryAtom).get("pullRequestSummary")!
+		const cleanup = setWorkspacePageRegistration(registry, { ...existing }, () => {})
+		cleanup()
+		expect(registry.get(workspacePageRegistryAtom).get("pullRequestSummary")).toBe(existing)
+	})
+
+	test("scope fallback keeps the nearest available ancestor", () => {
+		const registry = AtomRegistry.make()
+		const child: WorkspacePage = { id: "pullRequestSummary", title: "Summary", order: 0, scope: "user", parent: "pullRequests" }
+		registry.set(workspacePageRegistryAtom, createWorkspacePageRegistry([...createWorkspacePageRegistry().values()].map((page) => (page.id === child.id ? child : page))))
+		setWorkspacePagePath(registry, "pullRequestSummary")
+		registry.set(detailFullViewAtom, true)
+		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "Repository", repository: "owner/repo" }, () => {
+			registry.set(detailFullViewAtom, false)
+			registry.set(diffFullViewAtom, false)
+		})
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+		expect(registry.get(detailFullViewAtom)).toBe(false)
+		expect(registry.get(diffFullViewAtom)).toBe(false)
+	})
+
+	test("falls back to the configured default when no path ancestor remains", () => {
+		expect(normalizeWorkspacePagePath(["removed" as WorkspacePageId], createWorkspacePageRegistry(), false)).toEqual(["pullRequests"])
 	})
 
 	test("renders registered tabs with owner counts and fills the available row", async () => {
@@ -124,19 +207,125 @@ describe("WorkspaceTabs", () => {
 		})
 		await act(async () => setup.renderOnce())
 
-		const row = setup.captureCharFrame().split("\n")[0] ?? ""
+		const frame = setup.captureCharFrame()
+		const rows = frame.split("\n")
+		const row = rows[0] ?? ""
+		const underline = rows[1] ?? ""
 		expect(row).toContain("PULL REQUESTS 12")
 		expect(row).toContain("ISSUES 4")
-		expect(row).toContain("│")
+		expect(row).not.toContain("CODE")
+		expect(row).not.toContain("│")
+		expect(underline).toContain("━━")
 		expect(row.length).toBe(60)
+		expect(frame).not.toContain("CHANGES")
 
 		act(() => root.unmount())
 		setup.renderer.destroy()
 	})
 
-	test("keeps custom trigger widths aligned with workspace divider junctions", () => {
-		const getTabWidth = (_surface, defaultWidth) => defaultWidth + 2
-		expect(workspaceTabSeparatorColumns({}, ["issues"], getTabWidth)).toEqual([10])
+	test("renders global and Pull Request detail tabs as separate GitHub-style rows", async () => {
+		const setup = await createTestRenderer({ width: 60, height: 4 })
+		const root = createRoot(setup.renderer)
+		const layoutState = {
+			showScrollbars: false,
+			layout: { contentWidth: 60 },
+			derivations: { workspaceTabCounts: { pullRequests: 12, issues: 4 } },
+		} as WorkspaceLayoutState
+		act(() => {
+			root.render(
+				<RegistryProvider
+					initialValues={[
+						[workspacePageRegistryAtom, createWorkspacePageRegistry()],
+						[activeWorkspacePageAtom, ["pullRequests", "pullRequestSummary"]],
+					]}
+				>
+					<WorkspaceLayoutProvider initialState={layoutState}>
+						<WorkspaceTabs activeSurface="pullRequests" onSelect={() => {}} onSelectPage={() => {}} />
+					</WorkspaceLayoutProvider>
+				</RegistryProvider>,
+			)
+		})
+		await act(async () => setup.renderOnce())
+
+		const rows = setup.captureCharFrame().split("\n")
+		expect(rows[0]).toContain("PULL REQUESTS 12")
+		expect(rows[0]).not.toContain("CODE")
+		expect(rows[1]).toContain("━━")
+		expect(rows[2]).toContain("BACK")
+		expect(rows[2]).toContain("OVERVIEW")
+		expect(rows[2]).toContain("COMMITS")
+		expect(rows[2]).toContain("CHECKS")
+		expect(rows[2]).toContain("CHANGES")
+		expect(rows[2]).not.toContain("PULL REQUESTS /")
+		expect(rows[2]).not.toContain("SUMMARY")
+		expect(rows[3]).toContain("━━")
+
+		act(() => root.unmount())
+		setup.renderer.destroy()
+	})
+
+	test("shows numbered detail shortcuts and a selectable PR context crumb", async () => {
+		const setup = await createTestRenderer({ width: 80, height: 4 })
+		const root = createRoot(setup.renderer)
+		const layoutState = {
+			showScrollbars: false,
+			layout: { contentWidth: 80 },
+			derivations: { workspaceTabCounts: {} },
+		} as WorkspaceLayoutState
+		const pullRequest = {
+			repository: "owner/repo",
+			author: "kit",
+			headRefOid: "abc",
+			headRefName: "feature",
+			baseRefName: "main",
+			defaultBranchName: "main",
+			number: 42,
+			title: "Fix breadcrumb context",
+			body: "",
+			labels: [],
+			additions: 1,
+			deletions: 0,
+			changedFiles: 1,
+			state: "open",
+			reviewStatus: "none",
+			checkStatus: "none",
+			checkSummary: null,
+			checks: [],
+			autoMergeEnabled: false,
+			mergeStatus: "unknown",
+			detailLoaded: true,
+			createdAt: new Date(),
+			updatedAt: new Date(),
+			closedAt: null,
+			url: "https://github.com/owner/repo/pull/42",
+		}
+		act(() => {
+			root.render(
+				<RegistryProvider
+					initialValues={[
+						[workspacePageRegistryAtom, createWorkspacePageRegistry()],
+						[activeWorkspacePageAtom, ["pullRequests", "pullRequestSummary"]],
+						[reviewResumePullRequestAtom, pullRequest],
+					]}
+				>
+					<WorkspaceLayoutProvider initialState={layoutState}>
+						<WorkspaceTabs activeSurface="pullRequests" breadcrumbLabel="‹ #42 Fix breadcrumb context" onSelect={() => {}} onSelectPage={() => {}} />
+					</WorkspaceLayoutProvider>
+				</RegistryProvider>,
+			)
+		})
+		await act(async () => setup.renderOnce())
+
+		const rows = setup.captureCharFrame().split("\n")
+		expect(rows[2]).toContain("#42 Fix breadcrumb context")
+		expect(rows[2]).not.toContain("PULL REQUESTS /")
+		expect(rows[2]).toContain("1 OVERVIEW")
+		expect(rows[2]).toContain("2 COMMITS")
+		expect(rows[2]).toContain("3 CHECKS")
+		expect(rows[2]).toContain("4 CHANGES")
+
+		act(() => root.unmount())
+		setup.renderer.destroy()
 	})
 
 	test("compound parts expose selected state for custom trigger and content rendering", async () => {

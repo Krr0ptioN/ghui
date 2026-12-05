@@ -183,7 +183,7 @@ describe("item view atoms", () => {
 			const item = (number, title) => ({ repository: "anomalyco/opencode", author: "kitlangton", number, state: "open", title, body: "", labels: [], commentCount: 0, createdAt: new Date(2026, 0, number), updatedAt: new Date(2026, 0, number), url: String(number) })
 			registry.set(issueQueueLoadCacheAtom, { [issueViewCacheKey(view)]: { view, data: [item(1, "First"), item(2, "Needle")], fetchedAt: new Date(), endCursor: null, hasNextPage: false } })
 			registry.set(activeIssueViewAtom, view)
-			registry.set(activeWorkspacePageAtom, "issues")
+			registry.set(activeWorkspacePageAtom, ["issues"])
 			registry.set(filterQueryAtom, "needle")
 			registry.set(selectedIssueIndexAtom, 0)
 			const visible = registry.get(issueListAtom)
@@ -205,7 +205,7 @@ describe("item view atoms", () => {
 			const issue = { repository: "owner/repo", author: "kit", number: 1, state: "open", title: "Issue", body: "", labels: [], commentCount: 0, createdAt: new Date(), updatedAt: new Date(), url: "1" }
 			registry.set(issueQueueLoadCacheAtom, { [issueViewCacheKey(view)]: { view, data: [issue], fetchedAt: new Date(), endCursor: "next", hasNextPage: true } })
 			registry.set(activeIssueViewAtom, view)
-			registry.set(activeWorkspacePageAtom, "issues")
+			registry.set(activeWorkspacePageAtom, ["issues"])
 			registry.set(selectedIssueIndexAtom, 1)
 			console.log(registry.get(selectedIssueAtom) === null)
 		`

@@ -110,6 +110,31 @@ export const PullRequestDetailResponseSchema = Schema.Struct({
 	}),
 })
 
+const PullRequestCommitNodeSchema = Schema.Struct({
+	commit: Schema.Struct({
+		oid: Schema.String,
+		messageHeadline: Schema.String,
+		message: Schema.String,
+		committedDate: NullableString,
+		url: Schema.String,
+		author: Schema.NullOr(Schema.Struct({ name: NullableString, user: Schema.NullOr(Schema.Struct({ login: Schema.String })) })),
+	}),
+})
+
+export const PullRequestCommitsResponseSchema = Schema.Struct({
+	data: Schema.Struct({
+		repository: Schema.NullOr(
+			Schema.Struct({
+				pullRequest: Schema.NullOr(
+					Schema.Struct({
+						commits: Schema.Struct({ nodes: Schema.Array(Schema.NullOr(PullRequestCommitNodeSchema)), pageInfo: PageInfoSchema }),
+					}),
+				),
+			}),
+		),
+	}),
+})
+
 const PullRequestViewedFileSchema = Schema.Struct({
 	path: Schema.String,
 	viewerViewedState: Schema.Literals(["VIEWED", "UNVIEWED"]),
@@ -381,6 +406,27 @@ query PullRequest($owner: String!, $name: String!, $number: Int!) {
   }
 }
 `
+
+export const pullRequestCommitsQuery = `
+query PullRequestCommits($owner: String!, $name: String!, $number: Int!, $first: Int!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      commits(first: $first, after: $after) {
+        nodes {
+          commit {
+            oid
+            messageHeadline
+            message
+            committedDate
+            url
+            author { name user { login } }
+          }
+        }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}`
 
 export const pullRequestSummarySearchQuery = `
 query PullRequests($searchQuery: String!, $first: Int!, $after: String) {

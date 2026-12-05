@@ -21,7 +21,10 @@ type ReadyWorkspaceFrameProps = {
 	readonly isInitialLoading: false
 	readonly viewport: Pick<ReadyAppShell, "terminalWidth" | "terminalHeight" | "contentWidth" | "headerFooterWidth">
 	readonly header: ReadyAppShell["headerProps"] & { readonly right: string | null }
-	readonly tabs: Pick<ReadyAppShell, "showWorkspaceTabs" | "activeWorkspaceSurface" | "switchWorkspaceSurface">
+	readonly tabs: Pick<
+		ReadyAppShell,
+		"showWorkspaceTabs" | "showTopLevelWorkspaceTabs" | "activeWorkspaceSurface" | "switchWorkspaceSurface" | "switchWorkspacePage" | "workspaceBreadcrumbLabel"
+	>
 	readonly dividers: Pick<ReadyAppShell, "workspaceTopDividerJunctions" | "workspaceBottomDividerJunctions" | "preFooterDividerJunctions">
 	readonly content: ReadyAppShell["contentProps"]
 	readonly footer: ReadyAppShell["footerProps"]
@@ -55,6 +58,9 @@ export const workspaceFrameProps = (shell: AppShellModel): WorkspaceFrameProps =
 			showWorkspaceTabs: shell.showWorkspaceTabs,
 			activeWorkspaceSurface: shell.activeWorkspaceSurface,
 			switchWorkspaceSurface: shell.switchWorkspaceSurface,
+			switchWorkspacePage: shell.switchWorkspacePage,
+			workspaceBreadcrumbLabel: shell.workspaceBreadcrumbLabel,
+			showTopLevelWorkspaceTabs: shell.showTopLevelWorkspaceTabs,
 		},
 		dividers: {
 			workspaceTopDividerJunctions: shell.workspaceTopDividerJunctions,
@@ -101,8 +107,14 @@ export const WorkspaceFrame = (props: WorkspaceFrameProps) => {
 				<Divider width={viewport.contentWidth} junctions={dividers.workspaceTopDividerJunctions} />
 				{tabs.showWorkspaceTabs ? (
 					<>
-						<box paddingRight={1} backgroundColor={colors.background}>
-							<WorkspaceTabs activeSurface={tabs.activeWorkspaceSurface} onSelect={tabs.switchWorkspaceSurface} />
+						<box paddingRight={1} flexShrink={0} backgroundColor={colors.background}>
+							<WorkspaceTabs
+								activeSurface={tabs.activeWorkspaceSurface}
+								showTopLevelTabs={tabs.showTopLevelWorkspaceTabs}
+								breadcrumbLabel={tabs.workspaceBreadcrumbLabel}
+								onSelect={tabs.switchWorkspaceSurface}
+								onSelectPage={tabs.switchWorkspacePage}
+							/>
 						</box>
 						<Divider width={viewport.contentWidth} junctions={dividers.workspaceBottomDividerJunctions} />
 					</>
