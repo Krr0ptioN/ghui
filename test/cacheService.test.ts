@@ -10,7 +10,7 @@ import type { IssueView } from "@/modules/issues/issueViews.js"
 import type { PullRequestLoad } from "@/modules/pull-requests/pullRequestLoad.js"
 import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
 import { CacheService, pullRequestCacheKey } from "@/services/CacheService.js"
-import { makeWorkspacePreferences, repositoryId, viewerId } from "@/workspacePreferences.js"
+import { makeWorkspacePreferences, repositoryId, viewerId } from "@/workspace/preferences.js"
 import type { PullRequestReviewData } from "@/services/CacheService.js"
 
 const tempDirs: string[] = []

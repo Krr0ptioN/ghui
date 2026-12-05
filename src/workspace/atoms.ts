@@ -1,9 +1,9 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
 import { CacheService, type RepoRollupRow } from "@/services/CacheService.js"
 import { githubRuntime, initialRecentRepositories } from "@/services/runtime.js"
-import type { ViewerId, WorkspacePreferences } from "@/workspacePreferences.js"
+import type { ViewerId, WorkspacePreferences } from "@/workspace/preferences.js"
 import type { WorkspacePagePath } from "@/workspace/pageRegistry.js"
-import { userWorkspaceScope, workspaceScopeRepository, type WorkspaceScope } from "@/workspaceScope.js"
+import { userWorkspaceScope, workspaceScopeRepository, type WorkspaceScope } from "@/workspace/scope.js"
 
 export const activeWorkspacePageAtom = Atom.make<WorkspacePagePath>(["pullRequests"])
 export const workspaceScopeAtom = Atom.make<WorkspaceScope>(userWorkspaceScope).pipe(Atom.keepAlive)

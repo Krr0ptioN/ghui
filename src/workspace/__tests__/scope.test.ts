@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { workspaceScopeForRepository, workspaceScopeRepository } from "@/workspaceScope.js"
+import { workspaceScopeForRepository, workspaceScopeRepository } from "@/workspace/scope.js"
 import { runIsolatedProbe } from "@/test/isolatedProbe.js"
 
 describe("Workspace Scope", () => {
@@ -17,7 +17,7 @@ describe("Workspace Scope", () => {
 			import { activeViewAtom } from "./src/ui/pullRequests/atoms.ts"
 			import { selectedRepositoryAtom, workspaceScopeAtom } from "./src/workspace/atoms.ts"
 			import { visibleWorkspacePagesAtom } from "./src/workspace/pageRegistry.ts"
-			import { workspaceScopeForRepository } from "./src/workspaceScope.ts"
+			import { workspaceScopeForRepository } from "./src/workspace/scope.ts"
 			const registry = AtomRegistry.make()
 			registry.set(activeViewAtom, { _tag: "Repository", repository: "ignored/pull-request-view" })
 			const user = [registry.get(selectedRepositoryAtom), registry.get(visibleWorkspacePagesAtom).map((page) => page.id)]

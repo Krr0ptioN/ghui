@@ -23,7 +23,7 @@ import { mergeCachedDetails } from "@/modules/pull-requests/pullRequestCache.js"
 import type { ReviewSession, ReviewedFileState, ViewedFileIntent } from "@/modules/pull-requests/reviews/reviewTracking.js"
 import type { PullRequestLoad } from "@/modules/pull-requests/pullRequestLoad.js"
 import { type PullRequestView, viewCacheKey } from "@/modules/pull-requests/pullRequestViews.js"
-import { makeWorkspacePreferences, WorkspacePreferences, type ViewerId, type WorkspacePreferencesInput } from "@/workspacePreferences.js"
+import { makeWorkspacePreferences, WorkspacePreferences, type ViewerId, type WorkspacePreferencesInput } from "@/workspace/preferences.js"
 
 export interface PullRequestCacheKey {
 	readonly repository: string

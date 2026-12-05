@@ -5,7 +5,7 @@ import { issueWorkspacePage } from "@/surfaces/issue/page.js"
 import { pullRequestWorkspacePage } from "@/surfaces/pullRequest/page.js"
 import { repoWorkspacePage } from "@/surfaces/repo/page.js"
 import { reviewsWorkspacePage } from "@/surfaces/reviews/page.js"
-import type { WorkspaceScope } from "@/workspaceScope.js"
+import type { WorkspaceScope } from "@/workspace/scope.js"
 
 export type WorkspacePageId = "repos" | "pullRequests" | "pullRequestSummary" | "pullRequestCommits" | "pullRequestChecks" | "pullRequestChanges" | "issues" | "reviews"
 export type WorkspacePageScope = "user" | "repository" | "both"
