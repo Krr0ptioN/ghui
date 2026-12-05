@@ -1,4 +1,4 @@
-import type { PullRequestLabel } from "@/modules/items/index.js"
+import type { PullRequestLabel } from "@/modules/items/domain.js"
 
 export type IssueState = "open" | "closed"
 
