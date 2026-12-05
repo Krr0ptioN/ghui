@@ -11,11 +11,22 @@ import {
 	registerPage,
 	workspacePageTabMetadata,
 	unregisterPage,
+	setWorkspacePagePath,
+	resetNestedWorkspacePathForViewChange,
+	setWorkspacePageRegistration,
+	moveToWorkspacePageSibling,
+	goToWorkspacePageParent,
+	workspacePageBreadcrumbsAtom,
+	visibleWorkspacePagePathAtom,
+	normalizeWorkspacePagePath,
+	type WorkspacePageId,
 	visibleWorkspacePagesAtom,
 	workspacePageRegistryAtom,
 	type WorkspacePage,
 } from "../src/workspace/pageRegistry.js"
 import { activeWorkspacePageAtom, workspaceScopeAtom } from "../src/workspace/atoms.js"
+import { detailFullViewAtom } from "../src/ui/detail/atoms.js"
+import { diffFullViewAtom } from "../src/ui/diff/atoms.js"
 import { setWorkspaceScopeAndEnsureVisiblePage } from "../src/workspace/pageRegistry.js"
 import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "../src/workspace/WorkspaceLayoutContext.js"
 import { pullRequestWorkspacePage } from "../src/surfaces/pullRequest/page.js"
@@ -93,16 +104,83 @@ describe("WorkspaceTabs", () => {
 
 	test("scope transitions keep the active page visible and preserve valid pages", () => {
 		const registry = AtomRegistry.make()
-		registry.set(activeWorkspacePageAtom, "repos")
+		registry.set(activeWorkspacePageAtom, ["repos"])
 
-		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "Repository", repository: "owner/repo" })
-		expect(registry.get(activeWorkspacePageAtom)).toBe("pullRequests")
-		expect(registry.get(visibleWorkspacePagesAtom).map(({ id }) => id)).toContain(registry.get(activeWorkspacePageAtom))
+		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "Repository", repository: "owner/repo" }, () => {})
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+		expect(registry.get(visibleWorkspacePagesAtom).map(({ id }) => id)).toContain(registry.get(activeWorkspacePageAtom)[0])
 
-		registry.set(activeWorkspacePageAtom, "issues")
-		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "User" })
-		expect(registry.get(activeWorkspacePageAtom)).toBe("issues")
-		expect(registry.get(visibleWorkspacePagesAtom).map(({ id }) => id)).toContain(registry.get(activeWorkspacePageAtom))
+		registry.set(activeWorkspacePageAtom, ["issues"])
+		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "User" }, () => {})
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["issues"])
+		expect(registry.get(visibleWorkspacePagesAtom).map(({ id }) => id)).toContain(registry.get(activeWorkspacePageAtom)[0])
+	})
+
+	test("selects nested paths, derives breadcrumbs, and navigates siblings and parent", () => {
+		const registry = AtomRegistry.make()
+		expect(setWorkspacePagePath(registry, "pullRequestChanges")).toBe(true)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestChanges"])
+		expect(registry.get(visibleWorkspacePagePathAtom)).toEqual(["pullRequests", "pullRequestChanges"])
+		expect(registry.get(workspacePageBreadcrumbsAtom).map(({ id }) => id)).toEqual(["pullRequests", "pullRequestChanges"])
+		expect(moveToWorkspacePageSibling(registry, -1)).toBe(true)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestSummary"])
+		expect(goToWorkspacePageParent(registry)).toBe(true)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+	})
+
+	test("resets nested page selection when switching PR queue views", () => {
+		const registry = AtomRegistry.make()
+		setWorkspacePagePath(registry, "pullRequestChanges")
+		expect(resetNestedWorkspacePathForViewChange(registry)).toBe(true)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+	})
+
+	test("registration cleanup falls back from a removed active child and ignores stale cleanup", () => {
+		const registry = AtomRegistry.make()
+		const child: WorkspacePage = { id: "pullRequestSummary", title: "Summary v2", order: 0, scope: "both", parent: "pullRequests" }
+		const cleanup = setWorkspacePageRegistration(registry, child, () => {})
+		setWorkspacePagePath(registry, "pullRequestSummary")
+		const newer: WorkspacePage = { ...child, title: "Summary latest" }
+		registry.set(detailFullViewAtom, true)
+		const cleanupNewer = setWorkspacePageRegistration(registry, newer, () => {
+			registry.set(detailFullViewAtom, false)
+			registry.set(diffFullViewAtom, false)
+		})
+		cleanup()
+		expect(registry.get(workspacePageRegistryAtom).get("pullRequestSummary")).toEqual(newer)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestSummary"])
+		cleanupNewer()
+		expect(registry.get(workspacePageRegistryAtom).has("pullRequestSummary")).toBe(false)
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+		expect(registry.get(detailFullViewAtom)).toBe(false)
+		expect(registry.get(diffFullViewAtom)).toBe(false)
+	})
+
+	test("idempotent page registration cleanup cannot unregister the existing page", () => {
+		const registry = AtomRegistry.make()
+		const existing = registry.get(workspacePageRegistryAtom).get("pullRequestSummary")!
+		const cleanup = setWorkspacePageRegistration(registry, { ...existing }, () => {})
+		cleanup()
+		expect(registry.get(workspacePageRegistryAtom).get("pullRequestSummary")).toBe(existing)
+	})
+
+	test("scope fallback keeps the nearest available ancestor", () => {
+		const registry = AtomRegistry.make()
+		const child: WorkspacePage = { id: "pullRequestSummary", title: "Summary", order: 0, scope: "user", parent: "pullRequests" }
+		registry.set(workspacePageRegistryAtom, createWorkspacePageRegistry([...createWorkspacePageRegistry().values()].map((page) => (page.id === child.id ? child : page))))
+		setWorkspacePagePath(registry, "pullRequestSummary")
+		registry.set(detailFullViewAtom, true)
+		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "Repository", repository: "owner/repo" }, () => {
+			registry.set(detailFullViewAtom, false)
+			registry.set(diffFullViewAtom, false)
+		})
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
+		expect(registry.get(detailFullViewAtom)).toBe(false)
+		expect(registry.get(diffFullViewAtom)).toBe(false)
+	})
+
+	test("falls back to the configured default when no path ancestor remains", () => {
+		expect(normalizeWorkspacePagePath(["removed" as WorkspacePageId], createWorkspacePageRegistry(), false)).toEqual(["pullRequests"])
 	})
 
 	test("renders registered tabs with owner counts and fills the available row", async () => {

@@ -1,11 +1,11 @@
-import type { WorkspacePageId } from "./workspace/pageRegistry.js"
+import type { WorkspaceSurface } from "./workspace/pageRegistry.js"
 
-export const repositoryWorkspaceSurfaces = ["pullRequests", "issues", "reviews"] as const satisfies readonly WorkspacePageId[]
-export const userWorkspaceSurfaces = ["repos", "pullRequests", "issues", "reviews"] as const satisfies readonly WorkspacePageId[]
+export const repositoryWorkspaceSurfaces = ["pullRequests", "issues", "reviews"] as const satisfies readonly WorkspaceSurface[]
+export const userWorkspaceSurfaces = ["repos", "pullRequests", "issues", "reviews"] as const satisfies readonly WorkspaceSurface[]
 export const workspaceSurfaces = userWorkspaceSurfaces
 
 /** Compatibility name for feature code that still describes a page as a surface. */
-export type WorkspaceSurface = WorkspacePageId
+export type { WorkspaceSurface }
 
 export const workspaceSurfaceLabels: Record<WorkspaceSurface, string> = {
 	repos: "REPOS",

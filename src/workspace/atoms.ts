@@ -2,13 +2,13 @@ import * as Atom from "effect/unstable/reactivity/Atom"
 import { CacheService, type RepoRollupRow } from "../services/CacheService.js"
 import { githubRuntime, initialRecentRepositories } from "../services/runtime.js"
 import type { ViewerId, WorkspacePreferences } from "../workspacePreferences.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
+import type { WorkspacePagePath, WorkspaceSurface } from "./pageRegistry.js"
 import { userWorkspaceScope, workspaceScopeRepository, type WorkspaceScope } from "../workspaceScope.js"
 import { visibleWorkspacePagesAtom } from "./pageRegistry.js"
 
-export const activeWorkspacePageAtom = Atom.make<WorkspaceSurface>("pullRequests")
+export const activeWorkspacePageAtom = Atom.make<WorkspacePagePath>(["pullRequests"])
 /** Read-only compatibility view for feature code awaiting the #31 cleanup. */
-export const workspaceSurfaceAtom = Atom.make((get) => get(activeWorkspacePageAtom))
+export const workspaceSurfaceAtom = Atom.make((get): WorkspaceSurface => (get(activeWorkspacePageAtom)[0] ?? "pullRequests") as WorkspaceSurface)
 export const workspaceScopeAtom = Atom.make<WorkspaceScope>(userWorkspaceScope).pipe(Atom.keepAlive)
 export const selectedRepositoryAtom = Atom.make((get) => workspaceScopeRepository(get(workspaceScopeAtom)))
 export const selectedRepositoryIndexAtom = Atom.make(0)
@@ -18,7 +18,7 @@ export const recentRepositoriesAtom = Atom.make<readonly string[]>(initialRecent
 // Which surface tabs are visible right now: the repo-scoped subset when a
 // repository is selected, the full user-level set otherwise. Commands that
 // gate on "is this surface even reachable from here?" read this.
-export const workspaceTabSurfacesAtom = Atom.make((get): readonly WorkspaceSurface[] => get(visibleWorkspacePagesAtom).map((page) => page.id))
+export const workspaceTabSurfacesAtom = Atom.make((get): readonly WorkspaceSurface[] => get(visibleWorkspacePagesAtom).map((page) => page.id as WorkspaceSurface))
 
 export const readWorkspacePreferencesAtom = githubRuntime.fn<ViewerId>()((viewer) => CacheService.use((cache) => cache.readWorkspacePreferences(viewer)))
 export const writeWorkspacePreferencesAtom = githubRuntime.fn<WorkspacePreferences>()((preferences) => CacheService.use((cache) => cache.writeWorkspacePreferences(preferences)))

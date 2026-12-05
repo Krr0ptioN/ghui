@@ -21,7 +21,10 @@ type ReadyWorkspaceFrameProps = {
 	readonly isInitialLoading: false
 	readonly viewport: Pick<ReadyAppShell, "terminalWidth" | "terminalHeight" | "contentWidth" | "headerFooterWidth">
 	readonly header: ReadyAppShell["headerProps"] & { readonly right: string | null }
-	readonly tabs: Pick<ReadyAppShell, "showWorkspaceTabs" | "activeWorkspaceSurface" | "switchWorkspaceSurface">
+	readonly tabs: Pick<
+		ReadyAppShell,
+		"showWorkspaceTabs" | "showTopLevelWorkspaceTabs" | "activeWorkspaceSurface" | "switchWorkspaceSurface" | "activeWorkspacePagePath" | "switchWorkspacePage"
+	>
 	readonly dividers: Pick<ReadyAppShell, "workspaceTopDividerJunctions" | "workspaceBottomDividerJunctions" | "preFooterDividerJunctions">
 	readonly content: ReadyAppShell["contentProps"]
 	readonly footer: ReadyAppShell["footerProps"]
@@ -55,6 +58,9 @@ export const workspaceFrameProps = (shell: AppShellModel): WorkspaceFrameProps =
 			showWorkspaceTabs: shell.showWorkspaceTabs,
 			activeWorkspaceSurface: shell.activeWorkspaceSurface,
 			switchWorkspaceSurface: shell.switchWorkspaceSurface,
+			activeWorkspacePagePath: shell.activeWorkspacePagePath,
+			switchWorkspacePage: shell.switchWorkspacePage,
+			showTopLevelWorkspaceTabs: shell.showTopLevelWorkspaceTabs,
 		},
 		dividers: {
 			workspaceTopDividerJunctions: shell.workspaceTopDividerJunctions,
@@ -102,7 +108,13 @@ export const WorkspaceFrame = (props: WorkspaceFrameProps) => {
 				{tabs.showWorkspaceTabs ? (
 					<>
 						<box paddingRight={1} backgroundColor={colors.background}>
-							<WorkspaceTabs activeSurface={tabs.activeWorkspaceSurface} onSelect={tabs.switchWorkspaceSurface} />
+							<WorkspaceTabs
+								activeSurface={tabs.activeWorkspaceSurface}
+								activePath={tabs.activeWorkspacePagePath}
+								showTopLevelTabs={tabs.showTopLevelWorkspaceTabs}
+								onSelect={tabs.switchWorkspaceSurface}
+								onSelectPage={tabs.switchWorkspacePage}
+							/>
 						</box>
 						<Divider width={viewport.contentWidth} junctions={dividers.workspaceBottomDividerJunctions} />
 					</>

@@ -53,7 +53,7 @@ describe("command runtime", () => {
 		`
 		const stdout = await runIsolatedProbe(probe)
 		expect(JSON.parse(stdout)).toEqual({
-			first: { surface: "issues", detail: false, diff: false, comments: false, range: null, filter: false },
+			first: { surface: ["issues"], detail: false, diff: false, comments: false, range: null, filter: false },
 			disabledDetail: true,
 		})
 	})
@@ -68,7 +68,7 @@ describe("command runtime", () => {
 			import { selectedPullRequestAtom } from "./src/ui/pullRequests/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [
-				[activeWorkspacePageAtom, "pullRequests"],
+				[activeWorkspacePageAtom, ["pullRequests"]],
 				[selectedPullRequestAtom, {
 					repository: "owner/repo", number: 42, title: "Fix metadata copying",
 					url: "https://github.com/owner/repo/pull/42",
@@ -117,7 +117,7 @@ describe("command runtime", () => {
 			import { noticeAtom } from "./src/ui/notice/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [
-				[activeWorkspacePageAtom, "issues"],
+				[activeWorkspacePageAtom, ["issues"]],
 				[selectedIssueAtom, {
 					repository: "owner/repo", number: 43, title: "Missing clipboard fields",
 					url: "https://github.com/owner/repo/issues/43", commentCount: 3,

@@ -118,8 +118,8 @@ function switchWorkspaceSurfaceEffect(surface: WorkspaceSurface) {
 		const allowed = yield* Atom.get(visibleWorkspacePagesAtom)
 		if (!allowed.some((page) => page.id === surface)) return
 		const current = yield* Atom.get(activeWorkspacePageAtom)
-		if (current === surface) return
-		yield* Atom.set(activeWorkspacePageAtom, surface)
+		if (current[0] === surface && current.length === 1) return
+		yield* Atom.set(activeWorkspacePageAtom, [surface])
 		yield* Atom.set(detailFullViewAtom, false)
 		yield* Atom.set(diffFullViewAtom, false)
 		yield* Atom.set(commentsViewActiveAtom, false)

@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react"
 import { Children, isValidElement, type ReactNode } from "react"
-import { visibleWorkspacePagesAtom, type WorkspacePageId } from "./pageRegistry.js"
+import { workspacePageAvailableReasonAtom, type WorkspacePageId } from "./pageRegistry.js"
 
 export interface WorkspacePageProps {
 	readonly id: WorkspacePageId
@@ -10,8 +10,8 @@ export interface WorkspacePageProps {
 const Page = (_props: WorkspacePageProps) => null
 
 const Root = ({ activePage, children }: { readonly activePage: WorkspacePageId; readonly children: ReactNode }) => {
-	const registeredPages = useAtomValue(visibleWorkspacePagesAtom)
-	if (!registeredPages.some((page) => page.id === activePage)) return null
+	const unavailableReason = useAtomValue(workspacePageAvailableReasonAtom(activePage))
+	if (unavailableReason !== null) return null
 
 	const page = Children.toArray(children).find((child) => isValidElement<WorkspacePageProps>(child) && child.type === Page && child.props.id === activePage)
 	return isValidElement<WorkspacePageProps>(page) ? page.props.children : null

@@ -11,7 +11,7 @@ import { RepoWorkspacePage } from "./repo/RepoWorkspacePage.js"
 import { ReviewsWorkspacePage } from "./reviews/ReviewsWorkspacePage.js"
 import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
-import { workspaceSurfaceAtom } from "../workspace/atoms.js"
+import { activeWorkspacePageAtom, workspaceSurfaceAtom } from "../workspace/atoms.js"
 import { commentsViewActiveAtom } from "../ui/comments/atoms.js"
 import { detailFullViewAtom } from "../ui/detail/atoms.js"
 import { diffFullViewAtom } from "../ui/diff/atoms.js"
@@ -44,12 +44,13 @@ export interface WorkspaceContentProps {
 
 export const WorkspaceContent = (props: WorkspaceContentProps) => {
 	const activeWorkspaceSurface = useAtomValue(workspaceSurfaceAtom)
+	const activePath = useAtomValue(activeWorkspacePageAtom)
 	const commentsViewActive = useAtomValue(commentsViewActiveAtom)
 	const diffFullView = useAtomValue(diffFullViewAtom)
 	const detailFullView = useAtomValue(detailFullViewAtom)
 	const derivations = useWorkspaceLayout((state) => state.derivations)
 	const layout = useWorkspaceLayout((state) => state.layout)
-	const activePage = commentsViewActive || diffFullView || (detailFullView && activeWorkspaceSurface !== "issues") ? "pullRequests" : activeWorkspaceSurface
+	const activePage = activePath[0] ?? (commentsViewActive || diffFullView || (detailFullView && activeWorkspaceSurface !== "issues") ? "pullRequests" : activeWorkspaceSurface)
 	return (
 		<Workspace.Root activePage={activePage}>
 			<Workspace.Page id="repos">

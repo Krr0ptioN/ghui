@@ -7,7 +7,7 @@ import type { PullRequestList } from "../ui/PullRequestList.js"
 import type { RepoList, RepositoryListItem } from "../ui/RepoList.js"
 import { workspaceTabSeparatorColumns } from "../ui/WorkspaceTabs.js"
 import type { WorkspaceSurface } from "../workspaceSurfaces.js"
-import type { WorkspacePage } from "./pageRegistry.js"
+import type { WorkspaceTopLevelPage } from "./pageRegistry.js"
 import { computeIssueDerivations } from "./issueDerivations.js"
 import { computePullRequestDerivations } from "./pullRequestDerivations.js"
 import { computeRepoDerivations } from "./repoDerivations.js"
@@ -29,7 +29,7 @@ export interface WorkspaceDerivationsInput {
 	readonly activeWorkspaceSurface: WorkspaceSurface
 	readonly reviewSessionCount: number
 	readonly workspaceTabSurfaces: readonly WorkspaceSurface[]
-	readonly workspaceTabPages: readonly WorkspacePage[]
+	readonly workspaceTabPages: readonly WorkspaceTopLevelPage[]
 	readonly selectedPullRequest: PullRequestItem | null
 	readonly selectedIssue: IssueItem | null
 	readonly selectedRepository: string | null

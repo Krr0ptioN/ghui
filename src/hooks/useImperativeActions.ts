@@ -2,6 +2,7 @@ import type { ScrollBoxRenderable } from "@opentui/core"
 import type { MutableRefObject } from "react"
 import type { PullRequestItem } from "../domain.js"
 import type { CommentModalState } from "../ui/modals/types.js"
+import type { WorkspacePageId } from "../workspace/pageRegistry.js"
 
 export interface UseImperativeActionsInput {
 	readonly contentWidth: number
@@ -11,6 +12,7 @@ export interface UseImperativeActionsInput {
 	readonly setDetailScrollOffset: (next: number | ((current: number) => number)) => void
 	readonly setCommentModal: (next: CommentModalState | ((prev: CommentModalState) => CommentModalState)) => void
 	readonly setDiffFullView: (next: boolean) => void
+	readonly setActiveWorkspacePage: (page: WorkspacePageId) => void
 	readonly setDetailFullView: (next: boolean) => void
 	readonly setCommentsViewActive: (next: boolean) => void
 	readonly setDiffFileIndex: (next: number) => void
@@ -48,6 +50,7 @@ export const useImperativeActions = ({
 	setDetailScrollOffset,
 	setCommentModal,
 	setDiffFullView,
+	setActiveWorkspacePage,
 	setDetailFullView,
 	setCommentsViewActive,
 	setDiffFileIndex,
@@ -80,6 +83,7 @@ export const useImperativeActions = ({
 	openDiffView: () => {
 		if (!selectedPullRequest) return
 		resetDiffLineColors()
+		setActiveWorkspacePage("pullRequestChanges")
 		setDiffFullView(true)
 		setDetailFullView(false)
 		setCommentsViewActive(false)

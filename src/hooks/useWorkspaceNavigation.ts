@@ -8,6 +8,8 @@ import { issueViewForPullRequestView } from "../viewSync.js"
 import { availableWorkspaceSurface, type WorkspaceSurface, nextWorkspaceSurface } from "../workspaceSurfaces.js"
 import { queueSelectionAtom } from "../ui/pullRequests/atoms.js"
 import { recentRepositoriesAtom } from "../workspace/atoms.js"
+import { activeWorkspacePageAtom } from "../workspace/atoms.js"
+import { moveToWorkspacePageSibling, resetNestedWorkspacePathForViewChange } from "../workspace/pageRegistry.js"
 import type { IssueView } from "../issueViews.js"
 import { workspaceScopeForRepository } from "../workspaceScope.js"
 import { setWorkspaceScopeAndEnsureVisiblePage } from "../workspace/pageRegistry.js"
@@ -90,19 +92,24 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		resetLoadingMore,
 	} = input
 	const setRecentRepositories = useAtomSet(recentRepositoriesAtom)
+	const resetPullRequestPageModes = () => {
+		setDetailFullView(false)
+		setDiffFullView(false)
+	}
 
 	const switchViewTo = (view: PullRequestView) => {
 		devLog("switchViewTo:enter", { from: activeView, to: view, equal: viewEquals(view, activeView) })
 		if (viewEquals(view, activeView)) {
-			if (view.repository !== selectedRepository) setWorkspaceScopeAndEnsureVisiblePage(registry, workspaceScopeForRepository(view.repository))
+			if (view.repository !== selectedRepository) setWorkspaceScopeAndEnsureVisiblePage(registry, workspaceScopeForRepository(view.repository), resetPullRequestPageModes)
 			return
 		}
 		refreshGenerationRef.current += 1
+		resetNestedWorkspacePathForViewChange(registry)
 		if (!filterMode && filterQuery.length === 0) setQueueSelection((current) => ({ ...current, [currentQueueCacheKey]: selectedIndex }))
 		const issueView = issueViewForPullRequestView(view)
 		setActiveView(view)
 		setActiveIssueView(issueView)
-		setWorkspaceScopeAndEnsureVisiblePage(registry, workspaceScopeForRepository(view.repository))
+		setWorkspaceScopeAndEnsureVisiblePage(registry, workspaceScopeForRepository(view.repository), resetPullRequestPageModes)
 		setSelectedIndex(registry.get(queueSelectionAtom)[viewCacheKey(view)] ?? 0)
 		setSelectedIssueIndex(0)
 		setRecentlyCompletedPullRequests({})
@@ -126,7 +133,11 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 
 	const switchWorkspaceSurface = (surface: WorkspaceSurface) => {
 		const target = availableWorkspaceSurface(surface, workspaceTabSurfaces)
-		if (!target || target === activeWorkspaceSurface) return
+		if (!target) return
+		if (target === activeWorkspaceSurface) {
+			if (registry.get(activeWorkspacePageAtom).length > 1) setActiveWorkspaceSurface(target)
+			else return
+		}
 		setActiveWorkspaceSurface(target)
 		setDetailFullView(false)
 		setDiffFullView(false)
@@ -149,6 +160,15 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 	}
 
 	const cycleWorkspaceSurface = (delta: 1 | -1) => {
+		if (registry.get(activeWorkspacePageAtom).length > 1) {
+			if (moveToWorkspacePageSibling(registry, delta)) {
+				const activePage = registry.get(activeWorkspacePageAtom).at(-1)
+				setDetailFullView(activePage === "pullRequestSummary")
+				setDiffFullView(activePage === "pullRequestChanges")
+				setCommentsViewActive(false)
+			}
+			return
+		}
 		if (workspaceTabSurfaces.length === 0) return
 		switchWorkspaceSurface(nextWorkspaceSurface(activeWorkspaceSurface, delta, workspaceTabSurfaces))
 	}

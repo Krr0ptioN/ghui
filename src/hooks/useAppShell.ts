@@ -6,7 +6,8 @@ import { clampCommandIndex, type AppCommand } from "../commands.js"
 import { parseRepositoryInput } from "../pullRequestViews.js"
 
 import { colors } from "../ui/colors.js"
-import { activeWorkspacePageAtom } from "../workspace/atoms.js"
+import { workspaceSurfaceAtom } from "../workspace/atoms.js"
+import { setWorkspacePagePath, setWorkspaceTopLevelPage, visibleWorkspacePagePathAtom, type WorkspacePageId } from "../workspace/pageRegistry.js"
 import { visibleWorkspacePagesAtom } from "../workspace/pageRegistry.js"
 import { useRepoSurface } from "../surfaces/repo/useRepoSurface.js"
 import { usePullRequestSurface } from "../surfaces/pullRequest/usePullRequestSurface.js"
@@ -175,7 +176,9 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		readRepoRollup,
 	} = useGitHubActions()
 	const runsFullView = useAtomValue(runsFullViewAtom)
-	const showWorkspaceTabs = !detailFullView && !diffFullView && !runsFullView && !commentsViewActive
+	const activeWorkspacePagePath = useAtomValue(visibleWorkspacePagePathAtom)
+	const showTopLevelWorkspaceTabs = !detailFullView && !diffFullView && !runsFullView && !commentsViewActive
+	const showWorkspaceTabs = activeWorkspacePagePath.length > 1 || showTopLevelWorkspaceTabs
 	const diffFilePanelOverride = useAtomValue(diffFilePanelOverrideAtom)
 	const setDiffFilePanelOverride = useAtomSet(diffFilePanelOverrideAtom)
 	// Effective panel visibility: the override (true/false) wins if set, else
@@ -231,7 +234,17 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		[],
 	)
 
-	const [activeWorkspaceSurface, setActiveWorkspaceSurface] = useAtom(activeWorkspacePageAtom)
+	const activeWorkspaceSurface = useAtomValue(workspaceSurfaceAtom)
+	const setActiveWorkspaceSurface = (surface: WorkspaceSurface) => {
+		setWorkspaceTopLevelPage(registry, surface)
+	}
+	const switchWorkspacePage = (page: WorkspacePageId) => {
+		if (!setWorkspacePagePath(registry, page)) return
+		setDetailFullView(page === "pullRequestSummary")
+		setDiffFullView(page === "pullRequestChanges")
+		setCommentsViewActive(false)
+		setDiffCommentRangeStartIndex(null)
+	}
 	const username = AsyncResult.isSuccess(usernameResult) ? usernameResult.value : null
 
 	const prSurface = usePullRequestSurface({
@@ -638,6 +651,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setDetailScrollOffset,
 		setCommentModal,
 		setDiffFullView,
+		setActiveWorkspacePage: switchWorkspacePage,
 		setDetailFullView,
 		setCommentsViewActive,
 		setDiffFileIndex,
@@ -1118,9 +1132,12 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		headerFooterWidth,
 		headerRight,
 		showWorkspaceTabs,
+		showTopLevelWorkspaceTabs,
 		workspaceTabSurfaces,
 		workspaceTabCounts,
 		activeWorkspaceSurface,
+		activeWorkspacePagePath,
+		switchWorkspacePage,
 		switchWorkspaceSurface,
 		workspaceTopDividerJunctions,
 		workspaceBottomDividerJunctions,
