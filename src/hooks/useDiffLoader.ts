@@ -8,7 +8,7 @@ import { diffCommentsLoadedAtom, pullRequestDiffCacheAtom, pullRequestDiffForRev
 import { PullRequestDiffState, pullRequestDiffKey, splitPatchFiles, type PullRequestDiffState as PullRequestDiffStateType } from "../ui/diff.js"
 import { groupDiffCommentThreads, isLocalDiffComment } from "../ui/diff/comments.js"
 import { pullRequestRevisionAtomKey } from "../ui/pullRequests/atoms.js"
-import { devLog } from "../devLog.js"
+import { devLog } from "../common/devLog.ts"
 
 // Cap of the in-memory diff/threads caches. One entry per PR-revision
 // (url + headRefOid) ever opened — without a cap, day-long sessions

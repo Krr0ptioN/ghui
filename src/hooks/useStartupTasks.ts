@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { devLog } from "../devLog.js"
+import { devLog } from "../common/devLog.ts"
 import type { IssueItem, PullRequestItem } from "../domain.js"
 import type { RepoRollupRow } from "../services/CacheService.js"
 

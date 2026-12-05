@@ -1,7 +1,7 @@
 import type { MutableRefObject } from "react"
 import type { AtomRegistry } from "effect/unstable/reactivity/AtomRegistry"
 import { useAtomSet } from "@effect/atom-react"
-import { devLog } from "../devLog.js"
+import { devLog } from "../common/devLog.ts"
 import type { PullRequestItem } from "../domain.js"
 import { type PullRequestView, nextView, viewCacheKey, viewEquals } from "../pullRequestViews.js"
 import { issueViewForPullRequestView } from "../viewSync.js"

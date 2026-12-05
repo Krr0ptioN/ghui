@@ -1,4 +1,4 @@
-import { devLog } from "../../devLog.js"
+import { devLog } from "../../common/devLog.ts"
 import { type IssueView, issueViewEquals } from "../../issueViews.js"
 import type { PullRequestView } from "../../pullRequestViews.js"
 import type { WorkspacePageId } from "../../workspace/pageRegistry.js"
