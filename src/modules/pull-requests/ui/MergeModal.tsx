@@ -1,6 +1,6 @@
 import { TextAttributes } from "@opentui/core"
 import { allowedMergeMethodList, getMergeKindDefinition, mergeKindRowTitle, visibleMergeKinds } from "@/modules/pull-requests/index.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { centerCell, Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal, TextLine, TokenLine } from "@/ui/primitives.js"
 import { buildStatusBadges, mergeUnavailableReason, MethodStripLine } from "@/modules/pull-requests/ui/mergeModalParts.js"
 import type { MergeModalState } from "@/modules/pull-requests/mergeModalState.js"

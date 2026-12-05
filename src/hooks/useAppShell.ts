@@ -7,7 +7,7 @@ import { clampCommandIndex } from "@/libs/command-runner/index.js"
 import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 import { parseRepositoryInput } from "@/modules/pull-requests/pullRequestViews.js"
 
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import {
 	activeWorkspacePageIdAtom,
 	setWorkspacePagePath,
@@ -62,8 +62,7 @@ import { useDiffLineColors } from "@/ui/diff/useDiffLineColors.js"
 import { useDiffLocationPreservation } from "@/ui/diff/useDiffLocationPreservation.js"
 import { useDiffPrefetch } from "@/ui/diff/useDiffPrefetch.js"
 import { pullRequestCommitSelectionFor, pullRequestCommitsFor, pullRequestCommitsKey } from "@/ui/commits/atoms.js"
-import { themeIdAtom } from "@/ui/theme/atoms.js"
-import { useThemeModal } from "@/ui/theme/useThemeModal.js"
+import { themeIdAtom, useThemeModal } from "@/libs/theme/ui/index.js"
 import { useMergeFlow } from "@/modules/pull-requests/index.js"
 import { initialCommentModalState, submitReviewOptions } from "@/ui/modals.js"
 import { useClampedIndex } from "@/ui/useClampedIndex.js"

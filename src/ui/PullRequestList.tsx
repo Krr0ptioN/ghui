@@ -1,7 +1,7 @@
 import { TextAttributes } from "@opentui/core"
 import type { LoadStatus, PullRequestItem } from "@/domain.js"
 import { daysOpen } from "@/common/date.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { SelectableRow, useHoverState } from "@/ui/listSelection/SelectableRow.js"
 import { fitCell, MatchedCell, PlainLine, SectionTitle, TextLine } from "@/ui/primitives.js"
 import { pullRequestRowDisplay, repoColor, reviewIcon } from "@/ui/pullRequests.js"

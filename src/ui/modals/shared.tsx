@@ -1,5 +1,5 @@
 import type { PullRequestLabel, PullRequestReviewComment, PullRequestReviewEvent } from "@/domain.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { commentDisplayRows, type CommentDisplayLine } from "@/ui/comments.js"
 import type { DiffFilePatch } from "@/ui/diff.js"
 

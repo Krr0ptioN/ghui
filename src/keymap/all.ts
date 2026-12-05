@@ -17,7 +17,7 @@ import { openRepositoryModalKeymap, type OpenRepositoryModalCtx } from "@/keymap
 import { pullRequestStateModalKeymap, type PullRequestStateModalCtx } from "@/keymap/pullRequestStateModal.js"
 import { runsViewKeymap, type RunsViewCtx } from "@/keymap/runsView.js"
 import { submitReviewModalKeymap, type SubmitReviewModalCtx } from "@/keymap/submitReviewModal.js"
-import { themeModalKeymap, type ThemeModalCtx } from "@/keymap/themeModal.js"
+import { themeModalKeymap, type ThemeModalCtx } from "@/libs/theme/keymap/index.js"
 
 export interface AppCtx {
 	// Active flags

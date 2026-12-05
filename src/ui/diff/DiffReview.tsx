@@ -3,7 +3,7 @@ import { TextAttributes } from "@opentui/core"
 import type { DiffFilePatch } from "@/ui/diff.js"
 import type { ReviewedFileState } from "@/modules/pull-requests/reviews/reviewTracking.js"
 import type { ReviewWorkflowState } from "@/modules/pull-requests/reviews/reviewWorkflow.js"
-import { colors, reviewedFileColor } from "@/ui/colors.js"
+import { colors, reviewedFileColor } from "@/libs/theme/index.js"
 import { ActionLine, TextLine } from "@/ui/primitives.js"
 
 export type DiffFileVariant = "reviewed" | "remaining" | "conflict" | "sticky"

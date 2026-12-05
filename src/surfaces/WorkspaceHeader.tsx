@@ -1,6 +1,6 @@
 import { TextAttributes } from "@opentui/core"
 import { useState } from "react"
-import { colors, rowHoverBackground } from "@/ui/colors.js"
+import { colors, rowHoverBackground } from "@/libs/theme/index.js"
 import { fitCell, TextLine } from "@/ui/primitives.js"
 
 export interface WorkspaceHeaderProps {

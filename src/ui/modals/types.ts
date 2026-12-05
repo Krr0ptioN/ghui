@@ -1,8 +1,8 @@
 import { Data } from "effect"
 import type { DiffCommentSide, PullRequestLabel } from "@/domain.js"
 import { initialMergeModalState, type MergeModalState } from "@/modules/pull-requests/mergeModalState.js"
-import type { ThemeConfig, ThemeMode } from "@/themeConfig.js"
-import type { ThemeId, ThemeTone } from "@/ui/colors.js"
+import { initialThemeModalState, type ThemeModalState } from "@/libs/theme/modalState.js"
+export { initialThemeModalState, type ThemeModalState } from "@/libs/theme/modalState.js"
 import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
 
 export interface LabelModalState {
@@ -109,17 +109,6 @@ export interface SubmitReviewModalState {
 	readonly error: string | null
 }
 
-export interface ThemeModalState {
-	readonly query: string
-	readonly filterMode: boolean
-	readonly mode: ThemeMode
-	readonly tone: ThemeTone
-	readonly fixedTheme: ThemeId
-	readonly darkTheme: ThemeId
-	readonly lightTheme: ThemeId
-	readonly initialThemeConfig: ThemeConfig
-}
-
 export interface CommandPaletteState {
 	readonly query: string
 	readonly selectedIndex: number
@@ -200,17 +189,6 @@ export const initialSubmitReviewModalState: SubmitReviewModalState = {
 	cursor: 0,
 	running: false,
 	error: null,
-}
-
-export const initialThemeModalState: ThemeModalState = {
-	query: "",
-	filterMode: false,
-	mode: "fixed",
-	tone: "dark",
-	fixedTheme: "ghui",
-	darkTheme: "ghui",
-	lightTheme: "catppuccin-latte",
-	initialThemeConfig: { mode: "fixed", theme: "ghui" },
 }
 
 export const initialCommandPaletteState: CommandPaletteState = {

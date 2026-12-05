@@ -1,4 +1,4 @@
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { diffFileStats, diffFileStatsText, type DiffFilePatch } from "@/ui/diff.js"
 import { fitCell, TextLine } from "@/ui/primitives.js"
 import { diffFileVariantPresentation, type DiffFileVariant } from "@/ui/diff/DiffReview.js"

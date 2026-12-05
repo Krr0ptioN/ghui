@@ -12,7 +12,7 @@ import { buildListNavCtx, type BuildListNavCtxInput } from "@/keymap/contexts/li
 import { buildMergeModalCtx, type BuildMergeModalCtxInput } from "@/modules/pull-requests/index.js"
 import { buildPullRequestStateModalCtx, type BuildPullRequestStateModalCtxInput } from "@/keymap/contexts/pullRequestStateModalCtx.js"
 import { buildSubmitReviewModalCtx, type BuildSubmitReviewModalCtxInput } from "@/keymap/contexts/submitReviewModalCtx.js"
-import { buildThemeModalCtx, type BuildThemeModalCtxInput } from "@/keymap/contexts/themeModalCtx.js"
+import { buildThemeModalCtx, type BuildThemeModalCtxInput } from "@/libs/theme/keymap/index.js"
 
 // Five modal contexts are pure rename adapters from App's local handler names
 // to the keymap's expected method names. They live inline here rather than in

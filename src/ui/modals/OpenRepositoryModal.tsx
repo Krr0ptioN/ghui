@@ -1,4 +1,4 @@
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { fitCell, HintRow, PlainLine, standardModalDims, StandardModal, TextLine } from "@/ui/primitives.js"
 import type { OpenRepositoryModalState } from "@/ui/modals/types.js"
 

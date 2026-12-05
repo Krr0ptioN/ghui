@@ -1,4 +1,4 @@
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { FooterHints } from "@/ui/FooterHints.js"
 import type { RetryProgress } from "@/libs/items/retry.js"
 import { PlainLine } from "@/ui/primitives.js"

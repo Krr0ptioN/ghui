@@ -1,6 +1,6 @@
 import type { DiffRenderable } from "@opentui/core"
 import { type MutableRefObject, useEffect, useRef } from "react"
-import { colors, mixHex } from "@/ui/colors.js"
+import { colors, mixHex } from "@/libs/theme/index.js"
 import { type DiffCommentAnchor, type DiffCommentKind, type DiffView, type StackedDiffCommentAnchor } from "@/ui/diff.js"
 
 const DIFF_LAYOUT_RETRY_MS = 16

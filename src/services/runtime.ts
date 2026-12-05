@@ -1,7 +1,7 @@
 import { Layer } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
 import { config } from "@/config.js"
-import { detectCurrentGitHubRepository } from "@/gitRemotes.js"
+import { detectCurrentGitHubRepository } from "@/common/gitRemote.js"
 import { Observability } from "@/observability.js"
 import { BrowserOpener } from "@/services/BrowserOpener.js"
 import { CacheService } from "@/services/CacheService.js"

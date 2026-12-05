@@ -1,5 +1,5 @@
 import type { CheckConclusion, IssueItem, PullRequestItem, PullRequestLabel, ReviewStatus } from "@/domain.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 
 export const shortRepoName = (repository: string) => repository.split("/")[1] ?? repository
 

@@ -10,7 +10,7 @@ import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { Cause } from "effect"
 import { useMemo } from "react"
 import { selectedCommentsAtom, selectedCommentsLoadStateAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom } from "@/ui/comments/atoms.js"
-import { themeIdAtom } from "@/ui/theme/atoms.js"
+import { themeIdAtom } from "@/libs/theme/ui/index.js"
 import { activeViewAtom, selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
 import {
 	isLoadingMorePullRequestsAtom,

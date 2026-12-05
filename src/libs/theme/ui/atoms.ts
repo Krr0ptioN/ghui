@@ -1,9 +1,9 @@
 import { Effect } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { detectSystemAppearance } from "@/systemAppearance.js"
-import { resolveThemeId, type ThemeConfig } from "@/themeConfig.js"
-import { loadStoredShowScrollbars, loadStoredThemeConfig } from "@/themeStore.js"
-import { setActiveTheme, type ThemeId, type ThemeTone } from "@/ui/colors.js"
+import { detectSystemAppearance } from "@/libs/theme/systemAppearance.js"
+import { resolveThemeId, type ThemeConfig } from "@/libs/theme/themeConfig.js"
+import { loadStoredShowScrollbars, loadStoredThemeConfig } from "@/libs/theme/themeStore.js"
+import { setActiveTheme, type ThemeId, type ThemeTone } from "@/libs/theme/colors.js"
 
 const [initialConfig, initialAppearance, initialShowScrollbars] = await Promise.all([
 	Effect.runPromise(loadStoredThemeConfig),

@@ -1,5 +1,5 @@
 import { TextAttributes } from "@opentui/core"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { Divider, TextLine } from "@/ui/primitives.js"
 
 export const ACTIVE_FILTER_BAR_HEIGHT = 2

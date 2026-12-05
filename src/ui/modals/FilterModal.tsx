@@ -1,6 +1,6 @@
 import { TextAttributes } from "@opentui/core"
 import type { ScopeFilter } from "@/ui/filter/atoms.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { Filler, fitCell, HintRow, StandardModal, standardModalDims, TextLine } from "@/ui/primitives.js"
 import type { FilterModalState } from "@/ui/modals/types.js"
 

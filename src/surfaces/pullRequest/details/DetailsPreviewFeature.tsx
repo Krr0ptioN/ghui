@@ -1,5 +1,5 @@
 import { DETAIL_BODY_SCROLL_LIMIT, DetailBody, DetailHeader, DetailPlaceholder, DetailsPane } from "@/ui/DetailsPane.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { Filler, PlainLine } from "@/ui/primitives.js"
 import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
 import { useDiffConflictSummaries } from "@/surfaces/pullRequest/diff/DiffFeature.js"

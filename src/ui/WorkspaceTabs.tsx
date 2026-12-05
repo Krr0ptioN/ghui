@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { useAtomValue } from "@effect/atom-react"
-import { colors, mixHex } from "@/ui/colors.js"
+import { colors, mixHex } from "@/libs/theme/index.js"
 import { Tabs, type TabsStyle, type TabsTriggerState, type TabsVariant } from "@/ui/tabs/Tabs.js"
 import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom, workspacePageTabMetadata } from "@/workspace/pageRegistry.js"
 import type { WorkspacePageId, WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"

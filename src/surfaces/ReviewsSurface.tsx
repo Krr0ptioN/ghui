@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
-import { colors, reviewedFileColor } from "@/ui/colors.js"
+import { colors, reviewedFileColor } from "@/libs/theme/index.js"
 import { ActionLine, Divider, fitCell, PaddedRow, TextLine } from "@/ui/primitives.js"
 import { loadReviewSessionsAtom, removeReviewSessionAtom, reviewSessionsAtom } from "@/modules/pull-requests/reviews/atoms.js"
 import type { ReviewSession } from "@/modules/pull-requests/reviews/reviewTracking.js"

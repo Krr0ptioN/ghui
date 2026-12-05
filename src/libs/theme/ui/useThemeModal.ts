@@ -2,12 +2,12 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react"
 import { Effect } from "effect"
 import { useEffect, useRef } from "react"
 import { errorMessage } from "@/common/error/index.js"
-import { detectSystemAppearance } from "@/systemAppearance.js"
-import { fixedThemeConfig, resolveThemeId, systemThemeConfigForTheme, type ThemeConfig, themeConfigWithSelection, type ThemeMode } from "@/themeConfig.js"
-import { saveStoredThemeConfig } from "@/themeStore.js"
-import { filterThemeDefinitions, pairedThemeId, setActiveTheme, themeDefinitions, type ThemeId, type ThemeTone, themeToneForThemeId } from "@/ui/colors.js"
-import type { ThemeModalState } from "@/ui/modals.js"
-import { systemAppearanceAtom, themeConfigAtom, themeIdAtom } from "@/ui/theme/atoms.js"
+import { detectSystemAppearance } from "@/libs/theme/systemAppearance.js"
+import { fixedThemeConfig, resolveThemeId, systemThemeConfigForTheme, type ThemeConfig, themeConfigWithSelection, type ThemeMode } from "@/libs/theme/themeConfig.js"
+import { saveStoredThemeConfig } from "@/libs/theme/themeStore.js"
+import { filterThemeDefinitions, pairedThemeId, setActiveTheme, themeDefinitions, type ThemeId, type ThemeTone, themeToneForThemeId } from "@/libs/theme/colors.js"
+import type { ThemeModalState } from "@/libs/theme/modalState.js"
+import { systemAppearanceAtom, themeConfigAtom, themeIdAtom } from "@/libs/theme/ui/atoms.js"
 
 const SYSTEM_APPEARANCE_POLL_MS = 1000
 

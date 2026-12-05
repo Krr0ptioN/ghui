@@ -1,5 +1,5 @@
 import { TextAttributes } from "@opentui/core"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { clampCursor, commentEditorLines, cursorLineIndexForLines } from "@/ui/commentEditor.js"
 import { Divider, fitCell, HintRow, ModalFrame, PaddedRow, PlainLine, standardModalDims, TextLine } from "@/ui/primitives.js"
 import { submitReviewEventColor, submitReviewOptions } from "@/ui/modals/shared.js"

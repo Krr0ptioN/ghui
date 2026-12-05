@@ -1,5 +1,5 @@
 import type { PullRequestItem } from "@/domain.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { diffStatText } from "@/ui/diff.js"
 
 type DiffStatsPart = { readonly key: string; readonly text: string; readonly color: string }

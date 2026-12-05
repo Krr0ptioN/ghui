@@ -1,5 +1,5 @@
 import type { PullRequestLabel } from "@/domain.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { centerCell, Filler, fitCell, PlainLine, searchModalDims, SearchModalFrame, TextLine } from "@/ui/primitives.js"
 import { labelColor } from "@/ui/pullRequests.js"
 import { filterLabels } from "@/ui/modals/shared.js"

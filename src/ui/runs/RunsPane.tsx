@@ -1,7 +1,7 @@
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
 import { useEffect, useRef } from "react"
 import type { PullRequestItem, WorkflowRun, WorkflowRunDetails } from "@/domain.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { centerCell, Divider, fitCell, Filler, PaddedRow, PlainLine, TextLine } from "@/ui/primitives.js"
 import { shortRepoName } from "@/ui/pullRequests.js"
 import { conclusionLabel, formatDuration, type RunDetailRow, type RunGlyphKind, runGlyph, runGlyphKind, stepRowKey } from "@/ui/runs/runsRows.js"

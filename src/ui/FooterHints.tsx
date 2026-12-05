@@ -1,5 +1,5 @@
 import { formatStroke } from "@ghui/keymap"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { HintRow, TextLine, type HintItem } from "@/ui/primitives.js"
 import { diffViewKeymap } from "@/keymap/diffView.js"
 import { RetryProgress } from "@/libs/items/retry.js"

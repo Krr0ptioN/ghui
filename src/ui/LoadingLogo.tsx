@@ -1,5 +1,5 @@
 import { TextAttributes } from "@opentui/core"
-import { colors, mixHex } from "@/ui/colors.js"
+import { colors, mixHex } from "@/libs/theme/index.js"
 import type { DetailPlaceholderContent } from "@/ui/DetailsPane.js"
 import { centerCell, Filler, PlainLine, TextLine } from "@/ui/primitives.js"
 import { SPINNER_FRAMES } from "@/ui/spinner.js"

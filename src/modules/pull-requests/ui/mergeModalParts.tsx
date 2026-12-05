@@ -2,7 +2,7 @@ import type { PullRequestMergeInfo } from "@/domain.js"
 import type { PullRequestMergeMethod } from "@/modules/pull-requests/domain.js"
 import { allowedMergeMethodList } from "@/modules/pull-requests/domain.js"
 import type { RepositoryMergeMethods } from "@/modules/repositories/index.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { TokenLine, type Token } from "@/ui/primitives.js"
 import { shortRepoName } from "@/ui/pullRequests.js"
 

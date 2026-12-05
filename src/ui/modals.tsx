@@ -15,7 +15,7 @@ export type { MergeModalState } from "@/modules/pull-requests/index.js"
 export { OpenRepositoryModal } from "@/ui/modals/OpenRepositoryModal.js"
 export { PullRequestStateModal } from "@/ui/modals/PullRequestStateModal.js"
 export { SubmitReviewModal } from "@/ui/modals/SubmitReviewModal.js"
-export { ThemeModal } from "@/ui/modals/ThemeModal.js"
+export { ThemeModal } from "@/libs/theme/ui/index.js"
 
 export type { ChangedFileSearchResult, SubmitReviewOption } from "@/ui/modals/shared.js"
 export { filterChangedFiles, filterLabels, submitReviewOptions } from "@/ui/modals/shared.js"
@@ -36,8 +36,8 @@ export type {
 	OpenRepositoryModalState,
 	PullRequestStateModalState,
 	SubmitReviewModalState,
-	ThemeModalState,
 } from "@/ui/modals/types.js"
+export type { ThemeModalState } from "@/libs/theme/index.js"
 export {
 	initialChangedFilesModalState,
 	initialCloseModalState,

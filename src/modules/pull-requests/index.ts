@@ -1,4 +1,5 @@
 export * from "@/modules/pull-requests/domain.js"
+export * from "@/modules/pull-requests/diffPreferences.js"
 export * from "@/modules/pull-requests/mergeActions.js"
 export * from "@/modules/pull-requests/mergeModalState.js"
 export * from "@/modules/pull-requests/pullRequestCache.js"

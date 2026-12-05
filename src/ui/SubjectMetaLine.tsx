@@ -1,4 +1,4 @@
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 
 export const SubjectMetaLine = ({
 	number,

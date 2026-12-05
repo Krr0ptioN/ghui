@@ -1,4 +1,4 @@
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { diffFileStats, diffFileStatsText } from "@/ui/diff.js"
 import { centerCell, Filler, fitCell, HintRow, MatchedCell, PlainLine, searchModalDims, SearchModalFrame, TextLine } from "@/ui/primitives.js"
 import type { ChangedFileSearchResult } from "@/ui/modals/shared.js"

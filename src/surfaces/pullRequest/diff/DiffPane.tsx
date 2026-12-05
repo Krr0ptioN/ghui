@@ -1,7 +1,7 @@
 import type { DiffRenderable, MouseEvent, ScrollBoxRenderable } from "@opentui/core"
 import { memo, useMemo, type ReactNode, type Ref } from "react"
 import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "@/domain.js"
-import { colors, lineNumberTextColor, type ThemeId } from "@/ui/colors.js"
+import { colors, lineNumberTextColor, type ThemeId } from "@/libs/theme/index.js"
 import { DiffFileHeading } from "@/ui/diff/DiffFileHeading.js"
 import { DiffReview, diffReviewFileActionsWidth, useDiffReview } from "@/ui/diff/DiffReview.js"
 import { CommentBodyLine, commentCountText, commentMetaSegments, CommentSegmentsLine } from "@/ui/comments.js"
