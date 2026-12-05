@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from "react"
 import { useTerminalView } from "@/hooks/use-terminal-view.js"
-import { colors } from "@/ui/colors.js"
+import { colors } from "@/libs/theme/index.js"
 import { centerCell, TextLine } from "@/ui/primitives.js"
 
 export const AcceptableTerminalSizeBoundary = ({ children }: PropsWithChildren) => {

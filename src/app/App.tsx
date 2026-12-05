@@ -1,7 +1,7 @@
 import { WorkspaceFrame, workspaceFrameProps } from "@/app/WorkspaceFrame.js"
 import { CommandRuntimeSync } from "@/surfaces/CommandRuntimeSync.js"
 import { useAppShell } from "@/hooks/useAppShell.js"
-import { AcceptableTerminalSizeBoundary } from "@/boundaries/acceptable-terminal-size.boundary.js"
+import { AcceptableTerminalSizeBoundary } from "@/app/boundaries/index.js"
 import { WorkspacePageStateProvider } from "@/surfaces/item/ItemState.js"
 
 interface AppProps {
