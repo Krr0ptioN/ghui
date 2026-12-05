@@ -2,13 +2,13 @@ import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom
 import { useContext } from "react"
 import { useCallback, useMemo } from "react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
-import type { PullRequestItem, WorkflowRun, WorkflowRunDetails } from "../domain.js"
-import type { RunsViewCtx } from "../keymap/runsView.js"
-import { openUrlAtom } from "../services/systemAtoms.js"
-import { pullRequestRunsFor, runDetailKey, runDetailSelectionAtom, runsKey, runsListSelectionAtom, selectedRunIdAtom, workflowRunDetailsFor } from "../ui/runs/atoms.js"
-import { pullRequestChecksActiveAtom } from "../surfaces/pullRequest/pageState.js"
-import { setWorkspacePagePath } from "../workspace/pageRegistry.js"
-import { failureRowIndices, flattenRunRows, type RunDetailRow } from "../ui/runs/runsRows.js"
+import type { PullRequestItem, WorkflowRun, WorkflowRunDetails } from "@/domain.js"
+import type { RunsViewCtx } from "@/keymap/runsView.js"
+import { openUrlAtom } from "@/services/systemAtoms.js"
+import { pullRequestRunsFor, runDetailKey, runDetailSelectionAtom, runsKey, runsListSelectionAtom, selectedRunIdAtom, workflowRunDetailsFor } from "@/ui/runs/atoms.js"
+import { pullRequestChecksActiveAtom } from "@/surfaces/pullRequest/pageState.js"
+import { setWorkspacePagePath } from "@/workspace/pageRegistry.js"
+import { failureRowIndices, flattenRunRows, type RunDetailRow } from "@/ui/runs/runsRows.js"
 
 const clamp = (value: number, max: number) => Math.max(0, Math.min(value, Math.max(0, max)))
 

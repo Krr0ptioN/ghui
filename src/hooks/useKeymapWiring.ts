@@ -1,12 +1,12 @@
 import { useKeymap } from "@ghui/keymap/react"
 import type { KeySubscribe } from "@ghui/keymap/react"
 import { useMemo } from "react"
-import { appKeymap } from "../keymap/all.js"
-import type { AppCtx } from "../keymap/all.js"
+import { appKeymap } from "@/keymap/all.js"
+import type { AppCtx } from "@/keymap/all.js"
 import type { Keymap } from "@ghui/keymap"
-import { buildAppCtx, type BuildAppCtxInput } from "../keymap/contexts/appCtx.js"
-import { useOpenTuiSubscribe } from "../keyboard/opentuiAdapter.js"
-import { useTextInputDispatcher, type UseTextInputDispatcherInput } from "../ui/useTextInputDispatcher.js"
+import { buildAppCtx, type BuildAppCtxInput } from "@/keymap/contexts/appCtx.js"
+import { useOpenTuiSubscribe } from "@/keyboard/opentuiAdapter.js"
+import { useTextInputDispatcher, type UseTextInputDispatcherInput } from "@/ui/useTextInputDispatcher.js"
 
 export interface UseKeymapWiringInput {
 	readonly disabled: boolean

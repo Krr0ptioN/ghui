@@ -1,5 +1,5 @@
 import { context } from "@ghui/keymap"
-import { countedVerticalBindings } from "./helpers.ts"
+import { countedVerticalBindings } from "@/keymap/helpers.js"
 
 export type DiffSide = "LEFT" | "RIGHT"
 export type DiffAlign = "center" | "top" | "bottom"

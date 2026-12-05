@@ -1,4 +1,4 @@
-import type { WorkspaceTopLevelPage } from "../../workspace/pageRegistry.js"
+import type { WorkspaceTopLevelPage } from "@/workspace/pageRegistry.js"
 
 /** Metadata-only declaration used by registry consumers without loading issue features. */
 export const issueWorkspacePage: WorkspaceTopLevelPage = {

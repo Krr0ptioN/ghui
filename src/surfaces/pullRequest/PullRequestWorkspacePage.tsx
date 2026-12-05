@@ -1,17 +1,17 @@
 import type { DiffRenderable } from "@opentui/core"
 import type { MutableRefObject } from "react"
-import type { DiffCommentSide, LoadStatus } from "../../domain.js"
-import type { DiffView } from "../../ui/diff.js"
-import type { DiffFilePanelState } from "./diff/store.js"
+import type { DiffCommentSide, LoadStatus } from "@/domain.js"
+import type { DiffView } from "@/ui/diff.js"
+import type { DiffFilePanelState } from "@/surfaces/pullRequest/diff/store.js"
 import type { ScrollBoxRenderable } from "@opentui/core"
-import { PullRequestSurface } from "../PullRequestSurface.js"
+import { PullRequestSurface } from "@/surfaces/PullRequestSurface.js"
 import { useAtom, useAtomValue } from "@effect/atom-react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { Cause } from "effect"
 import { useMemo } from "react"
-import { selectedCommentsAtom, selectedCommentsLoadStateAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom } from "../../ui/comments/atoms.js"
-import { themeIdAtom } from "../../ui/theme/atoms.js"
-import { activeViewAtom, selectedPullRequestAtom } from "../../ui/pullRequests/atoms.js"
+import { selectedCommentsAtom, selectedCommentsLoadStateAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom } from "@/ui/comments/atoms.js"
+import { themeIdAtom } from "@/ui/theme/atoms.js"
+import { activeViewAtom, selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
 import {
 	isLoadingMorePullRequestsAtom,
 	loadMoreRowSelectedAtom,
@@ -27,11 +27,11 @@ import {
 	visibleGroupsAtom,
 	selectedIndexAtom,
 	groupStartsAtom,
-} from "../../ui/pullRequests/atoms.js"
-import { useVisibleFilterText } from "../../ui/filter/useFilterState.js"
-import { errorMessage } from "../../errors.js"
-import { getDetailPlaceholderContent } from "../../workspace/placeholders.js"
-import { useWorkspaceLayout } from "../../workspace/WorkspaceLayoutContext.js"
+} from "@/ui/pullRequests/atoms.js"
+import { useVisibleFilterText } from "@/ui/filter/useFilterState.js"
+import { errorMessage } from "@/common/error/index.js"
+import { getDetailPlaceholderContent } from "@/workspace/placeholders.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
 import {
 	diffCommentAnchorIndexAtom,
 	diffCommentRangeStartIndexAtom,
@@ -45,24 +45,24 @@ import {
 	selectedDiffKeyAtom,
 	selectedDiffStateAtom,
 	diffScrollTopAtom,
-} from "../../ui/diff/atoms.js"
-import { useDiffCommentDerivations } from "../../hooks/useDiffCommentDerivations.js"
-import { pullRequestReviewKey, reviewedFilesForPullRequestAtom } from "../../reviews/atoms.js"
-import { selectedRepositoryAtom } from "../../workspace/atoms.js"
-import { useRunsView } from "../../hooks/useRunsView.js"
-import { useModalStack } from "../../hooks/useModalStack.js"
-import { filterChangedFiles } from "../../ui/modals/shared.js"
-import { PullRequestCommitsPane } from "../../ui/commits/CommitsPane.js"
-import { pullRequestChangesActiveAtom } from "./pageState.js"
-import { pullRequestSummaryActiveAtom } from "./pageState.js"
-import { WorkspaceKeymap } from "../WorkspaceKeymap.js"
-import type { WorkspacePageKeymapProps } from "../WorkspaceKeymap.js"
-import { useListSelectionStepping } from "../../hooks/useListSelectionStepping.js"
-import { groupIndexAt } from "../../workspace/headerDerivations.js"
-import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom } from "../../workspace/pageRegistry.js"
-import { workspaceShortcutIndex } from "../../keymap/workspaceShortcut.js"
-import { pullRequestDetailKeymap, pullRequestKeymap } from "./keymap.js"
-export { pullRequestWorkspacePage } from "./page.js"
+} from "@/ui/diff/atoms.js"
+import { useDiffCommentDerivations } from "@/hooks/useDiffCommentDerivations.js"
+import { pullRequestReviewKey, reviewedFilesForPullRequestAtom } from "@/reviews/atoms.js"
+import { selectedRepositoryAtom } from "@/workspace/atoms.js"
+import { useRunsView } from "@/hooks/useRunsView.js"
+import { useModalStack } from "@/hooks/useModalStack.js"
+import { filterChangedFiles } from "@/ui/modals/shared.js"
+import { PullRequestCommitsPane } from "@/ui/commits/CommitsPane.js"
+import { pullRequestChangesActiveAtom } from "@/surfaces/pullRequest/pageState.js"
+import { pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
+import { WorkspaceKeymap } from "@/surfaces/WorkspaceKeymap.js"
+import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
+import { useListSelectionStepping } from "@/hooks/useListSelectionStepping.js"
+import { groupIndexAt } from "@/workspace/headerDerivations.js"
+import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom } from "@/workspace/pageRegistry.js"
+import { workspaceShortcutIndex } from "@/keymap/workspaceShortcut.js"
+import { pullRequestDetailKeymap, pullRequestKeymap } from "@/surfaces/pullRequest/keymap.js"
+export { pullRequestWorkspacePage } from "@/surfaces/pullRequest/page.js"
 
 export interface PullRequestWorkspacePageProps {
 	readonly keymapProps?: WorkspacePageKeymapProps

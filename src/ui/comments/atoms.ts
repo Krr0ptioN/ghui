@@ -1,13 +1,13 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
-import type { CreatePullRequestCommentInput, IssueItem, PullRequestComment, PullRequestItem } from "../../domain.js"
-import { GitHubService } from "../../services/GitHubService.js"
-import { githubRuntime } from "../../services/runtime.js"
-import { pullRequestDiffKey } from "../diff.js"
-import { selectedIssueAtom } from "../issues/atoms.js"
-import { selectedPullRequestAtom } from "../pullRequests/atoms.js"
-import { activeWorkspacePageIdAtom } from "../../workspace/pageRegistry.js"
-import { commentsViewRowCount, orderCommentsForDisplay, type OrderedComment } from "../CommentsPane.js"
-import { idleCommentLoadState, type CommentLoadState, type StoredCommentLoadState } from "./loadState.js"
+import type { CreatePullRequestCommentInput, IssueItem, PullRequestComment, PullRequestItem } from "@/domain.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { githubRuntime } from "@/services/runtime.js"
+import { pullRequestDiffKey } from "@/ui/diff.js"
+import { selectedIssueAtom } from "@/ui/issues/atoms.js"
+import { selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
+import { activeWorkspacePageIdAtom } from "@/workspace/pageRegistry.js"
+import { commentsViewRowCount, orderCommentsForDisplay, type OrderedComment } from "@/ui/CommentsPane.js"
+import { idleCommentLoadState, type CommentLoadState, type StoredCommentLoadState } from "@/ui/comments/loadState.js"
 
 // === UI state atoms ===
 export const pullRequestCommentsAtom = Atom.make<Record<string, readonly PullRequestComment[]>>({}).pipe(Atom.keepAlive)

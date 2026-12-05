@@ -1,7 +1,7 @@
 import { TextAttributes } from "@opentui/core"
 import { useState } from "react"
-import { colors, rowHoverBackground } from "../ui/colors.js"
-import { fitCell, TextLine } from "../ui/primitives.js"
+import { colors, rowHoverBackground } from "@/ui/colors.js"
+import { fitCell, TextLine } from "@/ui/primitives.js"
 
 export interface WorkspaceHeaderProps {
 	readonly selectedRepository: string | null

@@ -1,7 +1,6 @@
-import { allowedMergeMethodList } from "../../domain.ts"
-import { visibleMergeKinds } from "../../mergeActions.ts"
-import type { MergeModalState } from "../../ui/modals.ts"
-import type { MergeModalCtx } from "../mergeModal.ts"
+import { allowedMergeMethodList, visibleMergeKinds } from "@/modules/pull-requests/index.js"
+import type { MergeModalState } from "@/ui/modals.js"
+import type { MergeModalCtx } from "@/keymap/mergeModal.js"
 
 export interface BuildMergeModalCtxInput {
 	readonly mergeModal: MergeModalState

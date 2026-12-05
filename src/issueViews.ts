@@ -1,4 +1,4 @@
-import { type IssueListMode, type IssueQuery, issueQueryToListInput, type ItemListInput, itemQueryCacheKey } from "./item.js"
+import { type IssueListMode, type IssueQuery, issueQueryToListInput, type ItemListInput, itemQueryCacheKey } from "@/libs/items/query.js"
 
 // Mirrors `PullRequestView`. `Repository` means "all issues in this repo";
 // `Queue` carries the people qualifier (authored/assigned/mentioned). The

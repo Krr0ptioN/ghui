@@ -1,4 +1,4 @@
-import type { CommentThreadModalCtx } from "../commentThreadModal.ts"
+import type { CommentThreadModalCtx } from "@/keymap/commentThreadModal.js"
 
 export interface BuildCommentThreadModalCtxInput {
 	readonly halfPage: number

@@ -1,8 +1,8 @@
-import type { IssueItem, PullRequestItem } from "../domain.js"
-import { errorMessage } from "../errors.js"
-import type { PullRequestView } from "../pullRequestViews.js"
-import { parseIssueReferenceUrl } from "../ui/inlineSegments.js"
-import type { WorkspaceTopLevelPageId } from "../workspace/pageRegistry.js"
+import type { IssueItem, PullRequestItem } from "@/domain.js"
+import { errorMessage } from "@/common/error/index.js"
+import type { PullRequestView } from "@/pullRequestViews.js"
+import { parseIssueReferenceUrl } from "@/ui/inlineSegments.js"
+import type { WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
 
 export interface UseLinkNavigationInput {
 	readonly issues: readonly IssueItem[]

@@ -1,6 +1,6 @@
 import { useAtomSet } from "@effect/atom-react"
 import { useEffect, useRef } from "react"
-import { noticeAtom } from "./atoms.js"
+import { noticeAtom } from "@/ui/notice/atoms.js"
 
 const NOTICE_TIMEOUT_MS = 2500
 

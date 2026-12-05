@@ -1,4 +1,4 @@
-import { filterThemeDefinitions, isThemeId, pairedThemeId, themeToneForThemeId, type ThemeId, type ThemeTone } from "./ui/colors.js"
+import { filterThemeDefinitions, isThemeId, pairedThemeId, themeToneForThemeId, type ThemeId, type ThemeTone } from "@/ui/colors.js"
 
 export type ThemeMode = "fixed" | "system"
 

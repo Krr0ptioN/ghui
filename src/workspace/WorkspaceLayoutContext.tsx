@@ -2,8 +2,8 @@ import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } fr
 import { useStore } from "zustand"
 import { createStore, type StoreApi } from "zustand/vanilla"
 import { shallow } from "zustand/shallow"
-import type { WorkspaceDerivations } from "./derivations.js"
-import type { WorkspaceLayout } from "./layout.js"
+import type { WorkspaceDerivations } from "@/workspace/derivations.js"
+import type { WorkspaceLayout } from "@/workspace/layout.js"
 
 /** Render snapshot of geometry and sizing derived by the app shell for one workspace subtree. */
 export interface WorkspaceLayoutState {

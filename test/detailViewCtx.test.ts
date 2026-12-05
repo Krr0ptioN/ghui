@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { buildDetailViewCtx } from "../src/keymap/contexts/detailViewCtx.ts"
+import { buildDetailViewCtx } from "@/keymap/contexts/detailViewCtx.js"
 
 const detailCtx = () => {
 	const called: string[] = []

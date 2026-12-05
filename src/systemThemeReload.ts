@@ -1,5 +1,5 @@
 import type { TerminalColors } from "@opentui/core"
-import { isHexColor } from "./ui/colors.js"
+import { isHexColor } from "@/ui/colors.js"
 
 export interface SystemThemeReloadConfig {
 	readonly debounceMs: number

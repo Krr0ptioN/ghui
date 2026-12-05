@@ -1,5 +1,5 @@
-import type { DiffCommentSide } from "../../domain.ts"
-import type { DiffViewCtx } from "../diffView.ts"
+import type { DiffCommentSide } from "@/domain.js"
+import type { DiffViewCtx } from "@/keymap/diffView.js"
 
 export interface BuildDiffViewCtxInput {
 	readonly halfPage: number

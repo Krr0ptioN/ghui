@@ -1,4 +1,4 @@
-import type { FilterModeCtx } from "../filterMode.ts"
+import type { FilterModeCtx } from "@/keymap/filterMode.js"
 
 export interface BuildFilterModeCtxInput {
 	readonly cancelFilter: () => void

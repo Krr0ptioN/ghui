@@ -6,10 +6,10 @@
 // Run with:   bun run dev/probe-filter.ts [owner/repo]
 
 import { Effect, Layer } from "effect"
-import { searchQualifier } from "../src/item.js"
-import { type PullRequestView, viewToListInput } from "../src/pullRequestViews.js"
-import { CommandRunner } from "../src/services/CommandRunner.js"
-import { GitHubService } from "../src/services/GitHubService.js"
+import { searchQualifier } from "@/libs/github/index.js"
+import { type PullRequestView, viewToListInput } from "@/pullRequestViews.js"
+import { CommandRunner } from "@/services/CommandRunner.js"
+import { GitHubService } from "@/libs/github/index.js"
 
 const repo = process.argv[2] ?? "anomalyco/opencode"
 const view: PullRequestView = { _tag: "Queue", mode: "authored", repository: repo }

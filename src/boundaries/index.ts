@@ -1,1 +1,1 @@
-export * from "./acceptable-terminal-size.boundary.tsx"
+export * from "@/boundaries/acceptable-terminal-size.boundary.js"

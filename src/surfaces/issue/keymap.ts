@@ -1,7 +1,7 @@
 import { context } from "@ghui/keymap"
-import type { ListNavCtx } from "../../keymap/listNav.js"
-import type { DetailViewCtx } from "../../keymap/detailView.js"
-import { countedVerticalBindings } from "../../keymap/helpers.js"
+import type { ListNavCtx } from "@/keymap/listNav.js"
+import type { DetailViewCtx } from "@/keymap/detailView.js"
+import { countedVerticalBindings } from "@/keymap/helpers.js"
 
 const List = context<ListNavCtx>()
 const itemSelected = (s: ListNavCtx) => (s.visibleCount > 0 ? true : "No item selected.")

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import type { PullRequestItem } from "../src/domain.ts"
-import { buildPullRequestListRows, pullRequestListRowIndex, pullRequestListVisualLineCount } from "../src/ui/PullRequestList.tsx"
+import type { PullRequestItem } from "@/domain.js"
+import { buildPullRequestListRows, pullRequestListRowIndex, pullRequestListVisualLineCount } from "@/ui/PullRequestList.js"
 
 const pullRequest = (overrides: Partial<PullRequestItem> = {}): PullRequestItem => ({
 	repository: "owner/repo",

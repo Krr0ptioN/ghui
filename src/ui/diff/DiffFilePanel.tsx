@@ -1,8 +1,8 @@
 import type { MouseEvent } from "@opentui/core"
-import { colors, reviewedFileColor } from "../colors.js"
-import { type DiffConflictFileSummary, type DiffFilePatch, diffFileStats, diffFileStatsText } from "../diff.js"
-import type { ChangedFileSearchResult } from "../modals/shared.js"
-import { Divider, fitCell, HintRow, MatchedCell, PaddedRow, PlainLine, TextLine } from "../primitives.js"
+import { colors, reviewedFileColor } from "@/ui/colors.js"
+import { type DiffConflictFileSummary, type DiffFilePatch, diffFileStats, diffFileStatsText } from "@/ui/diff.js"
+import type { ChangedFileSearchResult } from "@/ui/modals/shared.js"
+import { Divider, fitCell, HintRow, MatchedCell, PaddedRow, PlainLine, TextLine } from "@/ui/primitives.js"
 
 interface DiffFilePanelProps {
 	readonly files: readonly DiffFilePatch[]

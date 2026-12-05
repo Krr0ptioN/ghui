@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react"
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
-import type { PullRequestComment } from "../domain.js"
-import { colors } from "./colors.js"
+import type { PullRequestComment } from "@/domain.js"
+import { colors } from "@/ui/colors.js"
 import {
 	commentBodyRows,
 	commentCountText,
@@ -11,11 +11,11 @@ import {
 	stripQuoteHeader,
 	type CommentDisplayLine,
 	type CommentSegment,
-} from "./comments.js"
-import { truncateConversationPath } from "./DetailsPane.js"
-import { centerCell, Divider, Filler, PaddedRow, PlainLine, TextLine } from "./primitives.js"
-import { shortRepoName } from "./pullRequests.js"
-import { commentsHeaderStatus, commentsPaneMode, type CommentLoadState } from "./comments/loadState.js"
+} from "@/ui/comments.js"
+import { truncateConversationPath } from "@/ui/DetailsPane.js"
+import { centerCell, Divider, Filler, PaddedRow, PlainLine, TextLine } from "@/ui/primitives.js"
+import { shortRepoName } from "@/ui/pullRequests.js"
+import { commentsHeaderStatus, commentsPaneMode, type CommentLoadState } from "@/ui/comments/loadState.js"
 
 const META_PREFIX_WIDTH = 2 // "• "
 const PLACEHOLDER_KEY = "__placeholder_new_comment"

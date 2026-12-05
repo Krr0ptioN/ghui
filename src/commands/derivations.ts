@@ -1,10 +1,10 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
-import type { PullRequestUserQueueMode } from "../domain.js"
-import { type PullRequestView, viewEquals, viewLabel } from "../pullRequestViews.js"
-import { selectedCommentSubjectAtom } from "../ui/comments/atoms.js"
-import { diffReadyAtom } from "../ui/diff/atoms.js"
-import { filterModeAtom, filterQueryAtom } from "../ui/filter/atoms.js"
-import { selectedIssueAtom } from "../ui/issues/atoms.js"
+import type { PullRequestUserQueueMode } from "@/domain.js"
+import { type PullRequestView, viewEquals, viewLabel } from "@/pullRequestViews.js"
+import { selectedCommentSubjectAtom } from "@/ui/comments/atoms.js"
+import { diffReadyAtom } from "@/ui/diff/atoms.js"
+import { filterModeAtom, filterQueryAtom } from "@/ui/filter/atoms.js"
+import { selectedIssueAtom } from "@/ui/issues/atoms.js"
 import {
 	activeViewAtom,
 	isLoadingMorePullRequestsAtom,
@@ -12,12 +12,12 @@ import {
 	pullRequestLoadMoreSlotAvailableAtom,
 	pullRequestStatusAtom,
 	selectedPullRequestAtom,
-} from "../ui/pullRequests/atoms.js"
-import { selectedRepositoryAtom } from "../workspace/atoms.js"
-import { workspacePageAvailableReasonAtom } from "../workspace/pageRegistry.js"
-import { activeWorkspacePageIdAtom, type WorkspacePageId, workspacePageLabels } from "../workspace/pageRegistry.js"
-import { pullRequestChecksActiveAtom, pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "../surfaces/pullRequest/pageState.js"
-import { commandRuntimeAtom } from "./runtimeAtom.js"
+} from "@/ui/pullRequests/atoms.js"
+import { selectedRepositoryAtom } from "@/workspace/atoms.js"
+import { workspacePageAvailableReasonAtom } from "@/workspace/pageRegistry.js"
+import { activeWorkspacePageIdAtom, type WorkspacePageId, workspacePageLabels } from "@/workspace/pageRegistry.js"
+import { pullRequestChecksActiveAtom, pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
+import { commandRuntimeAtom } from "@/commands/runtimeAtom.js"
 
 // Shared derivations that command titles / subtitles / disabledReason fields
 // read from. Centralising them here means a command's data declaration stays

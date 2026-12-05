@@ -1,4 +1,4 @@
-import type { ChangedFilesModalCtx } from "../changedFilesModal.ts"
+import type { ChangedFilesModalCtx } from "@/keymap/changedFilesModal.js"
 
 export interface BuildChangedFilesModalCtxInput {
 	readonly hasResults: boolean

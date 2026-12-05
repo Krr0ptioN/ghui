@@ -1,8 +1,8 @@
 import { TextAttributes } from "@opentui/core"
-import { colors, mixHex } from "./colors.js"
-import type { DetailPlaceholderContent } from "./DetailsPane.js"
-import { centerCell, Filler, PlainLine, TextLine } from "./primitives.js"
-import { SPINNER_FRAMES } from "./spinner.js"
+import { colors, mixHex } from "@/ui/colors.js"
+import type { DetailPlaceholderContent } from "@/ui/DetailsPane.js"
+import { centerCell, Filler, PlainLine, TextLine } from "@/ui/primitives.js"
+import { SPINNER_FRAMES } from "@/ui/spinner.js"
 
 type LoadingLogoContent = Pick<DetailPlaceholderContent, "hint">
 

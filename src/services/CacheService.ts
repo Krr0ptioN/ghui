@@ -16,14 +16,14 @@ import {
 	ReviewStatusSchema,
 	type PullRequestItem,
 	type RepositoryDetails,
-} from "../domain.js"
-import type { IssueLoad } from "../issueLoad.js"
-import { type IssueView, issueViewCacheKey } from "../issueViews.js"
-import { mergeCachedDetails } from "../pullRequestCache.js"
-import type { ReviewSession, ReviewedFileState, ViewedFileIntent } from "../reviewTracking.js"
-import type { PullRequestLoad } from "../pullRequestLoad.js"
-import { type PullRequestView, viewCacheKey } from "../pullRequestViews.js"
-import { makeWorkspacePreferences, WorkspacePreferences, type ViewerId, type WorkspacePreferencesInput } from "../workspacePreferences.js"
+} from "@/domain.js"
+import type { IssueLoad } from "@/issueLoad.js"
+import { type IssueView, issueViewCacheKey } from "@/issueViews.js"
+import { mergeCachedDetails } from "@/pullRequestCache.js"
+import type { ReviewSession, ReviewedFileState, ViewedFileIntent } from "@/reviewTracking.js"
+import type { PullRequestLoad } from "@/pullRequestLoad.js"
+import { type PullRequestView, viewCacheKey } from "@/pullRequestViews.js"
+import { makeWorkspacePreferences, WorkspacePreferences, type ViewerId, type WorkspacePreferencesInput } from "@/workspacePreferences.js"
 
 export interface PullRequestCacheKey {
 	readonly repository: string

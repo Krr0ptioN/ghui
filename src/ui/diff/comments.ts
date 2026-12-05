@@ -1,4 +1,4 @@
-import type { PullRequestItem, PullRequestReviewComment } from "../../domain.js"
+import type { PullRequestItem, PullRequestReviewComment } from "@/domain.js"
 import {
 	type DiffCommentAnchor,
 	diffCommentAnchorLabel,
@@ -7,7 +7,7 @@ import {
 	diffCommentSideLabel,
 	pullRequestDiffKey,
 	type StackedDiffCommentAnchor,
-} from "../diff.js"
+} from "@/ui/diff.js"
 
 export interface DiffCommentRangeSelection {
 	readonly start: StackedDiffCommentAnchor

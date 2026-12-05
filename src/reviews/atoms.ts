@@ -1,11 +1,11 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
 import { Effect } from "effect"
-import { CacheService, type PullRequestReviewData } from "../services/CacheService.js"
-import { GitHubService } from "../services/GitHubService.js"
-import { githubRuntime } from "../services/runtime.js"
-import { patchFingerprint, reconcileViewedFiles, reviewSessionId, type ReviewSession, type ReviewedFileState, type ViewedFileIntent } from "../reviewTracking.js"
-import type { DiffFilePatch } from "../ui/diff.js"
-import { reviewResumePullRequestAtom } from "../ui/pullRequests/atoms.js"
+import { CacheService, type PullRequestReviewData } from "@/services/CacheService.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { githubRuntime } from "@/services/runtime.js"
+import { patchFingerprint, reconcileViewedFiles, reviewSessionId, type ReviewSession, type ReviewedFileState, type ViewedFileIntent } from "@/reviewTracking.js"
+import type { DiffFilePatch } from "@/ui/diff.js"
+import { reviewResumePullRequestAtom } from "@/ui/pullRequests/atoms.js"
 
 export const reviewSessionsAtom = Atom.make<readonly ReviewSession[]>([]).pipe(Atom.keepAlive)
 export const reviewSessionsLoadedAtom = Atom.make(false).pipe(Atom.keepAlive)

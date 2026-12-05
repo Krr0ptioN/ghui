@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react"
-import type { AppCommand } from "../commands.js"
-import type { PullRequestLabel, PullRequestReviewComment } from "../domain.js"
-import { CommandPalette } from "../ui/CommandPalette.js"
+import type { AppCommand } from "@/commands.js"
+import type { PullRequestLabel, PullRequestReviewComment } from "@/domain.js"
+import { CommandPalette } from "@/ui/CommandPalette.js"
 import {
 	ChangedFilesModal,
 	type ChangedFileSearchResult,
@@ -16,9 +16,9 @@ import {
 	PullRequestStateModal,
 	SubmitReviewModal,
 	ThemeModal,
-} from "../ui/modals.js"
-import { activeModalAtom } from "../ui/modals/atoms.js"
-import { Modal, type ModalTag } from "../ui/modals/types.js"
+} from "@/ui/modals.js"
+import { activeModalAtom } from "@/ui/modals/atoms.js"
+import { Modal, type ModalTag } from "@/ui/modals/types.js"
 
 export interface ModalLayout {
 	readonly width: number

@@ -3,12 +3,12 @@ import type { Scope } from "effect/Scope"
 import type * as Atom from "effect/unstable/reactivity/Atom"
 import type { AtomRegistry } from "effect/unstable/reactivity/AtomRegistry"
 import type { Reactivity } from "effect/unstable/reactivity/Reactivity"
-import type { CommandScope } from "../commands.js"
-import type { BrowserOpener } from "../services/BrowserOpener.js"
-import type { CacheService } from "../services/CacheService.js"
-import type { Clipboard } from "../services/Clipboard.js"
-import type { EditorOpener } from "../services/EditorOpener.js"
-import type { GitHubService } from "../services/GitHubService.js"
+import type { CommandScope } from "@/commands.js"
+import type { BrowserOpener } from "@/services/BrowserOpener.js"
+import type { CacheService } from "@/services/CacheService.js"
+import type { Clipboard } from "@/services/Clipboard.js"
+import type { EditorOpener } from "@/services/EditorOpener.js"
+import type { GitHubService } from "@/libs/github/index.js"
 
 // A `Command` is a *value* — a description of an action and its gating.
 // Dynamic fields (title that flips between "Refresh" and "Retry", a disabled

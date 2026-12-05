@@ -1,4 +1,4 @@
-import type { DetailViewCtx } from "../detailView.ts"
+import type { DetailViewCtx } from "@/keymap/detailView.js"
 
 export interface BuildDetailViewCtxInput {
 	readonly halfPage: number

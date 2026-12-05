@@ -1,6 +1,7 @@
 import { Schema } from "effect"
+import type { PullRequestLabel } from "@/modules/items/index.js"
 
-export type LoadStatus = "loading" | "ready" | "error"
+export type { LoadStatus } from "@/common/domain.js"
 
 export const PullRequestStateSchema = Schema.Literals(["open", "closed", "merged"])
 export type PullRequestState = Schema.Schema.Type<typeof PullRequestStateSchema>
@@ -50,30 +51,6 @@ export type MergeStatus = Schema.Schema.Type<typeof MergeStatusSchema>
 export const DiffCommentSide = Schema.Literals(["LEFT", "RIGHT"])
 export type DiffCommentSide = Schema.Schema.Type<typeof DiffCommentSide>
 
-export const pullRequestMergeMethods = ["squash", "merge", "rebase"] as const
-export type PullRequestMergeMethod = (typeof pullRequestMergeMethods)[number]
-
-export const pullRequestMergeKinds = ["now", "auto", "admin", "disable-auto"] as const
-export type PullRequestMergeKind = (typeof pullRequestMergeKinds)[number]
-export type PullRequestMergeMethodKind = Exclude<PullRequestMergeKind, "disable-auto">
-
-export type PullRequestMergeAction =
-	| {
-			readonly kind: PullRequestMergeMethodKind
-			readonly method: PullRequestMergeMethod
-			readonly mergeQueueEnabled: boolean
-	  }
-	| {
-			readonly kind: "disable-auto"
-	  }
-
-export interface RepositoryMergeMethods {
-	readonly squash: boolean
-	readonly merge: boolean
-	readonly rebase: boolean
-}
-
-export const allowedMergeMethodList = (allowed: RepositoryMergeMethods): readonly PullRequestMergeMethod[] => pullRequestMergeMethods.filter((method) => allowed[method])
 
 export const pullRequestReviewEvents = ["COMMENT", "APPROVE", "REQUEST_CHANGES"] as const
 export type PullRequestReviewEvent = (typeof pullRequestReviewEvents)[number]
@@ -82,11 +59,6 @@ export interface CheckItem {
 	readonly name: string
 	readonly status: CheckRunStatus
 	readonly conclusion: CheckConclusion | null
-}
-
-export interface PullRequestLabel {
-	readonly name: string
-	readonly color: string | null
 }
 
 export interface CreatePullRequestCommentInput {
@@ -224,36 +196,6 @@ export interface WorkflowRunDetails extends WorkflowRun {
 	readonly jobs: readonly RunJob[]
 }
 
-export interface RepositoryDetails {
-	readonly repository: string
-	readonly description: string | null
-	readonly url: string
-	readonly stargazerCount: number
-	readonly forkCount: number
-	readonly openIssueCount: number
-	readonly openPullRequestCount: number
-	readonly defaultBranch: string | null
-	readonly pushedAt: Date | null
-	readonly isArchived: boolean
-	readonly isPrivate: boolean
-}
-
-export type IssueState = "open" | "closed"
-
-export interface IssueItem {
-	readonly repository: string
-	readonly number: number
-	readonly state: IssueState
-	readonly title: string
-	readonly body: string
-	readonly author: string
-	readonly labels: readonly PullRequestLabel[]
-	readonly commentCount: number
-	readonly createdAt: Date
-	readonly updatedAt: Date
-	readonly url: string
-}
-
 export interface PullRequestMergeInfo {
 	readonly repository: string
 	readonly number: number
@@ -268,3 +210,9 @@ export interface PullRequestMergeInfo {
 	readonly viewerCanMergeAsAdmin: boolean
 	readonly mergeQueueEnabled: boolean
 }
+
+// Transitional compatibility exports while consumers move to module APIs.
+export * from "@/modules/issues/index.js"
+export * from "@/modules/items/index.js"
+export * from "@/modules/pull-requests/index.js"
+export * from "@/modules/repositories/index.js"

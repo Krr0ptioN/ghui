@@ -1,11 +1,11 @@
-import { CommentsFeature } from "./pullRequest/comments/CommentsFeature.js"
-import { DiffFeatureCompound } from "./pullRequest/diff/DiffFeature.js"
-import { DetailsFeature } from "./pullRequest/details/DetailsFeature.js"
-import { DetailsPreviewFeature } from "./pullRequest/details/DetailsPreviewFeature.js"
-import { PullRequestListFeature } from "./pullRequest/list/PullRequestListFeature.js"
-import { RunsFeatureCompound } from "./pullRequest/runs/RunsFeature.js"
-import { SplitFeature } from "./pullRequest/split/SplitFeature.js"
-import { PullRequestSurfaceProvider } from "./pullRequest/store.js"
+import { CommentsFeature } from "@/surfaces/pullRequest/comments/CommentsFeature.js"
+import { DiffFeatureCompound } from "@/surfaces/pullRequest/diff/DiffFeature.js"
+import { DetailsFeature } from "@/surfaces/pullRequest/details/DetailsFeature.js"
+import { DetailsPreviewFeature } from "@/surfaces/pullRequest/details/DetailsPreviewFeature.js"
+import { PullRequestListFeature } from "@/surfaces/pullRequest/list/PullRequestListFeature.js"
+import { RunsFeatureCompound } from "@/surfaces/pullRequest/runs/RunsFeature.js"
+import { SplitFeature } from "@/surfaces/pullRequest/split/SplitFeature.js"
+import { PullRequestSurfaceProvider } from "@/surfaces/pullRequest/store.js"
 
 const PullRequestSurfaceRoot = ({ children }: { children: ReactNode }) => <>{children}</>
 

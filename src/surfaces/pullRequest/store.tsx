@@ -3,11 +3,11 @@ import { useStore } from "zustand"
 import { createStore, type StoreApi } from "zustand/vanilla"
 import { shallow } from "zustand/shallow"
 import type { ScrollBoxRenderable } from "@opentui/core"
-import type { IssueItem, PullRequestComment, PullRequestItem } from "../../domain.js"
-import type { ThemeId } from "../../ui/colors.js"
-import type { CommentLoadState } from "../../ui/comments/loadState.js"
-import type { DetailCommentsStatus, DetailPlaceholderContent } from "../../ui/DetailsPane.js"
-import type { PullRequestList } from "../../ui/PullRequestList.js"
+import type { IssueItem, PullRequestComment, PullRequestItem } from "@/domain.js"
+import type { ThemeId } from "@/ui/colors.js"
+import type { CommentLoadState } from "@/ui/comments/loadState.js"
+import type { DetailCommentsStatus, DetailPlaceholderContent } from "@/ui/DetailsPane.js"
+import type { PullRequestList } from "@/ui/PullRequestList.js"
 
 export interface PullRequestSurfaceStoreState {
 	environment: {

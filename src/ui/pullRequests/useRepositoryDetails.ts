@@ -1,7 +1,7 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useEffect } from "react"
-import type { RepositoryDetails } from "../../domain.js"
-import { fetchRepositoryDetailsAtom, readCachedRepositoryDetailsAtom, repositoryDetailsCacheAtom, writeRepositoryDetailsAtom } from "./atoms.js"
+import type { RepositoryDetails } from "@/domain.js"
+import { fetchRepositoryDetailsAtom, readCachedRepositoryDetailsAtom, repositoryDetailsCacheAtom, writeRepositoryDetailsAtom } from "@/ui/pullRequests/atoms.js"
 
 /**
  * Returns repository metadata (description, stars, open PR/issue counts,

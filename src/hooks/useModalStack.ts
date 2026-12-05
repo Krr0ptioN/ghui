@@ -1,6 +1,6 @@
 import { useAtom } from "@effect/atom-react"
-import { activeModalAtom } from "../ui/modals/atoms.js"
-import { Modal, type ModalState, type ModalTag } from "../ui/modals/types.js"
+import { activeModalAtom } from "@/ui/modals/atoms.js"
+import { Modal, type ModalState, type ModalTag } from "@/ui/modals/types.js"
 import {
 	initialChangedFilesModalState,
 	initialCloseModalState,
@@ -27,7 +27,7 @@ import {
 	type PullRequestStateModalState,
 	type SubmitReviewModalState,
 	type ThemeModalState,
-} from "../ui/modals/types.js"
+} from "@/ui/modals/types.js"
 
 export interface ModalStack {
 	readonly activeModal: Modal

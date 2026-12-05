@@ -1,8 +1,8 @@
-import { colors } from "../colors.js"
-import { diffFileStats, diffFileStatsText } from "../diff.js"
-import { centerCell, Filler, fitCell, HintRow, MatchedCell, PlainLine, searchModalDims, SearchModalFrame, TextLine } from "../primitives.js"
-import type { ChangedFileSearchResult } from "./shared.js"
-import type { ChangedFilesModalState } from "./types.js"
+import { colors } from "@/ui/colors.js"
+import { diffFileStats, diffFileStatsText } from "@/ui/diff.js"
+import { centerCell, Filler, fitCell, HintRow, MatchedCell, PlainLine, searchModalDims, SearchModalFrame, TextLine } from "@/ui/primitives.js"
+import type { ChangedFileSearchResult } from "@/ui/modals/shared.js"
+import type { ChangedFilesModalState } from "@/ui/modals/types.js"
 
 export const ChangedFilesModal = ({
 	state,

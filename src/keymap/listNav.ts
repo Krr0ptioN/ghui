@@ -1,5 +1,5 @@
 import { context } from "@ghui/keymap"
-import type { WorkspaceTopLevelPageId } from "../workspace/pageRegistry.js"
+import type { WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
 
 export interface ListNavCtx {
 	readonly halfPage: number

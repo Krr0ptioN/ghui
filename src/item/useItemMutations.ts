@@ -1,4 +1,4 @@
-import type { IssueItem, PullRequestItem } from "../domain.js"
+import type { IssueItem, PullRequestItem } from "@/domain.js"
 
 export interface UseItemMutationsInput {
 	readonly pullRequests: readonly PullRequestItem[]

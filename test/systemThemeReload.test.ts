@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { TerminalColors } from "@opentui/core"
-import { createSystemThemeReloader, hasCompletePalette, paletteSignature, type SystemThemeReloadEvent } from "../src/systemThemeReload.js"
+import { createSystemThemeReloader, hasCompletePalette, paletteSignature, type SystemThemeReloadEvent } from "@/systemThemeReload.js"
 
 const NULL_PALETTE: TerminalColors = {
 	palette: Array.from({ length: 16 }, () => null),

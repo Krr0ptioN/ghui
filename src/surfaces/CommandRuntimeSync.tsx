@@ -1,8 +1,8 @@
 import { useAtomSet } from "@effect/atom-react"
 import { useEffect } from "react"
-import { commandRuntimeAtom } from "../commands/runtimeAtom.js"
-import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
-import { useItemStateStore } from "./item/ItemState.js"
+import { commandRuntimeAtom } from "@/commands/runtimeAtom.js"
+import { useCommentsInteractionState } from "@/ui/comments/useCommentsInteractionState.js"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
 
 export interface CommandRuntimeSnapshot {
 	readonly readyDiffFileCount: number

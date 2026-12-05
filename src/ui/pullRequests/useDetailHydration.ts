@@ -3,16 +3,16 @@ import { Effect } from "effect"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import { type MutableRefObject, useContext, useEffect, useRef, useState } from "react"
 import { useAtom } from "@effect/atom-react"
-import type { LoadStatus, PullRequestItem } from "../../domain.js"
-import { errorMessage } from "../../errors.js"
-import { detailHydrationStateAtom, pullRequestDetailKey, pullRequestDetailsForRevision, pullRequestRevisionAtomKey, type DetailHydrationState } from "./atoms.js"
+import type { LoadStatus, PullRequestItem } from "@/domain.js"
+import { errorMessage } from "@/common/error/index.js"
+import { detailHydrationStateAtom, pullRequestDetailKey, pullRequestDetailsForRevision, pullRequestRevisionAtomKey, type DetailHydrationState } from "@/ui/pullRequests/atoms.js"
 
 const DETAIL_PREFETCH_BEHIND = 1
 const DETAIL_PREFETCH_AHEAD = 3
 const DETAIL_PREFETCH_CONCURRENCY = 3
 const DETAIL_PREFETCH_DELAY_MS = 120
 
-export type { DetailHydrationState } from "./atoms.js"
+export type { DetailHydrationState } from "@/ui/pullRequests/atoms.js"
 
 interface DetailHydration {
 	readonly abortController: AbortController

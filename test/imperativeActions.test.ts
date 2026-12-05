@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-import { useImperativeActions } from "../src/hooks/useImperativeActions.js"
-import { activeWorkspacePageAtom } from "../src/workspace/atoms.js"
-import { setWorkspacePagePath } from "../src/workspace/pageRegistry.js"
-import type { PullRequestItem } from "../src/domain.js"
+import { useImperativeActions } from "@/hooks/useImperativeActions.js"
+import { activeWorkspacePageAtom } from "@/workspace/atoms.js"
+import { setWorkspacePagePath } from "@/workspace/pageRegistry.js"
+import type { PullRequestItem } from "@/domain.js"
 
 describe("imperative actions", () => {
 	test("opening the diff selects the canonical Pull Request Changes page", () => {

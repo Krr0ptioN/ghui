@@ -1,4 +1,4 @@
-import type { DiffFilePatch } from "./ui/diff.js"
+import type { DiffFilePatch } from "@/ui/diff.js"
 
 export interface ReviewedFileState {
 	readonly path: string

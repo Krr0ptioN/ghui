@@ -1,9 +1,9 @@
-import type { PullRequestItem, SubmitPullRequestReviewInput } from "../domain.js"
-import { BrowserOpener } from "./BrowserOpener.js"
-import { Clipboard } from "./Clipboard.js"
-import { EditorOpener } from "./EditorOpener.js"
-import { GitHubService } from "./GitHubService.js"
-import { githubRuntime } from "./runtime.js"
+import type { PullRequestItem, SubmitPullRequestReviewInput } from "@/domain.js"
+import { BrowserOpener } from "@/services/BrowserOpener.js"
+import { Clipboard } from "@/services/Clipboard.js"
+import { EditorOpener } from "@/services/EditorOpener.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { githubRuntime } from "@/services/runtime.js"
 
 export const submitPullRequestReviewAtom = githubRuntime.fn<SubmitPullRequestReviewInput>()((input) => GitHubService.use((github) => github.submitPullRequestReview(input)))
 export const copyToClipboardAtom = githubRuntime.fn<string>()((text) => Clipboard.use((clipboard) => clipboard.copy(text)))

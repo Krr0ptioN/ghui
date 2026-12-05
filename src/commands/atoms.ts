@@ -1,6 +1,6 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
-import type { CommandScope } from "../commands.js"
-import { allCommands } from "./index.js"
+import type { CommandScope } from "@/commands.js"
+import { allCommands } from "@/commands/index.js"
 
 // A snapshot of a registered command with its dynamic fields resolved
 // against current atom state. The palette / keymap layers wrap each snapshot

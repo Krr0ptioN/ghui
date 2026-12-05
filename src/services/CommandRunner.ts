@@ -1,7 +1,7 @@
 import { Context, Effect, Layer, Schema } from "effect"
-import { config } from "../config.js"
-import { errorMessage } from "../errors.js"
-import { classifyGitHubRateLimit } from "./githubRateLimit.js"
+import { config } from "@/config.js"
+import { errorMessage } from "@/common/error/index.js"
+import { classifyGitHubRateLimit } from "@/libs/github/githubRateLimit.js"
 
 export interface CommandResult {
 	readonly stdout: string

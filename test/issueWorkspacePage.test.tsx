@@ -2,11 +2,11 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
-import { IssueList } from "../src/ui/IssueList.js"
-import { IssueWorkspacePage } from "../src/surfaces/issue/IssueWorkspacePage.js"
-import { computeLayout } from "../src/workspace/layout.js"
-import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "../src/workspace/WorkspaceLayoutContext.js"
-import { ItemStateProvider } from "../src/surfaces/item/ItemState.js"
+import { IssueList } from "@/ui/IssueList.js"
+import { IssueWorkspacePage } from "@/surfaces/issue/IssueWorkspacePage.js"
+import { computeLayout } from "@/workspace/layout.js"
+import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "@/workspace/WorkspaceLayoutContext.js"
+import { ItemStateProvider } from "@/surfaces/item/ItemState.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

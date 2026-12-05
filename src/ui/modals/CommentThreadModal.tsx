@@ -1,9 +1,9 @@
-import type { PullRequestReviewComment } from "../../domain.js"
-import { colors } from "../colors.js"
-import { CommentSegmentsLine } from "../comments.js"
-import { fitCell, HintRow, PlainLine, standardModalDims, StandardModal } from "../primitives.js"
-import { commentThreadRows } from "./shared.js"
-import type { CommentThreadModalState } from "./types.js"
+import type { PullRequestReviewComment } from "@/domain.js"
+import { colors } from "@/ui/colors.js"
+import { CommentSegmentsLine } from "@/ui/comments.js"
+import { fitCell, HintRow, PlainLine, standardModalDims, StandardModal } from "@/ui/primitives.js"
+import { commentThreadRows } from "@/ui/modals/shared.js"
+import type { CommentThreadModalState } from "@/ui/modals/types.js"
 
 export const CommentThreadModal = ({
 	state,

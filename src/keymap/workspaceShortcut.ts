@@ -1,4 +1,4 @@
-import type { WorkspacePageId, WorkspacePagePath, WorkspaceTopLevelPageId } from "../workspace/pageRegistry.js"
+import type { WorkspacePageId, WorkspacePagePath, WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
 
 export const canUseWorkspaceShortcuts = (state: {
 	readonly modalActive: boolean

@@ -1,27 +1,27 @@
 import { Effect } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { errorMessage } from "../errors.js"
-import { BrowserOpener } from "../services/BrowserOpener.js"
-import { Clipboard } from "../services/Clipboard.js"
-import { EditorOpener } from "../services/EditorOpener.js"
-import { GitHubService } from "../services/GitHubService.js"
-import { saveStoredDiffWhitespaceMode } from "../themeStore.js"
-import { selectedCommentKeyAtom } from "../ui/comments/atoms.js"
-import { detailScrollOffsetAtom } from "../ui/detail/atoms.js"
-import { diffCommentRangeStartIndexAtom, diffRenderViewAtom, diffWhitespaceModeAtom, diffWrapModeAtom } from "../ui/diff/atoms.js"
-import { pullRequestRunsFor, runsKey } from "../ui/runs/atoms.js"
-import { closeRunsViewEffect, openRunsViewEffect } from "../ui/runs/actions.js"
-import { clearFilterEffect, openFilterEditingEffect, resetFilterForWorkspaceSwitchEffect } from "../ui/filter/actions.js"
-import { selectedIssueAtom } from "../ui/issues/atoms.js"
-import { activeModalAtom } from "../ui/modals/atoms.js"
-import { submitReviewOptions } from "../ui/modals/shared.js"
-import { initialCommandPaletteState, initialCommentModalState, initialOpenRepositoryModalState, Modal } from "../ui/modals/types.js"
-import { noticeAtom } from "../ui/notice/atoms.js"
-import type { PullRequestUserQueueMode } from "../domain.js"
-import { pullRequestQueueModes } from "../domain.js"
-import { issueMetadataText, pullRequestMetadataText } from "../ui/pullRequests.js"
-import { labelCacheAtom, reviewResumePullRequestAtom, selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
-import { activeWorkspacePageAtom, selectedRepositoryAtom } from "../workspace/atoms.js"
+import { errorMessage } from "@/common/error/index.js"
+import { BrowserOpener } from "@/services/BrowserOpener.js"
+import { Clipboard } from "@/services/Clipboard.js"
+import { EditorOpener } from "@/services/EditorOpener.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { saveStoredDiffWhitespaceMode } from "@/themeStore.js"
+import { selectedCommentKeyAtom } from "@/ui/comments/atoms.js"
+import { detailScrollOffsetAtom } from "@/ui/detail/atoms.js"
+import { diffCommentRangeStartIndexAtom, diffRenderViewAtom, diffWhitespaceModeAtom, diffWrapModeAtom } from "@/ui/diff/atoms.js"
+import { pullRequestRunsFor, runsKey } from "@/ui/runs/atoms.js"
+import { closeRunsViewEffect, openRunsViewEffect } from "@/ui/runs/actions.js"
+import { clearFilterEffect, openFilterEditingEffect, resetFilterForWorkspaceSwitchEffect } from "@/ui/filter/actions.js"
+import { selectedIssueAtom } from "@/ui/issues/atoms.js"
+import { activeModalAtom } from "@/ui/modals/atoms.js"
+import { submitReviewOptions } from "@/ui/modals/shared.js"
+import { initialCommandPaletteState, initialCommentModalState, initialOpenRepositoryModalState, Modal } from "@/ui/modals/types.js"
+import { noticeAtom } from "@/ui/notice/atoms.js"
+import type { PullRequestUserQueueMode } from "@/domain.js"
+import { pullRequestQueueModes } from "@/domain.js"
+import { issueMetadataText, pullRequestMetadataText } from "@/ui/pullRequests.js"
+import { labelCacheAtom, reviewResumePullRequestAtom, selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
+import { activeWorkspacePageAtom, selectedRepositoryAtom } from "@/workspace/atoms.js"
 import {
 	activeWorkspacePageIdAtom,
 	visibleWorkspacePagesAtom,
@@ -29,7 +29,7 @@ import {
 	workspacePages,
 	type WorkspaceTopLevelPageId,
 	workspacePageLabels,
-} from "../workspace/pageRegistry.js"
+} from "@/workspace/pageRegistry.js"
 import {
 	changedFilesReasonAtom,
 	changedFilesSubtitleAtom,
@@ -75,9 +75,9 @@ import {
 	runsCloseDisabledReasonAtom,
 	workspacePageAlreadyActiveReasonAtom,
 	workspacePageSubtitleAtom,
-} from "./derivations.js"
-import { invokeHandoff } from "./handoffs.js"
-import { defineCommand, type CommandDefinition } from "./registry.js"
+} from "@/commands/derivations.js"
+import { invokeHandoff } from "@/commands/handoffs.js"
+import { defineCommand, type CommandDefinition } from "@/commands/registry.js"
 
 // Most commands fall into one of three shapes:
 //   1. "Open this modal": yield* Atom.set(activeModalAtom, Modal.X(...))

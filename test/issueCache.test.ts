@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import type { IssueItem } from "../src/domain.ts"
-import { freshIssueLoad, nextIssueLoadAfterPage } from "../src/issueCache.ts"
+import type { IssueItem } from "@/domain.js"
+import { freshIssueLoad, nextIssueLoadAfterPage } from "@/issueCache.js"
 
 const issue = (number: number): IssueItem => ({
 	repository: "owner/repo",

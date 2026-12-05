@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { computeLayout, diffFilePanelWidthFor, isTerminalTooSmall } from "../src/workspace/layout.js"
+import { computeLayout, diffFilePanelWidthFor, isTerminalTooSmall } from "@/workspace/layout.js"
 
 const noPanel = { showDiffFilePanel: false, diffFilePanelWidth: 0 } as const
 

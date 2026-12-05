@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { diffViewHints } from "../src/ui/FooterHints.js"
+import { diffViewHints } from "@/ui/FooterHints.js"
 
 describe("diff footer hints", () => {
 	test("reads the shortcuts from the active diff keymap definitions", () => {

@@ -2,7 +2,7 @@ import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } fr
 import { useStore } from "zustand"
 import { createStore, type StoreApi } from "zustand/vanilla"
 import { shallow } from "zustand/shallow"
-import type { RunsViewModel } from "../../../hooks/useRunsView.js"
+import type { RunsViewModel } from "@/hooks/useRunsView.js"
 
 export type RunsFeatureState = Omit<RunsViewModel, "runsFullView">
 

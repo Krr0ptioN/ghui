@@ -1,6 +1,6 @@
-import { colors } from "../colors.js"
-import { fitCell, HintRow, PlainLine, standardModalDims, StandardModal, TextLine } from "../primitives.js"
-import type { OpenRepositoryModalState } from "./types.js"
+import { colors } from "@/ui/colors.js"
+import { fitCell, HintRow, PlainLine, standardModalDims, StandardModal, TextLine } from "@/ui/primitives.js"
+import type { OpenRepositoryModalState } from "@/ui/modals/types.js"
 
 export const OpenRepositoryModal = ({
 	state,

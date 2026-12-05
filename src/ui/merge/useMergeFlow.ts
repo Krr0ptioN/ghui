@@ -1,10 +1,18 @@
 import { RegistryContext, useAtomSet } from "@effect/atom-react"
 import { useContext } from "react"
-import { allowedMergeMethodList, type PullRequestItem, type PullRequestMergeAction, type PullRequestMergeMethod, type RepositoryMergeMethods } from "../../domain.js"
-import { pullRequestMergeMethods } from "../../domain.js"
-import { errorMessage } from "../../errors.js"
-import { getMergeKindDefinition, mergeInfoFromPullRequest, requiresMarkReady, visibleMergeKinds } from "../../mergeActions.js"
-import type { MergeModalState } from "../modals.js"
+import type { PullRequestItem, RepositoryMergeMethods } from "@/domain.js"
+import { errorMessage } from "@/common/error/index.js"
+import {
+	allowedMergeMethodList,
+	getMergeKindDefinition,
+	mergeInfoFromPullRequest,
+	pullRequestMergeMethods,
+	requiresMarkReady,
+	visibleMergeKinds,
+	type PullRequestMergeAction,
+	type PullRequestMergeMethod,
+} from "@/modules/pull-requests/index.js"
+import type { MergeModalState } from "@/ui/modals.js"
 import {
 	getPullRequestMergeInfoAtom,
 	getRepositoryMergeMethodsAtom,
@@ -12,7 +20,7 @@ import {
 	mergePullRequestAtom,
 	repoMergeMethodsCacheAtom,
 	toggleDraftAtom,
-} from "../pullRequests/atoms.js"
+} from "@/ui/pullRequests/atoms.js"
 
 const wrapIndex = (index: number, length: number) => (length === 0 ? 0 : ((index % length) + length) % length)
 

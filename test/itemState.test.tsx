@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act, useEffect } from "react"
-import { ItemStateProvider, useItemStateStore } from "../src/surfaces/item/ItemState.js"
+import { ItemStateProvider, useItemStateStore } from "@/surfaces/item/ItemState.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

@@ -1,12 +1,12 @@
 import { useAtom, useAtomSet } from "@effect/atom-react"
 import type { MutableRefObject } from "react"
-import { config } from "../../config.js"
-import { useItemLoadMore } from "../../hooks/useItemLoadMore.js"
-import { itemQueueCacheViewer } from "../../item/queue.js"
-import type { PullRequestLoad } from "../../pullRequestLoad.js"
-import { type PullRequestView, viewToListInput } from "../../pullRequestViews.js"
-import { pullRequestPageSize } from "../../services/runtime.js"
-import { listOpenPullRequestPageAtom, loadingMoreKeyAtom, nextLoadAfterPage, writeQueueCacheAtom } from "./atoms.js"
+import { config } from "@/config.js"
+import { useItemLoadMore } from "@/hooks/useItemLoadMore.js"
+import { itemQueueCacheViewer } from "@/libs/items/queue.js"
+import type { PullRequestLoad } from "@/pullRequestLoad.js"
+import { type PullRequestView, viewToListInput } from "@/pullRequestViews.js"
+import { pullRequestPageSize } from "@/services/runtime.js"
+import { listOpenPullRequestPageAtom, loadingMoreKeyAtom, nextLoadAfterPage, writeQueueCacheAtom } from "@/ui/pullRequests/atoms.js"
 
 export interface UseLoadMoreInput {
 	readonly activeView: PullRequestView

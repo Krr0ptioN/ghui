@@ -1,4 +1,4 @@
-import type { WorkspaceDerivationsInput } from "./derivations.js"
+import type { WorkspaceDerivationsInput } from "@/workspace/derivations.js"
 
 export type ViewInput = Pick<WorkspaceDerivationsInput, "activeWorkspacePageId" | "isWideLayout" | "detailFullView" | "diffFullView" | "runsFullView" | "commentsViewActive">
 

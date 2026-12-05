@@ -1,5 +1,5 @@
-import type { WorkspaceTopLevelPageId } from "../../workspace/pageRegistry.js"
-import type { ListNavCtx } from "../listNav.ts"
+import type { WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
+import type { ListNavCtx } from "@/keymap/listNav.js"
 
 export interface BuildListNavCtxInput {
 	readonly halfPage: number

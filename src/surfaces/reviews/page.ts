@@ -1,6 +1,6 @@
-import type { WorkspaceTopLevelPage } from "../../workspace/pageRegistry.js"
+import type { WorkspaceTopLevelPage } from "@/workspace/pageRegistry.js"
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { reviewSessionsAtom } from "../../reviews/atoms.js"
+import { reviewSessionsAtom } from "@/reviews/atoms.js"
 
 export const reviewsWorkspacePageCountAtom = Atom.make((get) => get(reviewSessionsAtom).length)
 

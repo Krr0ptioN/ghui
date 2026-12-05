@@ -1,7 +1,7 @@
 import { useEffect, type MutableRefObject } from "react"
 import type { ScrollBoxRenderable } from "@opentui/core"
-import type { DiffCommentSide, PullRequestItem } from "../domain.js"
-import type { DiffFilePatch, StackedDiffCommentAnchor, StackedDiffFilePatch } from "../ui/diff.js"
+import type { DiffCommentSide, PullRequestItem } from "@/domain.js"
+import type { DiffFilePatch, StackedDiffCommentAnchor, StackedDiffFilePatch } from "@/ui/diff.js"
 import {
 	diffAnchorOnSide,
 	diffCommentLocationKey,
@@ -10,11 +10,11 @@ import {
 	scrollTopForVisibleLine,
 	stackedDiffFileIndexAtLine,
 	verticalDiffAnchor,
-} from "../ui/diff.js"
-import { diffCommentRangeSelection, sameDiffCommentTarget } from "../ui/diff/comments.js"
+} from "@/ui/diff.js"
+import { diffCommentRangeSelection, sameDiffCommentTarget } from "@/ui/diff/comments.js"
 
 const DIFF_STICKY_HEADER_LINES = 2
-import type { ChangedFilesModalState, CommentModalState } from "../ui/modals/types.js"
+import type { ChangedFilesModalState, CommentModalState } from "@/ui/modals/types.js"
 
 export interface DiffCommentNavigatorInput {
 	readonly diffFullView: boolean

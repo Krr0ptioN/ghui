@@ -1,8 +1,8 @@
-import { colors } from "../ui/colors.js"
-import { FooterHints, type RetryProgress } from "../ui/FooterHints.js"
-import { PlainLine } from "../ui/primitives.js"
-import { useCommentsInteractionState } from "../ui/comments/useCommentsInteractionState.js"
-import { useFilterPresentation } from "../ui/filter/useFilterState.js"
+import { colors } from "@/ui/colors.js"
+import { FooterHints, type RetryProgress } from "@/ui/FooterHints.js"
+import { PlainLine } from "@/ui/primitives.js"
+import { useCommentsInteractionState } from "@/ui/comments/useCommentsInteractionState.js"
+import { useFilterPresentation } from "@/ui/filter/useFilterState.js"
 
 export interface WorkspaceFooterProps {
 	readonly footerNotice: string | null

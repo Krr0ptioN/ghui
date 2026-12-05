@@ -1,9 +1,9 @@
 import { useKeyboard } from "@opentui/react"
-import { type CommentEditorValue, insertText } from "./commentEditor.js"
-import type { ChangedFilesModalState, CommandPaletteState, LabelModalState, OpenRepositoryModalState, SubmitReviewModalState, ThemeModalState } from "./modals.js"
-import { editSingleLineInput, isSingleLineInputKey, printableKeyText } from "./singleLineInput.js"
-import { useFilterState } from "./filter/useFilterState.js"
-import { workspaceShortcutIndex } from "../keymap/workspaceShortcut.js"
+import { type CommentEditorValue, insertText } from "@/ui/commentEditor.js"
+import type { ChangedFilesModalState, CommandPaletteState, LabelModalState, OpenRepositoryModalState, SubmitReviewModalState, ThemeModalState } from "@/ui/modals.js"
+import { editSingleLineInput, isSingleLineInputKey, printableKeyText } from "@/ui/singleLineInput.js"
+import { useFilterState } from "@/ui/filter/useFilterState.js"
+import { workspaceShortcutIndex } from "@/keymap/workspaceShortcut.js"
 
 export interface UseTextInputDispatcherInput {
 	readonly disabled: boolean

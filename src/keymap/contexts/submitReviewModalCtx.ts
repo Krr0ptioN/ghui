@@ -14,9 +14,9 @@ import {
 	moveVertically,
 	moveWordBackward,
 	moveWordForward,
-} from "../../ui/commentEditor.ts"
-import type { SubmitReviewModalState } from "../../ui/modals.ts"
-import type { SubmitReviewModalCtx } from "../submitReviewModal.ts"
+} from "@/ui/commentEditor.js"
+import type { SubmitReviewModalState } from "@/ui/modals.js"
+import type { SubmitReviewModalCtx } from "@/keymap/submitReviewModal.js"
 
 export interface BuildSubmitReviewModalCtxInput {
 	readonly submitReviewModal: SubmitReviewModalState

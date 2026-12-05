@@ -1,13 +1,13 @@
 import type { ComponentProps } from "react"
-import { ReviewsSurface } from "../ReviewsSurface.js"
+import { ReviewsSurface } from "@/surfaces/ReviewsSurface.js"
 import { useAtomValue } from "@effect/atom-react"
-import { WorkspaceKeymap } from "../WorkspaceKeymap.js"
-import type { WorkspacePageKeymapProps } from "../WorkspaceKeymap.js"
-import { reviewsWorkspacePageCountAtom } from "./page.js"
-import { visibleWorkspacePagesAtom } from "../../workspace/pageRegistry.js"
-import { selectWorkspaceTabShortcut } from "../../workspace/pageShortcuts.js"
+import { WorkspaceKeymap } from "@/surfaces/WorkspaceKeymap.js"
+import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
+import { reviewsWorkspacePageCountAtom } from "@/surfaces/reviews/page.js"
+import { visibleWorkspacePagesAtom } from "@/workspace/pageRegistry.js"
+import { selectWorkspaceTabShortcut } from "@/workspace/pageShortcuts.js"
 
-export { reviewsWorkspacePage } from "./page.js"
+export { reviewsWorkspacePage } from "@/surfaces/reviews/page.js"
 
 export type ReviewsWorkspacePageProps = ComponentProps<typeof ReviewsSurface> & {
 	readonly keymapProps?: WorkspacePageKeymapProps

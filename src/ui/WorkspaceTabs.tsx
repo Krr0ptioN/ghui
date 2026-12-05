@@ -1,10 +1,10 @@
 import type { ReactNode } from "react"
 import { useAtomValue } from "@effect/atom-react"
-import { colors, mixHex } from "./colors.js"
-import { Tabs, type TabsStyle, type TabsTriggerState, type TabsVariant } from "./tabs/Tabs.js"
-import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom, workspacePageTabMetadata } from "../workspace/pageRegistry.js"
-import type { WorkspacePageId, WorkspaceTopLevelPageId } from "../workspace/pageRegistry.js"
-import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
+import { colors, mixHex } from "@/ui/colors.js"
+import { Tabs, type TabsStyle, type TabsTriggerState, type TabsVariant } from "@/ui/tabs/Tabs.js"
+import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom, workspacePageTabMetadata } from "@/workspace/pageRegistry.js"
+import type { WorkspacePageId, WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
 
 export type WorkspacePageIdCounts = Partial<Record<WorkspacePageId, number | string>>
 export type WorkspaceTabRender = (surface: WorkspacePageId, state: TabsTriggerState) => ReactNode

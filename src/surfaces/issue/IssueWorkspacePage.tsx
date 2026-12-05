@@ -1,16 +1,16 @@
 import type { ComponentProps } from "react"
 import { useAtom, useAtomValue } from "@effect/atom-react"
-import { IssueSurface } from "../IssueSurface.js"
-import { useItemStateStore } from "../item/ItemState.js"
-import { issueListAtom, issueLoadMoreSlotAvailableAtom, loadMoreIssueRowSelectedAtom, selectedIssueIndexAtom } from "../../ui/issues/atoms.js"
-import { WorkspaceKeymap } from "../WorkspaceKeymap.js"
-import type { WorkspacePageKeymapProps } from "../WorkspaceKeymap.js"
-import { useListSelectionStepping } from "../../hooks/useListSelectionStepping.js"
-import { issueDetailKeymap, issueKeymap } from "./keymap.js"
-import { visibleWorkspacePagesAtom } from "../../workspace/pageRegistry.js"
-import { selectWorkspaceTabShortcut } from "../../workspace/pageShortcuts.js"
+import { IssueSurface } from "@/surfaces/IssueSurface.js"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
+import { issueListAtom, issueLoadMoreSlotAvailableAtom, loadMoreIssueRowSelectedAtom, selectedIssueIndexAtom } from "@/ui/issues/atoms.js"
+import { WorkspaceKeymap } from "@/surfaces/WorkspaceKeymap.js"
+import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
+import { useListSelectionStepping } from "@/hooks/useListSelectionStepping.js"
+import { issueDetailKeymap, issueKeymap } from "@/surfaces/issue/keymap.js"
+import { visibleWorkspacePagesAtom } from "@/workspace/pageRegistry.js"
+import { selectWorkspaceTabShortcut } from "@/workspace/pageShortcuts.js"
 
-export { issueWorkspacePage } from "./page.js"
+export { issueWorkspacePage } from "@/surfaces/issue/page.js"
 
 export type IssueWorkspacePageProps = Omit<ComponentProps<typeof IssueSurface>, "detailFullView"> & {
 	readonly keymapProps?: WorkspacePageKeymapProps

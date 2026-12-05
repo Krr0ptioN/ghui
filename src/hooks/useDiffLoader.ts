@@ -1,14 +1,14 @@
 import { Effect } from "effect"
 import { useRef } from "react"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-import type { PullRequestItem, PullRequestReviewComment } from "../domain.js"
-import { errorMessage } from "../errors.js"
-import { capRecord } from "../recordCap.js"
-import { diffCommentsLoadedAtom, pullRequestDiffCacheAtom, pullRequestDiffForRevision, pullRequestReviewCommentsForRevision } from "../ui/diff/atoms.js"
-import { PullRequestDiffState, pullRequestDiffKey, splitPatchFiles, type PullRequestDiffState as PullRequestDiffStateType } from "../ui/diff.js"
-import { groupDiffCommentThreads, isLocalDiffComment } from "../ui/diff/comments.js"
-import { pullRequestRevisionAtomKey } from "../ui/pullRequests/atoms.js"
-import { devLog } from "../common/devLog.ts"
+import type { PullRequestItem, PullRequestReviewComment } from "@/domain.js"
+import { errorMessage } from "@/common/error/index.js"
+import { capRecord } from "@/recordCap.js"
+import { diffCommentsLoadedAtom, pullRequestDiffCacheAtom, pullRequestDiffForRevision, pullRequestReviewCommentsForRevision } from "@/ui/diff/atoms.js"
+import { PullRequestDiffState, pullRequestDiffKey, splitPatchFiles, type PullRequestDiffState as PullRequestDiffStateType } from "@/ui/diff.js"
+import { groupDiffCommentThreads, isLocalDiffComment } from "@/ui/diff/comments.js"
+import { pullRequestRevisionAtomKey } from "@/ui/pullRequests/atoms.js"
+import { devLog } from "@/common/devLog.js"
 
 // Cap of the in-memory diff/threads caches. One entry per PR-revision
 // (url + headRefOid) ever opened — without a cap, day-long sessions

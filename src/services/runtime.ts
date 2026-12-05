@@ -1,14 +1,14 @@
 import { Layer } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { config } from "../config.js"
-import { detectCurrentGitHubRepository } from "../gitRemotes.js"
-import { Observability } from "../observability.js"
-import { BrowserOpener } from "./BrowserOpener.js"
-import { CacheService } from "./CacheService.js"
-import { Clipboard } from "./Clipboard.js"
-import { EditorOpener } from "./EditorOpener.js"
-import { CommandRunner } from "./CommandRunner.js"
-import { GitHubService } from "./GitHubService.js"
+import { config } from "@/config.js"
+import { detectCurrentGitHubRepository } from "@/gitRemotes.js"
+import { Observability } from "@/observability.js"
+import { BrowserOpener } from "@/services/BrowserOpener.js"
+import { CacheService } from "@/services/CacheService.js"
+import { Clipboard } from "@/services/Clipboard.js"
+import { EditorOpener } from "@/services/EditorOpener.js"
+import { CommandRunner } from "@/services/CommandRunner.js"
+import { GitHubService } from "@/libs/github/index.js"
 
 const parseOptionalPositiveInt = (value: string | undefined, fallback: number | null) => {
 	if (value === undefined) return fallback
@@ -44,7 +44,7 @@ export const pullRequestPageSize = Math.min(100, parseOptionalPositiveInt(proces
 
 const githubServiceLayer =
 	mockPrCount !== null
-		? (await import("./MockGitHubService.js")).MockGitHubService.layer({
+		? (await import("@/libs/github/index.js")).MockGitHubService.layer({
 				prCount: mockPrCount,
 				repoCount: parseOptionalPositiveInt(process.env.GHUI_MOCK_REPO_COUNT, 4) ?? 4,
 				repository: mockRepository,

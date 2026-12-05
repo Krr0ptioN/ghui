@@ -1,10 +1,12 @@
-import type { PullRequestLabel, PullRequestMergeInfo, PullRequestMergeMethod, PullRequestReviewComment, PullRequestReviewEvent, RepositoryMergeMethods } from "../../domain.js"
-import { allowedMergeMethodList } from "../../domain.js"
-import { colors } from "../colors.js"
-import { commentDisplayRows, type CommentDisplayLine } from "../comments.js"
-import type { DiffFilePatch } from "../diff.js"
-import { TokenLine, type Token } from "../primitives.js"
-import { shortRepoName } from "../pullRequests.js"
+import type { PullRequestLabel, PullRequestMergeInfo, PullRequestReviewComment, PullRequestReviewEvent } from "@/domain.js"
+import type { PullRequestMergeMethod } from "@/modules/pull-requests/index.js"
+import type { RepositoryMergeMethods } from "@/modules/repositories/index.js"
+import { allowedMergeMethodList } from "@/modules/pull-requests/index.js"
+import { colors } from "@/ui/colors.js"
+import { commentDisplayRows, type CommentDisplayLine } from "@/ui/comments.js"
+import type { DiffFilePatch } from "@/ui/diff.js"
+import { TokenLine, type Token } from "@/ui/primitives.js"
+import { shortRepoName } from "@/ui/pullRequests.js"
 
 export const filterLabels = (labels: readonly PullRequestLabel[], query: string): readonly PullRequestLabel[] => {
 	const normalized = query.trim().toLowerCase()

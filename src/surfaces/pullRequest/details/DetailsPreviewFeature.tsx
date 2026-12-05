@@ -1,13 +1,13 @@
-import { DETAIL_BODY_SCROLL_LIMIT, DetailBody, DetailHeader, DetailPlaceholder, DetailsPane } from "../../../ui/DetailsPane.js"
-import { colors } from "../../../ui/colors.js"
-import { Filler, PlainLine } from "../../../ui/primitives.js"
-import { usePullRequestSurfaceStore } from "../store.js"
-import { useDiffConflictSummaries } from "../diff/DiffFeature.js"
-import { useDetailsState } from "./useDetailsState.js"
-import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
+import { DETAIL_BODY_SCROLL_LIMIT, DetailBody, DetailHeader, DetailPlaceholder, DetailsPane } from "@/ui/DetailsPane.js"
+import { colors } from "@/ui/colors.js"
+import { Filler, PlainLine } from "@/ui/primitives.js"
+import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
+import { useDiffConflictSummaries } from "@/surfaces/pullRequest/diff/DiffFeature.js"
+import { useDetailsState } from "@/surfaces/pullRequest/details/useDetailsState.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
-import { useItemStateStore } from "../../item/ItemState.js"
-import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom } from "../pageState.js"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
+import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom } from "@/surfaces/pullRequest/pageState.js"
 
 export const DetailsPreviewFeature = () => {
 	const layout = useWorkspaceLayout((state) => state.layout)

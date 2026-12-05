@@ -2,7 +2,7 @@ import { createContext, useContext, useRef, type ReactNode } from "react"
 import { useStore } from "zustand"
 import { createStore, type StoreApi } from "zustand/vanilla"
 import { useAtomValue } from "@effect/atom-react"
-import { activeWorkspacePageIdAtom } from "../../workspace/pageRegistry.js"
+import { activeWorkspacePageIdAtom } from "@/workspace/pageRegistry.js"
 
 export interface ItemState {
 	readonly commentsViewActive: boolean

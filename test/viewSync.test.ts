@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { issueViewForPullRequestView } from "../src/viewSync.ts"
+import { issueViewForPullRequestView } from "@/viewSync.js"
 
 describe("issueViewForPullRequestView", () => {
 	test("Repository view → matching Repository issue view", () => {

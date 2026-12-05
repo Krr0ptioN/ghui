@@ -1,8 +1,10 @@
 import { Data } from "effect"
-import type { DiffCommentSide, PullRequestLabel, PullRequestMergeInfo, PullRequestMergeKind, PullRequestMergeMethod, RepositoryMergeMethods } from "../../domain.js"
-import type { ThemeConfig, ThemeMode } from "../../themeConfig.js"
-import type { ThemeId, ThemeTone } from "../colors.js"
-import type { WorkspacePageId } from "../../workspace/pageRegistry.js"
+import type { DiffCommentSide, PullRequestLabel, PullRequestMergeInfo } from "@/domain.js"
+import type { PullRequestMergeKind, PullRequestMergeMethod } from "@/modules/pull-requests/index.js"
+import type { RepositoryMergeMethods } from "@/modules/repositories/index.js"
+import type { ThemeConfig, ThemeMode } from "@/themeConfig.js"
+import type { ThemeId, ThemeTone } from "@/ui/colors.js"
+import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
 
 export interface LabelModalState {
 	readonly repository: string | null

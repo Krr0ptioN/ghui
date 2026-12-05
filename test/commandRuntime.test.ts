@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { invokeHandoff, registerHandoff } from "../src/commands/handoffs.ts"
+import { invokeHandoff, registerHandoff } from "@/commands/handoffs.js"
 import { runIsolatedProbe } from "./isolatedProbe.ts"
 
 describe("command runtime", () => {

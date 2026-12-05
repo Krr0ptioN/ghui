@@ -4,8 +4,8 @@ import { createRoot } from "@opentui/react"
 import { act } from "react"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import { RegistryProvider } from "@effect/atom-react"
-import { WorkspaceTabs } from "../src/ui/WorkspaceTabs.js"
-import { Tabs } from "../src/ui/tabs/index.js"
+import { WorkspaceTabs } from "@/ui/WorkspaceTabs.js"
+import { Tabs } from "@/ui/tabs/index.js"
 import {
 	createWorkspacePageRegistry,
 	registerPage,
@@ -24,17 +24,17 @@ import {
 	workspacePageRegistryAtom,
 	activeWorkspacePageIdAtom,
 	type WorkspacePage,
-} from "../src/workspace/pageRegistry.js"
-import { activeWorkspacePageAtom, workspaceScopeAtom } from "../src/workspace/atoms.js"
-import { reviewResumePullRequestAtom } from "../src/ui/pullRequests/atoms.js"
-import { setWorkspaceScopeAndEnsureVisiblePage } from "../src/workspace/pageRegistry.js"
-import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "../src/workspace/WorkspaceLayoutContext.js"
-import { pullRequestWorkspacePage } from "../src/surfaces/pullRequest/page.js"
-import { repoWorkspacePage } from "../src/surfaces/repo/page.js"
-import { issueWorkspacePage } from "../src/surfaces/issue/page.js"
-import { reviewsWorkspacePage } from "../src/surfaces/reviews/page.js"
-import { reviewsWorkspacePageCountAtom } from "../src/surfaces/reviews/page.js"
-import { availableWorkspacePage, nextWorkspacePage } from "../src/workspace/pageRegistry.js"
+} from "@/workspace/pageRegistry.js"
+import { activeWorkspacePageAtom, workspaceScopeAtom } from "@/workspace/atoms.js"
+import { reviewResumePullRequestAtom } from "@/ui/pullRequests/atoms.js"
+import { setWorkspaceScopeAndEnsureVisiblePage } from "@/workspace/pageRegistry.js"
+import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "@/workspace/WorkspaceLayoutContext.js"
+import { pullRequestWorkspacePage } from "@/surfaces/pullRequest/page.js"
+import { repoWorkspacePage } from "@/surfaces/repo/page.js"
+import { issueWorkspacePage } from "@/surfaces/issue/page.js"
+import { reviewsWorkspacePage } from "@/surfaces/reviews/page.js"
+import { reviewsWorkspacePageCountAtom } from "@/surfaces/reviews/page.js"
+import { availableWorkspacePage, nextWorkspacePage } from "@/workspace/pageRegistry.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

@@ -1,7 +1,7 @@
 import { RegistryContext } from "@effect/atom-react"
 import { useContext } from "react"
-import { commentsRowCountAtom } from "./atoms.js"
-import { useItemStateStore } from "../../surfaces/item/ItemState.js"
+import { commentsRowCountAtom } from "@/ui/comments/atoms.js"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
 
 export const useCommentsViewSelectionActions = () => {
 	const registry = useContext(RegistryContext)

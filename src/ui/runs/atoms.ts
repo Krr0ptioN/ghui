@@ -1,6 +1,6 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { GitHubService } from "../../services/GitHubService.js"
-import { githubRuntime } from "../../services/runtime.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { githubRuntime } from "@/services/runtime.js"
 
 // === UI state ===
 

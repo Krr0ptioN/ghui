@@ -1,8 +1,8 @@
 import type { TextareaOptions, TextareaRenderable } from "@opentui/core"
 import { useEffect, useRef } from "react"
-import { colors } from "../colors.js"
-import { fitCell, HintRow, PlainLine, standardModalDims, StandardModal } from "../primitives.js"
-import type { CommentModalState } from "./types.js"
+import { colors } from "@/ui/colors.js"
+import { fitCell, HintRow, PlainLine, standardModalDims, StandardModal } from "@/ui/primitives.js"
+import type { CommentModalState } from "@/ui/modals/types.js"
 
 const commentTextareaKeyBindings: TextareaOptions["keyBindings"] = [
 	{ name: "return", action: "submit" },

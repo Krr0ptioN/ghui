@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises"
 import { dirname } from "node:path"
 import { Effect, Schema } from "effect"
-import { WorkspacePreferences, type ViewerId, type WorkspacePreferencesInput } from "./workspacePreferences.js"
+import { WorkspacePreferences, type ViewerId, type WorkspacePreferencesInput } from "@/workspacePreferences.js"
 
 export const readWorkspacePreferencesFile = (path: string, viewer: ViewerId): Effect.Effect<WorkspacePreferences | null> =>
 	Effect.tryPromise(async () => {

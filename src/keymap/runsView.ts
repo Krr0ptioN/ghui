@@ -1,5 +1,5 @@
 import { context } from "@ghui/keymap"
-import { countedVerticalBindings } from "./helpers.ts"
+import { countedVerticalBindings } from "@/keymap/helpers.js"
 
 // The runs view has two sub-modes that share one keymap layer:
 //   - list (A): no run selected — `enter` opens a run, ↑↓ walks runs

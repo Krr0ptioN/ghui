@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test"
-import { listNavKeymap, type ListNavCtx } from "../src/keymap/listNav.js"
-import { issueDetailKeymap, issueKeymap } from "../src/surfaces/issue/keymap.js"
-import { pullRequestDetailKeymap, pullRequestKeymap } from "../src/surfaces/pullRequest/keymap.js"
-import { repoKeymap } from "../src/surfaces/repo/keymap.js"
-import type { DetailViewCtx } from "../src/keymap/detailView.js"
+import { listNavKeymap, type ListNavCtx } from "@/keymap/listNav.js"
+import { issueDetailKeymap, issueKeymap } from "@/surfaces/issue/keymap.js"
+import { pullRequestDetailKeymap, pullRequestKeymap } from "@/surfaces/pullRequest/keymap.js"
+import { repoKeymap } from "@/surfaces/repo/keymap.js"
+import type { DetailViewCtx } from "@/keymap/detailView.js"
 
 const listContext = (commands: string[]): ListNavCtx => ({
 	halfPage: 10,

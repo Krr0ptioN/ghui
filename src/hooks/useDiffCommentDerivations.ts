@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import type { PullRequestReviewComment } from "../domain.js"
+import type { PullRequestReviewComment } from "@/domain.js"
 import {
 	buildStackedDiffFiles,
 	diffCommentAnchorLabel,
@@ -13,8 +13,8 @@ import {
 	type StackedDiffCommentAnchor,
 	type StackedDiffFilePatch,
 	type PullRequestDiffState as PullRequestDiffStateType,
-} from "../ui/diff.js"
-import { diffCommentRangeContains, diffCommentRangeLabel, diffCommentRangeSelection, diffCommentThreadMapKey } from "../ui/diff/comments.js"
+} from "@/ui/diff.js"
+import { diffCommentRangeContains, diffCommentRangeLabel, diffCommentRangeSelection, diffCommentThreadMapKey } from "@/ui/diff/comments.js"
 
 export interface UseDiffCommentDerivationsInput {
 	readonly selectedDiffState: PullRequestDiffStateType | undefined

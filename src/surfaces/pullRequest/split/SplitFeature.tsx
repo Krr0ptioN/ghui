@@ -1,13 +1,13 @@
-import { Divider } from "../../../ui/primitives.js"
-import { PaneGroup } from "../../../ui/paneLayout.js"
-import { usePullRequestSurfaceStore } from "../store.js"
-import { DetailsPreviewFeature } from "../details/DetailsPreviewFeature.js"
-import { PullRequestListFeature } from "../list/PullRequestListFeature.js"
-import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
+import { Divider } from "@/ui/primitives.js"
+import { PaneGroup } from "@/ui/paneLayout.js"
+import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
+import { DetailsPreviewFeature } from "@/surfaces/pullRequest/details/DetailsPreviewFeature.js"
+import { PullRequestListFeature } from "@/surfaces/pullRequest/list/PullRequestListFeature.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
-import { visibleWorkspacePagePathAtom } from "../../../workspace/pageRegistry.js"
-import { useItemStateStore } from "../../item/ItemState.js"
-import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom, pullRequestSummaryActiveAtom } from "../pageState.js"
+import { visibleWorkspacePagePathAtom } from "@/workspace/pageRegistry.js"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
+import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
 
 export const SplitFeature = () => {
 	const layout = useWorkspaceLayout((state) => state.layout)

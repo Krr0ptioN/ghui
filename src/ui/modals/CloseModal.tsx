@@ -1,7 +1,7 @@
-import { colors } from "../colors.js"
-import { Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal } from "../primitives.js"
-import { shortRepoName } from "../pullRequests.js"
-import type { CloseModalState } from "./types.js"
+import { colors } from "@/ui/colors.js"
+import { Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal } from "@/ui/primitives.js"
+import { shortRepoName } from "@/ui/pullRequests.js"
+import type { CloseModalState } from "@/ui/modals/types.js"
 
 export const CloseModal = ({
 	state,

@@ -1,10 +1,10 @@
-import { PullRequestRunsPane } from "../../../ui/runs/RunsPane.js"
-import { usePullRequestSurfaceStore } from "../store.js"
-import { RunsFeatureProvider, useRunsFeatureStore } from "./store.js"
-import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
+import { PullRequestRunsPane } from "@/ui/runs/RunsPane.js"
+import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
+import { RunsFeatureProvider, useRunsFeatureStore } from "@/surfaces/pullRequest/runs/store.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
-import { useItemStateStore } from "../../item/ItemState.js"
-import { pullRequestChecksActiveAtom } from "../pageState.js"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
+import { pullRequestChecksActiveAtom } from "@/surfaces/pullRequest/pageState.js"
 
 export const RunsFeature = () => {
 	const runs = useRunsFeatureStore((state) => state)

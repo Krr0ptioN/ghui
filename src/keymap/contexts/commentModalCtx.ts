@@ -1,4 +1,4 @@
-import type { CommentModalCtx } from "../commentModal.ts"
+import type { CommentModalCtx } from "@/keymap/commentModal.js"
 
 export interface BuildCommentModalCtxInput {
 	readonly closeActiveModal: () => void

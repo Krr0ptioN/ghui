@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react"
 import type React from "react"
-import { Divider, fitCell, SeparatorColumn, TextLine } from "./primitives.js"
+import { Divider, fitCell, SeparatorColumn, TextLine } from "@/ui/primitives.js"
 
 export const normalizeJunctionRows = (height: number, rows: readonly number[] = []): readonly number[] => {
 	const seen = new Set<number>()

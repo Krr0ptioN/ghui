@@ -1,6 +1,6 @@
-import type { PullRequestItem } from "../domain.js"
-import { colors } from "./colors.js"
-import { diffStatText } from "./diff.js"
+import type { PullRequestItem } from "@/domain.js"
+import { colors } from "@/ui/colors.js"
+import { diffStatText } from "@/ui/diff.js"
 
 type DiffStatsPart = { readonly key: string; readonly text: string; readonly color: string }
 

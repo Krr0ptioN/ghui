@@ -1,6 +1,6 @@
-import { filterThemeDefinitions } from "../../ui/colors.ts"
-import type { ThemeModalState } from "../../ui/modals.ts"
-import type { ThemeModalCtx } from "../themeModal.ts"
+import { filterThemeDefinitions } from "@/ui/colors.js"
+import type { ThemeModalState } from "@/ui/modals.js"
+import type { ThemeModalCtx } from "@/keymap/themeModal.js"
 
 export interface BuildThemeModalCtxInput {
 	readonly themeModal: ThemeModalState

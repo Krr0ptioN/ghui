@@ -1,14 +1,14 @@
 import { useAtomValue } from "@effect/atom-react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { Cause } from "effect"
-import { errorMessage } from "../../errors.js"
-import { useWorkspaceLayout } from "../../workspace/WorkspaceLayoutContext.js"
-import { visibleWorkspacePagePathAtom } from "../../workspace/pageRegistry.js"
-import { colors } from "../colors.js"
-import { selectedPullRequestAtom } from "../pullRequests/atoms.js"
-import { pullRequestCommitSelectionFor, pullRequestCommitsFor, pullRequestCommitsKey } from "./atoms.js"
-import { Filler, PlainLine } from "../primitives.js"
-import type { PullRequestCommit } from "../../domain.js"
+import { errorMessage } from "@/common/error/index.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
+import { visibleWorkspacePagePathAtom } from "@/workspace/pageRegistry.js"
+import { colors } from "@/ui/colors.js"
+import { selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
+import { pullRequestCommitSelectionFor, pullRequestCommitsFor, pullRequestCommitsKey } from "@/ui/commits/atoms.js"
+import { Filler, PlainLine } from "@/ui/primitives.js"
+import type { PullRequestCommit } from "@/domain.js"
 
 export const PullRequestCommitRows = ({
 	commits,

@@ -4,10 +4,10 @@ import type { DiffRenderable, ScrollBoxRenderable } from "@opentui/core"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
-import type { PullRequestItem } from "../src/domain.js"
-import { PullRequestDiffPane } from "../src/surfaces/pullRequest/diff/DiffPane.js"
-import { DiffReview } from "../src/ui/diff/DiffReview.js"
-import { buildStackedDiffFiles, PullRequestDiffState, type DiffFilePatch } from "../src/ui/diff.js"
+import type { PullRequestItem } from "@/domain.js"
+import { PullRequestDiffPane } from "@/surfaces/pullRequest/diff/DiffPane.js"
+import { DiffReview } from "@/ui/diff/DiffReview.js"
+import { buildStackedDiffFiles, PullRequestDiffState, type DiffFilePatch } from "@/ui/diff.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

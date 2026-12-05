@@ -1,7 +1,7 @@
 import { parseColor, pathToFiletype, SyntaxStyle } from "@opentui/core"
 import { Data, Schema } from "effect"
-import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "../domain.js"
-import { colors } from "./colors.js"
+import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "@/domain.js"
+import { colors } from "@/ui/colors.js"
 
 export const DiffView = Schema.Literals(["unified", "split"])
 export type DiffView = Schema.Schema.Type<typeof DiffView>

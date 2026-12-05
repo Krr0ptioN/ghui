@@ -1,6 +1,6 @@
 import { context } from "@ghui/keymap"
-import type { ListNavCtx } from "../../keymap/listNav.js"
-import { countedVerticalBindings } from "../../keymap/helpers.js"
+import type { ListNavCtx } from "@/keymap/listNav.js"
+import { countedVerticalBindings } from "@/keymap/helpers.js"
 
 const List = context<ListNavCtx>()
 

@@ -1,9 +1,9 @@
 import { TextAttributes } from "@opentui/core"
-import { colors } from "../colors.js"
-import { clampCursor, commentEditorLines, cursorLineIndexForLines } from "../commentEditor.js"
-import { Divider, fitCell, HintRow, ModalFrame, PaddedRow, PlainLine, standardModalDims, TextLine } from "../primitives.js"
-import { submitReviewEventColor, submitReviewOptions } from "./shared.js"
-import type { SubmitReviewModalState } from "./types.js"
+import { colors } from "@/ui/colors.js"
+import { clampCursor, commentEditorLines, cursorLineIndexForLines } from "@/ui/commentEditor.js"
+import { Divider, fitCell, HintRow, ModalFrame, PaddedRow, PlainLine, standardModalDims, TextLine } from "@/ui/primitives.js"
+import { submitReviewEventColor, submitReviewOptions } from "@/ui/modals/shared.js"
+import type { SubmitReviewModalState } from "@/ui/modals/types.js"
 
 export const SubmitReviewModal = ({
 	state,

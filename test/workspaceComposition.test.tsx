@@ -5,11 +5,11 @@ import { RegistryProvider } from "@effect/atom-react"
 import { RegistryContext, useAtomValue } from "@effect/atom-react"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import { act, useContext } from "react"
-import { Workspace } from "../src/workspace/Workspace.js"
-import { createWorkspacePageRegistry, setWorkspacePageRegistration, workspacePageRegistryAtom } from "../src/workspace/pageRegistry.js"
+import { Workspace } from "@/workspace/Workspace.js"
+import { createWorkspacePageRegistry, setWorkspacePageRegistration, workspacePageRegistryAtom } from "@/workspace/pageRegistry.js"
 import { runIsolatedProbe } from "./isolatedProbe.js"
-import { activeWorkspacePageAtom } from "../src/workspace/atoms.js"
-import { pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "../src/surfaces/pullRequest/pageState.js"
+import { activeWorkspacePageAtom } from "@/workspace/atoms.js"
+import { pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

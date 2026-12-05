@@ -1,9 +1,9 @@
 import { Context, Effect, Layer } from "effect"
-import type { PullRequestItem } from "../domain.js"
-import { commandNeedsRepoPath, type EditorCommandFields, renderEditorCommand, resolveRepoPath } from "../editorCommand.js"
-import { loadStoredEditorConfig } from "../themeStore.js"
-import { withTuiSuspended } from "../tuiSuspension.js"
-import { CommandError } from "./CommandRunner.js"
+import type { PullRequestItem } from "@/domain.js"
+import { commandNeedsRepoPath, type EditorCommandFields, renderEditorCommand, resolveRepoPath } from "@/editorCommand.js"
+import { loadStoredEditorConfig } from "@/themeStore.js"
+import { withTuiSuspended } from "@/tuiSuspension.js"
+import { CommandError } from "@/services/CommandRunner.js"
 
 const pullRequestFields = (pr: PullRequestItem): EditorCommandFields => ({
 	repository: pr.repository,

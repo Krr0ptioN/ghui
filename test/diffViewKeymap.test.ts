@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { createDispatcher, parseKey } from "@ghui/keymap"
-import { diffViewKeymap } from "../src/keymap/diffView.ts"
+import { diffViewKeymap } from "@/keymap/diffView.js"
 
 describe("diff review shortcuts", () => {
 	test("mark, refresh, and submit use distinct diff bindings", () => {

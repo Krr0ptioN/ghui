@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import { listNavKeymap, type ListNavCtx } from "../src/keymap/listNav.ts"
-import { pullRequestKeymap } from "../src/surfaces/pullRequest/keymap.ts"
-import { canUseWorkspaceShortcuts, selectWorkspaceShortcut, workspaceShortcutIndex } from "../src/keymap/workspaceShortcut.ts"
+import { listNavKeymap, type ListNavCtx } from "@/keymap/listNav.js"
+import { pullRequestKeymap } from "@/surfaces/pullRequest/keymap.js"
+import { canUseWorkspaceShortcuts, selectWorkspaceShortcut, workspaceShortcutIndex } from "@/keymap/workspaceShortcut.js"
 
 describe("workspace page shortcuts", () => {
 	test("numeric shortcuts are consumed only when the workspace view allows them", () => {

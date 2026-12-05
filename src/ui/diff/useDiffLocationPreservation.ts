@@ -1,7 +1,7 @@
 import type { ScrollBoxRenderable } from "@opentui/core"
 import { type MutableRefObject, useEffect, useRef } from "react"
-import { registerHandoff } from "../../commands/handoffs.js"
-import { nearestDiffAnchorForLocation, type StackedDiffCommentAnchor } from "../diff.js"
+import { registerHandoff } from "@/commands/handoffs.js"
+import { nearestDiffAnchorForLocation, type StackedDiffCommentAnchor } from "@/ui/diff.js"
 
 const DIFF_LAYOUT_RETRY_MS = 16
 const DIFF_SCROLL_RESTORE_ATTEMPTS = 6

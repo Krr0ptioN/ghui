@@ -1,4 +1,4 @@
-import type { PullRequestReviewEvent } from "./domain.js"
+import type { PullRequestReviewEvent } from "@/domain.js"
 
 const SELF_APPROVAL_RESTRICTION = "GitHub does not allow you to approve your own pull request."
 

@@ -1,5 +1,5 @@
-import { globalCommands } from "./builtins.js"
-import type { CommandDefinition } from "./registry.js"
+import { globalCommands } from "@/commands/builtins.js"
+import type { CommandDefinition } from "@/commands/registry.js"
 
 // Single source of truth for the new command registry. Add a category here as
 // each one is ported off `appCommands.ts`. Once everything is ported,

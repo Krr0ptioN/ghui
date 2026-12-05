@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react"
-import { colors, rowHoverBackground } from "../colors.js"
+import { colors, rowHoverBackground } from "@/ui/colors.js"
 
 // Row background formula used by every selectable list — selection beats
 // hover; otherwise no background. Exposed via the children-as-function prop

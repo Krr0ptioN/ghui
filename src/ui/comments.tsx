@@ -1,8 +1,8 @@
 import { TextAttributes } from "@opentui/core"
-import { formatRelativeDate } from "../common/date.ts"
-import type { DiffCommentSide } from "../domain.js"
-import { colors } from "./colors.js"
-import { fitCell, TextLine } from "./primitives.js"
+import { formatRelativeDate } from "@/common/date.js"
+import type { DiffCommentSide } from "@/domain.js"
+import { colors } from "@/ui/colors.js"
+import { fitCell, TextLine } from "@/ui/primitives.js"
 
 export interface CommentSegment {
 	readonly text: string

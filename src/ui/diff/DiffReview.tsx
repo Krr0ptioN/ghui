@@ -1,10 +1,10 @@
 import { createContext, useContext, type ReactNode } from "react"
 import { TextAttributes } from "@opentui/core"
-import type { DiffFilePatch } from "../diff.js"
-import type { ReviewedFileState } from "../../reviewTracking.js"
-import type { ReviewWorkflowState } from "../../reviewWorkflow.js"
-import { colors, reviewedFileColor } from "../colors.js"
-import { ActionLine, TextLine } from "../primitives.js"
+import type { DiffFilePatch } from "@/ui/diff.js"
+import type { ReviewedFileState } from "@/reviewTracking.js"
+import type { ReviewWorkflowState } from "@/reviewWorkflow.js"
+import { colors, reviewedFileColor } from "@/ui/colors.js"
+import { ActionLine, TextLine } from "@/ui/primitives.js"
 
 export type DiffFileVariant = "reviewed" | "remaining" | "conflict" | "sticky"
 

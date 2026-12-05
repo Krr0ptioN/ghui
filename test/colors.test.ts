@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { filterThemeDefinitions, pairedThemeId, themeToneForThemeId } from "../src/ui/colors.js"
+import { filterThemeDefinitions, pairedThemeId, themeToneForThemeId } from "@/ui/colors.js"
 
 describe("filterThemeDefinitions", () => {
 	test("keeps dark and light themes in separate lists", () => {

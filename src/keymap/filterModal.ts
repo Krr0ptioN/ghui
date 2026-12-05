@@ -1,5 +1,5 @@
 import { context } from "@ghui/keymap"
-import { selectionModalBindings } from "./helpers.js"
+import { selectionModalBindings } from "@/keymap/helpers.js"
 
 export interface FilterModalCtx {
 	readonly closeModal: () => void

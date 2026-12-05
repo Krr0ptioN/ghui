@@ -1,13 +1,13 @@
 import { RegistryContext } from "@effect/atom-react"
 import { useContext } from "react"
-import type { IssueItem, PullRequestItem } from "../domain.js"
-import { orderedCommentsAtom, selectedCommentsAtom } from "../ui/comments/atoms.js"
-import { selectedIssueAtom } from "../ui/issues/atoms.js"
-import { selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
-import { activeWorkspacePageIdAtom, setWorkspacePagePath } from "../workspace/pageRegistry.js"
-import { errorMessage } from "../errors.js"
-import { useCommentsViewSelectionActions } from "../ui/comments/useCommentsViewSelectionActions.js"
-import { useItemStateApi, useItemStateStore } from "../surfaces/item/ItemState.js"
+import type { IssueItem, PullRequestItem } from "@/domain.js"
+import { orderedCommentsAtom, selectedCommentsAtom } from "@/ui/comments/atoms.js"
+import { selectedIssueAtom } from "@/ui/issues/atoms.js"
+import { selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
+import { activeWorkspacePageIdAtom, setWorkspacePagePath } from "@/workspace/pageRegistry.js"
+import { errorMessage } from "@/common/error/index.js"
+import { useCommentsViewSelectionActions } from "@/ui/comments/useCommentsViewSelectionActions.js"
+import { useItemStateApi, useItemStateStore } from "@/surfaces/item/ItemState.js"
 
 export interface UseCommentsViewActionsInput {
 	readonly loadPullRequestComments: (pr: PullRequestItem, force?: boolean) => void

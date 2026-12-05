@@ -1,6 +1,6 @@
 import { Context, Effect, Layer } from "effect"
-import type { PullRequestItem } from "../domain.js"
-import { CommandRunner, type CommandError } from "./CommandRunner.js"
+import type { PullRequestItem } from "@/domain.js"
+import { CommandRunner, type CommandError } from "@/services/CommandRunner.js"
 
 // `open` ships on macOS; `xdg-open` is the Linux/BSD convention; `start` is the
 // Windows shell built-in and requires a dummy title argument before the URL.

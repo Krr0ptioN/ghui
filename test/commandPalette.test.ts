@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import type { AppCommand, CommandScope } from "../src/commands.ts"
-import { buildCommandPaletteRows, commandPaletteClampScrollTop, commandPaletteScrollTop, commandPaletteSelectedRowIndex } from "../src/ui/CommandPalette.tsx"
+import type { AppCommand, CommandScope } from "@/commands.js"
+import { buildCommandPaletteRows, commandPaletteClampScrollTop, commandPaletteScrollTop, commandPaletteSelectedRowIndex } from "@/ui/CommandPalette.js"
 
 const command = (id: string, scope: CommandScope): AppCommand => ({
 	id,

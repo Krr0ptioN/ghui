@@ -1,10 +1,10 @@
 import { Effect } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
-import type { DiffCommentSide, PullRequestReviewComment } from "../../domain.js"
-import { loadStoredDiffWhitespaceMode } from "../../themeStore.js"
-import { GitHubService } from "../../services/GitHubService.js"
-import { githubRuntime } from "../../services/runtime.js"
-import { parsePullRequestRevisionAtomKey, selectedPullRequestAtom } from "../pullRequests/atoms.js"
+import type { DiffCommentSide, PullRequestReviewComment } from "@/domain.js"
+import { loadStoredDiffWhitespaceMode } from "@/themeStore.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { githubRuntime } from "@/services/runtime.js"
+import { parsePullRequestRevisionAtomKey, selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
 import {
 	type DiffFilePatch,
 	type DiffView,
@@ -13,7 +13,7 @@ import {
 	minimizeWhitespaceDiffFiles,
 	type PullRequestDiffState,
 	pullRequestDiffKey,
-} from "../diff.js"
+} from "@/ui/diff.js"
 
 export const initialDiffWhitespaceMode = await Effect.runPromise(loadStoredDiffWhitespaceMode)
 

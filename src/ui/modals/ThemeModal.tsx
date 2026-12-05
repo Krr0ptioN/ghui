@@ -1,6 +1,6 @@
-import { colors, filterThemeDefinitions, oppositeThemeTone, themeDefinitions } from "../colors.js"
-import { centerCell, Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal, TextLine } from "../primitives.js"
-import type { ThemeModalState } from "./types.js"
+import { colors, filterThemeDefinitions, oppositeThemeTone, themeDefinitions } from "@/ui/colors.js"
+import { centerCell, Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal, TextLine } from "@/ui/primitives.js"
+import type { ThemeModalState } from "@/ui/modals/types.js"
 
 export const ThemeModal = ({
 	state,

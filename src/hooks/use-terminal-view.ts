@@ -1,5 +1,5 @@
 import { useTerminalDimensions } from "@opentui/react"
-import { isTerminalTooSmall } from "../workspace/layout.ts"
+import { isTerminalTooSmall } from "@/workspace/layout.js"
 
 export const useTerminalView = () => {
 	const { width, height } = useTerminalDimensions()

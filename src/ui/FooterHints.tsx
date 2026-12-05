@@ -1,8 +1,8 @@
 import { Data } from "effect"
 import { formatStroke } from "@ghui/keymap"
-import { colors } from "./colors.js"
-import { HintRow, TextLine, type HintItem } from "./primitives.js"
-import { diffViewKeymap } from "../keymap/diffView.js"
+import { colors } from "@/ui/colors.js"
+import { HintRow, TextLine, type HintItem } from "@/ui/primitives.js"
+import { diffViewKeymap } from "@/keymap/diffView.js"
 
 export type RetryProgress = Data.TaggedEnum<{
 	Idle: {}

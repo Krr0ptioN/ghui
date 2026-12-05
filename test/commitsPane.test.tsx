@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
-import type { PullRequestCommit } from "../src/domain.js"
-import { PullRequestCommitRows } from "../src/ui/commits/CommitsPane.js"
+import type { PullRequestCommit } from "@/domain.js"
+import { PullRequestCommitRows } from "@/ui/commits/CommitsPane.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

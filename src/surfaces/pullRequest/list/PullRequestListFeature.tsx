@@ -1,8 +1,8 @@
-import { ActiveFilterBar, ACTIVE_FILTER_BAR_HEIGHT } from "../../../ui/ActiveFilterBar.js"
-import { Divider } from "../../../ui/primitives.js"
-import { PullRequestList } from "../../../ui/PullRequestList.js"
-import { usePullRequestSurfaceStore } from "../store.js"
-import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
+import { ActiveFilterBar, ACTIVE_FILTER_BAR_HEIGHT } from "@/ui/ActiveFilterBar.js"
+import { Divider } from "@/ui/primitives.js"
+import { PullRequestList } from "@/ui/PullRequestList.js"
+import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
 
 export const PullRequestListFeature = () => {
 	const layout = useWorkspaceLayout((state) => state.layout)

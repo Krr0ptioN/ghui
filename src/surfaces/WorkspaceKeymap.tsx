@@ -1,4 +1,4 @@
-import { useAppKeymap, type UseAppKeymapInput } from "../hooks/useAppKeymap.js"
+import { useAppKeymap, type UseAppKeymapInput } from "@/hooks/useAppKeymap.js"
 
 export type WorkspacePageKeymapProps = Omit<
 	UseAppKeymapInput,

@@ -3,9 +3,9 @@ import { TextAttributes } from "@opentui/core"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
-import { DiffFileHeading } from "../src/ui/diff/DiffFileHeading.js"
-import { DiffReview, diffFileVariantPresentation } from "../src/ui/diff/DiffReview.js"
-import type { ReviewWorkflowState } from "../src/reviewWorkflow.js"
+import { DiffFileHeading } from "@/ui/diff/DiffFileHeading.js"
+import { DiffReview, diffFileVariantPresentation } from "@/ui/diff/DiffReview.js"
+import type { ReviewWorkflowState } from "@/reviewWorkflow.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

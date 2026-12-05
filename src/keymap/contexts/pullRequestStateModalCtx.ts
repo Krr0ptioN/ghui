@@ -1,4 +1,4 @@
-import type { PullRequestStateModalCtx } from "../pullRequestStateModal.ts"
+import type { PullRequestStateModalCtx } from "@/keymap/pullRequestStateModal.js"
 
 export interface BuildPullRequestStateModalCtxInput {
 	readonly closeActiveModal: () => void

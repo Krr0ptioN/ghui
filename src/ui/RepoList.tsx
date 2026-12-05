@@ -1,12 +1,12 @@
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
 import { type RefObject } from "react"
-import { daysOpen } from "../common/date.ts"
-import type { RepositoryDetails } from "../domain.js"
-import { colors } from "./colors.js"
-import { wrapText } from "./DetailsPane.js"
-import { SelectableRow, useHoverState } from "./listSelection/SelectableRow.js"
-import { PaneDivider, PaneInsetLine, paneContentWidth } from "./paneLayout.js"
-import { Filler, fitCell, MatchedCell, PlainLine, TextLine, trimCell } from "./primitives.js"
+import { daysOpen } from "@/common/date.js"
+import type { RepositoryDetails } from "@/domain.js"
+import { colors } from "@/ui/colors.js"
+import { wrapText } from "@/ui/DetailsPane.js"
+import { SelectableRow, useHoverState } from "@/ui/listSelection/SelectableRow.js"
+import { PaneDivider, PaneInsetLine, paneContentWidth } from "@/ui/paneLayout.js"
+import { Filler, fitCell, MatchedCell, PlainLine, TextLine, trimCell } from "@/ui/primitives.js"
 
 export interface RepositoryListItem {
 	readonly repository: string

@@ -1,10 +1,9 @@
 import { TextAttributes } from "@opentui/core"
-import { allowedMergeMethodList } from "../../domain.js"
-import { getMergeKindDefinition, mergeKindRowTitle, visibleMergeKinds } from "../../mergeActions.js"
-import { colors } from "../colors.js"
-import { centerCell, Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal, TextLine, TokenLine } from "../primitives.js"
-import { buildStatusBadges, mergeUnavailableReason, MethodStripLine } from "./shared.js"
-import type { MergeModalState } from "./types.js"
+import { allowedMergeMethodList, getMergeKindDefinition, mergeKindRowTitle, visibleMergeKinds } from "@/modules/pull-requests/index.js"
+import { colors } from "@/ui/colors.js"
+import { centerCell, Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal, TextLine, TokenLine } from "@/ui/primitives.js"
+import { buildStatusBadges, mergeUnavailableReason, MethodStripLine } from "@/ui/modals/shared.js"
+import type { MergeModalState } from "@/ui/modals/types.js"
 
 export const MergeModal = ({
 	state,

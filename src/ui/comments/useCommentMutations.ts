@@ -1,6 +1,6 @@
-import type { CreatePullRequestCommentInput, IssueItem, PullRequestComment, PullRequestReviewComment } from "../../domain.js"
-import { errorMessage } from "../../errors.js"
-import { quotedReplyBody } from "../comments.js"
+import type { CreatePullRequestCommentInput, IssueItem, PullRequestComment, PullRequestReviewComment } from "@/domain.js"
+import { errorMessage } from "@/common/error/index.js"
+import { quotedReplyBody } from "@/ui/comments.js"
 import {
 	createPullRequestCommentAtom,
 	createPullRequestIssueCommentAtom,
@@ -14,14 +14,14 @@ import {
 	selectedCommentKeyAtom,
 	selectedCommentSubjectAtom,
 	selectedCommentsAtom,
-} from "./atoms.js"
+} from "@/ui/comments/atoms.js"
 import { RegistryContext, useAtomSet } from "@effect/atom-react"
 import { useContext } from "react"
-import type { CommentModalState, DeleteCommentModalState, FrozenCommentSubject } from "../modals.js"
-import { initialCommentModalState } from "../modals.js"
-import { selectedIssueAtom } from "../issues/atoms.js"
-import { activeWorkspacePageIdAtom } from "../../workspace/pageRegistry.js"
-import { useItemStateApi } from "../../surfaces/item/ItemState.js"
+import type { CommentModalState, DeleteCommentModalState, FrozenCommentSubject } from "@/ui/modals.js"
+import { initialCommentModalState } from "@/ui/modals.js"
+import { selectedIssueAtom } from "@/ui/issues/atoms.js"
+import { activeWorkspacePageIdAtom } from "@/workspace/pageRegistry.js"
+import { useItemStateApi } from "@/surfaces/item/ItemState.js"
 
 const reviewCommentAsPullRequestComment = (comment: PullRequestReviewComment): PullRequestComment => ({ _tag: "review-comment", ...comment })
 

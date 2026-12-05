@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import type { PullRequestItem, ReviewStatus } from "../src/domain.js"
-import { colors } from "../src/ui/colors.js"
-import { failingCheckNames, pullRequestMetadataText, pullRequestRowDisplay, reviewIcon, reviewLabel } from "../src/ui/pullRequests.js"
+import type { PullRequestItem, ReviewStatus } from "@/domain.js"
+import { colors } from "@/ui/colors.js"
+import { failingCheckNames, pullRequestMetadataText, pullRequestRowDisplay, reviewIcon, reviewLabel } from "@/ui/pullRequests.js"
 
 const open: PullRequestItem = {
 	repository: "owner/repo",

@@ -1,9 +1,9 @@
-import { devLog } from "../../common/devLog.ts"
-import { type IssueView, issueViewEquals } from "../../issueViews.js"
-import type { PullRequestView } from "../../pullRequestViews.js"
-import type { WorkspacePageId } from "../../workspace/pageRegistry.js"
-import { filterOptions } from "../modals/FilterModal.js"
-import type { FilterModalState } from "../modals/types.js"
+import { devLog } from "@/common/devLog.js"
+import { type IssueView, issueViewEquals } from "@/issueViews.js"
+import type { PullRequestView } from "@/pullRequestViews.js"
+import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
+import { filterOptions } from "@/ui/modals/FilterModal.js"
+import type { FilterModalState } from "@/ui/modals/types.js"
 
 // Duplicated in App.tsx, useMergeFlow, and useThemeModal — small enough to
 // not warrant its own module yet.

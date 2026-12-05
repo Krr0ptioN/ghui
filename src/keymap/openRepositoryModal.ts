@@ -1,5 +1,5 @@
 import { context } from "@ghui/keymap"
-import { confirmModalBindings } from "./helpers.js"
+import { confirmModalBindings } from "@/keymap/helpers.js"
 
 export interface OpenRepositoryModalCtx {
 	readonly closeModal: () => void

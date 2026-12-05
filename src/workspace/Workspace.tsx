@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react"
 import { Children, isValidElement, type ReactNode } from "react"
-import { workspacePageAvailableReasonAtom, type WorkspacePageId } from "./pageRegistry.js"
+import { workspacePageAvailableReasonAtom, type WorkspacePageId } from "@/workspace/pageRegistry.js"
 
 export interface WorkspacePageProps {
 	readonly id: WorkspacePageId

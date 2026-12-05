@@ -1,5 +1,5 @@
-import type { WorkspaceTopLevelPageId } from "./pageRegistry.js"
-import { workspaceShortcutIndex } from "../keymap/workspaceShortcut.js"
+import type { WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
+import { workspaceShortcutIndex } from "@/keymap/workspaceShortcut.js"
 
 export const selectWorkspaceTabShortcut = (key: string, pages: readonly WorkspaceTopLevelPageId[], switchPage: (page: WorkspaceTopLevelPageId) => void): boolean => {
 	const index = workspaceShortcutIndex(key, true)

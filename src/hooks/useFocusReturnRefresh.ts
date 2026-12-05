@@ -1,6 +1,6 @@
 import { type MutableRefObject } from "react"
-import { useTerminalFocus } from "../ui/useTerminalFocus.js"
-import { useIdleRefresh } from "../ui/pullRequests/useIdleRefresh.js"
+import { useTerminalFocus } from "@/ui/useTerminalFocus.js"
+import { useIdleRefresh } from "@/ui/pullRequests/useIdleRefresh.js"
 
 interface RendererFocusEvents {
 	on: (event: "focus" | "blur", handler: () => void) => void

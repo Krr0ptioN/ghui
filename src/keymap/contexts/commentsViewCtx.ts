@@ -1,4 +1,4 @@
-import type { CommentsViewCtx } from "../commentsView.ts"
+import type { CommentsViewCtx } from "@/keymap/commentsView.js"
 
 export interface BuildCommentsViewCtxInput {
 	readonly halfPage: number

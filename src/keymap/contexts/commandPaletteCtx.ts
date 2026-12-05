@@ -1,5 +1,5 @@
-import type { AppCommand } from "../../commands.ts"
-import type { CommandPaletteCtx } from "../commandPalette.ts"
+import type { AppCommand } from "@/commands.js"
+import type { CommandPaletteCtx } from "@/keymap/commandPalette.js"
 
 export interface BuildCommandPaletteCtxInput {
 	readonly closeActiveModal: () => void
