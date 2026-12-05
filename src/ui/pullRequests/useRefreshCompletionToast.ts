@@ -1,6 +1,6 @@
 import { type MutableRefObject, useEffect, useState } from "react"
-import type { LoadStatus, PullRequestItem } from "../../domain.js"
-import type { PullRequestLoad } from "../../pullRequestLoad.js"
+import type { LoadStatus, PullRequestItem } from "@/domain.js"
+import type { PullRequestLoad } from "@/modules/pull-requests/pullRequestLoad.js"
 
 export interface UseRefreshCompletionToastInput {
 	readonly pullRequestStatus: LoadStatus

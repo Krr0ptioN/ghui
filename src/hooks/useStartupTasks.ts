@@ -1,7 +1,7 @@
 import { useEffect } from "react"
-import { devLog } from "../devLog.js"
-import type { IssueItem, PullRequestItem } from "../domain.js"
-import type { RepoRollupRow } from "../services/CacheService.js"
+import { devLog } from "@/common/devLog.js"
+import type { IssueItem, PullRequestItem } from "@/domain.js"
+import type { RepoRollupRow } from "@/services/CacheService.js"
 
 interface PullRequestLoadShape {
 	readonly fetchedAt?: Date | null

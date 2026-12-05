@@ -3,11 +3,11 @@ import { useStore } from "zustand"
 import { createStore, type StoreApi } from "zustand/vanilla"
 import { shallow } from "zustand/shallow"
 import type { ScrollBoxRenderable } from "@opentui/core"
-import type { IssueItem, PullRequestComment, PullRequestItem } from "../../domain.js"
-import type { ThemeId } from "../../ui/colors.js"
-import type { CommentLoadState } from "../../ui/comments/loadState.js"
-import type { DetailCommentsStatus, DetailPlaceholderContent } from "../../ui/DetailsPane.js"
-import type { PullRequestList } from "../../ui/PullRequestList.js"
+import type { IssueItem, PullRequestComment, PullRequestItem } from "@/domain.js"
+import type { ThemeId } from "@/libs/theme/index.js"
+import type { CommentLoadState } from "@/ui/comments/loadState.js"
+import type { DetailCommentsStatus, DetailPlaceholderContent } from "@/ui/DetailsPane.js"
+import type { PullRequestList } from "@/ui/PullRequestList.js"
 
 export interface PullRequestSurfaceStoreState {
 	environment: {
@@ -30,18 +30,15 @@ export interface PullRequestSurfaceStoreState {
 			prListProps: Omit<ComponentProps<typeof PullRequestList>, "contentWidth">
 		}
 		selection: { selectedPullRequest: PullRequestItem | null }
-		detailView: { fullScreen: boolean }
 		placeholder: { detail: DetailPlaceholderContent }
 	}
 	details: { hydrationError: string | null }
 	comments: {
-		commentsViewActive: boolean
 		selectedComments: readonly PullRequestComment[]
 		selectedCommentsStatus: DetailCommentsStatus
 		selectedCommentsLoadState: CommentLoadState
 		commentSubject: IssueItem | PullRequestItem | null
 	}
-	runs: { fullScreenActive: boolean }
 }
 
 const PullRequestSurfaceStoreContext = createContext<StoreApi<PullRequestSurfaceStoreState> | null>(null)
@@ -60,12 +57,10 @@ export const PullRequestSurfaceProvider = ({ initialState, children }: { initial
 			pullRequest: {
 				list: shallow(current.pullRequest.list, initialState.pullRequest.list) ? current.pullRequest.list : initialState.pullRequest.list,
 				selection: shallow(current.pullRequest.selection, initialState.pullRequest.selection) ? current.pullRequest.selection : initialState.pullRequest.selection,
-				detailView: shallow(current.pullRequest.detailView, initialState.pullRequest.detailView) ? current.pullRequest.detailView : initialState.pullRequest.detailView,
 				placeholder: shallow(current.pullRequest.placeholder, initialState.pullRequest.placeholder) ? current.pullRequest.placeholder : initialState.pullRequest.placeholder,
 			},
 			details: shallow(current.details, initialState.details) ? current.details : initialState.details,
 			comments: shallow(current.comments, initialState.comments) ? current.comments : initialState.comments,
-			runs: shallow(current.runs, initialState.runs) ? current.runs : initialState.runs,
 		}))
 	})
 	return <PullRequestSurfaceStoreContext.Provider value={store}>{children}</PullRequestSurfaceStoreContext.Provider>

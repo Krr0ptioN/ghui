@@ -1,11 +1,12 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useMemo, useRef } from "react"
-import type { AppCommand } from "../commands.js"
-import { clampCommandIndex, type CommandScope, commandEnabled, defineCommand, filterCommands, sortCommandsByActiveScope } from "../commands.js"
-import { commandSnapshotsAtom } from "../commands/atoms.js"
-import { dispatchCommandAtom } from "../commands/dispatch.js"
-import type { PullRequestView } from "../pullRequestViews.js"
-import { parseRepositoryInput } from "../pullRequestViews.js"
+import type { AppCommand, CommandScope } from "@/libs/command-runner/commands/palette.js"
+import { clampCommandIndex, commandEnabled, definePaletteCommand, filterPaletteCommands } from "@/libs/command-runner/index.js"
+import { sortCommandsByActiveScope } from "@/libs/command-runner/commands/palette.js"
+import { commandSnapshotsAtom } from "@/libs/command-runner/commands/atoms.js"
+import { dispatchCommandAtom } from "@/libs/command-runner/commands/dispatch.js"
+import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
+import { parseRepositoryInput } from "@/modules/pull-requests/pullRequestViews.js"
 
 interface CommandPaletteShape {
 	readonly query: string
@@ -97,7 +98,7 @@ export const useCommandRegistry = ({
 		const repository = parseRepositoryInput(commandPalette.query)
 		if (!repository || repository === selectedRepository) return []
 		return [
-			defineCommand({
+			definePaletteCommand<AppCommand>({
 				id: `view.repository.dynamic:${repository}`,
 				title: `Open ${repository}`,
 				scope: "View",
@@ -107,7 +108,7 @@ export const useCommandRegistry = ({
 		]
 	})()
 	const staticPaletteCommands = commandPaletteActive
-		? filterCommands(
+		? filterPaletteCommands(
 				appCommands.filter((command) => command.id !== "command.open" && commandEnabled(command)),
 				commandPalette.query,
 			)

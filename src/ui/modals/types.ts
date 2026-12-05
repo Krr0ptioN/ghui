@@ -1,8 +1,9 @@
 import { Data } from "effect"
-import type { DiffCommentSide, PullRequestLabel, PullRequestMergeInfo, PullRequestMergeKind, PullRequestMergeMethod, RepositoryMergeMethods } from "../../domain.js"
-import type { ThemeConfig, ThemeMode } from "../../themeConfig.js"
-import type { ThemeId, ThemeTone } from "../colors.js"
-import type { WorkspaceSurface } from "../../workspaceSurfaces.js"
+import type { DiffCommentSide, PullRequestLabel } from "@/domain.js"
+import { initialMergeModalState, type MergeModalState } from "@/modules/pull-requests/mergeModalState.js"
+import { initialThemeModalState, type ThemeModalState } from "@/libs/theme/modalState.js"
+export { initialThemeModalState, type ThemeModalState } from "@/libs/theme/modalState.js"
+import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
 
 export interface LabelModalState {
 	readonly repository: string | null
@@ -17,19 +18,6 @@ export interface LabelModalState {
 	readonly selectedIndex: number
 	readonly availableLabels: readonly PullRequestLabel[]
 	readonly loading: boolean
-}
-
-export interface MergeModalState {
-	readonly repository: string | null
-	readonly number: number | null
-	readonly selectedIndex: number
-	readonly loading: boolean
-	readonly running: boolean
-	readonly info: PullRequestMergeInfo | null
-	readonly error: string | null
-	readonly selectedMethod: PullRequestMergeMethod
-	readonly allowedMethods: RepositoryMergeMethods | null
-	readonly pendingConfirm: { readonly kind: PullRequestMergeKind; readonly method: PullRequestMergeMethod } | null
 }
 
 export interface CloseModalState {
@@ -106,7 +94,7 @@ export interface ChangedFilesModalState {
 }
 
 export interface FilterModalState {
-	readonly surface: Extract<WorkspaceSurface, "pullRequests" | "issues">
+	readonly surface: Extract<WorkspacePageId, "pullRequests" | "issues">
 	readonly selectedIndex: number
 }
 
@@ -119,17 +107,6 @@ export interface SubmitReviewModalState {
 	readonly cursor: number
 	readonly running: boolean
 	readonly error: string | null
-}
-
-export interface ThemeModalState {
-	readonly query: string
-	readonly filterMode: boolean
-	readonly mode: ThemeMode
-	readonly tone: ThemeTone
-	readonly fixedTheme: ThemeId
-	readonly darkTheme: ThemeId
-	readonly lightTheme: ThemeId
-	readonly initialThemeConfig: ThemeConfig
 }
 
 export interface CommandPaletteState {
@@ -149,19 +126,6 @@ export const initialLabelModalState: LabelModalState = {
 	selectedIndex: 0,
 	availableLabels: [],
 	loading: false,
-}
-
-export const initialMergeModalState: MergeModalState = {
-	repository: null,
-	number: null,
-	selectedIndex: 0,
-	loading: false,
-	running: false,
-	info: null,
-	error: null,
-	selectedMethod: "squash",
-	allowedMethods: null,
-	pendingConfirm: null,
 }
 
 export const initialCloseModalState: CloseModalState = {
@@ -225,17 +189,6 @@ export const initialSubmitReviewModalState: SubmitReviewModalState = {
 	cursor: 0,
 	running: false,
 	error: null,
-}
-
-export const initialThemeModalState: ThemeModalState = {
-	query: "",
-	filterMode: false,
-	mode: "fixed",
-	tone: "dark",
-	fixedTheme: "ghui",
-	darkTheme: "ghui",
-	lightTheme: "catppuccin-latte",
-	initialThemeConfig: { mode: "fixed", theme: "ghui" },
 }
 
 export const initialCommandPaletteState: CommandPaletteState = {

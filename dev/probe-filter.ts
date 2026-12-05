@@ -6,10 +6,11 @@
 // Run with:   bun run dev/probe-filter.ts [owner/repo]
 
 import { Effect, Layer } from "effect"
-import { searchQualifier } from "../src/item.js"
-import { type PullRequestView, viewToListInput } from "../src/pullRequestViews.js"
-import { CommandRunner } from "../src/services/CommandRunner.js"
-import { GitHubService } from "../src/services/GitHubService.js"
+import { config } from "@/config.js"
+import { searchQualifier } from "@/libs/github/index.js"
+import { type PullRequestView, viewToListInput } from "@/modules/pull-requests/pullRequestViews.js"
+import { CommandRunner } from "@/libs/command-runner/index.js"
+import { GitHubService } from "@/libs/github/index.js"
 
 const repo = process.argv[2] ?? "anomalyco/opencode"
 const view: PullRequestView = { _tag: "Queue", mode: "authored", repository: repo }
@@ -47,7 +48,7 @@ const program = Effect.gen(function* () {
 	}
 })
 
-const layer = GitHubService.layerNoDeps.pipe(Layer.provide(CommandRunner.layer))
+const layer = GitHubService.layerNoDeps.pipe(Layer.provide(CommandRunner.layer(config.commandTimeoutMs)))
 
 await Effect.runPromise(program.pipe(Effect.provide(layer))).catch((e) => {
 	console.error("FAILED:", e)

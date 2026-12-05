@@ -1,29 +1,30 @@
 import { Effect } from "effect"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { config } from "../../config.js"
-import type { IssueItem } from "../../domain.js"
-import { itemQueryCacheKeyHasRepository, type ItemListInput } from "../../item.js"
-import { resolveItemLoad, trimItemLoadCache } from "../../item/load.js"
-import { loadItemQueue } from "../../item/queue.js"
-import { retryItemQueueFirstPage } from "../../item/retry.js"
-import type { IssueLoad } from "../../issueLoad.js"
-import { freshIssueLoad } from "../../issueCache.js"
-import { type IssueView, initialIssueView, issueViewCacheKey, issueViewMode, issueViewRepository, issueViewToListInput, issueViewToQuery } from "../../issueViews.js"
-import { CacheService } from "../../services/CacheService.js"
-import { GitHubService } from "../../services/GitHubService.js"
-import { githubRuntime, pullRequestPageSize } from "../../services/runtime.js"
-import { selectedRepositoryAtom, workspaceSurfaceAtom } from "../../workspace/atoms.js"
-import { effectiveFilterQueryAtom } from "../filter/atoms.js"
-import { filterByScore, issueFilterScore } from "../filter/scoring.js"
-import { initialRetryProgress, RetryProgress } from "../FooterHints.js"
-import { orderIssuesForDisplay } from "../IssueList.js"
+import { config } from "@/config.js"
+import type { IssueItem } from "@/domain.js"
+import { itemQueryCacheKeyHasRepository, type ItemListInput } from "@/libs/items/query.js"
+import { resolveItemLoad, trimItemLoadCache } from "@/libs/items/load.js"
+import { loadItemQueue } from "@/libs/items/queue.js"
+import { initialRetryProgress, retryItemQueueFirstPage, RetryProgress } from "@/libs/items/retry.js"
+import type { IssueLoad } from "@/modules/issues/issueLoad.js"
+import { freshIssueLoad } from "@/modules/issues/issueCache.js"
+import { type IssueView, initialIssueView, issueViewCacheKey, issueViewMode, issueViewRepository, issueViewToListInput, issueViewToQuery } from "@/modules/issues/issueViews.js"
+import { CacheService } from "@/services/CacheService.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { githubRuntime, pullRequestPageSize } from "@/services/runtime.js"
+import { selectedRepositoryAtom } from "@/workspace/atoms.js"
+import { activeWorkspacePageIdAtom } from "@/workspace/pageRegistry.js"
+import { effectiveFilterQueryAtom } from "@/ui/filter/atoms.js"
+import { filterByScore, issueFilterScore } from "@/ui/filter/scoring.js"
+import { shouldRetryGitHubRequest } from "@/libs/github/index.js"
+import { orderIssuesForDisplay } from "@/ui/IssueList.js"
 
 export const selectedIssueIndexAtom = Atom.make(0)
 
 // Re-export the view type and helpers for back-compat with existing call sites
 // that import from this module. New code should import directly from
-// `src/issueViews.ts`.
+// `src/modules/issues/issueViews.ts`.
 export { initialIssueView, issueViewMode, issueViewRepository, issueViewToQuery, type IssueView }
 
 export const activeIssueViewAtom = Atom.make<IssueView>(initialIssueView(null)).pipe(Atom.keepAlive)
@@ -53,7 +54,11 @@ export const issuesAtom = githubRuntime.atom(
 			readCached: (viewer, issueView) => cacheService.readIssueQueue(viewer, issueView),
 			writeCached: (viewer, load) => cacheService.writeIssueQueue(viewer, load),
 			fetchFirstPage: (issueView) =>
-				retryItemQueueFirstPage(github.listIssuePage(issueViewToListInput(issueView, null, Math.min(pullRequestPageSize, config.prFetchLimit))), issueRetryProgressAtom),
+				retryItemQueueFirstPage(
+					github.listIssuePage(issueViewToListInput(issueView, null, Math.min(pullRequestPageSize, config.prFetchLimit))),
+					issueRetryProgressAtom,
+					shouldRetryGitHubRequest,
+				),
 			freshLoad: (issueView, page) => freshIssueLoad(issueView, page, config.prFetchLimit),
 			trimCache: trimIssueQueueLoadCache,
 		})
@@ -92,7 +97,7 @@ export const allIssuesAtom = Atom.make((get): readonly IssueItem[] => {
 // visible Issue different from the Issue an action targets.
 export const issueListAtom = Atom.make((get): readonly IssueItem[] => {
 	const issues = get(allIssuesAtom)
-	const query = get(workspaceSurfaceAtom) === "issues" ? get(effectiveFilterQueryAtom) : ""
+	const query = get(activeWorkspacePageIdAtom) === "issues" ? get(effectiveFilterQueryAtom) : ""
 	if (query.length === 0) return issues
 	return orderIssuesForDisplay(
 		filterByScore(issues, query, issueFilterScore, (issue) => issue.updatedAt.getTime()),
@@ -132,7 +137,7 @@ export const loadMoreIssueRowSelectedAtom = Atom.make((get) => {
 })
 
 export const issueLoadMoreSlotAvailableAtom = Atom.make((get) => {
-	const filterActive = get(workspaceSurfaceAtom) === "issues" && get(effectiveFilterQueryAtom).length > 0
+	const filterActive = get(activeWorkspacePageIdAtom) === "issues" && get(effectiveFilterQueryAtom).length > 0
 	return !get(issueFetchInFlightAtom) && !filterActive && get(hasMoreIssuesAtom) && get(issueListAtom).length > 0
 })
 

@@ -1,7 +1,7 @@
-import { ACTIVE_FILTER_BAR_HEIGHT } from "../ui/ActiveFilterBar.js"
-import { getIssueDetailJunctionRows, issueListVisualLineCount } from "../ui/IssueList.js"
-import type { WorkspaceDerivations, WorkspaceDerivationsInput } from "./derivations.js"
-import { showsSplit, type ViewInput } from "./surfaceSplit.js"
+import { ACTIVE_FILTER_BAR_HEIGHT } from "@/ui/ActiveFilterBar.js"
+import { getIssueDetailJunctionRows, issueListVisualLineCount } from "@/ui/IssueList.js"
+import type { WorkspaceDerivations, WorkspaceDerivationsInput } from "@/workspace/derivations.js"
+import { showsSplit, type ViewInput } from "@/workspace/surfaceSplit.js"
 
 type IssueInput = Pick<
 	WorkspaceDerivationsInput,

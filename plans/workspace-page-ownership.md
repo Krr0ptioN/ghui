@@ -32,4 +32,4 @@ The workspace content adapter currently knows every page and carries page-specif
 
 ## Status
 
-In progress — PR #33 (page composition) and PR #34 (Pull Requests page boundary) are squash-merged into `feat/workspace-page-registry`. Issues #23 and #25 remain open in GitHub; #26 Repos is next in the #14 page-migration sequence, with the remaining migrations and workspace ownership cleanup still ahead.
+In progress — Issue #31's legacy workspace-surface cleanup is implemented in draft [PR #49](https://github.com/Krr0ptioN/ghui/pull/49). Issues #22–#30 are closed; this final cleanup is pending review and merge.

@@ -1,11 +1,12 @@
 import { useEffect } from "react"
-import type { PullRequestItem } from "../domain.js"
-import type { CloseModalState, LabelModalState, MergeModalState, PullRequestStateModalState, SubmitReviewModalState } from "../ui/modals/types.js"
-import type { PullRequestDiffState } from "../ui/diff.js"
-import type { DetailHydrationState } from "../ui/pullRequests/useDetailHydration.js"
-import { SPINNER_FRAMES } from "../ui/spinner.js"
-import { useSpinnerFrame } from "../ui/useSpinnerFrame.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
+import type { PullRequestItem } from "@/domain.js"
+import type { CloseModalState, LabelModalState, PullRequestStateModalState, SubmitReviewModalState } from "@/ui/modals/types.js"
+import type { MergeModalState } from "@/modules/pull-requests/index.js"
+import type { PullRequestDiffState } from "@/ui/diff.js"
+import type { DetailHydrationState } from "@/ui/pullRequests/useDetailHydration.js"
+import { SPINNER_FRAMES } from "@/ui/spinner.js"
+import { useSpinnerFrame } from "@/ui/useSpinnerFrame.js"
+import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
 
 interface PullRequestLoadShape {
 	readonly fetchedAt?: Date | null
@@ -25,7 +26,7 @@ export interface UseLoadingStatusInput {
 	readonly isLoadingMorePullRequests: boolean
 	readonly issueFetchInFlight: boolean
 	readonly isLoadingMoreIssues: boolean
-	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly activeWorkspacePageId: WorkspacePageId
 	readonly selectedCommentsStatus: "idle" | "loading" | "ready" | "error"
 	readonly selectedDiffState: PullRequestDiffState | undefined
 	readonly labelModal: LabelModalState
@@ -68,7 +69,7 @@ export const useLoadingStatus = ({
 	isLoadingMorePullRequests,
 	issueFetchInFlight,
 	isLoadingMoreIssues,
-	activeWorkspaceSurface,
+	activeWorkspacePageId,
 	selectedCommentsStatus,
 	selectedDiffState,
 	labelModal,
@@ -87,13 +88,13 @@ export const useLoadingStatus = ({
 	const isHydratingPullRequestDetails = selectedPullRequestDetailHydrationState?._tag === "Loading"
 	const isRefreshingPullRequests = pullRequestResult.waiting && pullRequestLoad !== null
 	const isActiveSurfaceLoading =
-		(activeWorkspaceSurface === "pullRequests" && (pullRequestStatus === "loading" || isRefreshingPullRequests || isHydratingPullRequestDetails || isLoadingMorePullRequests)) ||
-		(activeWorkspaceSurface === "issues" && (issuesStatus === "loading" || issueFetchInFlight || isLoadingMoreIssues))
+		(activeWorkspacePageId === "pullRequests" && (pullRequestStatus === "loading" || isRefreshingPullRequests || isHydratingPullRequestDetails || isLoadingMorePullRequests)) ||
+		(activeWorkspacePageId === "issues" && (issuesStatus === "loading" || issueFetchInFlight || isLoadingMoreIssues))
 	const hasActiveLoadingIndicator =
 		pullRequestResult.waiting ||
 		isHydratingPullRequestDetails ||
 		isLoadingMorePullRequests ||
-		(activeWorkspaceSurface === "issues" && (issueFetchInFlight || isLoadingMoreIssues)) ||
+		(activeWorkspacePageId === "issues" && (issueFetchInFlight || isLoadingMoreIssues)) ||
 		selectedCommentsStatus === "loading" ||
 		labelModal.loading ||
 		closeModal.running ||

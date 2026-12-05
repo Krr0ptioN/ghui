@@ -1,5 +1,5 @@
-import type { IssueItem, PullRequestItem } from "../../domain.js"
-import type { RepositoryListItem } from "../RepoList.js"
+import type { IssueItem, PullRequestItem } from "@/domain.js"
+import type { RepositoryListItem } from "@/ui/RepoList.js"
 
 // Lower scores rank earlier in the result list. `null` means the item didn't
 // match at all and should be filtered out. The score blends a field-priority

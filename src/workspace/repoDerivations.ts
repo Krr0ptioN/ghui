@@ -1,5 +1,5 @@
-import type { WorkspaceDerivations, WorkspaceDerivationsInput } from "./derivations.js"
-import { showsSplit, type ViewInput } from "./surfaceSplit.js"
+import type { WorkspaceDerivations, WorkspaceDerivationsInput } from "@/workspace/derivations.js"
+import { showsSplit, type ViewInput } from "@/workspace/surfaceSplit.js"
 
 type RepoInput = Pick<
 	WorkspaceDerivationsInput,

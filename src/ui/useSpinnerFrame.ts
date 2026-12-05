@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react"
 import { useRenderer } from "@opentui/react"
-import { SPINNER_INTERVAL_MS } from "./spinner.js"
+import { SPINNER_INTERVAL_MS } from "@/ui/spinner.js"
 
 export interface UseSpinnerFrameInput {
 	readonly active: boolean

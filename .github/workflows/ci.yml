@@ -51,7 +51,7 @@ jobs:
       - name: Run application tests
         run: bun test test --parallel=3 --reporter=junit --reporter-outfile=test-results/ghui.xml
       - name: Run keymap tests
-        run: bun test packages/keymap/test --parallel=3 --reporter=junit --reporter-outfile=test-results/keymap.xml
+        run: bun test src/libs/keymap/__tests__ --parallel=3 --reporter=junit --reporter-outfile=test-results/keymap.xml
       - name: Report test results
         if: success() || failure()
         uses: ./.github/actions/report-tests

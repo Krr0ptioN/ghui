@@ -1,6 +1,6 @@
 import { TextAttributes } from "@opentui/core"
 import { createContext, useContext, useState, type ReactNode } from "react"
-import { colors, rowHoverBackground } from "../colors.js"
+import { colors, rowHoverBackground } from "@/libs/theme/index.js"
 
 export type BuiltinTabsVariant = "line" | "workspace" | "pills"
 export type TabsVariant = string

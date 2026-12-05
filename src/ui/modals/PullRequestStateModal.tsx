@@ -1,7 +1,7 @@
 import { TextAttributes } from "@opentui/core"
-import { colors } from "../colors.js"
-import { Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal, TextLine } from "../primitives.js"
-import type { PullRequestStateModalState } from "./types.js"
+import { colors } from "@/libs/theme/index.js"
+import { Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal, TextLine } from "@/ui/primitives.js"
+import type { PullRequestStateModalState } from "@/ui/modals/types.js"
 
 export const PullRequestStateModal = ({
 	state,

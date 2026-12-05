@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
-import type { PullRequestItem } from "../src/domain.js"
-import { useDiffPrefetch } from "../src/ui/diff/useDiffPrefetch.js"
+import type { PullRequestItem } from "@/domain.js"
+import { useDiffPrefetch } from "@/ui/diff/useDiffPrefetch.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

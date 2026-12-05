@@ -6,10 +6,10 @@ import type {
 	ChangedFilesModalState,
 	LabelModalState,
 	SubmitReviewModalState,
-} from "../ui/modals/types.js"
-import { insertText, type CommentEditorValue } from "../ui/commentEditor.js"
-import { singleLineText } from "../ui/singleLineInput.js"
-import { usePasteHandler } from "../ui/usePasteHandler.js"
+} from "@/ui/modals/types.js"
+import { insertText, type CommentEditorValue } from "@/ui/commentEditor.js"
+import { singleLineText } from "@/ui/singleLineInput.js"
+import { usePasteHandler } from "@/ui/usePasteHandler.js"
 
 export interface UsePasteRouterInput {
 	readonly renderer: { readonly keyInput: unknown }

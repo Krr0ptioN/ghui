@@ -1,16 +1,16 @@
 import { describe, expect, test } from "bun:test"
-import type { IssueItem, PullRequestItem } from "../src/domain.js"
-import { useListSelectionStepping, type UseListSelectionSteppingInput } from "../src/hooks/useListSelectionStepping.js"
-import type { RepositoryListItem } from "../src/ui/RepoList.js"
-import type { WorkspaceSurface } from "../src/workspaceSurfaces.js"
+import type { IssueItem, PullRequestItem } from "@/domain.js"
+import { useListSelectionStepping, type UseListSelectionSteppingInput } from "@/hooks/useListSelectionStepping.js"
+import type { RepositoryListItem } from "@/ui/RepoList.js"
+import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
 
-const createStepping = (activeWorkspaceSurface: WorkspaceSurface) => {
+const createStepping = (activeWorkspacePageId: WorkspacePageId) => {
 	const selected = { pullRequests: 0, issues: 0, repos: 0 }
 	const setSelected = (key: keyof typeof selected) => (next: number | ((current: number) => number)) => {
 		selected[key] = typeof next === "function" ? next(selected[key]) : next
 	}
 	const input: UseListSelectionSteppingInput = {
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		visiblePullRequests: [{}, {}] as unknown as PullRequestItem[],
 		issues: [{}, {}] as unknown as IssueItem[],
 		repositoryItems: [{}, {}] as unknown as RepositoryListItem[],

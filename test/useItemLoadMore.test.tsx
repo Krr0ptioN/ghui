@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act, useState } from "react"
-import { useItemLoadMore, type UseItemLoadMoreResult } from "../src/hooks/useItemLoadMore.ts"
+import { useItemLoadMore, type UseItemLoadMoreResult } from "@/hooks/useItemLoadMore.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

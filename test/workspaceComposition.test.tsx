@@ -5,12 +5,11 @@ import { RegistryProvider } from "@effect/atom-react"
 import { RegistryContext, useAtomValue } from "@effect/atom-react"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import { act, useContext } from "react"
-import { Workspace } from "../src/workspace/Workspace.js"
-import { createWorkspacePageRegistry, setWorkspacePageRegistration, workspacePageRegistryAtom } from "../src/workspace/pageRegistry.js"
-import { runIsolatedProbe } from "./isolatedProbe.js"
-import { activeWorkspacePageAtom } from "../src/workspace/atoms.js"
-import { detailFullViewAtom } from "../src/ui/detail/atoms.js"
-import { diffFullViewAtom } from "../src/ui/diff/atoms.js"
+import { Workspace } from "@/workspace/Workspace.js"
+import { createWorkspacePageRegistry, setWorkspacePageRegistration, workspacePageRegistryAtom } from "@/workspace/pageRegistry.js"
+import { runIsolatedProbe } from "@/test/isolatedProbe.js"
+import { activeWorkspacePageAtom } from "@/workspace/atoms.js"
+import { pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -88,8 +87,8 @@ describe("Workspace composition", () => {
 			return null
 		}
 		const PullRequestPageBody = () => {
-			const summaryActive = useAtomValue(detailFullViewAtom)
-			const changesActive = useAtomValue(diffFullViewAtom)
+			const summaryActive = useAtomValue(pullRequestSummaryActiveAtom)
+			const changesActive = useAtomValue(pullRequestChangesActiveAtom)
 			return <text>{summaryActive ? "Pull Request summary" : changesActive ? "Pull Request changes" : "Pull Request queue"}</text>
 		}
 
@@ -98,7 +97,7 @@ describe("Workspace composition", () => {
 				<RegistryProvider
 					initialValues={[
 						[workspacePageRegistryAtom, createWorkspacePageRegistry()],
-						[detailFullViewAtom, true],
+						[activeWorkspacePageAtom, ["pullRequests", "pullRequestSummary"]],
 					]}
 				>
 					<CaptureRegistry />
@@ -117,16 +116,12 @@ describe("Workspace composition", () => {
 		act(() => {
 			workspaceRegistry!.set(activeWorkspacePageAtom, ["pullRequests", "pullRequestSummary"])
 			const replacement = { ...workspaceRegistry!.get(workspacePageRegistryAtom).get("pullRequestSummary")!, title: "Summary replacement" }
-			const cleanup = setWorkspacePageRegistration(workspaceRegistry!, replacement, () => {
-				workspaceRegistry!.set(detailFullViewAtom, false)
-				workspaceRegistry!.set(diffFullViewAtom, false)
-			})
+			const cleanup = setWorkspacePageRegistration(workspaceRegistry!, replacement, () => {})
 			cleanup()
 		})
 		await act(async () => setup.renderOnce())
 
 		expect(workspaceRegistry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
-		expect(workspaceRegistry.get(detailFullViewAtom)).toBe(false)
 		expect(setup.captureCharFrame()).toContain("Pull Request queue")
 		expect(setup.captureCharFrame()).not.toContain("Pull Request summary")
 
@@ -146,7 +141,7 @@ describe("Workspace composition", () => {
 			const { createTestRenderer } = await import("@opentui/core/testing")
 			const { createRoot } = await import("@opentui/react")
 			const { ReviewsWorkspacePage } = await import("./src/surfaces/reviews/ReviewsWorkspacePage.tsx")
-			const { reviewSessionsAtom } = await import("./src/reviews/atoms.ts")
+			const { reviewSessionsAtom } = await import("./src/modules/pull-requests/reviews/atoms.ts")
 			const session = {
 				id: "kitlangton/ghui#28",
 				repository: "kitlangton/ghui",
@@ -156,7 +151,7 @@ describe("Workspace composition", () => {
 				headRefOid: "abc123",
 				startedAt: 1,
 				lastOpenedAt: 2,
-				lastFilePath: "src/reviews/atoms.ts",
+				lastFilePath: "src/modules/pull-requests/reviews/atoms.ts",
 				scrollTop: 0,
 			}
 			const setup = await createTestRenderer({ width: 120, height: 6 })

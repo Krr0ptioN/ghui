@@ -1,10 +1,10 @@
 import type { DiffRenderable, MouseEvent, ScrollBoxRenderable } from "@opentui/core"
 import { memo, useMemo, type ReactNode, type Ref } from "react"
-import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "../../../domain.js"
-import { colors, lineNumberTextColor, type ThemeId } from "../../../ui/colors.js"
-import { DiffFileHeading } from "../../../ui/diff/DiffFileHeading.js"
-import { DiffReview, diffReviewFileActionsWidth, useDiffReview } from "../../../ui/diff/DiffReview.js"
-import { CommentBodyLine, commentCountText, commentMetaSegments, CommentSegmentsLine } from "../../../ui/comments.js"
+import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "@/domain.js"
+import { colors, lineNumberTextColor, type ThemeId } from "@/libs/theme/index.js"
+import { DiffFileHeading } from "@/ui/diff/DiffFileHeading.js"
+import { DiffReview, diffReviewFileActionsWidth, useDiffReview } from "@/ui/diff/DiffReview.js"
+import { CommentBodyLine, commentCountText, commentMetaSegments, CommentSegmentsLine } from "@/ui/comments.js"
 import {
 	createDiffSyntaxStyle,
 	diffCommentAnchorLabel,
@@ -19,11 +19,11 @@ import {
 	type PullRequestDiffState,
 	type StackedDiffCommentAnchor,
 	type StackedDiffFilePatch,
-} from "../../../ui/diff.js"
-import { LoadingPane, StatusCard } from "../../../ui/DetailsPane.js"
-import { DiffStats } from "../../../ui/diffStats.js"
-import { Divider, fitCell, PaddedRow, TextLine } from "../../../ui/primitives.js"
-import { shortRepoName } from "../../../ui/pullRequests.js"
+} from "@/ui/diff.js"
+import { LoadingPane, StatusCard } from "@/ui/DetailsPane.js"
+import { DiffStats } from "@/ui/diffStats.js"
+import { Divider, fitCell, PaddedRow, TextLine } from "@/ui/primitives.js"
+import { shortRepoName } from "@/ui/pullRequests.js"
 
 const DiffPaneHeader = memo(({ pullRequest, paneWidth, loadingIndicator }: { pullRequest: PullRequestItem; paneWidth: number; loadingIndicator: string }) => {
 	const stats = diffStatText(pullRequest, loadingIndicator)

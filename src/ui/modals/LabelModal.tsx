@@ -1,9 +1,9 @@
-import type { PullRequestLabel } from "../../domain.js"
-import { colors } from "../colors.js"
-import { centerCell, Filler, fitCell, PlainLine, searchModalDims, SearchModalFrame, TextLine } from "../primitives.js"
-import { labelColor } from "../pullRequests.js"
-import { filterLabels } from "./shared.js"
-import type { LabelModalState } from "./types.js"
+import type { PullRequestLabel } from "@/domain.js"
+import { colors } from "@/libs/theme/index.js"
+import { centerCell, Filler, fitCell, PlainLine, searchModalDims, SearchModalFrame, TextLine } from "@/ui/primitives.js"
+import { labelColor } from "@/ui/pullRequests.js"
+import { filterLabels } from "@/ui/modals/shared.js"
+import type { LabelModalState } from "@/ui/modals/types.js"
 
 export const LabelModal = ({
 	state,

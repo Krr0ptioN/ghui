@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
-import type { RunsViewModel } from "../src/hooks/useRunsView.js"
-import { RunsFeatureProvider, useRunsFeatureStore } from "../src/surfaces/pullRequest/runs/store.js"
+import type { RunsViewModel } from "@/hooks/useRunsView.js"
+import { RunsFeatureProvider, useRunsFeatureStore } from "@/surfaces/pullRequest/runs/store.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

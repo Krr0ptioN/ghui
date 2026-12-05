@@ -1,0 +1,31 @@
+import { filterThemeDefinitions } from "@/libs/theme/colors.js"
+import type { ThemeModalState } from "@/libs/theme/modalState.js"
+import type { ThemeModalCtx } from "@/libs/theme/keymap/themeModal.js"
+
+export interface BuildThemeModalCtxInput {
+	readonly themeModal: ThemeModalState
+	readonly closeThemeModal: (confirm: boolean) => void
+	readonly updateThemeQuery: (query: string, options?: { readonly previewFirst?: boolean; readonly filterMode?: boolean }) => void
+	readonly toggleThemeMode: () => void
+	readonly toggleThemeTone: () => void
+	readonly moveThemeSelection: (delta: -1 | 1) => void
+}
+
+export const buildThemeModalCtx = ({
+	themeModal,
+	closeThemeModal,
+	updateThemeQuery,
+	toggleThemeMode,
+	toggleThemeTone,
+	moveThemeSelection,
+}: BuildThemeModalCtxInput): ThemeModalCtx => ({
+	filterMode: themeModal.filterMode,
+	hasFilteredResults: filterThemeDefinitions(themeModal.query, themeModal.tone).length > 0,
+	closeWithoutSaving: () => closeThemeModal(false),
+	clearFilter: () => updateThemeQuery("", { filterMode: false }),
+	enterFilterMode: () => updateThemeQuery("", { filterMode: true }),
+	toggleMode: toggleThemeMode,
+	toggleTone: toggleThemeTone,
+	confirmSelection: () => closeThemeModal(true),
+	moveSelection: moveThemeSelection,
+})

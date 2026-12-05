@@ -1,18 +1,22 @@
-import { PullRequestRunsPane } from "../../../ui/runs/RunsPane.js"
-import { usePullRequestSurfaceStore } from "../store.js"
-import { RunsFeatureProvider, useRunsFeatureStore } from "./store.js"
-import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
+import { PullRequestRunsPane } from "@/ui/runs/RunsPane.js"
+import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
+import { RunsFeatureProvider, useRunsFeatureStore } from "@/surfaces/pullRequest/runs/store.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
+import { useAtomValue } from "@effect/atom-react"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
+import { pullRequestChecksActiveAtom } from "@/surfaces/pullRequest/pageState.js"
 
 export const RunsFeature = () => {
 	const runs = useRunsFeatureStore((state) => state)
-	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
+	const runsFullView = useAtomValue(pullRequestChecksActiveAtom)
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
+	const commentsViewActive = useItemStateStore((state) => state.commentsViewActive)
 	const layout = useWorkspaceLayout((state) => state.layout)
 	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
 	const viewport = { ...layout, showScrollbars }
 	const appearance = usePullRequestSurfaceStore((state) => state.environment.appearance)
-	if ((comments.commentsViewActive && comments.commentSubject !== null) || !runsFullView || !pullRequest) return null
+	if ((commentsViewActive && comments.commentSubject !== null) || !runsFullView || !pullRequest) return null
 
 	return (
 		<PullRequestRunsPane

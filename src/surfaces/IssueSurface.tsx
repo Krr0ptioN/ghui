@@ -1,12 +1,12 @@
 import type { ScrollBoxRenderable } from "@opentui/core"
 import type { ComponentProps, MutableRefObject } from "react"
-import type { IssueItem } from "../domain.js"
-import { ActiveFilterBar, ACTIVE_FILTER_BAR_HEIGHT } from "../ui/ActiveFilterBar.js"
-import { DETAIL_BODY_SCROLL_LIMIT } from "../ui/DetailsPane.js"
-import { getIssueDetailContentHeight, IssueDetailPane, IssueList } from "../ui/IssueList.js"
-import { SplitPane } from "../ui/paneLayout.js"
-import { Divider } from "../ui/primitives.js"
-import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
+import type { IssueItem } from "@/domain.js"
+import { ActiveFilterBar, ACTIVE_FILTER_BAR_HEIGHT } from "@/ui/ActiveFilterBar.js"
+import { DETAIL_BODY_SCROLL_LIMIT } from "@/ui/DetailsPane.js"
+import { getIssueDetailContentHeight, IssueDetailPane, IssueList } from "@/ui/IssueList.js"
+import { SplitPane } from "@/ui/paneLayout.js"
+import { Divider } from "@/ui/primitives.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
 
 export interface IssueSurfaceProps {
 	readonly activeFilterLabel: string | null

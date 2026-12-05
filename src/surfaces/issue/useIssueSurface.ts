@@ -3,12 +3,12 @@ import type { ScrollBoxRenderable } from "@opentui/core"
 import { Cause } from "effect"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import type { MutableRefObject } from "react"
-import type { IssueItem, LoadStatus } from "../../domain.js"
-import { errorMessage } from "../../errors.js"
-import type { IssueView } from "../../issueViews.js"
-import { issueViewCacheKey } from "../../issueViews.js"
-import type { IssueLoad } from "../../issueLoad.js"
-import { useIssuesLoadMore } from "../../hooks/useIssuesLoadMore.js"
+import type { IssueItem, LoadStatus } from "@/domain.js"
+import { errorMessage } from "@/common/error/index.js"
+import type { IssueView } from "@/modules/issues/issueViews.js"
+import { issueViewCacheKey } from "@/modules/issues/issueViews.js"
+import type { IssueLoad } from "@/modules/issues/issueLoad.js"
+import { useIssuesLoadMore } from "@/hooks/useIssuesLoadMore.js"
 import {
 	activeIssueViewAtom,
 	allIssuesAtom,
@@ -27,20 +27,20 @@ import {
 	selectedIssueAtom,
 	selectedIssueIndexAtom,
 	showIssueRepositoryGroupsAtom,
-} from "../../ui/issues/atoms.js"
-import type { RetryProgress } from "../../ui/FooterHints.js"
+} from "@/ui/issues/atoms.js"
+import type { RetryProgress } from "@/libs/items/retry.js"
 import { useMemo } from "react"
-import { issueListRowIndex } from "../../ui/IssueList.js"
-import { useClampedIndex } from "../../ui/useClampedIndex.js"
-import { useScrollFollowSelected } from "../../ui/useScrollFollowSelected.js"
-import { useScrollPersistence } from "../../ui/useScrollPersistence.js"
-import type { WorkspaceSurface } from "../../workspaceSurfaces.js"
+import { issueListRowIndex } from "@/ui/IssueList.js"
+import { useClampedIndex } from "@/ui/useClampedIndex.js"
+import { useScrollFollowSelected } from "@/ui/useScrollFollowSelected.js"
+import { useScrollPersistence } from "@/ui/useScrollPersistence.js"
+import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
 
 type SetState<T> = (next: T | ((prev: T) => T)) => void
 
 export interface UseIssueSurfaceInput {
 	readonly username: string | null
-	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly activeWorkspacePageId: WorkspacePageId
 	readonly detailFullView: boolean
 	readonly diffFullView: boolean
 	readonly commentsViewActive: boolean
@@ -89,7 +89,7 @@ export interface IssueSurfaceShell {
 // Item-Surface shell when the PR Surface lands and we collapse shared
 // view-mode state.
 export const useIssueSurface = (input: UseIssueSurfaceInput): IssueSurfaceShell => {
-	const { username, activeWorkspaceSurface, detailFullView, diffFullView, commentsViewActive, refreshGenerationRef, flashNotice, issueListScrollRef, issueListScrollPersistedRef } =
+	const { username, activeWorkspacePageId, detailFullView, diffFullView, commentsViewActive, refreshGenerationRef, flashNotice, issueListScrollRef, issueListScrollPersistedRef } =
 		input
 
 	const [activeIssueView, setActiveIssueView] = useAtom(activeIssueViewAtom)
@@ -134,7 +134,7 @@ export const useIssueSurface = (input: UseIssueSurfaceInput): IssueSurfaceShell 
 
 	useClampedIndex(issues.length + (issueLoadMoreSlotAvailable ? 1 : 0), setSelectedIssueIndex)
 	useScrollFollowSelected(issueListScrollRef, issues.length === 0 ? null : selectedIssueRowIndex)
-	useScrollPersistence(issueListScrollRef, issueListScrollPersistedRef, activeWorkspaceSurface === "issues" && !detailFullView && !diffFullView && !commentsViewActive)
+	useScrollPersistence(issueListScrollRef, issueListScrollPersistedRef, activeWorkspacePageId === "issues" && !detailFullView && !diffFullView && !commentsViewActive)
 
 	return {
 		// The Issue Surface itself is never the source of fullscreen modes

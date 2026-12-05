@@ -1,8 +1,8 @@
 import { TextAttributes } from "@opentui/core"
-import type { ScopeFilter } from "../filter/atoms.js"
-import { colors } from "../colors.js"
-import { Filler, fitCell, HintRow, StandardModal, standardModalDims, TextLine } from "../primitives.js"
-import type { FilterModalState } from "./types.js"
+import type { ScopeFilter } from "@/ui/filter/atoms.js"
+import { colors } from "@/libs/theme/index.js"
+import { Filler, fitCell, HintRow, StandardModal, standardModalDims, TextLine } from "@/ui/primitives.js"
+import type { FilterModalState } from "@/ui/modals/types.js"
 
 export interface FilterOption {
 	readonly label: string

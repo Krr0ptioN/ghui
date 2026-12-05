@@ -1,7 +1,7 @@
-import { colors } from "../colors.js"
-import { diffFileStats, diffFileStatsText, type DiffFilePatch } from "../diff.js"
-import { fitCell, TextLine } from "../primitives.js"
-import { diffFileVariantPresentation, type DiffFileVariant } from "./DiffReview.js"
+import { colors } from "@/libs/theme/index.js"
+import { diffFileStats, diffFileStatsText, type DiffFilePatch } from "@/ui/diff.js"
+import { fitCell, TextLine } from "@/ui/primitives.js"
+import { diffFileVariantPresentation, type DiffFileVariant } from "@/ui/diff/DiffReview.js"
 
 const FileStats = ({ additions, deletions }: { additions: number; deletions: number }) => (
 	<>

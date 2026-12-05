@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act, useState } from "react"
-import { SPINNER_FRAMES } from "../src/ui/spinner.js"
-import { useSpinnerFrame } from "../src/ui/useSpinnerFrame.js"
+import { SPINNER_FRAMES } from "@/ui/spinner.js"
+import { useSpinnerFrame } from "@/ui/useSpinnerFrame.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

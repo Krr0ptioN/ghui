@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
-import { SplitPane, normalizeJunctionRows, paneContentWidth } from "../src/ui/paneLayout.tsx"
-import { PlainLine } from "../src/ui/primitives.tsx"
+import { SplitPane, normalizeJunctionRows, paneContentWidth } from "@/ui/paneLayout.js"
+import { PlainLine } from "@/ui/primitives.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

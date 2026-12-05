@@ -1,6 +1,6 @@
-import type { IssueItem, PullRequestItem } from "../domain.js"
-import type { RepositoryListItem } from "../ui/RepoList.js"
-import type { RepoRollupRow } from "../services/CacheService.js"
+import type { IssueItem, PullRequestItem } from "@/domain.js"
+import type { RepositoryListItem } from "@/ui/RepoList.js"
+import type { RepoRollupRow } from "@/services/CacheService.js"
 
 export interface CatalogEntry {
 	readonly repository: string

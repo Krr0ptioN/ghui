@@ -1,9 +1,9 @@
-import type { IssueItem, PullRequestItem } from "../domain.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
-import type { RepositoryListItem } from "../ui/RepoList.js"
+import type { IssueItem, PullRequestItem } from "@/domain.js"
+import type { WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
+import type { RepositoryListItem } from "@/ui/RepoList.js"
 
 export interface UseListSelectionSteppingInput {
-	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly activeWorkspacePageId: WorkspaceTopLevelPageId
 	readonly visiblePullRequests: readonly PullRequestItem[]
 	readonly issues: readonly IssueItem[]
 	readonly repositoryItems: readonly RepositoryListItem[]
@@ -28,7 +28,7 @@ export interface ListSelectionStepping {
 
 /**
  * Movement helpers shared across surfaces. Each helper routes to the right
- * list (repo/issue/PR) based on `activeWorkspaceSurface`.
+ * list (repo/issue/PR) based on `activeWorkspacePageId`.
  *
  * For the PR list, when `loadMoreSlotAvailable` is true the valid index range
  * is `[0, visiblePullRequests.length]` — one past the last PR represents the
@@ -40,7 +40,7 @@ export interface ListSelectionStepping {
  * to-bottom would jump past unloaded rows.
  */
 export const useListSelectionStepping = ({
-	activeWorkspaceSurface,
+	activeWorkspacePageId,
 	visiblePullRequests,
 	issues,
 	repositoryItems,
@@ -56,7 +56,7 @@ export const useListSelectionStepping = ({
 	const issueMaxIndex = () => Math.max(0, issues.length - 1 + (issueLoadMoreSlotAvailable ? 1 : 0))
 	const moveSelectedToPreviousGroup = () =>
 		setSelectedIndex((current) => {
-			if (activeWorkspaceSurface !== "pullRequests") return current
+			if (activeWorkspacePageId !== "pullRequests") return current
 			if (visiblePullRequests.length === 0 || groupStarts.length === 0) return 0
 			const currentGroup = getCurrentGroupIndex(current)
 			if (currentGroup <= 0) return groupStarts[groupStarts.length - 1]!
@@ -64,7 +64,7 @@ export const useListSelectionStepping = ({
 		})
 	const moveSelectedToNextGroup = () =>
 		setSelectedIndex((current) => {
-			if (activeWorkspaceSurface !== "pullRequests") return current
+			if (activeWorkspacePageId !== "pullRequests") return current
 			if (visiblePullRequests.length === 0 || groupStarts.length === 0) return 0
 			const currentGroup = getCurrentGroupIndex(current)
 			if (currentGroup >= groupStarts.length - 1) return groupStarts[0]!
@@ -90,8 +90,8 @@ export const useListSelectionStepping = ({
 			stepUpWithClamp: () => setSelectedIssueIndex((current) => Math.max(0, current - 1)),
 		},
 		reviews: { step: () => {}, stepDownWithWrap: () => {}, stepUpWithClamp: () => {} },
-	} satisfies Record<WorkspaceSurface, { step: (delta: number) => void; stepDownWithWrap: () => void; stepUpWithClamp: () => void }>
-	const selectionActions = selectionActionsBySurface[activeWorkspaceSurface]
+	} satisfies Record<WorkspaceTopLevelPageId, { step: (delta: number) => void; stepDownWithWrap: () => void; stepUpWithClamp: () => void }>
+	const selectionActions = selectionActionsBySurface[activeWorkspacePageId]
 	const stepSelected = (delta: number) => selectionActions.step(delta)
 	const stepSelectedDown = (count = 1) => stepSelected(count)
 	const stepSelectedUp = (count = 1) => stepSelected(-count)

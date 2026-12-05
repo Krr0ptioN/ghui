@@ -1,15 +1,15 @@
-import type { useAppShell } from "../hooks/useAppShell.js"
+import type { useAppShell } from "@/hooks/useAppShell.js"
 import { useAtomValue } from "@effect/atom-react"
-import { colors } from "../ui/colors.js"
-import { showScrollbarsAtom } from "../ui/theme/atoms.js"
-import { LoadingLogoPane } from "../ui/LoadingLogo.js"
-import { WorkspaceTabs } from "../ui/WorkspaceTabs.js"
-import { Divider, TextLine } from "../ui/primitives.js"
-import { WorkspaceContent } from "../surfaces/WorkspaceContent.js"
-import { WorkspaceFooter } from "../surfaces/WorkspaceFooter.js"
-import { WorkspaceHeader } from "../surfaces/WorkspaceHeader.js"
-import { WorkspaceModals } from "../surfaces/WorkspaceModals.js"
-import { WorkspaceLayoutProvider } from "../workspace/WorkspaceLayoutContext.js"
+import { colors } from "@/libs/theme/index.js"
+import { showScrollbarsAtom } from "@/libs/theme/ui/index.js"
+import { LoadingLogoPane } from "@/ui/LoadingLogo.js"
+import { WorkspaceTabs } from "@/ui/WorkspaceTabs.js"
+import { Divider, TextLine } from "@/ui/primitives.js"
+import { WorkspaceContent } from "@/surfaces/WorkspaceContent.js"
+import { WorkspaceFooter } from "@/surfaces/WorkspaceFooter.js"
+import { WorkspaceHeader } from "@/surfaces/WorkspaceHeader.js"
+import { WorkspaceModals } from "@/surfaces/WorkspaceModals.js"
+import { WorkspaceLayoutProvider } from "@/workspace/WorkspaceLayoutContext.js"
 
 type AppShellModel = ReturnType<typeof useAppShell>
 type LoadingAppShell = Extract<AppShellModel, { readonly isInitialLoading: true }>
@@ -23,7 +23,7 @@ type ReadyWorkspaceFrameProps = {
 	readonly header: ReadyAppShell["headerProps"] & { readonly right: string | null }
 	readonly tabs: Pick<
 		ReadyAppShell,
-		"showWorkspaceTabs" | "showTopLevelWorkspaceTabs" | "activeWorkspaceSurface" | "switchWorkspaceSurface" | "switchWorkspacePage" | "workspaceBreadcrumbLabel"
+		"showWorkspaceTabs" | "showTopLevelWorkspaceTabs" | "activeWorkspacePageId" | "switchWorkspaceTopLevelPage" | "activateWorkspacePage" | "workspaceBreadcrumbLabel"
 	>
 	readonly dividers: Pick<ReadyAppShell, "workspaceTopDividerJunctions" | "workspaceBottomDividerJunctions" | "preFooterDividerJunctions">
 	readonly content: ReadyAppShell["contentProps"]
@@ -56,9 +56,9 @@ export const workspaceFrameProps = (shell: AppShellModel): WorkspaceFrameProps =
 		header: { ...shell.headerProps, right: shell.headerRight },
 		tabs: {
 			showWorkspaceTabs: shell.showWorkspaceTabs,
-			activeWorkspaceSurface: shell.activeWorkspaceSurface,
-			switchWorkspaceSurface: shell.switchWorkspaceSurface,
-			switchWorkspacePage: shell.switchWorkspacePage,
+			activeWorkspacePageId: shell.activeWorkspacePageId,
+			switchWorkspaceTopLevelPage: shell.switchWorkspaceTopLevelPage,
+			activateWorkspacePage: shell.activateWorkspacePage,
 			workspaceBreadcrumbLabel: shell.workspaceBreadcrumbLabel,
 			showTopLevelWorkspaceTabs: shell.showTopLevelWorkspaceTabs,
 		},
@@ -109,11 +109,11 @@ export const WorkspaceFrame = (props: WorkspaceFrameProps) => {
 					<>
 						<box paddingRight={1} flexShrink={0} backgroundColor={colors.background}>
 							<WorkspaceTabs
-								activeSurface={tabs.activeWorkspaceSurface}
+								activePageId={tabs.activeWorkspacePageId}
 								showTopLevelTabs={tabs.showTopLevelWorkspaceTabs}
 								breadcrumbLabel={tabs.workspaceBreadcrumbLabel}
-								onSelect={tabs.switchWorkspaceSurface}
-								onSelectPage={tabs.switchWorkspacePage}
+								onSelect={tabs.switchWorkspaceTopLevelPage}
+								onSelectPage={tabs.activateWorkspacePage}
 							/>
 						</box>
 						<Divider width={viewport.contentWidth} junctions={dividers.workspaceBottomDividerJunctions} />

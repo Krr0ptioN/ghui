@@ -33,6 +33,7 @@ When a plan ships, leave the file in place and update the **Status** line so we 
 - [`app-shell-state-ownership.md`](./app-shell-state-ownership.md) — map state ownership and propose minimum-access boundaries for app-shell and feature state.
 - [`workspace-state-boundaries.md`](./workspace-state-boundaries.md) — narrow layout subscriptions and move surface presentation state toward its owning feature.
 - [`workspace-page-ownership.md`](./workspace-page-ownership.md) — keep the workspace outlet generic and move page composition/provider ownership to explicit page modules.
+- [`domain-modularization.md`](./domain-modularization.md) — organize feature code into cohesive DDD modules with inward dependencies and module-owned ports/adapters.
 - [`compound-workspace-tabs.md`](./compound-workspace-tabs.md) — reusable controlled compound Tabs component and workspace composition.
 - [`item-load-deepening.md`](./item-load-deepening.md) — consolidate the shared PR/Issue load, pagination, cache, and displayed-selection engine.
 - [`open-in-editor.md`](./open-in-editor.md) — open a PR in a configurable editor command (nvim/diffview/octo, code, …) via `e`, with `repoPaths` mapping and TUI suspend/resume.

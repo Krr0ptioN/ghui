@@ -52,4 +52,4 @@ if (typeof command === "string") {
 	process.exit(1)
 }
 
-await import("./index.js")
+await import("@/index.js")

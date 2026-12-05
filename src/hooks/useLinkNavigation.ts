@@ -1,15 +1,15 @@
-import type { IssueItem, PullRequestItem } from "../domain.js"
-import { errorMessage } from "../errors.js"
-import type { PullRequestView } from "../pullRequestViews.js"
-import { parseIssueReferenceUrl } from "../ui/inlineSegments.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
+import type { IssueItem, PullRequestItem } from "@/domain.js"
+import { errorMessage } from "@/common/error/index.js"
+import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
+import { parseIssueReferenceUrl } from "@/ui/inlineSegments.js"
+import type { WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
 
 export interface UseLinkNavigationInput {
 	readonly issues: readonly IssueItem[]
 	readonly allIssues: readonly IssueItem[]
 	readonly pullRequests: readonly PullRequestItem[]
 	readonly selectedRepository: string | null
-	readonly setActiveWorkspaceSurface: (next: WorkspaceSurface) => void
+	readonly setActiveWorkspacePageId: (next: WorkspaceTopLevelPageId) => void
 	readonly setSelectedIssueIndex: (next: number) => void
 	readonly setDetailFullView: (next: boolean) => void
 	readonly setFilterQuery: (next: string) => void
@@ -39,7 +39,7 @@ export const useLinkNavigation = ({
 	allIssues,
 	pullRequests,
 	selectedRepository,
-	setActiveWorkspaceSurface,
+	setActiveWorkspacePageId,
 	setSelectedIssueIndex,
 	setDetailFullView,
 	setFilterQuery,
@@ -53,7 +53,7 @@ export const useLinkNavigation = ({
 	const navigateIssueReference = (repository: string, number: number): boolean => {
 		const issueIndex = issues.findIndex((issue) => issue.repository === repository && issue.number === number)
 		if (issueIndex >= 0) {
-			setActiveWorkspaceSurface("issues")
+			setActiveWorkspacePageId("issues")
 			setSelectedIssueIndex(issueIndex)
 			setDetailFullView(false)
 			flashNotice(`Opened ${repository}#${number}`)
@@ -64,7 +64,7 @@ export const useLinkNavigation = ({
 			setFilterQuery("")
 			setFilterDraft("")
 			setFilterMode(false)
-			setActiveWorkspaceSurface("issues")
+			setActiveWorkspacePageId("issues")
 			setSelectedIssueIndex(unfilteredIssueIndex)
 			setDetailFullView(false)
 			flashNotice(`Opened ${repository}#${number}`)
@@ -72,7 +72,7 @@ export const useLinkNavigation = ({
 		}
 		const pullRequest = pullRequests.find((item) => item.repository === repository && item.number === number)
 		if (pullRequest) {
-			setActiveWorkspaceSurface("pullRequests")
+			setActiveWorkspacePageId("pullRequests")
 			selectPullRequestByUrl(pullRequest.url)
 			setDetailFullView(false)
 			flashNotice(`Opened ${repository}#${number}`)
@@ -80,7 +80,7 @@ export const useLinkNavigation = ({
 		}
 		if (selectedRepository !== repository) {
 			switchViewTo({ _tag: "Repository", repository })
-			setActiveWorkspaceSurface("issues")
+			setActiveWorkspacePageId("issues")
 			setSelectedIssueIndex(0)
 			flashNotice(`Opened ${repository}; #${number} will appear if it is loaded`)
 			return true

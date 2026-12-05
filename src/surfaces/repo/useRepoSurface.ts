@@ -1,15 +1,15 @@
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useMemo } from "react"
-import type { IssueItem, PullRequestItem, RepositoryDetails } from "../../domain.js"
-import { repositoryFilterScore } from "../../ui/filter/scoring.js"
-import { useVisibleFilterText } from "../../ui/filter/useFilterState.js"
-import { useRepositoryDetails } from "../../ui/pullRequests/useRepositoryDetails.js"
-import type { RepositoryListItem } from "../../ui/RepoList.js"
-import { useClampedIndex } from "../../ui/useClampedIndex.js"
-import { buildRepositoryItems, type CatalogEntry } from "../../workspace/repositoryItems.js"
-import { favoriteRepositoriesAtom, recentRepositoriesAtom, repoRollupAtom, selectedRepositoryIndexAtom } from "../../workspace/atoms.js"
-import type { WorkspaceSurface } from "../../workspaceSurfaces.js"
-import type { RepoRollupRow } from "../../services/CacheService.js"
+import type { IssueItem, PullRequestItem, RepositoryDetails } from "@/domain.js"
+import { repositoryFilterScore } from "@/ui/filter/scoring.js"
+import { useVisibleFilterText } from "@/ui/filter/useFilterState.js"
+import { useRepositoryDetails } from "@/ui/pullRequests/useRepositoryDetails.js"
+import type { RepositoryListItem } from "@/ui/RepoList.js"
+import { useClampedIndex } from "@/ui/useClampedIndex.js"
+import { buildRepositoryItems, type CatalogEntry } from "@/workspace/repositoryItems.js"
+import { favoriteRepositoriesAtom, recentRepositoriesAtom, repoRollupAtom, selectedRepositoryIndexAtom } from "@/workspace/atoms.js"
+import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
+import type { RepoRollupRow } from "@/services/CacheService.js"
 
 // Match @effect/atom-react's polymorphic setter: accepts either a value
 // or an updater. Both forms are used across consumers (preferences
@@ -19,7 +19,7 @@ type SetState<T> = (next: T | ((prev: T) => T)) => void
 export interface UseRepoSurfaceInput {
 	readonly pullRequests: readonly PullRequestItem[]
 	readonly allIssues: readonly IssueItem[]
-	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly activeWorkspacePageId: WorkspacePageId
 	readonly detectedRepository: string | null
 	readonly mockRepositoryCatalog: readonly CatalogEntry[]
 	readonly flashNotice: (message: string) => void
@@ -28,6 +28,7 @@ export interface UseRepoSurfaceInput {
 export interface RepoSurfaceActions {
 	readonly toggleFavoriteRepository: () => void
 	readonly removeSelectedRepository: () => void
+	readonly openSelectedRepository: (onOpen: (repository: string) => void) => void
 }
 
 export interface RepoSurfaceShell {
@@ -55,7 +56,7 @@ export interface RepoSurfaceShell {
 // navigation-driven recents updates) read the atoms or setters exposed
 // in the return value.
 export const useRepoSurface = (input: UseRepoSurfaceInput): RepoSurfaceShell => {
-	const { pullRequests, allIssues, activeWorkspaceSurface, detectedRepository, mockRepositoryCatalog, flashNotice } = input
+	const { pullRequests, allIssues, activeWorkspacePageId, detectedRepository, mockRepositoryCatalog, flashNotice } = input
 	const visibleFilterText = useVisibleFilterText()
 
 	const [selectedRepositoryIndex, setSelectedRepositoryIndex] = useAtom(selectedRepositoryIndexAtom)
@@ -78,8 +79,8 @@ export const useRepoSurface = (input: UseRepoSurfaceInput): RepoSurfaceShell => 
 		[favoriteRepositories, recentRepositories, pullRequests, allIssues, repoRollup, detectedRepository, mockRepositoryCatalog],
 	)
 	const repositoryItems = useMemo(
-		() => (activeWorkspaceSurface === "repos" ? allRepositoryItems.filter((repository) => repositoryFilterScore(repository, visibleFilterText) !== null) : allRepositoryItems),
-		[activeWorkspaceSurface, allRepositoryItems, visibleFilterText],
+		() => (activeWorkspacePageId === "repos" ? allRepositoryItems.filter((repository) => repositoryFilterScore(repository, visibleFilterText) !== null) : allRepositoryItems),
+		[activeWorkspacePageId, allRepositoryItems, visibleFilterText],
 	)
 	const selectedRepositoryItem = repositoryItems[Math.max(0, Math.min(selectedRepositoryIndex, repositoryItems.length - 1))] ?? null
 	const selectedRepositoryDetails = useRepositoryDetails(selectedRepositoryItem?.repository ?? null)
@@ -111,6 +112,9 @@ export const useRepoSurface = (input: UseRepoSurfaceInput): RepoSurfaceShell => 
 		setRecentRepositories((current) => current.filter((item) => item !== repository))
 		flashNotice(repository === detectedRepository ? `Removed saved state for ${repository}; current repo stays pinned` : `Removed ${repository} from tracked repositories`)
 	}
+	const openSelectedRepository = (onOpen: (repository: string) => void) => {
+		if (selectedRepositoryItem) onOpen(selectedRepositoryItem.repository)
+	}
 
 	return {
 		isFullscreen: false,
@@ -128,6 +132,7 @@ export const useRepoSurface = (input: UseRepoSurfaceInput): RepoSurfaceShell => 
 		actions: {
 			toggleFavoriteRepository,
 			removeSelectedRepository,
+			openSelectedRepository,
 		},
 	}
 }

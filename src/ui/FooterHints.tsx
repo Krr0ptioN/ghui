@@ -1,16 +1,8 @@
-import { Data } from "effect"
-import { formatStroke } from "@ghui/keymap"
-import { colors } from "./colors.js"
-import { HintRow, TextLine, type HintItem } from "./primitives.js"
-import { diffViewKeymap } from "../keymap/diffView.js"
-
-export type RetryProgress = Data.TaggedEnum<{
-	Idle: {}
-	Retrying: { readonly attempt: number; readonly max: number }
-}>
-
-export const RetryProgress = Data.taggedEnum<RetryProgress>()
-export const initialRetryProgress: RetryProgress = RetryProgress.Idle()
+import { formatStroke } from "@/libs/keymap/index.js"
+import { colors } from "@/libs/theme/index.js"
+import { HintRow, TextLine, type HintItem } from "@/ui/primitives.js"
+import { diffViewKeymap } from "@/modules/pull-requests/keymap/index.js"
+import { RetryProgress } from "@/libs/items/retry.js"
 
 interface HintsContext {
 	readonly filterEditing: boolean

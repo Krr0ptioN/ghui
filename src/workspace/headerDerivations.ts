@@ -1,4 +1,4 @@
-import { fitCell } from "../ui/primitives.js"
+import { fitCell } from "@/ui/primitives.js"
 
 export interface HeaderDerivations {
 	readonly headerRight: string

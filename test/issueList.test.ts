@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import type { IssueItem } from "../src/domain.ts"
-import { issueActivityAgeText } from "../src/ui/IssueList.tsx"
+import type { IssueItem } from "@/domain.js"
+import { issueActivityAgeText } from "@/ui/IssueList.js"
 
 const issue = (overrides: Partial<IssueItem> = {}): IssueItem => ({
 	repository: "anomalyco/opencode",

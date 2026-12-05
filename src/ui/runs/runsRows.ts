@@ -1,4 +1,4 @@
-import type { RunConclusion, RunJob, RunStatus, RunStep, WorkflowRunDetails } from "../../domain.js"
+import type { RunConclusion, RunJob, RunStatus, RunStep, WorkflowRunDetails } from "@/domain.js"
 
 // Pure helpers for the runs view: status glyphs, durations, and the flattened
 // job/step row model the detail view navigates. No React, no atoms — unit-tested.

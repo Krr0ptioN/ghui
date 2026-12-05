@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import type { PullRequestItem } from "../../domain.js"
+import type { PullRequestItem } from "@/domain.js"
 
 const DEFAULT_DELAY_MS = 250
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { filterChangedFiles, filterLabels } from "../src/ui/modals.js"
+import { filterChangedFiles, filterLabels } from "@/ui/modals.js"
 
 const labels = [
 	{ name: "bug", color: "#ff0000" },

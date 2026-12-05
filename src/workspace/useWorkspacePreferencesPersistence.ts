@@ -1,7 +1,7 @@
 import { Effect } from "effect"
 import { useEffect, useState } from "react"
-import { readWorkspacePreferencesFile, writeWorkspacePreferencesFile } from "../workspacePreferenceFile.js"
-import { makeWorkspacePreferences, repositoryId, viewerId, type WorkspacePreferences } from "../workspacePreferences.js"
+import { readWorkspacePreferencesFile, writeWorkspacePreferencesFile } from "@/workspace/preferenceFile.js"
+import { makeWorkspacePreferences, repositoryId, viewerId, type WorkspacePreferences } from "@/workspace/preferences.js"
 
 const MAX_RECENT_REPOSITORIES = 20
 

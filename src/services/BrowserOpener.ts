@@ -1,6 +1,7 @@
 import { Context, Effect, Layer } from "effect"
-import type { PullRequestItem } from "../domain.js"
-import { CommandRunner, type CommandError } from "./CommandRunner.js"
+import { config } from "@/config.js"
+import type { PullRequestItem } from "@/domain.js"
+import { CommandRunner, type CommandError } from "@/libs/command-runner/index.js"
 
 // `open` ships on macOS; `xdg-open` is the Linux/BSD convention; `start` is the
 // Windows shell built-in and requires a dummy title argument before the URL.
@@ -35,5 +36,5 @@ export class BrowserOpener extends Context.Service<
 		}),
 	)
 
-	static readonly layer = BrowserOpener.layerNoDeps.pipe(Layer.provide(CommandRunner.layer))
+	static readonly layer = BrowserOpener.layerNoDeps.pipe(Layer.provide(CommandRunner.layer(config.commandTimeoutMs)))
 }

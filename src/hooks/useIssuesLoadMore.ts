@@ -1,13 +1,13 @@
 import { useAtom, useAtomSet } from "@effect/atom-react"
 import type { MutableRefObject } from "react"
-import { config } from "../config.js"
-import { useItemLoadMore } from "./useItemLoadMore.js"
-import { type IssueView, issueViewToListInput } from "../issueViews.js"
-import { itemQueueCacheViewer } from "../item/queue.js"
-import { nextIssueLoadAfterPage } from "../issueCache.js"
-import type { IssueLoad } from "../issueLoad.js"
-import { pullRequestPageSize } from "../services/runtime.js"
-import { listIssuePageAtom, loadingMoreIssueKeyAtom, writeIssueQueueAtom } from "../ui/issues/atoms.js"
+import { config } from "@/config.js"
+import { useItemLoadMore } from "@/hooks/useItemLoadMore.js"
+import { type IssueView, issueViewToListInput } from "@/modules/issues/issueViews.js"
+import { itemQueueCacheViewer } from "@/libs/items/queue.js"
+import { nextIssueLoadAfterPage } from "@/modules/issues/issueCache.js"
+import type { IssueLoad } from "@/modules/issues/issueLoad.js"
+import { pullRequestPageSize } from "@/services/runtime.js"
+import { listIssuePageAtom, loadingMoreIssueKeyAtom, writeIssueQueueAtom } from "@/ui/issues/atoms.js"
 
 export interface UseIssuesLoadMoreInput {
 	readonly activeIssueView: IssueView

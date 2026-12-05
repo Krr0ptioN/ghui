@@ -2,87 +2,89 @@ import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom
 import { useRenderer } from "@opentui/react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { useContext, useEffect, useMemo, useRef, useState } from "react"
-import { clampCommandIndex, type AppCommand } from "../commands.js"
-import { parseRepositoryInput } from "../pullRequestViews.js"
+import type { AppCommand } from "@/libs/command-runner/commands/palette.js"
+import { clampCommandIndex } from "@/libs/command-runner/index.js"
+import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
+import { parseRepositoryInput } from "@/modules/pull-requests/pullRequestViews.js"
 
-import { colors } from "../ui/colors.js"
-import { workspaceSurfaceAtom } from "../workspace/atoms.js"
-import { setWorkspacePagePath, setWorkspaceTopLevelPage, visibleWorkspacePagePathAtom, type WorkspacePageId } from "../workspace/pageRegistry.js"
-import { visibleWorkspacePagesAtom } from "../workspace/pageRegistry.js"
-import { useRepoSurface } from "../surfaces/repo/useRepoSurface.js"
-import { usePullRequestSurface } from "../surfaces/pullRequest/usePullRequestSurface.js"
-import { computeLayout, diffFilePanelWidthFor } from "../workspace/layout.js"
-import { getDetailPlaceholderContent, reviewStatusAfterSubmit } from "../workspace/placeholders.js"
-import { computeModalLayouts } from "../workspace/modalLayouts.js"
-import { computeWorkspaceDerivations } from "../workspace/derivations.js"
-import { computeFooterProps } from "../workspace/footerProps.js"
-import { computeHeaderDerivations, groupIndexAt } from "../workspace/headerDerivations.js"
-import { useWorkspacePreferencesPersistence } from "../workspace/useWorkspacePreferencesPersistence.js"
-import { pullRequestCommentsLoadedAtom } from "../ui/comments/atoms.js"
-import { useIssueSurface } from "../surfaces/issue/useIssueSurface.js"
-import { useFilterState } from "../ui/filter/useFilterState.js"
-import { noticeAtom } from "../ui/notice/atoms.js"
-import { useFlashNotice } from "../ui/notice/useFlashNotice.js"
-import { useCommentMutations } from "../ui/comments/useCommentMutations.js"
-import { pullRequestDetailKey, queueSelectionAtom, usernameAtom } from "../ui/pullRequests/atoms.js"
+import { colors } from "@/libs/theme/index.js"
+import {
+	activeWorkspacePageIdAtom,
+	setWorkspacePagePath,
+	setWorkspaceTopLevelPage,
+	visibleWorkspacePagePathAtom,
+	visibleWorkspacePagesAtom,
+	type WorkspacePageId,
+	type WorkspaceTopLevelPageId,
+} from "@/workspace/pageRegistry.js"
+import { useRepoSurface } from "@/surfaces/repo/useRepoSurface.js"
+import { usePullRequestSurface } from "@/surfaces/pullRequest/usePullRequestSurface.js"
+import { computeLayout, diffFilePanelWidthFor } from "@/workspace/layout.js"
+import { getDetailPlaceholderContent, reviewStatusAfterSubmit } from "@/workspace/placeholders.js"
+import { computeModalLayouts } from "@/workspace/modalLayouts.js"
+import { computeWorkspaceDerivations } from "@/workspace/derivations.js"
+import { computeFooterProps } from "@/workspace/footerProps.js"
+import { computeHeaderDerivations } from "@/workspace/headerDerivations.js"
+import { useWorkspacePreferencesPersistence } from "@/workspace/useWorkspacePreferencesPersistence.js"
+import { pullRequestCommentsLoadedAtom } from "@/ui/comments/atoms.js"
+import { useIssueSurface } from "@/surfaces/issue/useIssueSurface.js"
+import { useFilterState } from "@/ui/filter/useFilterState.js"
+import { noticeAtom } from "@/ui/notice/atoms.js"
+import { useFlashNotice } from "@/ui/notice/useFlashNotice.js"
+import { useCommentMutations } from "@/ui/comments/useCommentMutations.js"
+import { pullRequestDetailKey, queueSelectionAtom, usernameAtom } from "@/ui/pullRequests/atoms.js"
 
-import { useGitHubActions } from "./useGitHubActions.js"
-import { reviewSubmissionRestriction } from "../reviewSubmission.js"
-import { useImperativeActions } from "./useImperativeActions.js"
-import { useScrollRefs } from "./useScrollRefs.js"
-import { useCommentsLoader } from "./useCommentsLoader.js"
-import { useCommentsViewActions } from "./useCommentsViewActions.js"
-import { useDiffLoader } from "./useDiffLoader.js"
-import { useRunsView } from "./useRunsView.js"
-import { useLinkNavigation } from "./useLinkNavigation.js"
-import { useLoadingStatus } from "./useLoadingStatus.js"
-import { useCommandRegistry } from "./useCommandRegistry.js"
-import { useListSelectionStepping } from "./useListSelectionStepping.js"
-import type { UseAppKeymapInput } from "./useAppKeymap.js"
-import type { CommandRuntimeSnapshot } from "../surfaces/CommandRuntimeSync.js"
-import { useModalStack } from "./useModalStack.js"
-import { useItemMutations } from "../item/useItemMutations.js"
-import { useSelectionDerivations } from "./useSelectionDerivations.js"
-import { useStartupTasks } from "./useStartupTasks.js"
-import { usePasteRouter } from "./usePasteRouter.js"
-import { useWorkspaceNavigation } from "./useWorkspaceNavigation.js"
-import { useDiffSelectionSync } from "./useDiffSelectionSync.js"
-import { useDiffViewState } from "./useDiffViewState.js"
-import { useViewModeState } from "./useViewModeState.js"
-import { useFilterModal } from "../ui/filter/useFilterModal.js"
-import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, expandedReviewedFilePathsAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "../ui/diff/atoms.js"
-import { runsFullViewAtom } from "../ui/runs/atoms.js"
-import { diffCommentThreadMapKey } from "../ui/diff/comments.js"
-import { useDiffLineColors } from "../ui/diff/useDiffLineColors.js"
-import { useDiffLocationPreservation } from "../ui/diff/useDiffLocationPreservation.js"
-import { useDiffPrefetch } from "../ui/diff/useDiffPrefetch.js"
-import { pullRequestCommitSelectionFor, pullRequestCommitsFor, pullRequestCommitsKey } from "../ui/commits/atoms.js"
-import { themeIdAtom } from "../ui/theme/atoms.js"
-import { useThemeModal } from "../ui/theme/useThemeModal.js"
-import { useMergeFlow } from "../ui/merge/useMergeFlow.js"
-import { initialCommentModalState, submitReviewOptions } from "../ui/modals.js"
-import { useClampedIndex } from "../ui/useClampedIndex.js"
-import { useCommandHandoffs } from "./useCommandHandoffs.js"
-import { useDiffCommentDerivations } from "./useDiffCommentDerivations.js"
-import { useDiffCommentNavigator } from "./useDiffCommentNavigator.js"
-import { useItemModalActions } from "../item/useItemModalActions.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
-import { detectedRepository, mockRepositoryCatalog, mockWorkspacePreferencesPath } from "../services/runtime.js"
-import { useTerminalView } from "./use-terminal-view.ts"
-import { reviewedFilesForPullRequestAtom, setReviewedFileViewedAtom, syncPendingReviewedFilesAtom } from "../reviews/atoms.js"
-import { loadReviewPullRequestAtom, loadReviewSessionsAtom, reviewSessionsAtom } from "../reviews/atoms.js"
-import { nextUnreviewedFileIndex } from "../reviewTracking.js"
+import { useGitHubActions } from "@/hooks/useGitHubActions.js"
+import { reviewSubmissionRestriction } from "@/modules/pull-requests/reviews/reviewSubmission.js"
+import { useImperativeActions } from "@/hooks/useImperativeActions.js"
+import { useScrollRefs } from "@/hooks/useScrollRefs.js"
+import { useCommentsLoader } from "@/hooks/useCommentsLoader.js"
+import { useCommentsViewActions } from "@/hooks/useCommentsViewActions.js"
+import { useDiffLoader } from "@/hooks/useDiffLoader.js"
+import { useRunsView } from "@/hooks/useRunsView.js"
+import { useLinkNavigation } from "@/hooks/useLinkNavigation.js"
+import { useLoadingStatus } from "@/hooks/useLoadingStatus.js"
+import { useCommandRegistry } from "@/hooks/useCommandRegistry.js"
+import type { CommandRuntimeSnapshot } from "@/surfaces/CommandRuntimeSync.js"
+import { useModalStack } from "@/hooks/useModalStack.js"
+import { useItemMutations } from "@/item/useItemMutations.js"
+import { useSelectionDerivations } from "@/hooks/useSelectionDerivations.js"
+import { useStartupTasks } from "@/hooks/useStartupTasks.js"
+import { usePasteRouter } from "@/hooks/usePasteRouter.js"
+import { useWorkspaceNavigation } from "@/hooks/useWorkspaceNavigation.js"
+import { useDiffSelectionSync } from "@/hooks/useDiffSelectionSync.js"
+import { useDiffViewState } from "@/hooks/useDiffViewState.js"
+import { useViewModeState } from "@/hooks/useViewModeState.js"
+import { useFilterModal } from "@/ui/filter/useFilterModal.js"
+import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, expandedReviewedFilePathsAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "@/ui/diff/atoms.js"
+import { diffCommentThreadMapKey } from "@/ui/diff/comments.js"
+import { useDiffLineColors } from "@/ui/diff/useDiffLineColors.js"
+import { useDiffLocationPreservation } from "@/ui/diff/useDiffLocationPreservation.js"
+import { useDiffPrefetch } from "@/ui/diff/useDiffPrefetch.js"
+import { pullRequestCommitSelectionFor, pullRequestCommitsFor, pullRequestCommitsKey } from "@/ui/commits/atoms.js"
+import { themeIdAtom, useThemeModal } from "@/libs/theme/ui/index.js"
+import { useMergeFlow } from "@/modules/pull-requests/index.js"
+import { initialCommentModalState, submitReviewOptions } from "@/ui/modals.js"
+import { useClampedIndex } from "@/ui/useClampedIndex.js"
+import { useCommandHandoffs } from "@/hooks/useCommandHandoffs.js"
+import { useDiffCommentDerivations } from "@/hooks/useDiffCommentDerivations.js"
+import { useDiffCommentNavigator } from "@/hooks/useDiffCommentNavigator.js"
+import { useItemModalActions } from "@/item/useItemModalActions.js"
+import { detectedRepository, mockRepositoryCatalog, mockWorkspacePreferencesPath } from "@/services/runtime.js"
+import { useTerminalView } from "@/hooks/use-terminal-view.js"
+import { reviewedFilesForPullRequestAtom, setReviewedFileViewedAtom, syncPendingReviewedFilesAtom } from "@/modules/pull-requests/reviews/atoms.js"
+import { loadReviewPullRequestAtom, loadReviewSessionsAtom } from "@/modules/pull-requests/reviews/atoms.js"
+import { workspacePageCountsAtom } from "@/workspace/pageRegistry.js"
+import { nextUnreviewedFileIndex } from "@/modules/pull-requests/reviews/reviewTracking.js"
 
 export interface UseAppShellInput {
 	readonly systemThemeGeneration: number
 }
 
-const getActiveListLength = (surface: WorkspaceSurface, lengths: Readonly<Record<WorkspaceSurface, number>>) => lengths[surface]
-
 export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const renderer = useRenderer()
 	const registry = useContext(RegistryContext)
-	const reviewSessions = useAtomValue(reviewSessionsAtom)
+	const registeredPageCounts = useAtomValue(workspacePageCountsAtom)
 	const loadReviewSessions = useAtomSet(loadReviewSessionsAtom, { mode: "promise" })
 	const loadReviewPullRequest = useAtomSet(loadReviewPullRequestAtom, { mode: "promise" })
 	useEffect(() => {
@@ -100,7 +102,21 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		return () => globalThis.clearTimeout(handle)
 	}, [notice, setNotice])
 	const { filterQuery, setFilterQuery, setFilterDraft, filterMode, setFilterMode, visibleFilterText } = useFilterState()
-	const { detailFullView, setDetailFullView, setDetailScrollOffset, diffFullView, setDiffFullView, commentsViewActive, setCommentsViewActive } = useViewModeState()
+	const {
+		detailFullView,
+		setDetailFullView,
+		setDetailScrollOffset,
+		diffFullView,
+		setDiffFullView,
+		runsFullView,
+		setRunsFullView,
+		commentsViewActive,
+		setCommentsViewActive,
+		resetItemPageModes,
+		resetPageModes,
+		openIssueDetails,
+		closeIssueDetails,
+	} = useViewModeState()
 	const {
 		diffFileIndex,
 		setDiffFileIndex,
@@ -176,8 +192,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openUrl,
 		readRepoRollup,
 	} = useGitHubActions()
-	const runsFullView = useAtomValue(runsFullViewAtom)
-	const setRunsFullView = useAtomSet(runsFullViewAtom)
 	const activeWorkspacePagePath = useAtomValue(visibleWorkspacePagePathAtom)
 	const isChecksPage = activeWorkspacePagePath.at(-1) === "pullRequestChecks"
 	const showTopLevelWorkspaceTabs = !commentsViewActive && (!runsFullView || isChecksPage)
@@ -238,11 +252,11 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		[],
 	)
 
-	const activeWorkspaceSurface = useAtomValue(workspaceSurfaceAtom)
-	const setActiveWorkspaceSurface = (surface: WorkspaceSurface) => {
+	const activeWorkspacePageId = useAtomValue(activeWorkspacePageIdAtom)
+	const setActiveWorkspacePageId = (surface: WorkspaceTopLevelPageId) => {
 		setWorkspaceTopLevelPage(registry, surface)
 	}
-	const switchWorkspacePage = (page: WorkspacePageId) => {
+	const activateWorkspacePage = (page: WorkspacePageId) => {
 		if (!setWorkspacePagePath(registry, page)) return
 		setDetailFullView(page === "pullRequestSummary")
 		setDiffFullView(page === "pullRequestChanges")
@@ -257,7 +271,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		refreshGenerationRef,
 		username,
 		setQueueSelection,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		detailFullView,
 		diffFullView,
 		commentsViewActive,
@@ -283,7 +297,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		selectedIndex,
 		setSelectedIndex,
 		visibleGroups,
-		groupStarts,
 		selectedPullRequest,
 		selectedRepository,
 		pullRequestActiveFilterLabel,
@@ -305,7 +318,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 
 	const issueSurface = useIssueSurface({
 		username,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		detailFullView,
 		diffFullView,
 		commentsViewActive,
@@ -338,17 +351,17 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		isLoadingMoreIssues,
 		resetLoadingMoreIssues,
 	} = issueSurface
-	const retryProgress = activeWorkspaceSurface === "issues" ? issueRetryProgress : pullRequestRetryProgress
+	const retryProgress = activeWorkspacePageId === "issues" ? issueRetryProgress : pullRequestRetryProgress
 	const refreshIssuesIfIdle = () => {
 		if (!issueFetchInFlight && !isLoadingMoreIssues) refreshIssues()
 	}
 
 	const workspaceTabPages = useAtomValue(visibleWorkspacePagesAtom)
-	const workspaceTabSurfaces: readonly WorkspaceSurface[] = workspaceTabPages.map((page) => page.id)
+	const workspaceTabPageIds: readonly WorkspaceTopLevelPageId[] = workspaceTabPages.map((page) => page.id)
 	const repo = useRepoSurface({
 		pullRequests,
 		allIssues,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		detectedRepository,
 		mockRepositoryCatalog,
 		flashNotice,
@@ -414,7 +427,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		diffCommentThreads,
 		collapsedFilePaths: collapsedReviewedFilePaths,
 	})
-	const getCurrentGroupIndex = (current: number) => groupIndexAt(groupStarts, current)
 	const { headerRight, headerLeftWidth, footerNotice, homeCrumb, breadcrumbSeparatorText, headerRepoWidth } = computeHeaderDerivations({
 		username,
 		notice,
@@ -429,7 +441,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setRecentlyCompletedPullRequests,
 	})
 
-	const { switchViewTo, switchQueueMode, switchWorkspaceSurface, cycleWorkspaceSurface, goUpWorkspaceScope } = useWorkspaceNavigation({
+	const { switchViewTo, switchQueueMode, switchWorkspaceTopLevelPage, cycleWorkspacePages, goUpWorkspaceScope } = useWorkspaceNavigation({
 		registry,
 		activeView,
 		activeViews,
@@ -440,13 +452,10 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setQueueSelection,
 		setActiveView,
 		setActiveIssueView,
-		setDetailFullView,
-		setDiffFullView,
-		setRunsFullView,
-		setCommentsViewActive,
-		setDiffCommentRangeStartIndex,
-		activeWorkspaceSurface,
-		workspaceTabSurfaces,
+		resetPageModes,
+		resetItemPageModes,
+		activeWorkspacePageId,
+		workspaceTabPageIds,
 		setFilterDraft,
 		setFilterMode,
 		setNotice,
@@ -454,26 +463,23 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		filterQuery,
 		filterMode,
 		setRecentlyCompletedPullRequests,
-		setActiveWorkspaceSurface,
+		setActiveWorkspacePageId,
 		selectedRepository,
 		refreshGenerationRef,
 		resetHydration,
 		resetLoadingMore,
 	})
-	const resumeReviewSession = (session: import("../reviewTracking.js").ReviewSession) => {
+	const resumeReviewSession = (session: import("@/modules/pull-requests/reviews/reviewTracking.js").ReviewSession) => {
 		switchViewTo({ _tag: "Repository", repository: session.repository })
-		switchWorkspaceSurface("pullRequests")
+		switchWorkspaceTopLevelPage("pullRequests")
 		setWorkspacePagePath(registry, "pullRequestChanges")
 		void loadReviewPullRequest({ repository: session.repository, number: session.number })
 			.then(() => setDiffFullView(true))
 			.catch(() => flashNotice(`Could not resume review for ${session.repository}#${session.number}`))
 	}
-	const openSelectedRepository = () => {
-		if (!selectedRepositoryItem) return
-		switchViewTo({ _tag: "Repository", repository: selectedRepositoryItem.repository })
-	}
+	const openSelectedRepository = () => repo.actions.openSelectedRepository((repository) => switchViewTo({ _tag: "Repository", repository }))
 	const { openFilterModal, applySelectedFilter } = useFilterModal({
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		activeView,
 		activeIssueView,
 		selectedRepository,
@@ -614,7 +620,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		isLoadingMorePullRequests,
 		issueFetchInFlight,
 		isLoadingMoreIssues,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		selectedCommentsStatus,
 		selectedDiffState,
 		labelModal,
@@ -651,7 +657,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 
 	useDiffPrefetch({
 		pullRequest: selectedPullRequest,
-		skip: diffFullView || activeWorkspaceSurface !== "pullRequests",
+		skip: diffFullView || activeWorkspacePageId !== "pullRequests",
 		onPrefetch: (pr) => loadPullRequestDiff(pr),
 	})
 
@@ -667,7 +673,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setDetailScrollOffset,
 		setCommentModal,
 		setDiffFullView,
-		setActiveWorkspacePage: switchWorkspacePage,
+		setActiveWorkspacePage: activateWorkspacePage,
 		setDetailFullView,
 		setCommentsViewActive,
 		setDiffFileIndex,
@@ -793,7 +799,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		allIssues,
 		pullRequests,
 		selectedRepository,
-		setActiveWorkspaceSurface,
+		setActiveWorkspacePageId,
 		setSelectedIssueIndex,
 		setDetailFullView,
 		setFilterQuery,
@@ -920,6 +926,9 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openReplyToSelectedComment,
 		openEditSelectedComment,
 		openDeleteSelectedComment,
+		resetItemPageModes,
+		openIssueDetails,
+		closeIssueDetails,
 	})
 
 	// === Helpers used by the keymap layers ===
@@ -931,35 +940,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const runCommandPaletteCommand = (command: AppCommand) => {
 		runCommand(command, { notifyDisabled: true, closePalette: true })
 	}
-	const { stepSelected, stepSelectedDown, stepSelectedUp, stepSelectedDownWithLoadMore, stepSelectedUpWrap, moveSelectedToPreviousGroup, moveSelectedToNextGroup } =
-		useListSelectionStepping({
-			activeWorkspaceSurface,
-			visiblePullRequests,
-			issues,
-			repositoryItems,
-			loadMoreSlotAvailable,
-			issueLoadMoreSlotAvailable,
-			groupStarts,
-			getCurrentGroupIndex,
-			setSelectedIndex,
-			setSelectedIssueIndex,
-			setSelectedRepositoryIndex,
-		})
-	const activeListLengths: Record<WorkspaceSurface, number> = {
-		repos: repositoryItems.length,
-		pullRequests: visiblePullRequests.length,
-		issues: issues.length,
-		reviews: reviewSessions.length,
-	}
-	const openActiveListSelection = () => {
-		if (activeWorkspaceSurface === "reviews") return
-		if (activeWorkspaceSurface === "repos") openSelectedRepository()
-		else if (activeWorkspaceSurface === "pullRequests" && loadMoreRowSelected) loadMorePullRequests()
-		else if (activeWorkspaceSurface === "issues" && loadMoreIssueRowSelected) loadMoreIssues()
-		else runCommandById("detail.open")
-	}
-
-	const keymapProps: UseAppKeymapInput = {
+	const keymapProps: WorkspacePageKeymapProps = {
 		disabled: terminalUnderSized,
 		runsViewCtx: runsView.ctx,
 		confirmCloseModal,
@@ -999,27 +980,17 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		openSelectedCommentInBrowser,
 		refreshSelectedComments,
 		confirmCommentSelection,
-		activeListLength: getActiveListLength(activeWorkspaceSurface, activeListLengths),
-		canScrollRepositoryPreview: !isWideLayout && selectedRepositoryItem !== null,
-		openActiveListSelection,
 		toggleFavoriteRepository,
 		removeSelectedRepository,
 		openFilterModal,
 		goUpWorkspaceScope,
 		switchQueueMode,
-		switchWorkspaceSurface,
-		switchWorkspacePage,
-		cycleWorkspaceSurface,
+		switchWorkspaceTopLevelPage,
+		switchWorkspacePage: activateWorkspacePage,
+		cycleWorkspacePages,
 		moveCommitSelection,
 		scrollDetailPreviewBy,
 		scrollDetailPreviewTo,
-		stepSelected,
-		stepSelectedUp,
-		stepSelectedDown,
-		stepSelectedUpWrap,
-		stepSelectedDownWithLoadMore,
-		moveSelectedToPreviousGroup,
-		moveSelectedToNextGroup,
 		editThemeQuery,
 	}
 
@@ -1051,9 +1022,15 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		diffFullView,
 		runsFullView,
 		commentsViewActive,
-		activeWorkspaceSurface,
-		reviewSessionCount: reviewSessions.length,
-		workspaceTabSurfaces,
+		activeWorkspacePageId,
+		activePageMetadata: workspaceTabPages.find((page) => page.id === activeWorkspacePageId) ?? workspaceTabPages[0]!,
+		pageTabCounts: {
+			repos: repositoryItems.length,
+			pullRequests: hasMorePullRequests ? `${visiblePullRequests.length}+` : visiblePullRequests.length,
+			issues: hasMoreIssues ? `${issues.length}+` : issues.length,
+			...registeredPageCounts,
+		},
+		workspaceTabPageIds,
 		workspaceTabPages,
 		selectedPullRequest,
 		selectedIssue,
@@ -1126,7 +1103,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		runsFullView,
 		runsInDetail: runsView.inDetail,
 		commentsViewActive,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		selectedRepositoryItem,
 		selectedRepository,
 		selectedPullRequest,
@@ -1142,7 +1119,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	})
 	return {
 		isInitialLoading: false as const,
-		keymapProps,
 		commandRuntimeSnapshot,
 		terminalWidth,
 		terminalHeight,
@@ -1152,12 +1128,12 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		showWorkspaceTabs,
 		workspaceBreadcrumbLabel,
 		showTopLevelWorkspaceTabs,
-		workspaceTabSurfaces,
+		workspaceTabPageIds,
 		workspaceTabCounts,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		activeWorkspacePagePath,
-		switchWorkspacePage,
-		switchWorkspaceSurface,
+		switchWorkspaceTopLevelPage,
+		activateWorkspacePage,
 		workspaceTopDividerJunctions,
 		workspaceBottomDividerJunctions,
 		preFooterDividerJunctions,
@@ -1185,6 +1161,11 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			openInlineLink,
 			onResumeReviewSession: resumeReviewSession,
 			selectDiffFile,
+			keymapProps,
+			onSelectLoadMoreIssues: () => {
+				if (loadMoreIssues()) setSelectedIssueIndex(issues.length)
+			},
+			onOpenSelectedRepository: openSelectedRepository,
 		},
 		footerProps,
 		modalsProps: {

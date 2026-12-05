@@ -1,17 +1,15 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
-import type { CreatePullRequestCommentInput, IssueItem, PullRequestComment, PullRequestItem } from "../../domain.js"
-import { GitHubService } from "../../services/GitHubService.js"
-import { githubRuntime } from "../../services/runtime.js"
-import { pullRequestDiffKey } from "../diff.js"
-import { selectedIssueAtom } from "../issues/atoms.js"
-import { selectedPullRequestAtom } from "../pullRequests/atoms.js"
-import { workspaceSurfaceAtom } from "../../workspace/atoms.js"
-import { commentsViewRowCount, orderCommentsForDisplay, type OrderedComment } from "../CommentsPane.js"
-import { idleCommentLoadState, type CommentLoadState, type StoredCommentLoadState } from "./loadState.js"
+import type { CreatePullRequestCommentInput, IssueItem, PullRequestComment, PullRequestItem } from "@/domain.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { githubRuntime } from "@/services/runtime.js"
+import { pullRequestDiffKey } from "@/ui/diff.js"
+import { selectedIssueAtom } from "@/ui/issues/atoms.js"
+import { selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
+import { activeWorkspacePageIdAtom } from "@/workspace/pageRegistry.js"
+import { commentsViewRowCount, orderCommentsForDisplay, type OrderedComment } from "@/ui/CommentsPane.js"
+import { idleCommentLoadState, type CommentLoadState, type StoredCommentLoadState } from "@/ui/comments/loadState.js"
 
 // === UI state atoms ===
-export const commentsViewActiveAtom = Atom.make(false)
-export const commentsViewSelectionAtom = Atom.make(0)
 export const pullRequestCommentsAtom = Atom.make<Record<string, readonly PullRequestComment[]>>({}).pipe(Atom.keepAlive)
 export const pullRequestCommentsLoadedAtom = Atom.make<Record<string, StoredCommentLoadState>>({}).pipe(Atom.keepAlive)
 
@@ -23,14 +21,14 @@ export const pullRequestCommentsLoadedAtom = Atom.make<Record<string, StoredComm
 // atoms means CommentsPane / footer / keymap can subscribe directly instead of
 // receiving them as props through useAppShell.
 export const selectedCommentSubjectAtom = Atom.make((get): IssueItem | PullRequestItem | null => {
-	const surface = get(workspaceSurfaceAtom)
+	const surface = get(activeWorkspacePageIdAtom)
 	if (surface === "issues") return get(selectedIssueAtom)
 	if (surface === "pullRequests") return get(selectedPullRequestAtom)
 	return null
 })
 
 export const selectedCommentKeyAtom = Atom.make((get): string | null => {
-	const surface = get(workspaceSurfaceAtom)
+	const surface = get(activeWorkspacePageIdAtom)
 	if (surface === "issues") {
 		const issue = get(selectedIssueAtom)
 		return issue ? `issue:${issue.repository}#${issue.number}` : null
@@ -59,12 +57,6 @@ export const selectedCommentsStatusAtom = Atom.make((get): "idle" | "loading" | 
 export const orderedCommentsAtom = Atom.make((get): readonly OrderedComment[] => orderCommentsForDisplay(get(selectedCommentsAtom)))
 
 export const commentsRowCountAtom = Atom.make((get) => commentsViewRowCount(get(selectedCommentsAtom).length))
-
-export const selectedOrderedCommentAtom = Atom.make((get): PullRequestComment | null => {
-	const ordered = get(orderedCommentsAtom)
-	const index = get(commentsViewSelectionAtom)
-	return ordered[index]?.comment ?? null
-})
 
 export const selectedItemLabelsAtom = Atom.make((get) => get(selectedCommentSubjectAtom)?.labels ?? [])
 

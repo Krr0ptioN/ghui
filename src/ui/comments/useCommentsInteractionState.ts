@@ -1,14 +1,17 @@
 import { useAtomValue } from "@effect/atom-react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
-import { commentsRowCountAtom, selectedCommentsAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom, selectedOrderedCommentAtom } from "./atoms.js"
-import { canEditComment } from "./useCommentMutations.js"
-import { usernameAtom } from "../pullRequests/atoms.js"
+import { commentsRowCountAtom, orderedCommentsAtom, selectedCommentsAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom } from "@/ui/comments/atoms.js"
+import { canEditComment } from "@/ui/comments/useCommentMutations.js"
+import { usernameAtom } from "@/ui/pullRequests/atoms.js"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
 
 export const useCommentsInteractionState = () => {
 	const visibleCount = useAtomValue(commentsRowCountAtom)
 	const selectedComments = useAtomValue(selectedCommentsAtom)
 	const selectedCommentsStatus = useAtomValue(selectedCommentsStatusAtom)
-	const selectedComment = useAtomValue(selectedOrderedCommentAtom)
+	const orderedComments = useAtomValue(orderedCommentsAtom)
+	const selection = useItemStateStore((state) => state.commentsViewSelection)
+	const selectedComment = orderedComments[selection]?.comment ?? null
 	const selectedCommentSubject = useAtomValue(selectedCommentSubjectAtom)
 	const usernameResult = useAtomValue(usernameAtom)
 	const username = AsyncResult.isSuccess(usernameResult) ? usernameResult.value : null

@@ -1,6 +1,6 @@
-import type { LoadStatus, PullRequestItem, SubmitPullRequestReviewInput } from "../domain.js"
-import type { DetailPlaceholderContent } from "../ui/DetailsPane.js"
-import type { RetryProgress } from "../ui/FooterHints.js"
+import type { LoadStatus, PullRequestItem, SubmitPullRequestReviewInput } from "@/domain.js"
+import type { DetailPlaceholderContent } from "@/ui/DetailsPane.js"
+import type { RetryProgress } from "@/libs/items/retry.js"
 
 export const FOCUS_RETURN_REFRESH_MIN_MS = 60_000
 export const FOCUSED_IDLE_REFRESH_MS = 5 * 60_000

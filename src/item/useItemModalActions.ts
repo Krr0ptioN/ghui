@@ -1,8 +1,8 @@
-import type { IssueItem, PullRequestItem, PullRequestLabel, SubmitPullRequestReviewInput } from "../domain.js"
-import { errorMessage } from "../errors.js"
-import { filterLabels } from "../ui/modals/shared.js"
-import type { CloseModalState, LabelModalState, PullRequestStateModalState, SubmitReviewModalState } from "../ui/modals/types.js"
-import { reviewSubmissionRestriction } from "../reviewSubmission.js"
+import type { IssueItem, PullRequestItem, PullRequestLabel, SubmitPullRequestReviewInput } from "@/domain.js"
+import { errorMessage } from "@/common/error/index.js"
+import { filterLabels } from "@/ui/modals/shared.js"
+import type { CloseModalState, LabelModalState, PullRequestStateModalState, SubmitReviewModalState } from "@/ui/modals/types.js"
+import { reviewSubmissionRestriction } from "@/modules/pull-requests/reviews/reviewSubmission.js"
 
 interface SubmitReviewOption {
 	readonly event: SubmitPullRequestReviewInput["event"]
@@ -53,7 +53,7 @@ export interface ItemModalActions {
 // modals. Three of the four are item-agnostic — close and label work for
 // both PRs and Issues; submit-review and draft-toggle are PR-only. The hook
 // receives both PR and Issue dependencies and branches on
-// `activeWorkspaceSurface` / `closeModal.kind`. Renamed from
+// `activeWorkspacePageId` / `closeModal.kind`. Renamed from
 // `usePullRequestModalActions` — the original name implied PR-only.
 export const useItemModalActions = (input: UseItemModalActionsInput): ItemModalActions => {
 	const {

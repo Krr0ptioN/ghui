@@ -1,10 +1,10 @@
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
 import { useEffect, useRef } from "react"
-import type { PullRequestItem, WorkflowRun, WorkflowRunDetails } from "../../domain.js"
-import { colors } from "../colors.js"
-import { centerCell, Divider, fitCell, Filler, PaddedRow, PlainLine, TextLine } from "../primitives.js"
-import { shortRepoName } from "../pullRequests.js"
-import { conclusionLabel, formatDuration, type RunDetailRow, type RunGlyphKind, runGlyph, runGlyphKind, stepRowKey } from "./runsRows.js"
+import type { PullRequestItem, WorkflowRun, WorkflowRunDetails } from "@/domain.js"
+import { colors } from "@/libs/theme/index.js"
+import { centerCell, Divider, fitCell, Filler, PaddedRow, PlainLine, TextLine } from "@/ui/primitives.js"
+import { shortRepoName } from "@/ui/pullRequests.js"
+import { conclusionLabel, formatDuration, type RunDetailRow, type RunGlyphKind, runGlyph, runGlyphKind, stepRowKey } from "@/ui/runs/runsRows.js"
 
 // A selectable, clickable row whose background spans the full pane width (the
 // box carries the width + bg; the inner TextLine adopts the same bg so text and

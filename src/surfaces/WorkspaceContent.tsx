@@ -1,21 +1,19 @@
 import type { ScrollBoxRenderable, DiffRenderable } from "@opentui/core"
 import type { MutableRefObject } from "react"
-import type { DiffCommentSide, IssueItem, RepositoryDetails } from "../domain.js"
-import type { RepositoryListItem } from "../ui/RepoList.js"
-import type { WorkspaceLayout } from "../workspace/layout.js"
-import type { WorkspaceDerivations } from "../workspace/derivations.js"
-import { IssueWorkspacePage } from "./issue/IssueWorkspacePage.js"
-import { PullRequestWorkspacePage } from "./pullRequest/PullRequestWorkspacePage.js"
-import type { ReviewSession } from "../reviewTracking.js"
-import { RepoWorkspacePage } from "./repo/RepoWorkspacePage.js"
-import { ReviewsWorkspacePage } from "./reviews/ReviewsWorkspacePage.js"
-import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
+import type { DiffCommentSide, IssueItem, RepositoryDetails } from "@/domain.js"
+import type { RepositoryListItem } from "@/ui/RepoList.js"
+import type { WorkspaceLayout } from "@/workspace/layout.js"
+import type { WorkspaceDerivations } from "@/workspace/derivations.js"
+import { IssueWorkspacePage } from "@/surfaces/issue/IssueWorkspacePage.js"
+import { PullRequestWorkspacePage } from "@/surfaces/pullRequest/PullRequestWorkspacePage.js"
+import type { ReviewSession } from "@/modules/pull-requests/reviews/reviewTracking.js"
+import { RepoWorkspacePage } from "@/surfaces/repo/RepoWorkspacePage.js"
+import { ReviewsWorkspacePage } from "@/surfaces/reviews/ReviewsWorkspacePage.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
-import { activeWorkspacePageAtom, workspaceSurfaceAtom } from "../workspace/atoms.js"
-import { commentsViewActiveAtom } from "../ui/comments/atoms.js"
-import { detailFullViewAtom } from "../ui/detail/atoms.js"
-import { diffFullViewAtom } from "../ui/diff/atoms.js"
-import { Workspace } from "../workspace/Workspace.js"
+import { Workspace } from "@/workspace/Workspace.js"
+import { activeWorkspacePageIdAtom, visibleWorkspacePagePathAtom } from "@/workspace/pageRegistry.js"
+import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 
 export interface WorkspaceContentProps {
 	readonly layout: WorkspaceLayout
@@ -40,21 +38,23 @@ export interface WorkspaceContentProps {
 	readonly openInlineLink: (url: string) => void
 	readonly selectDiffFile: (index: number) => void
 	readonly onResumeReviewSession: (session: ReviewSession) => void
+	readonly keymapProps: WorkspacePageKeymapProps
+	readonly onSelectLoadMoreIssues: () => void
+	readonly onOpenSelectedRepository: () => void
 }
 
 export const WorkspaceContent = (props: WorkspaceContentProps) => {
-	const activeWorkspaceSurface = useAtomValue(workspaceSurfaceAtom)
-	const activePath = useAtomValue(activeWorkspacePageAtom)
-	const commentsViewActive = useAtomValue(commentsViewActiveAtom)
-	const diffFullView = useAtomValue(diffFullViewAtom)
-	const detailFullView = useAtomValue(detailFullViewAtom)
+	const activeWorkspacePageId = useAtomValue(activeWorkspacePageIdAtom)
+	const activePath = useAtomValue(visibleWorkspacePagePathAtom)
 	const derivations = useWorkspaceLayout((state) => state.derivations)
 	const layout = useWorkspaceLayout((state) => state.layout)
-	const activePage = activePath[0] ?? (commentsViewActive || diffFullView || (detailFullView && activeWorkspaceSurface !== "issues") ? "pullRequests" : activeWorkspaceSurface)
+	const activePage = activePath[0] ?? activeWorkspacePageId
 	return (
 		<Workspace.Root activePage={activePage}>
 			<Workspace.Page id="repos">
 				<RepoWorkspacePage
+					keymapProps={props.keymapProps}
+					onOpenSelected={props.onOpenSelectedRepository}
 					repoListProps={derivations.repoListProps}
 					selectedRepositoryItem={props.selectedRepositoryItem}
 					selectedRepositoryDetails={props.selectedRepositoryDetails}
@@ -63,6 +63,7 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 			</Workspace.Page>
 			<Workspace.Page id="pullRequests">
 				<PullRequestWorkspacePage
+					keymapProps={props.keymapProps}
 					selectPullRequestByUrl={props.selectPullRequestByUrl}
 					onSelectLoadMore={props.onSelectLoadMore}
 					selectDiffCommentLine={props.selectDiffCommentLine}
@@ -81,6 +82,8 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 			</Workspace.Page>
 			<Workspace.Page id="issues">
 				<IssueWorkspacePage
+					keymapProps={props.keymapProps}
+					onSelectLoadMore={props.onSelectLoadMoreIssues}
 					activeFilterLabel={props.issueActiveFilterLabel}
 					issueJunctions={derivations.issueJunctions}
 					issueListProps={derivations.issueListProps}
@@ -88,12 +91,11 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 					issueListScrollRef={props.scrollRefs.issueListScrollRef}
 					detailScrollRef={props.scrollRefs.detailScrollRef}
 					detailPreviewScrollRef={props.scrollRefs.detailPreviewScrollRef}
-					detailFullView={detailFullView}
 					onLinkOpen={props.openInlineLink}
 				/>
 			</Workspace.Page>
 			<Workspace.Page id="reviews">
-				<ReviewsWorkspacePage width={layout.contentWidth} height={layout.wideBodyHeight} onResume={props.onResumeReviewSession} />
+				<ReviewsWorkspacePage keymapProps={props.keymapProps} width={layout.contentWidth} height={layout.wideBodyHeight} onResume={props.onResumeReviewSession} />
 			</Workspace.Page>
 		</Workspace.Root>
 	)

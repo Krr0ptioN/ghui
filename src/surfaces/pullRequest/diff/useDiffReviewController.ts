@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { Effect } from "effect"
-import { expandedReviewedFilePathsAtom } from "../../../ui/diff/atoms.js"
-import { usePullRequestSurfaceStore } from "../store.js"
-import { useDiffFeatureStore } from "./store.js"
+import { expandedReviewedFilePathsAtom } from "@/ui/diff/atoms.js"
+import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
+import { useDiffFeatureStore } from "@/surfaces/pullRequest/diff/store.js"
 import {
 	completeReviewSessionAtom,
 	pullRequestReviewKey,
@@ -16,11 +16,11 @@ import {
 	syncPullRequestReviewDataAtom,
 	toggleReviewedFileAtom,
 	updateReviewSessionAtom,
-} from "../../../reviews/atoms.js"
-import { nextUnreviewedFileIndex, patchFingerprint } from "../../../reviewTracking.js"
-import type { ReviewSession } from "../../../reviewTracking.js"
-import { resolveReviewWorkflow } from "../../../reviewWorkflow.js"
-import type { DiffReviewController } from "../../../ui/diff/DiffReview.js"
+} from "@/modules/pull-requests/reviews/atoms.js"
+import { nextUnreviewedFileIndex, patchFingerprint } from "@/modules/pull-requests/reviews/reviewTracking.js"
+import type { ReviewSession } from "@/modules/pull-requests/reviews/reviewTracking.js"
+import { resolveReviewWorkflow } from "@/modules/pull-requests/reviews/reviewWorkflow.js"
+import type { DiffReviewController } from "@/ui/diff/DiffReview.js"
 
 export const useDiffReviewController = (enabled: boolean): DiffReviewController => {
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)

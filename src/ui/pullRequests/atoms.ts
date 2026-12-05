@@ -1,24 +1,25 @@
 import { Effect } from "effect"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { config } from "../../config.js"
-import type { LoadStatus, PullRequestItem, PullRequestLabel, PullRequestMergeAction, PullRequestMergeMethod, RepositoryDetails, RepositoryMergeMethods } from "../../domain.js"
-import { devLog } from "../../devLog.js"
-import { itemQueryCacheKeyHasRepository, type ItemListInput, searchQualifier } from "../../item.js"
-import { resolveItemLoad, trimItemLoadCache } from "../../item/load.js"
-import { loadItemQueue } from "../../item/queue.js"
-import { retryItemQueueFirstPage } from "../../item/retry.js"
-import { freshPullRequestLoad, mergePullRequestDetail } from "../../pullRequestCache.js"
-export { nextLoadAfterPage } from "../../pullRequestCache.js"
-import type { PullRequestLoad } from "../../pullRequestLoad.js"
-import { activePullRequestViews, initialPullRequestView, type PullRequestView, viewCacheKey, viewRepository, viewToListInput } from "../../pullRequestViews.js"
-import { CacheService } from "../../services/CacheService.js"
-import { GitHubService } from "../../services/GitHubService.js"
-import { githubRuntime, pullRequestPageSize } from "../../services/runtime.js"
-import { effectiveFilterQueryAtom } from "../filter/atoms.js"
-import { filterByScore, pullRequestFilterScore } from "../filter/scoring.js"
-import { initialRetryProgress, RetryProgress } from "../FooterHints.js"
-import { groupBy } from "../pullRequests.js"
+import { config } from "@/config.js"
+import type { LoadStatus, PullRequestItem, PullRequestLabel, RepositoryDetails } from "@/domain.js"
+import { devLog } from "@/common/devLog.js"
+import { itemQueryCacheKeyHasRepository, type ItemListInput } from "@/libs/items/query.js"
+import { searchQualifier } from "@/libs/github/index.js"
+import { resolveItemLoad, trimItemLoadCache } from "@/libs/items/load.js"
+import { loadItemQueue } from "@/libs/items/queue.js"
+import { initialRetryProgress, retryItemQueueFirstPage, RetryProgress } from "@/libs/items/retry.js"
+import { freshPullRequestLoad, mergePullRequestDetail } from "@/modules/pull-requests/pullRequestCache.js"
+export { nextLoadAfterPage } from "@/modules/pull-requests/pullRequestCache.js"
+import type { PullRequestLoad } from "@/modules/pull-requests/pullRequestLoad.js"
+import { activePullRequestViews, initialPullRequestView, type PullRequestView, viewCacheKey, viewRepository, viewToListInput } from "@/modules/pull-requests/pullRequestViews.js"
+import { CacheService } from "@/services/CacheService.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { githubRuntime, pullRequestPageSize } from "@/services/runtime.js"
+import { effectiveFilterQueryAtom } from "@/ui/filter/atoms.js"
+import { filterByScore, pullRequestFilterScore } from "@/ui/filter/scoring.js"
+import { shouldRetryGitHubRequest } from "@/libs/github/index.js"
+import { groupBy } from "@/ui/pullRequests.js"
 
 export type DetailHydrationState = { readonly _tag: "Loading" } | { readonly _tag: "Error"; readonly message: string }
 export const detailHydrationStateAtom = Atom.make<Record<string, DetailHydrationState>>({}).pipe(Atom.keepAlive)
@@ -29,8 +30,6 @@ export const selectedIndexAtom = Atom.make(0)
 
 // === UI cache atoms ===
 export const labelCacheAtom = Atom.make<Record<string, readonly PullRequestLabel[]>>({}).pipe(Atom.keepAlive)
-export const repoMergeMethodsCacheAtom = Atom.make<Record<string, RepositoryMergeMethods>>({}).pipe(Atom.keepAlive)
-export const lastUsedMergeMethodAtom = Atom.make<Record<string, PullRequestMergeMethod>>({}).pipe(Atom.keepAlive)
 export const pullRequestOverridesAtom = Atom.make<Record<string, PullRequestItem>>({}).pipe(Atom.keepAlive)
 export const recentlyCompletedPullRequestsAtom = Atom.make<Record<string, PullRequestItem>>({}).pipe(Atom.keepAlive)
 export const repositoryDetailsCacheAtom = Atom.make<Record<string, RepositoryDetails>>({}).pipe(Atom.keepAlive)
@@ -78,7 +77,7 @@ export const pullRequestsAtom = githubRuntime.atom(
 				Effect.gen(function* () {
 					const listInput = viewToListInput(queueView, null, Math.min(pullRequestPageSize, config.prFetchLimit))
 					devLog("pullRequestsAtom:fetch", { cacheKey, listInput, query: searchQualifier(listInput) })
-					return yield* retryItemQueueFirstPage(github.listPullRequestPage(listInput), retryProgressAtom)
+					return yield* retryItemQueueFirstPage(github.listPullRequestPage(listInput), retryProgressAtom, shouldRetryGitHubRequest)
 				}),
 			freshLoad: (queueView, page, existing) => freshPullRequestLoad(queueView, page, existing, config.prFetchLimit),
 			trimCache: trimQueueLoadCache,
@@ -205,17 +204,6 @@ export const addPullRequestLabelAtom = githubRuntime.fn<{ readonly repository: s
 )
 export const removePullRequestLabelAtom = githubRuntime.fn<{ readonly repository: string; readonly number: number; readonly label: string }>()((input) =>
 	GitHubService.use((github) => github.removePullRequestLabel(input.repository, input.number, input.label)),
-)
-export const toggleDraftAtom = githubRuntime.fn<{ readonly repository: string; readonly number: number; readonly isDraft: boolean }>()((input) =>
-	GitHubService.use((github) => github.toggleDraftStatus(input.repository, input.number, input.isDraft)),
-)
-
-export const getPullRequestMergeInfoAtom = githubRuntime.fn<{ readonly repository: string; readonly number: number }>()((input) =>
-	GitHubService.use((github) => github.getPullRequestMergeInfo(input.repository, input.number)),
-)
-export const getRepositoryMergeMethodsAtom = githubRuntime.fn<string>()((repository) => GitHubService.use((github) => github.getRepositoryMergeMethods(repository)))
-export const mergePullRequestAtom = githubRuntime.fn<{ readonly repository: string; readonly number: number; readonly action: PullRequestMergeAction }>()((input) =>
-	GitHubService.use((github) => github.mergePullRequest(input.repository, input.number, input.action)),
 )
 export const closePullRequestAtom = githubRuntime.fn<{ readonly repository: string; readonly number: number }>()((input) =>
 	GitHubService.use((github) => github.closePullRequest(input.repository, input.number)),

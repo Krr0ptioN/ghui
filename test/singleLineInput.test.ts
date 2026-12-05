@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { editSingleLineInput, singleLineText } from "../src/ui/singleLineInput.ts"
+import { editSingleLineInput, singleLineText } from "@/ui/singleLineInput.js"
 
 describe("single-line input editing", () => {
 	test("handles clear, word delete, backspace, and printable text", () => {

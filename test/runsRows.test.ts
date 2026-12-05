@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import type { RunJob, WorkflowRunDetails } from "../src/domain.js"
-import { conclusionLabel, failureRowIndices, flattenRunRows, formatDuration, runGlyph, runGlyphKind } from "../src/ui/runs/runsRows.js"
+import type { RunJob, WorkflowRunDetails } from "@/domain.js"
+import { conclusionLabel, failureRowIndices, flattenRunRows, formatDuration, runGlyph, runGlyphKind } from "@/ui/runs/runsRows.js"
 
 const date = (iso: string) => new Date(iso)
 

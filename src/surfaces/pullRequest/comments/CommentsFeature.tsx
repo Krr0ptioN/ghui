@@ -1,18 +1,20 @@
 import { useAtomValue } from "@effect/atom-react"
-import { commentsViewSelectionAtom, orderedCommentsAtom } from "../../../ui/comments/atoms.js"
-import { CommentsPane } from "../../../ui/CommentsPane.js"
-import { usePullRequestSurfaceStore } from "../store.js"
-import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
+import { orderedCommentsAtom } from "@/ui/comments/atoms.js"
+import { CommentsPane } from "@/ui/CommentsPane.js"
+import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
 
 export const CommentsFeature = () => {
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
+	const commentsViewActive = useItemStateStore((state) => state.commentsViewActive)
+	const selectedIndex = useItemStateStore((state) => state.commentsViewSelection)
 	const orderedComments = useAtomValue(orderedCommentsAtom)
-	const selectedIndex = useAtomValue(commentsViewSelectionAtom)
 	const layout = useWorkspaceLayout((state) => state.layout)
 	const showScrollbars = useWorkspaceLayout((state) => state.showScrollbars)
 	const viewport = { ...layout, showScrollbars }
 	const appearance = usePullRequestSurfaceStore((state) => state.environment.appearance)
-	const isVisible = comments.commentsViewActive && comments.commentSubject !== null
+	const isVisible = commentsViewActive && comments.commentSubject !== null
 	if (!isVisible) return null
 
 	return (

@@ -1,8 +1,8 @@
 import { Effect } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
-import type { PullRequestCommit } from "../../domain.js"
-import { GitHubService } from "../../services/GitHubService.js"
-import { githubRuntime } from "../../services/runtime.js"
+import type { PullRequestCommit } from "@/domain.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { githubRuntime } from "@/services/runtime.js"
 
 export const pullRequestCommitsFor = Atom.family((key: string) => {
 	if (key === "") return githubRuntime.atom(Effect.succeed([] as readonly PullRequestCommit[])).pipe(Atom.setIdleTTL(0))

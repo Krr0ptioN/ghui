@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { computeModalLayouts } from "../src/workspace/modalLayouts.ts"
+import { computeModalLayouts } from "@/workspace/modalLayouts.js"
 
 describe("computeModalLayouts", () => {
 	test("keeps every modal inside narrow terminal bounds", () => {

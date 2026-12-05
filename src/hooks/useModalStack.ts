@@ -1,6 +1,6 @@
 import { useAtom } from "@effect/atom-react"
-import { activeModalAtom } from "../ui/modals/atoms.js"
-import { Modal, type ModalState, type ModalTag } from "../ui/modals/types.js"
+import { activeModalAtom } from "@/ui/modals/atoms.js"
+import { Modal, type ModalState, type ModalTag } from "@/ui/modals/types.js"
 import {
 	initialChangedFilesModalState,
 	initialCloseModalState,
@@ -9,7 +9,6 @@ import {
 	initialDeleteCommentModalState,
 	initialFilterModalState,
 	initialLabelModalState,
-	initialMergeModalState,
 	initialModal,
 	initialOpenRepositoryModalState,
 	initialPullRequestStateModalState,
@@ -22,12 +21,12 @@ import {
 	type DeleteCommentModalState,
 	type FilterModalState,
 	type LabelModalState,
-	type MergeModalState,
 	type OpenRepositoryModalState,
 	type PullRequestStateModalState,
 	type SubmitReviewModalState,
 	type ThemeModalState,
-} from "../ui/modals/types.js"
+} from "@/ui/modals/types.js"
+import { initialMergeModalState, type MergeModalState } from "@/modules/pull-requests/mergeModalState.js"
 
 export interface ModalStack {
 	readonly activeModal: Modal

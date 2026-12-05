@@ -1,6 +1,6 @@
 import { Effect } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { filterDraftAtom, filterModeAtom, filterQueryAtom } from "./atoms.js"
+import { filterDraftAtom, filterModeAtom, filterQueryAtom } from "@/ui/filter/atoms.js"
 
 export const resetFilterForWorkspaceSwitchEffect = Effect.gen(function* () {
 	yield* Atom.set(filterModeAtom, false)

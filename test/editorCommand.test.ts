@@ -1,6 +1,6 @@
 import { homedir } from "node:os"
 import { describe, expect, test } from "bun:test"
-import { commandNeedsRepoPath, type EditorCommandFields, renderEditorCommand, resolveRepoPath } from "../src/editorCommand.js"
+import { commandNeedsRepoPath, type EditorCommandFields, renderEditorCommand, resolveRepoPath } from "@/editorCommand.js"
 
 const fields: EditorCommandFields = {
 	repository: "dlvhdr/gh-dash",

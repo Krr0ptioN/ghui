@@ -1,6 +1,6 @@
-import { filterLabels } from "../ui/modals/shared.js"
-import { filterOptions } from "../ui/modals/FilterModal.js"
-import type { ChangedFilesModalState, CommandPaletteState, CommentThreadModalState, FilterModalState, LabelModalState, SubmitReviewModalState } from "../ui/modals/types.js"
+import { filterLabels } from "@/ui/modals/shared.js"
+import { filterOptions } from "@/ui/modals/FilterModal.js"
+import type { ChangedFilesModalState, CommandPaletteState, CommentThreadModalState, FilterModalState, LabelModalState, SubmitReviewModalState } from "@/ui/modals/types.js"
 
 const wrapIndex = (index: number, length: number) => (length === 0 ? 0 : ((index % length) + length) % length)
 

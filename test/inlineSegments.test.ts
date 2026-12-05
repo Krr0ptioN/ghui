@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { collectUrlPositions, findUrlAt, inlineSegments, issueReferenceUrl, parseIssueReferenceUrl, type InlinePalette } from "../src/ui/inlineSegments.js"
+import { collectUrlPositions, findUrlAt, inlineSegments, issueReferenceUrl, parseIssueReferenceUrl, type InlinePalette } from "@/ui/inlineSegments.js"
 
 const PALETTE: InlinePalette = {
 	text: "fg-text",

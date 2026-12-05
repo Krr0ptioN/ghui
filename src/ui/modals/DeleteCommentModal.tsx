@@ -1,6 +1,6 @@
-import { colors } from "../colors.js"
-import { Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal } from "../primitives.js"
-import type { DeleteCommentModalState } from "./types.js"
+import { colors } from "@/libs/theme/index.js"
+import { Filler, fitCell, HintRow, PlainLine, standardModalDims, StandardModal } from "@/ui/primitives.js"
+import type { DeleteCommentModalState } from "@/ui/modals/types.js"
 
 export const DeleteCommentModal = ({
 	state,

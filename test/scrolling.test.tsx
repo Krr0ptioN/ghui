@@ -39,8 +39,8 @@ const loadApp = async () => {
 	const { createTestRenderer } = await import("@opentui/core/testing")
 	const { createRoot } = await import("@opentui/react")
 	const { RegistryContext, RegistryProvider } = await import("@effect/atom-react")
-	const { activeWorkspacePageAtom } = await import("../src/workspace/atoms.js")
-	const { App } = await import("../src/App.tsx")
+	const { activeWorkspacePageAtom } = await import("@/workspace/atoms.js")
+	const { App } = await import("@/app/App.js")
 	return { createTestRenderer, createRoot, RegistryContext, RegistryProvider, activeWorkspacePageAtom, App }
 }
 

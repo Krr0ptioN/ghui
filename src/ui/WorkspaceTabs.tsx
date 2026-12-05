@@ -1,25 +1,24 @@
 import type { ReactNode } from "react"
 import { useAtomValue } from "@effect/atom-react"
-import { colors, mixHex } from "./colors.js"
-import { Tabs, type TabsStyle, type TabsTriggerState, type TabsVariant } from "./tabs/Tabs.js"
-import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom, workspacePageTabMetadata } from "../workspace/pageRegistry.js"
-import type { WorkspacePageId } from "../workspace/pageRegistry.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
-import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
+import { colors, mixHex } from "@/libs/theme/index.js"
+import { Tabs, type TabsStyle, type TabsTriggerState, type TabsVariant } from "@/ui/tabs/Tabs.js"
+import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom, workspacePageTabMetadata } from "@/workspace/pageRegistry.js"
+import type { WorkspacePageId, WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
 
-export type WorkspaceSurfaceCounts = Partial<Record<WorkspaceSurface, number | string>>
-export type WorkspaceTabRender = (surface: WorkspaceSurface, state: TabsTriggerState) => ReactNode
-export type WorkspaceTabWidth = (surface: WorkspaceSurface, defaultWidth: number) => number
+export type WorkspacePageIdCounts = Partial<Record<WorkspacePageId, number | string>>
+export type WorkspaceTabRender = (surface: WorkspacePageId, state: TabsTriggerState) => ReactNode
+export type WorkspaceTabWidth = (surface: WorkspacePageId, defaultWidth: number) => number
 const activeCountColor = () => mixHex(colors.separator, colors.primary, 0.45)
 const selectWorkspaceTabWidth = (state: { readonly layout: { readonly contentWidth: number } }) => Math.max(24, state.layout.contentWidth - 1)
-const selectWorkspaceTabCounts = (state: { readonly derivations: { readonly workspaceTabCounts: WorkspaceSurfaceCounts } }) => state.derivations.workspaceTabCounts
+const selectWorkspaceTabCounts = (state: { readonly derivations: { readonly workspaceTabCounts: WorkspacePageIdCounts } }) => state.derivations.workspaceTabCounts
 
-const tabText = (surface: WorkspaceSurface, label: string, counts: WorkspaceSurfaceCounts) => {
+const tabText = (surface: WorkspacePageId, label: string, counts: WorkspacePageIdCounts) => {
 	const count = counts[surface]
 	return count === undefined ? ` ${label} ` : ` ${label} ${count} `
 }
 
-const defaultTabWidth = (surface: WorkspaceSurface, label: string, counts: WorkspaceSurfaceCounts) => tabText(surface, label, counts).length
+const defaultTabWidth = (surface: WorkspacePageId, label: string, counts: WorkspacePageIdCounts) => tabText(surface, label, counts).length
 
 const WorkspaceTabContent = ({
 	title,
@@ -60,7 +59,7 @@ const WorkspaceTabContent = ({
 }
 
 export const WorkspaceTabs = ({
-	activeSurface,
+	activePageId,
 	showTopLevelTabs = true,
 	breadcrumbLabel = "‹ BACK",
 	onSelect,
@@ -71,8 +70,8 @@ export const WorkspaceTabs = ({
 	renderTab,
 	getTabWidth,
 }: {
-	activeSurface: WorkspacePageId
-	onSelect: (surface: WorkspaceSurface) => void
+	activePageId: WorkspaceTopLevelPageId
+	onSelect: (page: WorkspaceTopLevelPageId) => void
 	showTopLevelTabs?: boolean
 	breadcrumbLabel?: string
 	onSelectPage?: (page: WorkspacePageId) => void
@@ -88,12 +87,12 @@ export const WorkspaceTabs = ({
 	const path = useAtomValue(visibleWorkspacePagePathAtom)
 	const pages = workspacePageTabMetadata(registeredPages, counts)
 	const selectedPath = path
-	const parentId = selectedPath.length > 1 ? selectedPath[selectedPath.length - 2]! : (selectedPath[0] ?? activeSurface)
-	const selectedPageId = selectedPath.at(-1) ?? activeSurface
+	const parentId = selectedPath.length > 1 ? selectedPath[selectedPath.length - 2]! : (selectedPath[0] ?? activePageId)
+	const selectedPageId = selectedPath.at(-1) ?? activePageId
 	const children = useAtomValue(workspacePageChildrenAtom(parentId))
-	const getWidth = (surface: WorkspaceSurface, title: string) =>
+	const getWidth = (surface: WorkspacePageId, title: string) =>
 		Math.max(1, getTabWidth?.(surface, defaultTabWidth(surface, title, counts)) ?? defaultTabWidth(surface, title, counts))
-	const textWidth = pages.reduce((sum, page) => sum + getWidth(page.id as WorkspaceSurface, page.title), 0)
+	const textWidth = pages.reduce((sum, page) => sum + getWidth(page.id as WorkspacePageId, page.title), 0)
 	const fillerWidth = Math.max(0, width - textWidth)
 	const childTabWidths = children.map((page) => page.title.length + 4)
 	const childrenWidth = childTabWidths.reduce((sum, tabWidth) => sum + tabWidth, 0)
@@ -104,19 +103,17 @@ export const WorkspaceTabs = ({
 	return (
 		<box height={showTopLevelTabs ? (selectedPath.length > 1 ? 4 : 2) : 0} flexShrink={0} flexDirection="column">
 			{showTopLevelTabs ? (
-				<Tabs.Root value={activeSurface} onValueChange={(surface) => onSelect(surface as WorkspaceSurface)} variant={variant} {...(styles ? { styles } : {})}>
+				<Tabs.Root value={activePageId} onValueChange={(surface) => onSelect(surface as WorkspaceTopLevelPageId)} variant={variant} {...(styles ? { styles } : {})}>
 					<Tabs.List width={width} height={2}>
 						{pages.map((page) => {
-							const tabWidth = getWidth(page.id as WorkspaceSurface, page.title)
+							const tabWidth = getWidth(page.id as WorkspacePageId, page.title)
 							return (
 								<Tabs.Trigger
 									key={page.id}
 									value={page.id}
 									width={tabWidth}
 									height={2}
-									render={(state) =>
-										renderTab?.(page.id as WorkspaceSurface, state) ?? <WorkspaceTabContent title={page.title} count={page.count} state={state} width={tabWidth} />
-									}
+									render={(state) => renderTab?.(page.id as WorkspacePageId, state) ?? <WorkspaceTabContent title={page.title} count={page.count} state={state} width={tabWidth} />}
 								/>
 							)
 						})}
@@ -127,7 +124,7 @@ export const WorkspaceTabs = ({
 			{showTopLevelTabs && selectedPath.length > 1 && children.length > 0 ? (
 				<Tabs.Root value={selectedPageId} onValueChange={(page) => onSelectPage?.(page as WorkspacePageId)} variant={variant} {...(styles ? { styles } : {})}>
 					<box height={2} flexDirection="row">
-						<box width={parentBreadcrumbWidth} height={2} flexDirection="column" onMouseDown={() => onSelect(selectedPath[0] as WorkspaceSurface)}>
+						<box width={parentBreadcrumbWidth} height={2} flexDirection="column" onMouseDown={() => onSelect(selectedPath[0] as WorkspaceTopLevelPageId)}>
 							<text height={1} wrapMode="none" truncate fg={colors.muted}>{` ${breadcrumbLabel}`}</text>
 							<text height={1}>{" ".repeat(parentBreadcrumbWidth)}</text>
 						</box>

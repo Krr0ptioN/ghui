@@ -1,5 +1,5 @@
 import { type MutableRefObject, useRef } from "react"
-import { errorMessage } from "../errors.js"
+import { errorMessage } from "@/common/error/index.js"
 
 type LoadMoreLoad = {
 	readonly data: readonly unknown[]

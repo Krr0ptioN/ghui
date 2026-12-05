@@ -1,22 +1,24 @@
 // Barrel re-export for modal components, types, initial states, and shared
 // helpers. Per-modal files live under ./modals/. Existing consumers import
-// from "./modals" — this barrel preserves that surface.
+// from "@/ui/modals" — this barrel preserves that surface.
 
-export { ChangedFilesModal } from "./modals/ChangedFilesModal.js"
-export { CloseModal } from "./modals/CloseModal.js"
-export { CommentModal } from "./modals/CommentModal.js"
-export { CommentThreadModal } from "./modals/CommentThreadModal.js"
-export { DeleteCommentModal } from "./modals/DeleteCommentModal.js"
-export { FilterModal, filterOptions } from "./modals/FilterModal.js"
-export { LabelModal } from "./modals/LabelModal.js"
-export { MergeModal } from "./modals/MergeModal.js"
-export { OpenRepositoryModal } from "./modals/OpenRepositoryModal.js"
-export { PullRequestStateModal } from "./modals/PullRequestStateModal.js"
-export { SubmitReviewModal } from "./modals/SubmitReviewModal.js"
-export { ThemeModal } from "./modals/ThemeModal.js"
+export { ChangedFilesModal } from "@/ui/modals/ChangedFilesModal.js"
+export { CloseModal } from "@/ui/modals/CloseModal.js"
+export { CommentModal } from "@/ui/modals/CommentModal.js"
+export { CommentThreadModal } from "@/ui/modals/CommentThreadModal.js"
+export { DeleteCommentModal } from "@/ui/modals/DeleteCommentModal.js"
+export { FilterModal, filterOptions } from "@/ui/modals/FilterModal.js"
+export { LabelModal } from "@/ui/modals/LabelModal.js"
+export { MergeModal } from "@/modules/pull-requests/index.js"
+export { initialMergeModalState } from "@/modules/pull-requests/index.js"
+export type { MergeModalState } from "@/modules/pull-requests/index.js"
+export { OpenRepositoryModal } from "@/ui/modals/OpenRepositoryModal.js"
+export { PullRequestStateModal } from "@/ui/modals/PullRequestStateModal.js"
+export { SubmitReviewModal } from "@/ui/modals/SubmitReviewModal.js"
+export { ThemeModal } from "@/libs/theme/ui/index.js"
 
-export type { ChangedFileSearchResult, SubmitReviewOption } from "./modals/shared.js"
-export { filterChangedFiles, filterLabels, submitReviewOptions } from "./modals/shared.js"
+export type { ChangedFileSearchResult, SubmitReviewOption } from "@/ui/modals/shared.js"
+export { filterChangedFiles, filterLabels, submitReviewOptions } from "@/ui/modals/shared.js"
 
 export type {
 	ChangedFilesModalState,
@@ -29,14 +31,13 @@ export type {
 	FilterModalState,
 	FrozenCommentSubject,
 	LabelModalState,
-	MergeModalState,
 	ModalState,
 	ModalTag,
 	OpenRepositoryModalState,
 	PullRequestStateModalState,
 	SubmitReviewModalState,
-	ThemeModalState,
-} from "./modals/types.js"
+} from "@/ui/modals/types.js"
+export type { ThemeModalState } from "@/libs/theme/index.js"
 export {
 	initialChangedFilesModalState,
 	initialCloseModalState,
@@ -46,7 +47,6 @@ export {
 	initialDeleteCommentModalState,
 	initialFilterModalState,
 	initialLabelModalState,
-	initialMergeModalState,
 	initialModal,
 	initialOpenRepositoryModalState,
 	initialPullRequestStateModalState,
@@ -54,4 +54,4 @@ export {
 	initialThemeModalState,
 	Modal,
 	modalInitialStates,
-} from "./modals/types.js"
+} from "@/ui/modals/types.js"

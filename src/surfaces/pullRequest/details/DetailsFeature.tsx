@@ -1,11 +1,13 @@
-import { DetailBody, DetailHeader, DetailsPane, DETAIL_BODY_SCROLL_LIMIT } from "../../../ui/DetailsPane.js"
-import { Filler, PlainLine } from "../../../ui/primitives.js"
-import { colors } from "../../../ui/colors.js"
-import { usePullRequestSurfaceStore } from "../store.js"
-import { useDiffFeatureStore } from "../diff/store.js"
-import { useDiffConflictSummaries } from "../diff/DiffFeature.js"
-import { useDetailsState } from "./useDetailsState.js"
-import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
+import { DetailBody, DetailHeader, DetailsPane, DETAIL_BODY_SCROLL_LIMIT } from "@/ui/DetailsPane.js"
+import { Filler, PlainLine } from "@/ui/primitives.js"
+import { colors } from "@/libs/theme/index.js"
+import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
+import { useDiffConflictSummaries } from "@/surfaces/pullRequest/diff/DiffFeature.js"
+import { useDetailsState } from "@/surfaces/pullRequest/details/useDetailsState.js"
+import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
+import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom } from "@/surfaces/pullRequest/pageState.js"
+import { useAtomValue } from "@effect/atom-react"
 
 export const DetailsFeature = () => {
 	const layout = useWorkspaceLayout((state) => state.layout)
@@ -18,11 +20,12 @@ export const DetailsFeature = () => {
 	const links = usePullRequestSurfaceStore((state) => state.environment.links)
 	const { details, placeholderContent, pullRequest, isFullScreen, isLoading, hasError } = useDetailsState()
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
-	const diffFullView = useDiffFeatureStore((state) => state.diffFullView)
-	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
+	const commentsViewActive = useItemStateStore((state) => state.commentsViewActive)
+	const diffFullView = useAtomValue(pullRequestChangesActiveAtom)
+	const runsFullView = useAtomValue(pullRequestChecksActiveAtom)
 	const { selectedComments, selectedCommentsStatus } = comments
 	const mergeConflictSummaries = useDiffConflictSummaries()
-	if (!isFullScreen || (comments.commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView) return null
+	if (!isFullScreen || (commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView) return null
 
 	if (hasError && pullRequest) {
 		return (

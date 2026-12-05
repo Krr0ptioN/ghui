@@ -1,7 +1,7 @@
 import { parseColor, pathToFiletype, SyntaxStyle } from "@opentui/core"
 import { Data, Schema } from "effect"
-import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "../domain.js"
-import { colors } from "./colors.js"
+import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "@/domain.js"
+import { colors } from "@/libs/theme/index.js"
 
 export const DiffView = Schema.Literals(["unified", "split"])
 export type DiffView = Schema.Schema.Type<typeof DiffView>
@@ -9,8 +9,7 @@ export type DiffView = Schema.Schema.Type<typeof DiffView>
 export const DiffWrapMode = Schema.Literals(["none", "word"])
 export type DiffWrapMode = Schema.Schema.Type<typeof DiffWrapMode>
 
-export const DiffWhitespaceMode = Schema.Literals(["ignore", "show"])
-export type DiffWhitespaceMode = Schema.Schema.Type<typeof DiffWhitespaceMode>
+export { DiffWhitespaceMode } from "@/modules/pull-requests/index.js"
 
 export const DiffCommentKind = Schema.Literals(["addition", "deletion", "context"])
 export type DiffCommentKind = Schema.Schema.Type<typeof DiffCommentKind>

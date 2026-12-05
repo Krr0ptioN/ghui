@@ -1,12 +1,8 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { GitHubService } from "../../services/GitHubService.js"
-import { githubRuntime } from "../../services/runtime.js"
+import { GitHubService } from "@/libs/github/index.js"
+import { githubRuntime } from "@/services/runtime.js"
 
 // === UI state ===
-
-// `runs` is a full-screen PR view mode, a peer of `diff` / `comments`. The flag
-// lives here (read by useViewModeState + PullRequestSurface + the keymap layer).
-export const runsFullViewAtom = Atom.make(false)
 
 // Which run (if any) is drilled into — null = runs list (view A); set = run detail
 // (view B). Cleared when the runs view closes.

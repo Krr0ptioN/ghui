@@ -1,7 +1,7 @@
 import { Fragment } from "react"
-import type { PullRequestLabel } from "../domain.js"
-import { colors } from "./colors.js"
-import { labelColor, labelTextColor } from "./pullRequests.js"
+import type { PullRequestLabel } from "@/domain.js"
+import { colors } from "@/libs/theme/index.js"
+import { labelColor, labelTextColor } from "@/ui/pullRequests.js"
 
 export const labelChipsWidth = (labels: readonly PullRequestLabel[]) => labels.reduce((total, label, index) => total + label.name.length + 2 + (index > 0 ? 1 : 0), 0)
 
