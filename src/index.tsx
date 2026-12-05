@@ -33,7 +33,7 @@ const FULL_SCREEN_REPAINT = "\x1b[2J\x1b[3J\x1b[H"
 
 type AppBundle = {
 	readonly RegistryProvider: (typeof import("@effect/atom-react"))["RegistryProvider"]
-	readonly App: (typeof import("./App.js"))["App"]
+	readonly App: (typeof import("./app/App.js"))["App"]
 }
 
 let notifySystemThemeReload = () => {}
@@ -130,7 +130,7 @@ const Bootstrap = () => {
 			addGhUiParsers()
 
 			setBootHint("Loading ghui app")
-			void Promise.all([import("@effect/atom-react"), import("./App.js")]).then(
+			void Promise.all([import("@effect/atom-react"), import("./app/App.tsx")]).then(
 				([{ RegistryProvider }, { App }]) => {
 					if (cancelled) return
 					setBootHint("Mounting ghui app")

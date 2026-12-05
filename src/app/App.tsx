@@ -1,8 +1,8 @@
-import { WorkspaceFrame, workspaceFrameProps } from "./app/WorkspaceFrame.js"
-import { CommandRuntimeSync } from "./surfaces/CommandRuntimeSync.js"
-import { useAppShell } from "./hooks/useAppShell.js"
-import { AcceptableTerminalSizeBoundary } from "./boundaries/acceptable-terminal-size.boundary.tsx"
-import { WorkspacePageStateProvider } from "./surfaces/item/ItemState.js"
+import { WorkspaceFrame, workspaceFrameProps } from "./WorkspaceFrame.tsx"
+import { CommandRuntimeSync } from "../surfaces/CommandRuntimeSync.tsx"
+import { useAppShell } from "../hooks/useAppShell.ts"
+import { AcceptableTerminalSizeBoundary } from "../boundaries/acceptable-terminal-size.boundary.tsx"
+import { WorkspacePageStateProvider } from "../surfaces/item/ItemState.tsx"
 
 interface AppProps {
 	readonly systemThemeGeneration?: number
