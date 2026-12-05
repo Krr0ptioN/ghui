@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import { createDispatcher, parseKey } from "@/libs/keymap/index.js"
 import { expandReviewCompletionPaths, submitReviewModalForCompletion } from "@/modules/pull-requests/reviews/reviewCompletion.js"
+import { markReviewedFileAndStartSession } from "@/modules/pull-requests/reviews/reviewMarking.js"
 import { reviewCompletionModalKeymap } from "@/modules/pull-requests/keymap/reviewCompletionModal.js"
 import { runIsolatedProbe } from "@/test/isolatedProbe.js"
+import { patchFingerprint } from "@/modules/pull-requests/reviews/reviewTracking.js"
 
 describe("completed review prompt", () => {
 	test.each([
@@ -35,6 +37,23 @@ describe("completed review prompt", () => {
 		const next = expandReviewCompletionPaths(current, { repository: "kitlangton/ghui", number: 43, paths: ["a.ts", "b.ts"] })
 		expect(next).toEqual({ "kitlangton/ghui#43": ["a.ts", "b.ts"] })
 		expect(current).toEqual({ "kitlangton/ghui#43": ["a.ts"] })
+	})
+
+	test("the keyboard mark path starts a session and detects completion", async () => {
+		const calls: string[] = []
+		const files = [
+			{ name: "a.ts", patch: "@@ a", filetype: "ts" },
+			{ name: "b.ts", patch: "@@ b", filetype: "ts" },
+		]
+		const allReviewed = await markReviewedFileAndStartSession({
+			files,
+			reviewedFiles: [{ path: "a.ts", patchHash: patchFingerprint(files[0]!.patch), viewed: true, updatedAt: 1 }],
+			currentFile: files[1]!,
+			mark: async () => void calls.push("mark"),
+			startSession: async () => void calls.push("start"),
+		})
+		expect(calls).toEqual(["mark", "start"])
+		expect(allReviewed).toBe(true)
 	})
 
 	test("marking a file starts one active session even when the start write repeats", async () => {
