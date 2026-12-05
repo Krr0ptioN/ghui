@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { listNavKeymap, type ListNavCtx } from "../src/keymap/listNav.ts"
+import { pullRequestKeymap } from "../src/surfaces/pullRequest/keymap.ts"
 import { canUseWorkspaceShortcuts, selectWorkspaceShortcut, workspaceShortcutIndex } from "../src/keymap/workspaceShortcut.ts"
 
 describe("workspace page shortcuts", () => {
@@ -11,10 +12,7 @@ describe("workspace page shortcuts", () => {
 			themeModalActive: false,
 			filterMode: false,
 			commentsViewActive: false,
-			nestedPullRequestPage: false,
-			detailFullView: false,
-			diffFullView: false,
-			runsFullView: false,
+			suppressWorkspaceShortcuts: false,
 		}
 		expect(canUseWorkspaceShortcuts(normalView)).toBe(true)
 		for (const modalState of [
@@ -32,10 +30,7 @@ describe("workspace page shortcuts", () => {
 			themeModalActive: false,
 			filterMode: false,
 			commentsViewActive: false,
-			nestedPullRequestPage: true,
-			detailFullView: false,
-			diffFullView: false,
-			runsFullView: false,
+			suppressWorkspaceShortcuts: false,
 		}
 		for (const [page, fullView] of [
 			["pullRequestSummary", { detailFullView: true }],
@@ -59,7 +54,7 @@ describe("workspace page shortcuts", () => {
 			expect(switched).toEqual(["pullRequestCommits"])
 		}
 		for (const guard of [{ modalActive: true }, { themeModalActive: true }, { filterMode: true }, { commentsViewActive: true }]) {
-			const state = { ...normalView, detailFullView: true, ...guard }
+			const state = { ...normalView, suppressWorkspaceShortcuts: true, ...guard }
 			expect(canUseWorkspaceShortcuts(state)).toBe(false)
 			expect(workspaceShortcutIndex("2", canUseWorkspaceShortcuts(state))).toBeNull()
 		}
@@ -112,10 +107,8 @@ describe("commit list navigation", () => {
 			halfPage: 10,
 			visibleCount: 4,
 			hasFilter: false,
-			activePageId: "pullRequests",
-			activeWorkspacePagePath: ["pullRequests", "pullRequestCommits"],
+			pullRequestCommitsActive: true,
 			moveCommitSelection: (delta) => moved.push(delta),
-			surfaces: ["pullRequests"],
 			canGoUpWorkspace: true,
 			canScrollDetailPreview: false,
 			runCommandById: () => {},
@@ -150,7 +143,7 @@ describe("commit list navigation", () => {
 			["list.up", -1],
 			["list.down", 1],
 		] as const) {
-			listNavKeymap.bindings.find((binding) => binding.meta?.id === id)?.action(context)
+			pullRequestKeymap.bindings.find((binding) => binding.meta?.id === id)?.action(context)
 			expect(moved.at(-1)).toBe(expected)
 		}
 		expect(prListMoves).toBe(0)

@@ -28,6 +28,7 @@ export interface UseRepoSurfaceInput {
 export interface RepoSurfaceActions {
 	readonly toggleFavoriteRepository: () => void
 	readonly removeSelectedRepository: () => void
+	readonly openSelectedRepository: (onOpen: (repository: string) => void) => void
 }
 
 export interface RepoSurfaceShell {
@@ -111,6 +112,9 @@ export const useRepoSurface = (input: UseRepoSurfaceInput): RepoSurfaceShell => 
 		setRecentRepositories((current) => current.filter((item) => item !== repository))
 		flashNotice(repository === detectedRepository ? `Removed saved state for ${repository}; current repo stays pinned` : `Removed ${repository} from tracked repositories`)
 	}
+	const openSelectedRepository = (onOpen: (repository: string) => void) => {
+		if (selectedRepositoryItem) onOpen(selectedRepositoryItem.repository)
+	}
 
 	return {
 		isFullscreen: false,
@@ -128,6 +132,7 @@ export const useRepoSurface = (input: UseRepoSurfaceInput): RepoSurfaceShell => 
 		actions: {
 			toggleFavoriteRepository,
 			removeSelectedRepository,
+			openSelectedRepository,
 		},
 	}
 }

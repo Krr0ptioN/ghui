@@ -2,6 +2,8 @@ import { useKeymap } from "@ghui/keymap/react"
 import type { KeySubscribe } from "@ghui/keymap/react"
 import { useMemo } from "react"
 import { appKeymap } from "../keymap/all.js"
+import type { AppCtx } from "../keymap/all.js"
+import type { Keymap } from "@ghui/keymap"
 import { buildAppCtx, type BuildAppCtxInput } from "../keymap/contexts/appCtx.js"
 import { useOpenTuiSubscribe } from "../keyboard/opentuiAdapter.js"
 import { useTextInputDispatcher, type UseTextInputDispatcherInput } from "../ui/useTextInputDispatcher.js"
@@ -10,6 +12,7 @@ export interface UseKeymapWiringInput {
 	readonly disabled: boolean
 	readonly ctxInput: BuildAppCtxInput
 	readonly textInput: Omit<UseTextInputDispatcherInput, "disabled">
+	readonly pageKeymap?: Keymap<AppCtx>
 }
 
 /**
@@ -19,9 +22,9 @@ export interface UseKeymapWiringInput {
  * App.tsx now hands over two named bundles and lets this hook wire
  * them up.
  */
-export const useKeymapWiring = ({ disabled, ctxInput, textInput }: UseKeymapWiringInput): void => {
+export const useKeymapWiring = ({ disabled, ctxInput, textInput, pageKeymap }: UseKeymapWiringInput): void => {
 	const subscribe = useOpenTuiSubscribe()
 	const gatedSubscribe = useMemo<KeySubscribe>(() => (handler) => subscribe((stroke) => disabled || handler(stroke)), [disabled, subscribe])
-	useKeymap(appKeymap, buildAppCtx(ctxInput), gatedSubscribe)
+	useKeymap(pageKeymap ? appKeymap.union(pageKeymap) : appKeymap, buildAppCtx(ctxInput), gatedSubscribe)
 	useTextInputDispatcher({ ...textInput, disabled })
 }

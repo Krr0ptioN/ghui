@@ -4,7 +4,9 @@ import type { WorkspaceTopLevelPage } from "../../workspace/pageRegistry.js"
 export const repoWorkspacePage: WorkspaceTopLevelPage = {
 	id: "repos",
 	title: "REPOS",
+	filterPlaceholder: "filter repositories",
 	order: 0,
 	scope: "user",
 	countKey: "repos",
+	splitKey: "repos",
 }

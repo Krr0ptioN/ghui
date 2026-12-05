@@ -18,7 +18,6 @@ import {
 export const initialDiffWhitespaceMode = await Effect.runPromise(loadStoredDiffWhitespaceMode)
 
 // === UI state atoms ===
-export const diffFullViewAtom = Atom.make(false)
 export const diffFileIndexAtom = Atom.make(0)
 export const diffScrollTopAtom = Atom.make(0)
 export const diffRenderViewAtom = Atom.make<DiffView>("split")

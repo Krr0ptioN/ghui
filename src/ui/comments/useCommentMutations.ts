@@ -6,6 +6,7 @@ import {
 	createPullRequestIssueCommentAtom,
 	deletePullRequestIssueCommentAtom,
 	deleteReviewCommentAtom,
+	orderedCommentsAtom,
 	editPullRequestIssueCommentAtom,
 	editReviewCommentAtom,
 	pullRequestCommentsAtom,
@@ -13,7 +14,6 @@ import {
 	selectedCommentKeyAtom,
 	selectedCommentSubjectAtom,
 	selectedCommentsAtom,
-	selectedOrderedCommentAtom,
 } from "./atoms.js"
 import { RegistryContext, useAtomSet } from "@effect/atom-react"
 import { useContext } from "react"
@@ -21,6 +21,7 @@ import type { CommentModalState, DeleteCommentModalState, FrozenCommentSubject }
 import { initialCommentModalState } from "../modals.js"
 import { selectedIssueAtom } from "../issues/atoms.js"
 import { activeWorkspacePageIdAtom } from "../../workspace/pageRegistry.js"
+import { useItemStateApi } from "../../surfaces/item/ItemState.js"
 
 const reviewCommentAsPullRequestComment = (comment: PullRequestReviewComment): PullRequestComment => ({ _tag: "review-comment", ...comment })
 
@@ -92,6 +93,9 @@ export interface UseCommentMutationsResult {
  */
 export const useCommentMutations = (input: UseCommentMutationsInput): UseCommentMutationsResult => {
 	const registry = useContext(RegistryContext)
+	if (!registry) throw new Error("Comment mutations require the Effect atom registry")
+	const itemState = useItemStateApi()
+	const getSelectedComment = () => registry.get(orderedCommentsAtom)[itemState.getState().commentsViewSelection]?.comment ?? null
 	const setPullRequestComments = useAtomSet(pullRequestCommentsAtom)
 	const createPullRequestComment = useAtomSet(createPullRequestCommentAtom, { mode: "promise" })
 	const createPullRequestIssueComment = useAtomSet(createPullRequestIssueCommentAtom, { mode: "promise" })
@@ -176,7 +180,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 	const openReplyToSelectedComment = () => {
 		const subject = frozenCommentSubject()
 		if (!subject) return
-		const comment = registry.get(selectedOrderedCommentAtom)
+		const comment = getSelectedComment()
 		if (!comment) {
 			flashNotice("No comment selected")
 			return
@@ -336,7 +340,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 	const openEditSelectedComment = () => {
 		const subject = frozenCommentSubject()
 		if (!subject) return
-		const comment = registry.get(selectedOrderedCommentAtom)
+		const comment = getSelectedComment()
 		if (!canEditComment(comment, username)) {
 			flashNotice(comment ? "Can't edit this comment" : "No comment selected")
 			return
@@ -425,7 +429,7 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 	const openDeleteSelectedComment = () => {
 		const subject = frozenCommentSubject()
 		if (!subject) return
-		const comment = registry.get(selectedOrderedCommentAtom)
+		const comment = getSelectedComment()
 		if (!canEditComment(comment, username)) {
 			flashNotice(comment ? "Can't delete this comment" : "No comment selected")
 			return

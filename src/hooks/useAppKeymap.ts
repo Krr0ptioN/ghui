@@ -8,22 +8,32 @@ import { useKeymapWiring } from "./useKeymapWiring.js"
 import type { CommentEditorValue } from "../ui/commentEditor.js"
 import { useFilterState } from "../ui/filter/useFilterState.js"
 import { useModalStack } from "./useModalStack.js"
-import { useWorkspaceListSelectionActions } from "../workspace/useWorkspaceListSelectionActions.js"
 import { useCommentsViewSelectionActions } from "../ui/comments/useCommentsViewSelectionActions.js"
-import { commentsViewActiveAtom } from "../ui/comments/atoms.js"
-import { detailFullViewAtom } from "../ui/detail/atoms.js"
-import { diffFullViewAtom } from "../ui/diff/atoms.js"
-import { runsFullViewAtom } from "../ui/runs/atoms.js"
 import { selectedRepositoryAtom } from "../workspace/atoms.js"
-import { activeWorkspacePageIdAtom, visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom } from "../workspace/pageRegistry.js"
-import { selectedIssueAtom } from "../ui/issues/atoms.js"
-import { selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
+import { useItemStateStore } from "../surfaces/item/ItemState.js"
 import { useModalSelectionMovers } from "./useModalSelectionMovers.js"
 import { diffCommentRangeStartIndexAtom } from "../ui/diff/atoms.js"
 import { canUseWorkspaceShortcuts } from "../keymap/workspaceShortcut.js"
+import { Keymap } from "@ghui/keymap"
+import type { ListNavCtx } from "../keymap/listNav.js"
+import type { DetailViewCtx } from "../keymap/detailView.js"
+import type { AppCtx } from "../keymap/all.js"
 
 export interface UseAppKeymapInput {
 	readonly disabled: boolean
+	readonly pageKeymap?: Keymap<ListNavCtx>
+	readonly pageDetailKeymap?: Keymap<DetailViewCtx>
+	readonly pageCapabilities: {
+		readonly detailFullView: boolean
+		readonly canScrollDetailPreview: boolean
+		readonly setSelectedIndex: (index: number) => void
+		readonly pullRequestCommitsActive: boolean
+		readonly nestedPage: boolean
+		readonly diffFullView: boolean
+		readonly runsFullView: boolean
+		readonly suppressWorkspaceShortcuts: boolean
+		readonly onWorkspaceShortcut: (key: string) => boolean
+	}
 
 	// Surfaces
 
@@ -77,7 +87,6 @@ export interface UseAppKeymapInput {
 
 	// List nav
 	readonly activeListLength: number
-	readonly canScrollRepositoryPreview: boolean
 	readonly openActiveListSelection: () => void
 	readonly toggleFavoriteRepository: () => void
 	readonly removeSelectedRepository: () => void
@@ -128,30 +137,20 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	})
 	const { filterMode, filterQuery, filterDraft, setFilterDraft, setFilterMode, setFilterQuery } = useFilterState()
 	const comments = useCommentsInteractionState()
-	const diffFullView = useAtomValue(diffFullViewAtom)
-	const runsFullView = useAtomValue(runsFullViewAtom)
-	const detailFullView = useAtomValue(detailFullViewAtom)
-	const commentsViewActive = useAtomValue(commentsViewActiveAtom)
-	const activeWorkspacePageId = useAtomValue(activeWorkspacePageIdAtom)
-	const activeWorkspacePagePath = useAtomValue(visibleWorkspacePagePathAtom)
-	const pullRequestDetailPages = useAtomValue(workspacePageChildrenAtom(activeWorkspacePagePath[0] ?? activeWorkspacePageId)).map((page) => page.id)
+	const commentsViewActive = useItemStateStore((state) => state.commentsViewActive)
+	const diffFullView = i.pageCapabilities.diffFullView
+	const runsFullView = i.pageCapabilities.runsFullView
+	const detailFullView = i.pageCapabilities.detailFullView
 	const workspaceShortcutsEnabled = canUseWorkspaceShortcuts({
 		modalActive: modalStack.activeModal._tag !== "None",
 		themeModalActive: modalStack.themeModalActive,
 		filterMode,
 		commentsViewActive,
-		nestedPullRequestPage: activeWorkspacePagePath[0] === "pullRequests" && activeWorkspacePagePath.length > 1,
-		detailFullView,
-		diffFullView,
-		runsFullView,
+		suppressWorkspaceShortcuts: i.pageCapabilities.suppressWorkspaceShortcuts,
 	})
-	const workspaceTabPageIds = useAtomValue(visibleWorkspacePagesAtom).map((page) => page.id)
 	const selectedRepository = useAtomValue(selectedRepositoryAtom)
-	const hasSelectedPullRequest = useAtomValue(selectedPullRequestAtom) !== null
-	const hasSelectedIssue = useAtomValue(selectedIssueAtom) !== null
 	const setDiffCommentRangeStartIndex = useAtomSet(diffCommentRangeStartIndexAtom)
 	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
-	const { setSelectedIndex } = useWorkspaceListSelectionActions(activeWorkspacePageId)
 	const openRepositoryPicker = () => modalStack.setOpenRepositoryModal({ query: selectedRepository ?? "", error: null })
 	const editSubmitReview = (transform: (value: CommentEditorValue) => CommentEditorValue) =>
 		modalStack.setSubmitReviewModal((current) => {
@@ -170,8 +169,13 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 		}
 		i.runCommandById("app.quit")
 	}
+	const pageKeymaps = [
+		i.pageKeymap?.scope((app: AppCtx) => (workspaceShortcutsEnabled ? app.listNav : false)),
+		i.pageDetailKeymap?.scope((app: AppCtx) => (detailFullView && modalStack.activeModal._tag === "None" && !modalStack.themeModalActive ? app.detail : false)),
+	].filter((keymap): keymap is Keymap<AppCtx> => keymap !== undefined)
 	useKeymapWiring({
 		disabled: i.disabled,
+		...(pageKeymaps.length > 0 ? { pageKeymap: Keymap.union(...pageKeymaps) } : {}),
 		ctxInput: {
 			flags: {
 				closeModalActive: modalStack.closeModalActive,
@@ -278,7 +282,6 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			runs: i.runsViewCtx,
 			detail: {
 				halfPage: i.halfPage,
-				activePageId: activeWorkspacePageId,
 				scrollDetailFullViewBy: i.scrollDetailFullViewBy,
 				scrollDetailFullViewTo: i.scrollDetailFullViewTo,
 				runCommandById: i.runCommandById,
@@ -299,15 +302,10 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				halfPage: i.halfPage,
 				visibleCount: i.activeListLength,
 				hasFilter: filterQuery.length > 0,
-				activePageId: activeWorkspacePageId,
-				activeWorkspacePagePath,
+				pullRequestCommitsActive: i.pageCapabilities.pullRequestCommitsActive,
 				moveCommitSelection: i.moveCommitSelection,
-				surfaces: workspaceTabPageIds,
 				canGoUpWorkspace: selectedRepository !== null,
-				canScrollDetailPreview:
-					(activeWorkspacePageId === "pullRequests" && hasSelectedPullRequest) ||
-					(activeWorkspacePageId === "issues" && hasSelectedIssue) ||
-					(activeWorkspacePageId === "repos" && i.canScrollRepositoryPreview),
+				canScrollDetailPreview: i.pageCapabilities.canScrollDetailPreview,
 				runCommandById: i.runCommandById,
 				openSelection: i.openActiveListSelection,
 				openRepositoryPicker,
@@ -329,12 +327,14 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				stepSelectedDownWithLoadMore: i.stepSelectedDownWithLoadMore,
 				moveSelectedToPreviousGroup: i.moveSelectedToPreviousGroup,
 				moveSelectedToNextGroup: i.moveSelectedToNextGroup,
-				setSelected: setSelectedIndex,
+				setSelected: i.pageCapabilities.setSelectedIndex,
 			},
 			openCommandPalette: () => i.runCommandById("command.open"),
 			handleQuitOrClose,
 		},
 		textInput: {
+			workspaceShortcutsEnabled,
+			onWorkspaceShortcut: i.pageCapabilities.onWorkspaceShortcut,
 			commandPaletteActive: modalStack.commandPaletteActive,
 			openRepositoryModalActive: modalStack.openRepositoryModalActive,
 			themeModalActive: modalStack.themeModalActive,
@@ -347,13 +347,6 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 			commentsViewActive,
 			themeModal: modalStack.themeModal,
 			submitReviewModal: modalStack.submitReviewModal,
-			workspaceTabPageIds,
-			activeWorkspacePageId,
-			switchWorkspaceTopLevelPage: i.switchWorkspaceTopLevelPage,
-			activeWorkspacePagePath,
-			pullRequestDetailPages,
-			switchWorkspacePage: i.switchWorkspacePage,
-			workspaceShortcutsEnabled,
 			setCommandPalette: modalStack.setCommandPalette,
 			setOpenRepositoryModal: modalStack.setOpenRepositoryModal,
 			setChangedFilesModal: modalStack.setChangedFilesModal,

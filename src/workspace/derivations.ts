@@ -26,7 +26,8 @@ export interface WorkspaceDerivationsInput {
 	readonly runsFullView: boolean
 	readonly commentsViewActive: boolean
 	readonly activeWorkspacePageId: WorkspacePageId
-	readonly reviewSessionCount: number
+	readonly activePageMetadata: WorkspaceTopLevelPage
+	readonly pageTabCounts: Partial<Record<WorkspacePageId, number | string>>
 	readonly workspaceTabPageIds: readonly WorkspacePageId[]
 	readonly workspaceTabPages: readonly WorkspaceTopLevelPage[]
 	readonly selectedPullRequest: PullRequestItem | null
@@ -105,7 +106,7 @@ export interface WorkspaceDerivations {
 	readonly narrowIssueListNeedsScroll: boolean
 	readonly repoListNeedsScroll: boolean
 	readonly narrowRepoListNeedsScroll: boolean
-	readonly workspaceTabCounts: { readonly repos: number; readonly pullRequests: number | string; readonly issues: number | string; readonly reviews: number }
+	readonly workspaceTabCounts: Partial<Record<WorkspacePageId, number | string>>
 	readonly filterPlaceholder: string
 	readonly workspaceTopDividerJunctions: readonly { readonly at: number; readonly char: string }[]
 	readonly workspaceBottomDividerJunctions: readonly { readonly at: number; readonly char: string }[]
@@ -117,24 +118,15 @@ export const computeWorkspaceDerivations = (input: WorkspaceDerivationsInput): W
 	const pullRequest = computePullRequestDerivations(input)
 	const issue = computeIssueDerivations(input)
 	const repo = computeRepoDerivations(input)
-	const showPaneSplit =
-		(input.activeWorkspacePageId === "pullRequests" && pullRequest.showWideSplit) ||
-		(input.activeWorkspacePageId === "issues" && issue.showIssueSplit) ||
-		(input.activeWorkspacePageId === "repos" && repo.showRepoSplit)
-	const workspaceTabCounts = {
-		repos: input.repositoryItems.length,
-		pullRequests: input.hasMorePullRequests ? `${input.visiblePullRequests.length}+` : input.visiblePullRequests.length,
-		issues: input.hasMoreIssues ? `${input.issues.length}+` : input.issues.length,
-		reviews: input.reviewSessionCount,
-	}
-	const filterPlaceholder =
-		input.activeWorkspacePageId === "pullRequests"
-			? "filter pull requests"
-			: input.activeWorkspacePageId === "issues"
-				? "filter issues"
-				: input.activeWorkspacePageId === "reviews"
-					? "filter reviews"
-					: "filter repositories"
+	const pageSplitCapabilities = { pullRequests: pullRequest.showWideSplit, issues: issue.showIssueSplit, repos: repo.showRepoSplit }
+	const showPaneSplit = input.activePageMetadata.splitKey ? pageSplitCapabilities[input.activePageMetadata.splitKey] : false
+	const workspaceTabCounts = input.workspaceTabPages.reduce<Partial<Record<WorkspacePageId, number | string>>>((counts, page) => {
+		if (page.countKey === undefined) return counts
+		const count = input.pageTabCounts[page.countKey]
+		if (count !== undefined) counts[page.id] = count
+		return counts
+	}, {})
+	const filterPlaceholder = input.activePageMetadata.filterPlaceholder ?? "filter items"
 	const workspaceTopDividerJunctions = input.diffFilePanelDividerColumn !== null ? [{ at: input.diffFilePanelDividerColumn, char: "┬" }] : []
 	const workspaceBottomDividerJunctions = input.showWorkspaceTabs && showPaneSplit ? [{ at: input.dividerJunctionAt, char: "┬" }] : []
 	const preFooterDividerJunctions = [

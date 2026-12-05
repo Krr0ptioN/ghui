@@ -5,13 +5,11 @@ import type { DiffView } from "../../ui/diff.js"
 import type { DiffFilePanelState } from "./diff/store.js"
 import type { ScrollBoxRenderable } from "@opentui/core"
 import { PullRequestSurface } from "../PullRequestSurface.js"
-import { useAtomValue } from "@effect/atom-react"
+import { useAtom, useAtomValue } from "@effect/atom-react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { Cause } from "effect"
 import { useMemo } from "react"
-import { commentsViewActiveAtom, selectedCommentsAtom, selectedCommentsLoadStateAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom } from "../../ui/comments/atoms.js"
-import { detailFullViewAtom } from "../../ui/detail/atoms.js"
-import { diffFullViewAtom } from "../../ui/diff/atoms.js"
+import { selectedCommentsAtom, selectedCommentsLoadStateAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom } from "../../ui/comments/atoms.js"
 import { themeIdAtom } from "../../ui/theme/atoms.js"
 import { activeViewAtom, selectedPullRequestAtom } from "../../ui/pullRequests/atoms.js"
 import {
@@ -27,6 +25,8 @@ import {
 	detailHydrationStateAtom,
 	pullRequestDetailKey,
 	visibleGroupsAtom,
+	selectedIndexAtom,
+	groupStartsAtom,
 } from "../../ui/pullRequests/atoms.js"
 import { useVisibleFilterText } from "../../ui/filter/useFilterState.js"
 import { errorMessage } from "../../errors.js"
@@ -53,9 +53,19 @@ import { useRunsView } from "../../hooks/useRunsView.js"
 import { useModalStack } from "../../hooks/useModalStack.js"
 import { filterChangedFiles } from "../../ui/modals/shared.js"
 import { PullRequestCommitsPane } from "../../ui/commits/CommitsPane.js"
+import { pullRequestChangesActiveAtom } from "./pageState.js"
+import { pullRequestSummaryActiveAtom } from "./pageState.js"
+import { WorkspaceKeymap } from "../WorkspaceKeymap.js"
+import type { WorkspacePageKeymapProps } from "../WorkspaceKeymap.js"
+import { useListSelectionStepping } from "../../hooks/useListSelectionStepping.js"
+import { groupIndexAt } from "../../workspace/headerDerivations.js"
+import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom } from "../../workspace/pageRegistry.js"
+import { workspaceShortcutIndex } from "../../keymap/workspaceShortcut.js"
+import { pullRequestDetailKeymap, pullRequestKeymap } from "./keymap.js"
 export { pullRequestWorkspacePage } from "./page.js"
 
 export interface PullRequestWorkspacePageProps {
+	readonly keymapProps?: WorkspacePageKeymapProps
 	readonly selectPullRequestByUrl: (url: string) => void
 	readonly onSelectLoadMore: () => void
 	readonly selectDiffCommentLine: (renderLine: number, side: DiffCommentSide | null) => void
@@ -76,6 +86,11 @@ export interface PullRequestWorkspacePageProps {
 export const PullRequestWorkspacePage = (props: PullRequestWorkspacePageProps) => {
 	const layout = useWorkspaceLayout((state) => state.layout)
 	const selectedPullRequest = useAtomValue(selectedPullRequestAtom)
+	const [, setSelectedIndex] = useAtom(selectedIndexAtom)
+	const groupStarts = useAtomValue(groupStartsAtom)
+	const pullRequestDetailPages = useAtomValue(workspacePageChildrenAtom("pullRequests")).map((page) => page.id)
+	const activePagePath = useAtomValue(visibleWorkspacePagePathAtom)
+	const workspacePages = useAtomValue(visibleWorkspacePagesAtom)
 	const detailHydrationState = useAtomValue(detailHydrationStateAtom)
 	const selectedDetailHydrationKey = selectedPullRequest ? pullRequestDetailKey(selectedPullRequest) : null
 	const selectedDetailHydration = selectedDetailHydrationKey ? detailHydrationState[selectedDetailHydrationKey] : null
@@ -85,9 +100,20 @@ export const PullRequestWorkspacePage = (props: PullRequestWorkspacePageProps) =
 	const selectedCommentsStatus = useAtomValue(selectedCommentsStatusAtom)
 	const selectedCommentsLoadState = useAtomValue(selectedCommentsLoadStateAtom)
 	const selectedCommentSubject = useAtomValue(selectedCommentSubjectAtom)
-	const detailFullView = useAtomValue(detailFullViewAtom)
-	const commentsViewActive = useAtomValue(commentsViewActiveAtom)
-	const diffFullView = useAtomValue(diffFullViewAtom)
+	const diffFullView = useAtomValue(pullRequestChangesActiveAtom)
+	const detailFullView = useAtomValue(pullRequestSummaryActiveAtom)
+	const onWorkspaceShortcut = (key: string) => {
+		const index = workspaceShortcutIndex(key, true)
+		if (index === null) return false
+		if (activePagePath.length > 1) {
+			const page = pullRequestDetailPages[index]
+			if (page) props.keymapProps?.switchWorkspacePage(page)
+			return true
+		}
+		const page = workspacePages[index]
+		if (page) props.keymapProps?.switchWorkspaceTopLevelPage(page.id)
+		return true
+	}
 	const themeId = useAtomValue(themeIdAtom)
 	const activeView = useAtomValue(activeViewAtom)
 	const selectedRepository = useAtomValue(selectedRepositoryAtom)
@@ -102,6 +128,19 @@ export const PullRequestWorkspacePage = (props: PullRequestWorkspacePageProps) =
 	const isLoadingMorePullRequests = useAtomValue(isLoadingMorePullRequestsAtom)
 	const loadedPullRequestCount = useAtomValue(loadedPullRequestCountAtom)
 	const loadMoreSlotAvailable = useAtomValue(pullRequestLoadMoreSlotAvailableAtom)
+	const listNavigation = useListSelectionStepping({
+		activeWorkspacePageId: "pullRequests",
+		visiblePullRequests,
+		issues: [],
+		repositoryItems: [],
+		loadMoreSlotAvailable,
+		issueLoadMoreSlotAvailable: false,
+		groupStarts,
+		getCurrentGroupIndex: (index) => groupIndexAt(groupStarts, index),
+		setSelectedIndex,
+		setSelectedIssueIndex: () => {},
+		setSelectedRepositoryIndex: () => {},
+	})
 	const visibleFilterText = useVisibleFilterText()
 	const pullRequestStatus: LoadStatus =
 		pullRequestResult.waiting && pullRequestLoad === null ? "loading" : AsyncResult.isFailure(pullRequestResult) && pullRequestLoad === null ? "error" : "ready"
@@ -211,23 +250,40 @@ export const PullRequestWorkspacePage = (props: PullRequestWorkspacePageProps) =
 				pullRequest: {
 					list: { activeFilterLabel: pullRequestActiveFilterLabel, prListProps },
 					selection: { selectedPullRequest },
-					detailView: { fullScreen: detailFullView },
 					placeholder: { detail: detailPlaceholderContent },
 				},
 				details: { hydrationError },
 				comments: {
-					commentsViewActive,
 					selectedComments,
 					selectedCommentsStatus,
 					selectedCommentsLoadState,
 					commentSubject: selectedCommentSubject,
 				},
-				runs: { fullScreenActive: runsView.runsFullView },
 			}}
 		>
+			{props.keymapProps ? (
+				<WorkspaceKeymap
+					{...props.keymapProps}
+					pageKeymap={pullRequestKeymap}
+					pageDetailKeymap={pullRequestDetailKeymap}
+					pageCapabilities={{
+						detailFullView,
+						canScrollDetailPreview: selectedPullRequest !== null,
+						setSelectedIndex,
+						pullRequestCommitsActive: activePagePath.at(-1) === "pullRequestCommits",
+						nestedPage: activePagePath.length > 1,
+						diffFullView,
+						runsFullView: activePagePath.at(-1) === "pullRequestChecks",
+						suppressWorkspaceShortcuts: activePagePath.length === 1 && (detailFullView || diffFullView || activePagePath.at(-1) === "pullRequestChecks"),
+						onWorkspaceShortcut,
+					}}
+					activeListLength={visiblePullRequests.length}
+					openActiveListSelection={() => (loadMoreRowSelected ? props.onSelectLoadMore() : props.keymapProps!.runCommandById("detail.open"))}
+					{...listNavigation}
+				/>
+			) : null}
 			<PullRequestSurface.Diff.Provider
 				initialState={{
-					diffFullView,
 					displayedDiffState: diffCommentDerivations.displayedDiffState,
 					stackedDiffFiles: diffCommentDerivations.stackedDiffFiles,
 					diffScrollTop,

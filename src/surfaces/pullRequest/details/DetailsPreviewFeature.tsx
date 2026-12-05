@@ -2,10 +2,12 @@ import { DETAIL_BODY_SCROLL_LIMIT, DetailBody, DetailHeader, DetailPlaceholder, 
 import { colors } from "../../../ui/colors.js"
 import { Filler, PlainLine } from "../../../ui/primitives.js"
 import { usePullRequestSurfaceStore } from "../store.js"
-import { useDiffFeatureStore } from "../diff/store.js"
 import { useDiffConflictSummaries } from "../diff/DiffFeature.js"
 import { useDetailsState } from "./useDetailsState.js"
 import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
+import { useAtomValue } from "@effect/atom-react"
+import { useItemStateStore } from "../../item/ItemState.js"
+import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom } from "../pageState.js"
 
 export const DetailsPreviewFeature = () => {
 	const layout = useWorkspaceLayout((state) => state.layout)
@@ -22,9 +24,10 @@ export const DetailsPreviewFeature = () => {
 	const links = usePullRequestSurfaceStore((state) => state.environment.links)
 	const { details, placeholderContent, pullRequest: selectedPullRequest, isFullScreen, isLoading, hasError } = useDetailsState()
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
-	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
-	const diffFullView = useDiffFeatureStore((state) => state.diffFullView)
-	const { selectedComments, selectedCommentsStatus, commentsViewActive } = comments
+	const runsFullView = useAtomValue(pullRequestChecksActiveAtom)
+	const diffFullView = useAtomValue(pullRequestChangesActiveAtom)
+	const commentsViewActive = useItemStateStore((state) => state.commentsViewActive)
+	const { selectedComments, selectedCommentsStatus } = comments
 	const mergeConflictSummaries = useDiffConflictSummaries()
 	if ((commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView || isFullScreen) return null
 

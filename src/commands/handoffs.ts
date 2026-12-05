@@ -45,6 +45,9 @@ type Handoff =
 	| "viewReview"
 	| "viewAssigned"
 	| "viewMentioned"
+	| "resetItemPageModes"
+	| "openIssueDetails"
+	| "closeIssueDetails"
 
 const slots: Partial<Record<Handoff, () => void>> = {}
 

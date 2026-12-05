@@ -9,7 +9,6 @@ import { createStore, type StoreApi } from "zustand/vanilla"
 import { shallow } from "zustand/shallow"
 
 export interface DiffFeatureState {
-	diffFullView: boolean
 	displayedDiffState: PullRequestDiffState | undefined
 	stackedDiffFiles: readonly StackedDiffFilePatch[]
 	diffScrollTop: number

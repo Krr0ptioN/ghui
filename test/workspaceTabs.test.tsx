@@ -26,8 +26,6 @@ import {
 	type WorkspacePage,
 } from "../src/workspace/pageRegistry.js"
 import { activeWorkspacePageAtom, workspaceScopeAtom } from "../src/workspace/atoms.js"
-import { detailFullViewAtom } from "../src/ui/detail/atoms.js"
-import { diffFullViewAtom } from "../src/ui/diff/atoms.js"
 import { reviewResumePullRequestAtom } from "../src/ui/pullRequests/atoms.js"
 import { setWorkspaceScopeAndEnsureVisiblePage } from "../src/workspace/pageRegistry.js"
 import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "../src/workspace/WorkspaceLayoutContext.js"
@@ -35,6 +33,7 @@ import { pullRequestWorkspacePage } from "../src/surfaces/pullRequest/page.js"
 import { repoWorkspacePage } from "../src/surfaces/repo/page.js"
 import { issueWorkspacePage } from "../src/surfaces/issue/page.js"
 import { reviewsWorkspacePage } from "../src/surfaces/reviews/page.js"
+import { reviewsWorkspacePageCountAtom } from "../src/surfaces/reviews/page.js"
 import { availableWorkspacePage, nextWorkspacePage } from "../src/workspace/pageRegistry.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
@@ -52,22 +51,31 @@ describe("WorkspaceTabs", () => {
 	})
 
 	test("Repos page owns its identity and tab metadata", () => {
-		expect(repoWorkspacePage).toEqual({ id: "repos", title: "REPOS", order: 0, scope: "user", countKey: "repos" })
+		expect(repoWorkspacePage).toEqual({ id: "repos", title: "REPOS", filterPlaceholder: "filter repositories", order: 0, scope: "user", countKey: "repos", splitKey: "repos" })
 		expect(createWorkspacePageRegistry().get("repos")).toBe(repoWorkspacePage)
 	})
 
 	test("Pull Requests page owns its identity and tab metadata", () => {
-		expect(pullRequestWorkspacePage).toEqual({ id: "pullRequests", title: "PULL REQUESTS", order: 1, scope: "both", countKey: "pullRequests" })
+		expect(pullRequestWorkspacePage).toEqual({
+			id: "pullRequests",
+			title: "PULL REQUESTS",
+			filterPlaceholder: "filter pull requests",
+			order: 1,
+			scope: "both",
+			countKey: "pullRequests",
+			splitKey: "pullRequests",
+		})
 		expect(createWorkspacePageRegistry().get("pullRequests")).toBe(pullRequestWorkspacePage)
 	})
 
 	test("Issues page owns its identity and tab metadata", () => {
-		expect(issueWorkspacePage).toEqual({ id: "issues", title: "ISSUES", order: 2, scope: "both", countKey: "issues" })
+		expect(issueWorkspacePage).toEqual({ id: "issues", title: "ISSUES", filterPlaceholder: "filter issues", order: 2, scope: "both", countKey: "issues", splitKey: "issues" })
 		expect(createWorkspacePageRegistry().get("issues")).toBe(issueWorkspacePage)
 	})
 
 	test("Reviews page owns its identity, availability, and count metadata", () => {
-		expect(reviewsWorkspacePage).toEqual({ id: "reviews", title: "REVIEWS", order: 3, scope: "both", countKey: "reviews" })
+		expect(reviewsWorkspacePage).toMatchObject({ id: "reviews", title: "REVIEWS", filterPlaceholder: "filter reviews", order: 3, scope: "both", countKey: "reviews" })
+		expect(reviewsWorkspacePage.countAtom).toBe(reviewsWorkspacePageCountAtom)
 		expect(createWorkspacePageRegistry().get("reviews")).toBe(reviewsWorkspacePage)
 	})
 
@@ -148,19 +156,13 @@ describe("WorkspaceTabs", () => {
 		const cleanup = setWorkspacePageRegistration(registry, child, () => {})
 		setWorkspacePagePath(registry, "pullRequestSummary")
 		const newer: WorkspacePage = { ...child, title: "Summary latest" }
-		registry.set(detailFullViewAtom, true)
-		const cleanupNewer = setWorkspacePageRegistration(registry, newer, () => {
-			registry.set(detailFullViewAtom, false)
-			registry.set(diffFullViewAtom, false)
-		})
+		const cleanupNewer = setWorkspacePageRegistration(registry, newer, () => {})
 		cleanup()
 		expect(registry.get(workspacePageRegistryAtom).get("pullRequestSummary")).toEqual(newer)
 		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestSummary"])
 		cleanupNewer()
 		expect(registry.get(workspacePageRegistryAtom).has("pullRequestSummary")).toBe(false)
 		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
-		expect(registry.get(detailFullViewAtom)).toBe(false)
-		expect(registry.get(diffFullViewAtom)).toBe(false)
 	})
 
 	test("idempotent page registration cleanup cannot unregister the existing page", () => {
@@ -176,14 +178,8 @@ describe("WorkspaceTabs", () => {
 		const child: WorkspacePage = { id: "pullRequestSummary", title: "Summary", order: 0, scope: "user", parent: "pullRequests" }
 		registry.set(workspacePageRegistryAtom, createWorkspacePageRegistry([...createWorkspacePageRegistry().values()].map((page) => (page.id === child.id ? child : page))))
 		setWorkspacePagePath(registry, "pullRequestSummary")
-		registry.set(detailFullViewAtom, true)
-		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "Repository", repository: "owner/repo" }, () => {
-			registry.set(detailFullViewAtom, false)
-			registry.set(diffFullViewAtom, false)
-		})
+		setWorkspaceScopeAndEnsureVisiblePage(registry, { _tag: "Repository", repository: "owner/repo" }, () => {})
 		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests"])
-		expect(registry.get(detailFullViewAtom)).toBe(false)
-		expect(registry.get(diffFullViewAtom)).toBe(false)
 	})
 
 	test("falls back to the configured default when no path ancestor remains", () => {

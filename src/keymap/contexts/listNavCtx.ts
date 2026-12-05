@@ -1,15 +1,12 @@
-import type { WorkspacePageId, WorkspaceTopLevelPageId } from "../../workspace/pageRegistry.js"
-import type { WorkspacePagePath } from "../../workspace/pageRegistry.js"
+import type { WorkspaceTopLevelPageId } from "../../workspace/pageRegistry.js"
 import type { ListNavCtx } from "../listNav.ts"
 
 export interface BuildListNavCtxInput {
 	readonly halfPage: number
 	readonly visibleCount: number
 	readonly hasFilter: boolean
-	readonly activePageId: WorkspacePageId
-	readonly activeWorkspacePagePath: WorkspacePagePath
+	readonly pullRequestCommitsActive: boolean
 	readonly moveCommitSelection: (delta: number) => void
-	readonly surfaces: readonly WorkspacePageId[]
 	readonly canGoUpWorkspace: boolean
 	readonly canScrollDetailPreview: boolean
 	readonly runCommandById: (id: string) => void
@@ -38,10 +35,8 @@ export const buildListNavCtx = (input: BuildListNavCtxInput): ListNavCtx => ({
 	halfPage: input.halfPage,
 	visibleCount: input.visibleCount,
 	hasFilter: input.hasFilter,
-	activePageId: input.activePageId,
-	activeWorkspacePagePath: input.activeWorkspacePagePath,
+	pullRequestCommitsActive: input.pullRequestCommitsActive,
 	moveCommitSelection: input.moveCommitSelection,
-	surfaces: input.surfaces,
 	canGoUpWorkspace: input.canGoUpWorkspace,
 	canScrollDetailPreview: input.canScrollDetailPreview,
 	runCommandById: input.runCommandById,

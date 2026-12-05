@@ -4,7 +4,9 @@ import type { WorkspaceTopLevelPage } from "../../workspace/pageRegistry.js"
 export const issueWorkspacePage: WorkspaceTopLevelPage = {
 	id: "issues",
 	title: "ISSUES",
+	filterPlaceholder: "filter issues",
 	order: 2,
 	scope: "both",
 	countKey: "issues",
+	splitKey: "issues",
 }

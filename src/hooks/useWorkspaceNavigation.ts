@@ -25,11 +25,8 @@ export interface UseWorkspaceNavigationInput {
 	readonly setQueueSelection: (next: (prev: Partial<Record<string, number>>) => Partial<Record<string, number>>) => void
 	readonly setActiveView: (next: PullRequestView) => void
 	readonly setActiveIssueView: (next: IssueView) => void
-	readonly setDetailFullView: (next: boolean) => void
-	readonly setDiffFullView: (next: boolean) => void
-	readonly setRunsFullView: (next: boolean) => void
-	readonly setCommentsViewActive: (next: boolean) => void
-	readonly setDiffCommentRangeStartIndex: (next: number | null) => void
+	readonly resetPageModes: () => void
+	readonly resetItemPageModes: () => void
 	readonly setFilterDraft: (next: string) => void
 	readonly setFilterMode: (next: boolean) => void
 	readonly setNotice: (next: string | null) => void
@@ -73,11 +70,8 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		setQueueSelection,
 		setActiveView,
 		setActiveIssueView,
-		setDetailFullView,
-		setDiffFullView,
-		setRunsFullView,
-		setCommentsViewActive,
-		setDiffCommentRangeStartIndex,
+		resetPageModes,
+		resetItemPageModes,
 		setFilterDraft,
 		setFilterMode,
 		setNotice,
@@ -94,16 +88,11 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		resetLoadingMore,
 	} = input
 	const setRecentRepositories = useAtomSet(recentRepositoriesAtom)
-	const resetPullRequestPageModes = () => {
-		setDetailFullView(false)
-		setDiffFullView(false)
-		setRunsFullView(false)
-	}
 
 	const switchViewTo = (view: PullRequestView) => {
 		devLog("switchViewTo:enter", { from: activeView, to: view, equal: viewEquals(view, activeView) })
 		if (viewEquals(view, activeView)) {
-			if (view.repository !== selectedRepository) setWorkspaceScopeAndEnsureVisiblePage(registry, workspaceScopeForRepository(view.repository), resetPullRequestPageModes)
+			if (view.repository !== selectedRepository) setWorkspaceScopeAndEnsureVisiblePage(registry, workspaceScopeForRepository(view.repository), resetPageModes)
 			return
 		}
 		refreshGenerationRef.current += 1
@@ -112,16 +101,13 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		const issueView = issueViewForPullRequestView(view)
 		setActiveView(view)
 		setActiveIssueView(issueView)
-		setWorkspaceScopeAndEnsureVisiblePage(registry, workspaceScopeForRepository(view.repository), resetPullRequestPageModes)
+		setWorkspaceScopeAndEnsureVisiblePage(registry, workspaceScopeForRepository(view.repository), resetPageModes)
 		setSelectedIndex(registry.get(queueSelectionAtom)[viewCacheKey(view)] ?? 0)
 		setSelectedIssueIndex(0)
 		setRecentlyCompletedPullRequests({})
 		resetHydration()
 		resetLoadingMore()
-		setDetailFullView(false)
-		setDiffFullView(false)
-		setRunsFullView(false)
-		setDiffCommentRangeStartIndex(null)
+		resetPageModes()
 		setFilterDraft(filterQuery)
 		setNotice(null)
 		cancelRefreshToast()
@@ -143,11 +129,7 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 			else return
 		}
 		setActiveWorkspacePageId(target)
-		setDetailFullView(false)
-		setDiffFullView(false)
-		setRunsFullView(false)
-		setCommentsViewActive(false)
-		setDiffCommentRangeStartIndex(null)
+		resetPageModes()
 		setFilterMode(false)
 		setFilterDraft(filterQuery)
 		setNotice(null)
@@ -167,11 +149,7 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 	const cycleWorkspacePages = (delta: 1 | -1) => {
 		if (registry.get(activeWorkspacePageAtom).length > 1) {
 			if (moveToWorkspacePageSibling(registry, delta)) {
-				const activePage = registry.get(activeWorkspacePageAtom).at(-1)
-				setDetailFullView(activePage === "pullRequestSummary")
-				setDiffFullView(activePage === "pullRequestChanges")
-				setRunsFullView(activePage === "pullRequestChecks")
-				setCommentsViewActive(false)
+				resetItemPageModes()
 			}
 			return
 		}

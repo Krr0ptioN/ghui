@@ -5,16 +5,8 @@ export const canUseWorkspaceShortcuts = (state: {
 	readonly themeModalActive: boolean
 	readonly filterMode: boolean
 	readonly commentsViewActive: boolean
-	readonly nestedPullRequestPage: boolean
-	readonly detailFullView: boolean
-	readonly diffFullView: boolean
-	readonly runsFullView: boolean
-}): boolean =>
-	!state.modalActive &&
-	!state.themeModalActive &&
-	!state.filterMode &&
-	!state.commentsViewActive &&
-	(state.nestedPullRequestPage || (!state.detailFullView && !state.diffFullView && !state.runsFullView))
+	readonly suppressWorkspaceShortcuts: boolean
+}): boolean => !state.modalActive && !state.themeModalActive && !state.filterMode && !state.commentsViewActive && !state.suppressWorkspaceShortcuts
 
 export const selectWorkspaceShortcut = (
 	index: number,

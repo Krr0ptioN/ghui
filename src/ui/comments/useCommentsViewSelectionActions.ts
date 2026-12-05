@@ -1,17 +1,18 @@
-import { RegistryContext, useAtomSet } from "@effect/atom-react"
+import { RegistryContext } from "@effect/atom-react"
 import { useContext } from "react"
-import { commentsRowCountAtom, commentsViewActiveAtom, commentsViewSelectionAtom } from "./atoms.js"
+import { commentsRowCountAtom } from "./atoms.js"
+import { useItemStateStore } from "../../surfaces/item/ItemState.js"
 
 export const useCommentsViewSelectionActions = () => {
 	const registry = useContext(RegistryContext)
-	const setSelection = useAtomSet(commentsViewSelectionAtom)
-	const setCommentsViewActive = useAtomSet(commentsViewActiveAtom)
+	if (!registry) throw new Error("Comments selection requires the Effect atom registry")
+	const setSelection = useItemStateStore((state) => state.setCommentsViewSelection)
+	const setCommentsViewActive = useItemStateStore((state) => state.setCommentsViewActive)
 
-	const moveCommentsSelection = (delta: number) =>
-		setSelection((current) => {
-			const max = registry.get(commentsRowCountAtom) - 1
-			return Math.max(0, Math.min(max, current + delta))
-		})
+	const moveCommentsSelection = (delta: number) => {
+		const max = registry.get(commentsRowCountAtom) - 1
+		setSelection((current) => Math.max(0, Math.min(max, current + delta)))
+	}
 
 	const setCommentsSelection = (index: number) => {
 		const max = registry.get(commentsRowCountAtom) - 1

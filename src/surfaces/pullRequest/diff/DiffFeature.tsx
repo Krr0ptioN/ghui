@@ -11,6 +11,9 @@ import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js
 import { useDiffReviewController } from "./useDiffReviewController.js"
 import { SPINNER_FRAMES } from "../../../ui/spinner.js"
 import { useSpinnerFrame } from "../../../ui/useSpinnerFrame.js"
+import { useAtomValue } from "@effect/atom-react"
+import { useItemStateStore } from "../../item/ItemState.js"
+import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom } from "../pageState.js"
 
 export const useDiffConflictSummaries = () => {
 	const diffState = useDiffFeatureStore((state) => state.displayedDiffState)
@@ -113,9 +116,11 @@ const DiffFileRail = () => {
 }
 
 const DiffFeatureContent = () => {
-	const isFullView = useDiffFeatureStore((state) => state.diffFullView)
-	const commentsActive = usePullRequestSurfaceStore((state) => state.comments.commentsViewActive && state.comments.commentSubject !== null)
-	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
+	const isFullView = useAtomValue(pullRequestChangesActiveAtom)
+	const commentsViewActive = useItemStateStore((state) => state.commentsViewActive)
+	const commentSubject = usePullRequestSurfaceStore((state) => state.comments.commentSubject)
+	const commentsActive = commentsViewActive && commentSubject !== null
+	const runsFullView = useAtomValue(pullRequestChecksActiveAtom)
 	const visible = useDiffFeatureStore((state) => state.filePanel.visible)
 	const layout = useWorkspaceLayout((state) => state.layout)
 	const height = layout.wideBodyHeight
@@ -131,9 +136,11 @@ const DiffFeatureContent = () => {
 }
 
 export const DiffFeature = () => {
-	const isFullView = useDiffFeatureStore((state) => state.diffFullView)
-	const commentsActive = usePullRequestSurfaceStore((state) => state.comments.commentsViewActive && state.comments.commentSubject !== null)
-	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
+	const isFullView = useAtomValue(pullRequestChangesActiveAtom)
+	const commentsViewActive = useItemStateStore((state) => state.commentsViewActive)
+	const commentSubject = usePullRequestSurfaceStore((state) => state.comments.commentSubject)
+	const commentsActive = commentsViewActive && commentSubject !== null
+	const runsFullView = useAtomValue(pullRequestChecksActiveAtom)
 	const reviewEnabled = isFullView && !commentsActive && !runsFullView
 
 	return (

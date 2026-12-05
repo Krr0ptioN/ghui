@@ -1,19 +1,13 @@
-import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
+import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
+import { useContext } from "react"
 import { useCallback, useMemo } from "react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import type { PullRequestItem, WorkflowRun, WorkflowRunDetails } from "../domain.js"
 import type { RunsViewCtx } from "../keymap/runsView.js"
 import { openUrlAtom } from "../services/systemAtoms.js"
-import {
-	pullRequestRunsFor,
-	runDetailKey,
-	runDetailSelectionAtom,
-	runsFullViewAtom,
-	runsKey,
-	runsListSelectionAtom,
-	selectedRunIdAtom,
-	workflowRunDetailsFor,
-} from "../ui/runs/atoms.js"
+import { pullRequestRunsFor, runDetailKey, runDetailSelectionAtom, runsKey, runsListSelectionAtom, selectedRunIdAtom, workflowRunDetailsFor } from "../ui/runs/atoms.js"
+import { pullRequestChecksActiveAtom } from "../surfaces/pullRequest/pageState.js"
+import { setWorkspacePagePath } from "../workspace/pageRegistry.js"
 import { failureRowIndices, flattenRunRows, type RunDetailRow } from "../ui/runs/runsRows.js"
 
 const clamp = (value: number, max: number) => Math.max(0, Math.min(value, Math.max(0, max)))
@@ -47,7 +41,9 @@ export interface RunsViewModel {
  * plus the data the pane renders.
  */
 export const useRunsView = (selectedPullRequest: PullRequestItem | null, halfPage: number): RunsViewModel => {
-	const [runsFullView, setRunsFullView] = useAtom(runsFullViewAtom)
+	const registry = useContext(RegistryContext)
+	if (!registry) throw new Error("Runs page requires the Effect atom registry")
+	const runsFullView = useAtomValue(pullRequestChecksActiveAtom)
 	const [selectedRunId, setSelectedRunId] = useAtom(selectedRunIdAtom)
 	const [runsSelection, setRunsSelection] = useAtom(runsListSelectionAtom)
 	const [detailSelection, setDetailSelection] = useAtom(runDetailSelectionAtom)
@@ -66,9 +62,9 @@ export const useRunsView = (selectedPullRequest: PullRequestItem | null, halfPag
 	const detailRows = useMemo(() => (detailRun ? flattenRunRows(detailRun) : []), [detailRun])
 
 	const closeRunsView = useCallback(() => {
-		setRunsFullView(false)
+		setWorkspacePagePath(registry, "pullRequests")
 		setSelectedRunId(null)
-	}, [setRunsFullView, setSelectedRunId])
+	}, [registry, setSelectedRunId])
 
 	const backToList = useCallback(() => {
 		setSelectedRunId(null)

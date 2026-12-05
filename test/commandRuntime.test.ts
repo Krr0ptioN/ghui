@@ -8,25 +8,22 @@ describe("command runtime", () => {
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { closeRunsViewEffect, openRunsViewEffect } from "./src/ui/runs/actions.ts"
-			import { commentsViewActiveAtom } from "./src/ui/comments/atoms.ts"
-			import { detailFullViewAtom } from "./src/ui/detail/atoms.ts"
-			import { diffFullViewAtom } from "./src/ui/diff/atoms.ts"
-			import { runDetailSelectionAtom, runsFullViewAtom, runsListSelectionAtom, selectedRunIdAtom } from "./src/ui/runs/atoms.ts"
+			import { registerHandoff } from "./src/commands/handoffs.ts"
+			import { runDetailSelectionAtom, runsListSelectionAtom, selectedRunIdAtom } from "./src/ui/runs/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make()
+			registerHandoff("resetItemPageModes", () => {})
 			registry.set(selectedRunIdAtom, 42)
 			registry.set(runsListSelectionAtom, 3)
 			registry.set(runDetailSelectionAtom, 4)
-			registry.set(diffFullViewAtom, true)
-			registry.set(detailFullViewAtom, true)
-			registry.set(commentsViewActiveAtom, true)
 			await Effect.runPromise(openRunsViewEffect.pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
-			const opened = [registry.get(selectedRunIdAtom), registry.get(runsListSelectionAtom), registry.get(runDetailSelectionAtom), registry.get(diffFullViewAtom), registry.get(detailFullViewAtom), registry.get(commentsViewActiveAtom), registry.get(runsFullViewAtom)]
+			const opened = [registry.get(selectedRunIdAtom), registry.get(runsListSelectionAtom), registry.get(runDetailSelectionAtom), registry.get(activeWorkspacePageAtom)]
 			await Effect.runPromise(closeRunsViewEffect.pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
-			console.log(JSON.stringify({ opened, closed: [registry.get(selectedRunIdAtom), registry.get(runsFullViewAtom)] }))
+			console.log(JSON.stringify({ opened, closed: [registry.get(selectedRunIdAtom), registry.get(activeWorkspacePageAtom)] }))
 			registry.dispose()
 		`
 		const stdout = await runIsolatedProbe(probe)
-		expect(JSON.parse(stdout)).toEqual({ opened: [null, 0, 0, false, false, false, true], closed: [null, false] })
+		expect(JSON.parse(stdout)).toEqual({ opened: [null, 0, 0, ["pullRequests", "pullRequestChecks"]], closed: [null, ["pullRequests"]] })
 	})
 
 	test("an actual workspace command resets cross-view state", async () => {
@@ -34,26 +31,24 @@ describe("command runtime", () => {
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { dispatchCommand } from "./src/commands/dispatch.ts"
-			import { commentsViewActiveAtom } from "./src/ui/comments/atoms.ts"
-			import { detailFullViewAtom } from "./src/ui/detail/atoms.ts"
-			import { diffCommentRangeStartIndexAtom, diffFullViewAtom } from "./src/ui/diff/atoms.ts"
+			import { registerHandoff } from "./src/commands/handoffs.ts"
+			import { diffCommentRangeStartIndexAtom } from "./src/ui/diff/atoms.ts"
 			import { filterModeAtom } from "./src/ui/filter/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make()
-			registry.set(detailFullViewAtom, true)
-			registry.set(diffFullViewAtom, true)
-			registry.set(commentsViewActiveAtom, true)
+			const itemModes = { detail: true, comments: true }
+			registerHandoff("resetItemPageModes", () => { itemModes.detail = false; itemModes.comments = false })
 			registry.set(diffCommentRangeStartIndexAtom, 4)
 			registry.set(filterModeAtom, true)
 			await Effect.runPromise(dispatchCommand("workspace.issues").pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
-			const first = { surface: registry.get(activeWorkspacePageAtom), detail: registry.get(detailFullViewAtom), diff: registry.get(diffFullViewAtom), comments: registry.get(commentsViewActiveAtom), range: registry.get(diffCommentRangeStartIndexAtom), filter: registry.get(filterModeAtom) }
-			registry.set(detailFullViewAtom, true)
+			const first = { surface: registry.get(activeWorkspacePageAtom), detail: itemModes.detail, comments: itemModes.comments, range: registry.get(diffCommentRangeStartIndexAtom), filter: registry.get(filterModeAtom) }
+			itemModes.detail = true
 			await Effect.runPromise(dispatchCommand("workspace.issues").pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
-			console.log(JSON.stringify({ first, disabledDetail: registry.get(detailFullViewAtom) }))
+			console.log(JSON.stringify({ first, disabledDetail: itemModes.detail }))
 		`
 		const stdout = await runIsolatedProbe(probe)
 		expect(JSON.parse(stdout)).toEqual({
-			first: { surface: ["issues"], detail: false, diff: false, comments: false, range: null, filter: false },
+			first: { surface: ["issues"], detail: false, comments: false, range: null, filter: false },
 			disabledDetail: true,
 		})
 	})
@@ -63,8 +58,6 @@ describe("command runtime", () => {
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { commandsById } from "./src/commands/index.ts"
-			import { detailFullViewAtom } from "./src/ui/detail/atoms.ts"
-			import { diffFullViewAtom } from "./src/ui/diff/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [[activeWorkspacePageAtom, ["pullRequests"]]] })
 			const run = async (id) => {
@@ -73,21 +66,16 @@ describe("command runtime", () => {
 				await Effect.runPromise(command.run.pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
 			}
 			await run("detail.open")
-			const opened = [registry.get(activeWorkspacePageAtom), registry.get(detailFullViewAtom)]
+			const opened = registry.get(activeWorkspacePageAtom)
 			await run("detail.close")
-			const closed = [registry.get(activeWorkspacePageAtom), registry.get(detailFullViewAtom)]
+			const closed = registry.get(activeWorkspacePageAtom)
 			registry.set(activeWorkspacePageAtom, ["pullRequests", "pullRequestChanges"])
-			registry.set(diffFullViewAtom, true)
 			await run("diff.close")
-			console.log(JSON.stringify({ opened, closed, diffClosed: [registry.get(activeWorkspacePageAtom), registry.get(diffFullViewAtom)] }))
+			console.log(JSON.stringify({ opened, closed, diffClosed: registry.get(activeWorkspacePageAtom) }))
 			registry.dispose()
 		`
 		const stdout = await runIsolatedProbe(probe)
-		expect(JSON.parse(stdout)).toEqual({
-			opened: [["pullRequests", "pullRequestSummary"], true],
-			closed: [["pullRequests"], false],
-			diffClosed: [["pullRequests"], false],
-		})
+		expect(JSON.parse(stdout)).toEqual({ opened: ["pullRequests", "pullRequestSummary"], closed: ["pullRequests"], diffClosed: ["pullRequests"] })
 	})
 
 	test("workflow run navigation uses the Pull Request Checks page path", async () => {
@@ -96,7 +84,6 @@ describe("command runtime", () => {
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { commandsById } from "./src/commands/index.ts"
 			import { reviewResumePullRequestAtom } from "./src/ui/pullRequests/atoms.ts"
-			import { runsFullViewAtom } from "./src/ui/runs/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [[activeWorkspacePageAtom, ["pullRequests"]]] })
 			registry.set(reviewResumePullRequestAtom, { repository: "owner/repo", number: 42, headRefOid: "abc123" })
@@ -106,15 +93,15 @@ describe("command runtime", () => {
 				await Effect.runPromise(command.run.pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
 			}
 			await run("runs.open")
-			const opened = [registry.get(activeWorkspacePageAtom), registry.get(runsFullViewAtom)]
+			const opened = registry.get(activeWorkspacePageAtom)
 			await run("runs.close")
-			console.log(JSON.stringify({ opened, closed: [registry.get(activeWorkspacePageAtom), registry.get(runsFullViewAtom)] }))
+			console.log(JSON.stringify({ opened, closed: registry.get(activeWorkspacePageAtom) }))
 			registry.dispose()
 		`
 		const stdout = await runIsolatedProbe(probe)
 		expect(JSON.parse(stdout)).toEqual({
-			opened: [["pullRequests", "pullRequestChecks"], true],
-			closed: [["pullRequests"], false],
+			opened: ["pullRequests", "pullRequestChecks"],
+			closed: ["pullRequests"],
 		})
 	})
 

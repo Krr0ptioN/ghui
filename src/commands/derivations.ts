@@ -1,10 +1,8 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
 import type { PullRequestUserQueueMode } from "../domain.js"
 import { type PullRequestView, viewEquals, viewLabel } from "../pullRequestViews.js"
-import { commentsViewActiveAtom, selectedCommentSubjectAtom } from "../ui/comments/atoms.js"
-import { detailFullViewAtom } from "../ui/detail/atoms.js"
-import { diffFullViewAtom, diffReadyAtom } from "../ui/diff/atoms.js"
-import { runsFullViewAtom } from "../ui/runs/atoms.js"
+import { selectedCommentSubjectAtom } from "../ui/comments/atoms.js"
+import { diffReadyAtom } from "../ui/diff/atoms.js"
 import { filterModeAtom, filterQueryAtom } from "../ui/filter/atoms.js"
 import { selectedIssueAtom } from "../ui/issues/atoms.js"
 import {
@@ -18,6 +16,7 @@ import {
 import { selectedRepositoryAtom } from "../workspace/atoms.js"
 import { workspacePageAvailableReasonAtom } from "../workspace/pageRegistry.js"
 import { activeWorkspacePageIdAtom, type WorkspacePageId, workspacePageLabels } from "../workspace/pageRegistry.js"
+import { pullRequestChecksActiveAtom, pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "../surfaces/pullRequest/pageState.js"
 import { commandRuntimeAtom } from "./runtimeAtom.js"
 
 // Shared derivations that command titles / subtitles / disabledReason fields
@@ -60,15 +59,23 @@ export const noSelectedItemReasonAtom = Atom.make((get): string | null => {
 
 export const filterClearDisabledReasonAtom = Atom.make((get) => (get(filterQueryAtom).length > 0 || get(filterModeAtom) ? null : "No filter is active."))
 
-export const detailCloseDisabledReasonAtom = Atom.make((get) => (get(detailFullViewAtom) ? null : "Details view is not open."))
+export const detailCloseDisabledReasonAtom = Atom.make((get) =>
+	get(activeWorkspacePageIdAtom) === "pullRequests"
+		? get(pullRequestSummaryActiveAtom)
+			? null
+			: "Details view is not open."
+		: get(commandRuntimeAtom).issueDetailFullView
+			? null
+			: "Details view is not open.",
+)
 
-export const diffOpenRequiredReasonAtom = Atom.make((get) => (get(diffFullViewAtom) ? null : "Open a diff first."))
+export const diffOpenRequiredReasonAtom = Atom.make((get) => (get(pullRequestChangesActiveAtom) ? null : "Open a diff first."))
 
-export const diffCloseDisabledReasonAtom = Atom.make((get) => (get(diffFullViewAtom) ? null : "Diff view is not open."))
+export const diffCloseDisabledReasonAtom = Atom.make((get) => (get(pullRequestChangesActiveAtom) ? null : "Diff view is not open."))
 
-export const runsCloseDisabledReasonAtom = Atom.make((get) => (get(runsFullViewAtom) ? null : "Runs view is not open."))
+export const runsCloseDisabledReasonAtom = Atom.make((get) => (get(pullRequestChecksActiveAtom) ? null : "Runs view is not open."))
 
-export const commentsViewActiveReasonAtom = Atom.make((get) => (get(commentsViewActiveAtom) ? null : "Open comments first."))
+export const commentsViewActiveReasonAtom = Atom.make((get) => (get(commandRuntimeAtom).commentsViewActive ? null : "Open comments first."))
 
 export const pullRequestRefreshTitleAtom = Atom.make((get) => (get(pullRequestStatusAtom) === "error" ? "Retry loading pull requests" : "Refresh pull requests"))
 
@@ -138,13 +145,13 @@ export const diffReadyReasonAtom = Atom.make((get): string | null => {
 
 // `diffOpenReady`: requires diff full-view open *and* diff loaded.
 export const diffOpenReadyReasonAtom = Atom.make((get): string | null => {
-	if (!get(diffFullViewAtom)) return "Open a diff first."
+	if (!get(pullRequestChangesActiveAtom)) return "Open a diff first."
 	return get(diffReadyReasonAtom)
 })
 
 // `diff.reload` only needs the diff to be open with a PR selected; we don't
 // require the diff to be parsed since reload IS what loads it.
-export const diffReloadDisabledReasonAtom = Atom.make((get) => (get(diffFullViewAtom) && get(selectedPullRequestAtom) ? null : "Open a pull request diff first."))
+export const diffReloadDisabledReasonAtom = Atom.make((get) => (get(pullRequestChangesActiveAtom) && get(selectedPullRequestAtom) ? null : "Open a pull request diff first."))
 
 export const diffMarkReviewedDisabledReasonAtom = Atom.make((get): string | null => {
 	const upstream = get(diffOpenReadyReasonAtom)
@@ -203,7 +210,7 @@ export const diffCommentAnchorSubtitleAtom = Atom.make((get) => get(commandRunti
 export const selectedCommentReasonAtom = Atom.make((get): string | null => {
 	const upstream = get(noSelectedItemReasonAtom)
 	if (upstream !== null) return upstream
-	if (!get(commentsViewActiveAtom)) return "Open comments first."
+	if (!get(commandRuntimeAtom).commentsViewActive) return "Open comments first."
 	return get(commandRuntimeAtom).hasSelectedComment ? null : "No comment selected."
 })
 

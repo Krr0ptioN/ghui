@@ -13,10 +13,13 @@ export type WorkspacePageScope = "user" | "repository" | "both"
 export interface WorkspacePage {
 	readonly id: WorkspacePageId
 	readonly title: string
+	readonly filterPlaceholder?: string
 	readonly order: number
 	readonly scope: WorkspacePageScope
 	readonly parent?: WorkspacePageId
 	readonly countKey?: WorkspacePageId
+	readonly countAtom?: Atom.Atom<number | string>
+	readonly splitKey?: "pullRequests" | "issues" | "repos"
 }
 export type WorkspaceTopLevelPageId = Exclude<WorkspacePageId, "pullRequestSummary" | "pullRequestCommits" | "pullRequestChecks" | "pullRequestChanges">
 export type WorkspaceTopLevelPage = WorkspacePage & { readonly id: WorkspaceTopLevelPageId; readonly parent?: never }
@@ -105,6 +108,13 @@ export const visibleWorkspacePagesAtom = Atom.make((get): readonly WorkspaceTopL
 		.sort((left, right) => left.order - right.order)
 })
 
+export const workspacePageCountsAtom = Atom.make((get) =>
+	get(visibleWorkspacePagesAtom).reduce<Partial<Record<WorkspacePageId, number | string>>>((counts, page) => {
+		if (page.countAtom) counts[page.id] = get(page.countAtom)
+		return counts
+	}, {}),
+)
+
 export const visibleWorkspacePagePathAtom = Atom.make((get): WorkspacePagePath => {
 	const registry = get(workspacePageRegistryAtom)
 	const repositoryScope = get(workspaceScopeAtom)._tag === "Repository"
@@ -117,12 +127,10 @@ export const activeWorkspacePageIdAtom = Atom.make((get): WorkspaceTopLevelPageI
 	return get(visibleWorkspacePagesAtom).find((page) => page.id === activePageId)?.id ?? "pullRequests"
 })
 
-export const workspacePageLabels: Record<WorkspaceTopLevelPageId, string> = {
-	repos: "REPOS",
-	pullRequests: "PULL REQUESTS",
-	issues: "ISSUES",
-	reviews: "REVIEWS",
-}
+export const workspacePageLabels = workspacePages.reduce<Record<WorkspaceTopLevelPageId, string>>(
+	(labels, page) => ({ ...labels, [page.id]: page.title }),
+	{} as Record<WorkspaceTopLevelPageId, string>,
+)
 
 export const nextWorkspacePage = (id: WorkspaceTopLevelPageId, delta: 1 | -1, pages: readonly WorkspaceTopLevelPageId[]): WorkspaceTopLevelPageId | null => {
 	if (pages.length === 0) return null

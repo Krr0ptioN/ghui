@@ -1,10 +1,8 @@
 import { useKeyboard } from "@opentui/react"
-import type { WorkspacePageId, WorkspacePagePath, WorkspaceTopLevelPageId } from "../workspace/pageRegistry.js"
 import { type CommentEditorValue, insertText } from "./commentEditor.js"
 import type { ChangedFilesModalState, CommandPaletteState, LabelModalState, OpenRepositoryModalState, SubmitReviewModalState, ThemeModalState } from "./modals.js"
 import { editSingleLineInput, isSingleLineInputKey, printableKeyText } from "./singleLineInput.js"
 import { useFilterState } from "./filter/useFilterState.js"
-import { selectWorkspaceShortcut } from "../keymap/workspaceShortcut.js"
 import { workspaceShortcutIndex } from "../keymap/workspaceShortcut.js"
 
 export interface UseTextInputDispatcherInput {
@@ -21,19 +19,12 @@ export interface UseTextInputDispatcherInput {
 	readonly detailFullView: boolean
 	readonly diffFullView: boolean
 	readonly commentsViewActive: boolean
+	readonly workspaceShortcutsEnabled: boolean
+	readonly onWorkspaceShortcut: (key: string) => boolean
 
 	// Modal sub-state needed for routing
 	readonly themeModal: ThemeModalState
 	readonly submitReviewModal: SubmitReviewModalState
-
-	// Workspace surface tabs (for 1/2/3 numeric shortcuts)
-	readonly workspaceTabPageIds: readonly WorkspaceTopLevelPageId[]
-	readonly activeWorkspacePageId: WorkspaceTopLevelPageId
-	readonly switchWorkspaceTopLevelPage: (page: WorkspaceTopLevelPageId) => void
-	readonly activeWorkspacePagePath: WorkspacePagePath
-	readonly pullRequestDetailPages: readonly WorkspacePageId[]
-	readonly switchWorkspacePage: (page: WorkspacePageId) => void
-	readonly workspaceShortcutsEnabled: boolean
 
 	// Per-modal text-input setters
 	readonly setCommandPalette: (next: CommandPaletteState | ((prev: CommandPaletteState) => CommandPaletteState)) => void
@@ -48,7 +39,7 @@ export interface UseTextInputDispatcherInput {
  * Routes raw text keystrokes to whichever modal owns input right now.
  * The precedence order encodes the modal stack:
  *
- *   command palette > open-repo > numeric tabs (when in list mode) >
+ *   command palette > open-repo >
  *   theme > comment > submit-review > changed-files > label > filter
  *
  * This is the load-bearing invariant — any module that wants to claim
@@ -85,18 +76,9 @@ export const useTextInputDispatcher = (input: UseTextInputDispatcherInput): void
 			return
 		}
 
-		const text = printableKeyText(key)
-		const shortcutIndex = workspaceShortcutIndex(text, input.workspaceShortcutsEnabled)
-		if (shortcutIndex !== null) {
-			selectWorkspaceShortcut(
-				shortcutIndex,
-				input.activeWorkspacePagePath,
-				input.workspaceTabPageIds,
-				input.activeWorkspacePageId,
-				input.pullRequestDetailPages,
-				input.switchWorkspaceTopLevelPage,
-				input.switchWorkspacePage,
-			)
+		const workspaceKey = printableKeyText(key)
+		if (workspaceShortcutIndex(workspaceKey, input.workspaceShortcutsEnabled) !== null) {
+			if (workspaceKey !== null) input.onWorkspaceShortcut(workspaceKey)
 			return
 		}
 

@@ -1,13 +1,12 @@
 import { describe, expect, test } from "bun:test"
 import { buildDetailViewCtx } from "../src/keymap/contexts/detailViewCtx.ts"
 
-const detailCtx = (activePageId: "issues" | "pullRequests") => {
+const detailCtx = () => {
 	const called: string[] = []
 	return {
 		called,
 		ctx: buildDetailViewCtx({
 			halfPage: 4,
-			activePageId,
 			scrollDetailFullViewBy: () => {},
 			scrollDetailFullViewTo: () => {},
 			runCommandById: (id) => called.push(id),
@@ -16,13 +15,12 @@ const detailCtx = (activePageId: "issues" | "pullRequests") => {
 }
 
 describe("buildDetailViewCtx", () => {
-	test("routes issue detail refresh and metadata actions to issue commands", () => {
-		const { ctx, called } = detailCtx("issues")
+	test("provides shared scroll and command dispatch to detail pages", () => {
+		const { ctx, called } = detailCtx()
 
-		ctx.refresh()
-		ctx.copyMetadata()
-		ctx.openInBrowser()
+		ctx.scrollBy(2)
+		ctx.runCommandById("detail.close")
 
-		expect(called).toEqual(["issue.refresh", "issue.copy-metadata", "issue.open-browser"])
+		expect(called).toEqual(["detail.close"])
 	})
 })

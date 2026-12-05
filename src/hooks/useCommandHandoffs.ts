@@ -28,6 +28,9 @@ export interface UseCommandHandoffsInput {
 	readonly openReplyToSelectedComment: () => void
 	readonly openEditSelectedComment: () => void
 	readonly openDeleteSelectedComment: () => void
+	readonly resetItemPageModes: () => void
+	readonly openIssueDetails: () => void
+	readonly closeIssueDetails: () => void
 }
 
 /**
@@ -63,6 +66,9 @@ export const useCommandHandoffs = ({
 	openReplyToSelectedComment,
 	openEditSelectedComment,
 	openDeleteSelectedComment,
+	resetItemPageModes,
+	openIssueDetails,
+	closeIssueDetails,
 }: UseCommandHandoffsInput): void => {
 	useEffect(() => registerHandoff("quit", () => renderer.destroy()), [renderer])
 	useEffect(() => registerHandoff("refreshPullRequests", () => refreshPullRequests("Refreshed", { resetTransientState: true })), [refreshPullRequests])
@@ -94,6 +100,9 @@ export const useCommandHandoffs = ({
 	useEffect(() => registerHandoff("openReplyToSelectedComment", openReplyToSelectedComment), [openReplyToSelectedComment])
 	useEffect(() => registerHandoff("openEditSelectedComment", openEditSelectedComment), [openEditSelectedComment])
 	useEffect(() => registerHandoff("openDeleteSelectedComment", openDeleteSelectedComment), [openDeleteSelectedComment])
+	useEffect(() => registerHandoff("resetItemPageModes", resetItemPageModes), [resetItemPageModes])
+	useEffect(() => registerHandoff("openIssueDetails", openIssueDetails), [openIssueDetails])
+	useEffect(() => registerHandoff("closeIssueDetails", closeIssueDetails), [closeIssueDetails])
 	useEffect(
 		() =>
 			registerHandoff("viewRepository", () => {

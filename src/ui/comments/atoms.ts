@@ -10,8 +10,6 @@ import { commentsViewRowCount, orderCommentsForDisplay, type OrderedComment } fr
 import { idleCommentLoadState, type CommentLoadState, type StoredCommentLoadState } from "./loadState.js"
 
 // === UI state atoms ===
-export const commentsViewActiveAtom = Atom.make(false)
-export const commentsViewSelectionAtom = Atom.make(0)
 export const pullRequestCommentsAtom = Atom.make<Record<string, readonly PullRequestComment[]>>({}).pipe(Atom.keepAlive)
 export const pullRequestCommentsLoadedAtom = Atom.make<Record<string, StoredCommentLoadState>>({}).pipe(Atom.keepAlive)
 
@@ -59,12 +57,6 @@ export const selectedCommentsStatusAtom = Atom.make((get): "idle" | "loading" | 
 export const orderedCommentsAtom = Atom.make((get): readonly OrderedComment[] => orderCommentsForDisplay(get(selectedCommentsAtom)))
 
 export const commentsRowCountAtom = Atom.make((get) => commentsViewRowCount(get(selectedCommentsAtom).length))
-
-export const selectedOrderedCommentAtom = Atom.make((get): PullRequestComment | null => {
-	const ordered = get(orderedCommentsAtom)
-	const index = get(commentsViewSelectionAtom)
-	return ordered[index]?.comment ?? null
-})
 
 export const selectedItemLabelsAtom = Atom.make((get) => get(selectedCommentSubjectAtom)?.labels ?? [])
 

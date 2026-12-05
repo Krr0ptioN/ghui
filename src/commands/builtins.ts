@@ -6,9 +6,9 @@ import { Clipboard } from "../services/Clipboard.js"
 import { EditorOpener } from "../services/EditorOpener.js"
 import { GitHubService } from "../services/GitHubService.js"
 import { saveStoredDiffWhitespaceMode } from "../themeStore.js"
-import { commentsViewActiveAtom, selectedCommentKeyAtom } from "../ui/comments/atoms.js"
-import { detailFullViewAtom, detailScrollOffsetAtom } from "../ui/detail/atoms.js"
-import { diffCommentRangeStartIndexAtom, diffFullViewAtom, diffRenderViewAtom, diffWhitespaceModeAtom, diffWrapModeAtom } from "../ui/diff/atoms.js"
+import { selectedCommentKeyAtom } from "../ui/comments/atoms.js"
+import { detailScrollOffsetAtom } from "../ui/detail/atoms.js"
+import { diffCommentRangeStartIndexAtom, diffRenderViewAtom, diffWhitespaceModeAtom, diffWrapModeAtom } from "../ui/diff/atoms.js"
 import { pullRequestRunsFor, runsKey } from "../ui/runs/atoms.js"
 import { closeRunsViewEffect, openRunsViewEffect } from "../ui/runs/actions.js"
 import { clearFilterEffect, openFilterEditingEffect, resetFilterForWorkspaceSwitchEffect } from "../ui/filter/actions.js"
@@ -125,10 +125,8 @@ function switchWorkspacePageEffect(pageId: WorkspaceTopLevelPageId) {
 		if (!allowed.some((page) => page.id === pageId)) return
 		const current = yield* Atom.get(activeWorkspacePageAtom)
 		if (current[0] === pageId && current.length === 1) return
+		yield* Effect.sync(() => invokeHandoff("resetItemPageModes"))
 		yield* Atom.set(activeWorkspacePageAtom, [pageId])
-		yield* Atom.set(detailFullViewAtom, false)
-		yield* Atom.set(diffFullViewAtom, false)
-		yield* Atom.set(commentsViewActiveAtom, false)
 		yield* Atom.set(diffCommentRangeStartIndexAtom, null)
 		yield* resetFilterForWorkspaceSwitchEffect
 		yield* Atom.set(noticeAtom, null)
@@ -185,8 +183,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 			const activePath = yield* Atom.get(activeWorkspacePageAtom)
 			if (activePath[0] === "pullRequests" && activePath.length === 1) {
 				yield* Atom.set(activeWorkspacePageAtom, ["pullRequests", "pullRequestSummary"])
-			}
-			yield* Atom.set(detailFullViewAtom, true)
+			} else if (activePath[0] === "issues") yield* Effect.sync(() => invokeHandoff("openIssueDetails"))
 			yield* Atom.set(detailScrollOffsetAtom, 0)
 		}),
 	}),
@@ -200,7 +197,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 		run: Effect.gen(function* () {
 			const activePath = yield* Atom.get(activeWorkspacePageAtom)
 			if (activePath[0] === "pullRequests" && activePath.length > 1) yield* Atom.set(activeWorkspacePageAtom, ["pullRequests"])
-			yield* Atom.set(detailFullViewAtom, false)
+			if (activePath[0] === "issues") yield* Effect.sync(() => invokeHandoff("closeIssueDetails"))
 			yield* Atom.set(detailScrollOffsetAtom, 0)
 		}),
 	}),
@@ -259,7 +256,6 @@ export const globalCommands: readonly CommandDefinition[] = [
 		run: Effect.gen(function* () {
 			const activePath = yield* Atom.get(activeWorkspacePageAtom)
 			if (activePath.at(-1) === "pullRequestChanges") yield* Atom.set(activeWorkspacePageAtom, ["pullRequests"])
-			yield* Atom.set(diffFullViewAtom, false)
 			yield* Atom.set(reviewResumePullRequestAtom, null)
 			yield* Atom.set(diffCommentRangeStartIndexAtom, null)
 		}),

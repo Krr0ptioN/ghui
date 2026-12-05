@@ -1,24 +1,20 @@
 import { context } from "@ghui/keymap"
-import { countedVerticalBindings } from "./helpers.ts"
-import type { WorkspacePageId, WorkspaceTopLevelPageId } from "../workspace/pageRegistry.js"
-import type { WorkspacePagePath } from "../workspace/pageRegistry.js"
+import type { WorkspaceTopLevelPageId } from "../workspace/pageRegistry.js"
 
 export interface ListNavCtx {
 	readonly halfPage: number
 	readonly visibleCount: number
 	readonly hasFilter: boolean
-	readonly activePageId: WorkspacePageId
-	readonly activeWorkspacePagePath: WorkspacePagePath
+	readonly pullRequestCommitsActive: boolean
 	readonly moveCommitSelection: (delta: number) => void
-	readonly surfaces: readonly WorkspacePageId[]
+	readonly openFilterModal: () => void
+	readonly toggleFavoriteRepository: () => void
+	readonly removeSelectedRepository: () => void
 	readonly canGoUpWorkspace: boolean
 	readonly canScrollDetailPreview: boolean
 	readonly runCommandById: (id: string) => void
 	readonly openSelection: () => void
 	readonly openRepositoryPicker: () => void
-	readonly toggleFavoriteRepository: () => void
-	readonly removeSelectedRepository: () => void
-	readonly openFilterModal: () => void
 	readonly goUpWorkspace: () => void
 	readonly switchQueueMode: (delta: 1 | -1) => void
 	readonly switchWorkspaceTopLevelPage: (page: WorkspaceTopLevelPageId) => void
@@ -38,11 +34,6 @@ export interface ListNavCtx {
 
 const List = context<ListNavCtx>()
 const itemSelected = (s: ListNavCtx) => (s.visibleCount > 0 ? true : "No item selected.")
-const reposActive = (s: ListNavCtx) => s.activePageId === "repos"
-const filterableSurfaceActive = (s: ListNavCtx) => s.canGoUpWorkspace && (s.activePageId === "pullRequests" || s.activePageId === "issues")
-const pullRequestsActive = (s: ListNavCtx) => s.activePageId === "pullRequests"
-const issuesActive = (s: ListNavCtx) => s.activePageId === "issues"
-const commitsActive = (s: ListNavCtx) => s.activeWorkspacePagePath.at(-1) === "pullRequestCommits"
 const goHome = (s: ListNavCtx) => {
 	if (s.canGoUpWorkspace) s.goUpWorkspace()
 	else s.switchWorkspaceTopLevelPage("repos")
@@ -57,28 +48,8 @@ export const listNavKeymap = List(
 	{ id: "workspace.go-pulls", title: "Go to pull requests", keys: ["g p"], run: (s) => s.switchWorkspaceTopLevelPage("pullRequests") },
 	{ id: "workspace.go-issues", title: "Go to issues", keys: ["g i"], run: (s) => s.switchWorkspaceTopLevelPage("issues") },
 	{ id: "workspace.go-reviews", title: "Go to reviews", keys: ["g v"], run: (s) => s.switchWorkspaceTopLevelPage("reviews") },
-	{ id: "list.filter", title: "Filter", keys: ["/"], when: (s) => s.activePageId !== "reviews", run: (s) => s.runCommandById("filter.open") },
-	{ id: "list.add-repo", title: "Add repository", keys: ["a"], when: reposActive, run: (s) => s.openRepositoryPicker() },
-	{ id: "list.favorite-repo", title: "Favorite repository", keys: ["f"], when: reposActive, run: (s) => s.toggleFavoriteRepository() },
-	{ id: "list.scope-filter", title: "Filter items", keys: ["f"], when: filterableSurfaceActive, run: (s) => s.openFilterModal() },
-	{ id: "list.remove-repo", title: "Remove repository", keys: ["x"], when: reposActive, run: (s) => s.removeSelectedRepository() },
-	{ id: "list.refresh", title: "Refresh", keys: ["r"], when: pullRequestsActive, run: (s) => s.runCommandById("pull.refresh") },
-	{ id: "list.refresh-issues", title: "Refresh issues", keys: ["r"], when: (s) => s.activePageId === "issues", run: (s) => s.runCommandById("issue.refresh") },
 	{ id: "list.theme", title: "Theme", keys: ["t"], run: (s) => s.runCommandById("theme.open") },
-	{ id: "list.diff", title: "Open diff", keys: ["d"], when: pullRequestsActive, run: (s) => s.runCommandById("diff.open") },
-	{ id: "list.runs", title: "Open workflow runs", keys: ["a"], when: pullRequestsActive, run: (s) => s.runCommandById("runs.open") },
 	{ id: "list.comments", title: "Open comments", keys: ["c"], enabled: itemSelected, run: (s) => s.runCommandById("comments.open") },
-	{ id: "list.review", title: "Review pull request", keys: ["shift+r"], when: pullRequestsActive, run: (s) => s.runCommandById("pull.submit-review") },
-	{ id: "list.labels", title: "Labels", keys: ["l"], enabled: itemSelected, run: (s) => s.runCommandById("pull.labels") },
-	{ id: "list.merge", title: "Merge", keys: ["m", "shift+m"], when: pullRequestsActive, run: (s) => s.runCommandById("pull.merge") },
-	{ id: "list.close-pr", title: "Close PR", keys: ["x"], when: pullRequestsActive, run: (s) => s.runCommandById("pull.close") },
-	{ id: "list.close-issue", title: "Close issue", keys: ["x"], when: issuesActive, run: (s) => s.runCommandById("issue.close") },
-	{ id: "list.open-browser", title: "Open in browser", keys: ["o"], when: pullRequestsActive, run: (s) => s.runCommandById("pull.open-browser") },
-	{ id: "list.open-editor", title: "Open in editor", keys: ["e"], when: pullRequestsActive, run: (s) => s.runCommandById("pull.open-editor") },
-	{ id: "list.issue-open-browser", title: "Open in browser", keys: ["o"], when: issuesActive, run: (s) => s.runCommandById("issue.open-browser") },
-	{ id: "list.toggle-draft", title: "Toggle draft", keys: ["s", "shift+s"], when: pullRequestsActive, run: (s) => s.runCommandById("pull.toggle-draft") },
-	{ id: "list.copy", title: "Copy metadata", keys: ["y"], when: pullRequestsActive, run: (s) => s.runCommandById("pull.copy-metadata") },
-	{ id: "list.issue-copy", title: "Copy metadata", keys: ["y"], when: issuesActive, run: (s) => s.runCommandById("issue.copy-metadata") },
 	{ id: "list.detail.open", title: "Open selected", keys: ["return"], enabled: itemSelected, run: (s) => s.openSelection() },
 
 	// Escape goes one level up: clear local filter first, otherwise leave repo scope.
@@ -121,46 +92,5 @@ export const listNavKeymap = List(
 		keys: ["pagedown"],
 		enabled: (s) => (s.canScrollDetailPreview ? true : "Detail preview not visible."),
 		run: (s) => s.scrollDetailPreviewBy(s.halfPage),
-	},
-
-	// Group jumps
-	{
-		id: "list.group-prev",
-		title: "Previous group",
-		keys: ["[", "meta+up", "meta+k", "shift+k"],
-		run: (s) => s.moveSelectedToPreviousGroup(),
-	},
-	{
-		id: "list.group-next",
-		title: "Next group",
-		keys: ["]", "meta+down", "meta+j", "shift+j"],
-		run: (s) => s.moveSelectedToNextGroup(),
-	},
-
-	// Half-page steps
-	{ id: "list.half-up", title: "Half page up", keys: ["ctrl+u"], run: (s) => (commitsActive(s) ? s.moveCommitSelection(-s.halfPage) : s.stepSelected(-s.halfPage)) },
-	{ id: "list.half-down", title: "Half page down", keys: ["ctrl+d"], run: (s) => (commitsActive(s) ? s.moveCommitSelection(s.halfPage) : s.stepSelected(s.halfPage)) },
-
-	// Vim count prefixes
-	...countedVerticalBindings<ListNavCtx>((s, delta) => {
-		if (commitsActive(s)) {
-			s.moveCommitSelection(delta)
-			return
-		}
-		if (delta < 0) s.stepSelectedUp(-delta)
-		else s.stepSelectedDown(delta)
-	}),
-
-	// Single-step (with wrap up, load-more on down)
-	{ id: "list.up", title: "Up", keys: ["up", "k"], run: (s) => (commitsActive(s) ? s.moveCommitSelection(-1) : s.stepSelectedUpWrap()) },
-	{ id: "list.down", title: "Down", keys: ["down", "j"], run: (s) => (commitsActive(s) ? s.moveCommitSelection(1) : s.stepSelectedDownWithLoadMore()) },
-
-	// Top / bottom
-	{ id: "list.top", title: "Top", keys: ["g g"], run: (s) => (commitsActive(s) ? s.moveCommitSelection(-Number.MAX_SAFE_INTEGER) : s.setSelected(0)) },
-	{
-		id: "list.bottom",
-		title: "Bottom",
-		keys: ["shift+g"],
-		run: (s) => (commitsActive(s) ? s.moveCommitSelection(Number.MAX_SAFE_INTEGER) : s.setSelected(s.visibleCount === 0 ? 0 : s.visibleCount - 1)),
 	},
 )
