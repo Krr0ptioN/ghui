@@ -7,7 +7,7 @@ import { repoWorkspacePage } from "../surfaces/repo/page.js"
 import { reviewsWorkspacePage } from "../surfaces/reviews/page.js"
 import type { WorkspaceScope } from "../workspaceScope.js"
 
-export type WorkspacePageId = "repos" | "pullRequests" | "pullRequestSummary" | "pullRequestChanges" | "issues" | "reviews"
+export type WorkspacePageId = "repos" | "pullRequests" | "pullRequestSummary" | "pullRequestCommits" | "pullRequestChecks" | "pullRequestChanges" | "issues" | "reviews"
 export type WorkspaceSurface = "repos" | "pullRequests" | "issues" | "reviews"
 export type WorkspacePageScope = "user" | "repository" | "both"
 
@@ -21,8 +21,10 @@ export interface WorkspacePage {
 }
 export type WorkspaceTopLevelPage = WorkspacePage & { readonly id: WorkspaceSurface }
 
-export const pullRequestSummaryPage: WorkspacePage = { id: "pullRequestSummary", title: "SUMMARY", order: 0, scope: "both", parent: "pullRequests" }
-export const pullRequestChangesPage: WorkspacePage = { id: "pullRequestChanges", title: "CHANGES", order: 1, scope: "both", parent: "pullRequests" }
+export const pullRequestSummaryPage: WorkspacePage = { id: "pullRequestSummary", title: "OVERVIEW", order: 0, scope: "both", parent: "pullRequests" }
+export const pullRequestCommitsPage: WorkspacePage = { id: "pullRequestCommits", title: "COMMITS", order: 1, scope: "both", parent: "pullRequests" }
+export const pullRequestChecksPage: WorkspacePage = { id: "pullRequestChecks", title: "CHECKS", order: 2, scope: "both", parent: "pullRequests" }
+export const pullRequestChangesPage: WorkspacePage = { id: "pullRequestChanges", title: "CHANGES", order: 3, scope: "both", parent: "pullRequests" }
 
 export const workspacePages: readonly WorkspaceTopLevelPage[] = [
 	repoWorkspacePage,
@@ -30,7 +32,7 @@ export const workspacePages: readonly WorkspaceTopLevelPage[] = [
 	issueWorkspacePage,
 	reviewsWorkspacePage,
 ] as readonly WorkspaceTopLevelPage[]
-export const workspacePageDescriptors: readonly WorkspacePage[] = [...workspacePages, pullRequestSummaryPage, pullRequestChangesPage]
+export const workspacePageDescriptors: readonly WorkspacePage[] = [...workspacePages, pullRequestSummaryPage, pullRequestCommitsPage, pullRequestChecksPage, pullRequestChangesPage]
 
 export interface WorkspacePageTabMetadata extends WorkspacePage {
 	readonly count: number | string | undefined

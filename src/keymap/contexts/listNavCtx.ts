@@ -1,4 +1,5 @@
 import type { WorkspaceSurface } from "../../workspaceSurfaces.ts"
+import type { WorkspacePagePath } from "../../workspace/pageRegistry.js"
 import type { ListNavCtx } from "../listNav.ts"
 
 export interface BuildListNavCtxInput {
@@ -6,6 +7,8 @@ export interface BuildListNavCtxInput {
 	readonly visibleCount: number
 	readonly hasFilter: boolean
 	readonly activeSurface: WorkspaceSurface
+	readonly activeWorkspacePagePath: WorkspacePagePath
+	readonly moveCommitSelection: (delta: number) => void
 	readonly surfaces: readonly WorkspaceSurface[]
 	readonly canGoUpWorkspace: boolean
 	readonly canScrollDetailPreview: boolean
@@ -36,6 +39,8 @@ export const buildListNavCtx = (input: BuildListNavCtxInput): ListNavCtx => ({
 	visibleCount: input.visibleCount,
 	hasFilter: input.hasFilter,
 	activeSurface: input.activeSurface,
+	activeWorkspacePagePath: input.activeWorkspacePagePath,
+	moveCommitSelection: input.moveCommitSelection,
 	surfaces: input.surfaces,
 	canGoUpWorkspace: input.canGoUpWorkspace,
 	canScrollDetailPreview: input.canScrollDetailPreview,

@@ -5,6 +5,7 @@ import type {
 	IssueItem,
 	MergeStatus,
 	PullRequestComment,
+	PullRequestCommit,
 	PullRequestItem,
 	PullRequestMergeInfo,
 	PullRequestQueueMode,
@@ -296,6 +297,20 @@ export const MockGitHubService = {
 				},
 				getAuthenticatedUser: () => Effect.succeed(username),
 				getPullRequestDiff: (repository, number) => Effect.succeed(fixturePullRequest(repository, number)?.diff ?? mockDiff),
+				listPullRequestCommits: (repository, number) =>
+					Effect.succeed(
+						Array.from(
+							{ length: 4 },
+							(_, index): PullRequestCommit => ({
+								oid: `${number.toString(16).padStart(8, "0")}${index.toString(16).padStart(32, "0")}`,
+								messageHeadline: [`Add initial implementation`, `Refine ${repository} behavior`, `Fix edge case`, `Update documentation`][index]!,
+								messageBody: "",
+								author: "mock-user",
+								authoredDate: new Date(Date.now() - index * 3_600_000),
+								url: `https://github.com/${repository}/commit/${number.toString(16)}${index}`,
+							}),
+						),
+					),
 				listPullRequestViewedFiles: (repository, number) => {
 					const viewed = viewedFilesByPullRequest.get(`${repository}#${number}`) ?? new Set<string>()
 					return Effect.succeed([...viewed].map((path) => ({ path, viewed: true })))

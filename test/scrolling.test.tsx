@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from "bun:test"
-import { act } from "react"
+import type { AtomRegistry } from "effect/unstable/reactivity/AtomRegistry"
+import { act, useContext } from "react"
 
 // Quiet React's "update outside act" warnings from atom-driven loading frames and
 // timers we can't synchronously enclose. Real correctness is asserted via captured
@@ -37,9 +38,10 @@ process.env.GHUI_PR_PAGE_SIZE = "100"
 const loadApp = async () => {
 	const { createTestRenderer } = await import("@opentui/core/testing")
 	const { createRoot } = await import("@opentui/react")
-	const { RegistryProvider } = await import("@effect/atom-react")
+	const { RegistryContext, RegistryProvider } = await import("@effect/atom-react")
+	const { activeWorkspacePageAtom } = await import("../src/workspace/atoms.js")
 	const { App } = await import("../src/App.tsx")
-	return { createTestRenderer, createRoot, RegistryProvider, App }
+	return { createTestRenderer, createRoot, RegistryContext, RegistryProvider, activeWorkspacePageAtom, App }
 }
 
 let cached: Awaited<ReturnType<typeof loadApp>> | null = null
@@ -66,19 +68,26 @@ const settle = async (renderOnce: () => Promise<void>, predicate: () => boolean,
 
 const setupApp = async (cols = 100, rows = 20) => {
 	if (!cached) cached = await loadApp()
-	const { createTestRenderer, createRoot, RegistryProvider, App } = cached
+	const { createTestRenderer, createRoot, RegistryContext, RegistryProvider, activeWorkspacePageAtom, App } = cached
 	const setup = await createTestRenderer({ width: cols, height: rows })
 	const root = createRoot(setup.renderer)
+	let registry: AtomRegistry | undefined
+	const CaptureRegistry = () => {
+		registry = useContext(RegistryContext)
+		return null
+	}
 	act(() => {
 		root.render(
 			<RegistryProvider>
+				<CaptureRegistry />
 				<App />
 			</RegistryProvider>,
 		)
 	})
 	const ready = await settle(setup.renderOnce, () => setup.captureCharFrame().includes("#1000"))
 	if (!ready) throw new Error("App never rendered mock PRs:\n" + setup.captureCharFrame())
-	return setup
+	if (!registry) throw new Error("Workspace registry was not captured")
+	return { ...setup, registry, activeWorkspacePageAtom }
 }
 
 const detailPaneNumber = (frame: string) => {
@@ -145,7 +154,7 @@ describe("PR list scrolling", () => {
 		const { mockInput, renderOnce, captureCharFrame, renderer } = await setupApp(100, 20)
 
 		// Home now lists "issues authored by me" instead of returning empty when no repo is selected.
-		expect(captureCharFrame()).toContain("REPOS 4 │ PULL REQUESTS 80 │ ISSUES")
+		expect(captureCharFrame()).toContain("REPOS 4  PULL REQUESTS 80  ISSUES")
 		expect(captureCharFrame()).not.toContain("PULL REQUESTS    ISSUES")
 		await press(mockInput, renderOnce, { kind: "key", name: "3" }, 2)
 		expect(captureCharFrame()).toContain("ISSUES")
@@ -157,7 +166,7 @@ describe("PR list scrolling", () => {
 		expect(captureCharFrame()).toContain("No active reviews")
 
 		await press(mockInput, renderOnce, { kind: "key", name: "2" }, 2)
-		expect(captureCharFrame()).toContain("REPOS 4 │ PULL REQUESTS 80")
+		expect(captureCharFrame()).toContain("REPOS 4  PULL REQUESTS 80")
 		renderer.destroy()
 	})
 
@@ -179,12 +188,15 @@ describe("PR list scrolling", () => {
 	})
 
 	test("diff arrows preserve left/right side preference across minimized context rows", async () => {
-		const { captureCharFrame, mockInput, renderOnce, renderer } = await setupApp(120, 24)
+		const { captureCharFrame, mockInput, renderOnce, renderer, registry, activeWorkspacePageAtom } = await setupApp(120, 24)
 		await press(mockInput, renderOnce, { kind: "key", name: "d" }, 4)
 		const loaded = await settle(renderOnce, () => captureCharFrame().includes("src/mockDiff.ts"))
 		expect(loaded).toBe(true)
-		expect(captureCharFrame()).not.toContain("PULL REQUESTS")
-		expect(captureCharFrame()).not.toContain("ISSUES")
+		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestChanges"])
+		expect(captureCharFrame()).toContain("PULL REQUESTS")
+		expect(captureCharFrame()).toContain("CHANGES")
+		expect(captureCharFrame()).toContain("OVERVIEW")
+		expect(captureCharFrame()).toContain("CHECKS")
 		expect(captureCharFrame()).not.toContain("1/2 surface")
 		expect(captureCharFrame()).not.toContain("remainingmark")
 		expect(captureCharFrame()).not.toContain("remainingStart review")

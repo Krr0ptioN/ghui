@@ -98,6 +98,7 @@ const Trigger = ({
 	children,
 	render,
 	width,
+	height = 1,
 	disabled = false,
 	style = {},
 }: {
@@ -105,6 +106,7 @@ const Trigger = ({
 	children?: ReactNode
 	render?: (state: TabsTriggerState) => ReactNode
 	width?: number
+	height?: number
 	disabled?: boolean
 	style?: Partial<TabsStyle>
 }) => {
@@ -137,7 +139,7 @@ const Trigger = ({
 	return (
 		<box
 			{...(width === undefined ? {} : { width })}
-			height={1}
+			height={height}
 			{...(background ? { backgroundColor: background } : {})}
 			onMouseDown={() => {
 				if (!disabled) tabs.onValueChange(value)

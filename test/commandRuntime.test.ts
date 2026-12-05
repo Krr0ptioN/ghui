@@ -58,6 +58,66 @@ describe("command runtime", () => {
 		})
 	})
 
+	test("opening and closing PR detail keeps its nested page path aligned", async () => {
+		const probe = `
+			import { Effect } from "effect"
+			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
+			import { commandsById } from "./src/commands/index.ts"
+			import { detailFullViewAtom } from "./src/ui/detail/atoms.ts"
+			import { diffFullViewAtom } from "./src/ui/diff/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			const registry = AtomRegistry.make({ initialValues: [[activeWorkspacePageAtom, ["pullRequests"]]] })
+			const run = async (id) => {
+				const command = commandsById.get(id)
+				if (!command) throw new Error(id)
+				await Effect.runPromise(command.run.pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
+			}
+			await run("detail.open")
+			const opened = [registry.get(activeWorkspacePageAtom), registry.get(detailFullViewAtom)]
+			await run("detail.close")
+			const closed = [registry.get(activeWorkspacePageAtom), registry.get(detailFullViewAtom)]
+			registry.set(activeWorkspacePageAtom, ["pullRequests", "pullRequestChanges"])
+			registry.set(diffFullViewAtom, true)
+			await run("diff.close")
+			console.log(JSON.stringify({ opened, closed, diffClosed: [registry.get(activeWorkspacePageAtom), registry.get(diffFullViewAtom)] }))
+			registry.dispose()
+		`
+		const stdout = await runIsolatedProbe(probe)
+		expect(JSON.parse(stdout)).toEqual({
+			opened: [["pullRequests", "pullRequestSummary"], true],
+			closed: [["pullRequests"], false],
+			diffClosed: [["pullRequests"], false],
+		})
+	})
+
+	test("workflow run navigation uses the Pull Request Checks page path", async () => {
+		const probe = `
+			import { Effect } from "effect"
+			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
+			import { commandsById } from "./src/commands/index.ts"
+			import { reviewResumePullRequestAtom } from "./src/ui/pullRequests/atoms.ts"
+			import { runsFullViewAtom } from "./src/ui/runs/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			const registry = AtomRegistry.make({ initialValues: [[activeWorkspacePageAtom, ["pullRequests"]]] })
+			registry.set(reviewResumePullRequestAtom, { repository: "owner/repo", number: 42, headRefOid: "abc123" })
+			const run = async (id) => {
+				const command = commandsById.get(id)
+				if (!command) throw new Error(id)
+				await Effect.runPromise(command.run.pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)))
+			}
+			await run("runs.open")
+			const opened = [registry.get(activeWorkspacePageAtom), registry.get(runsFullViewAtom)]
+			await run("runs.close")
+			console.log(JSON.stringify({ opened, closed: [registry.get(activeWorkspacePageAtom), registry.get(runsFullViewAtom)] }))
+			registry.dispose()
+		`
+		const stdout = await runIsolatedProbe(probe)
+		expect(JSON.parse(stdout)).toEqual({
+			opened: [["pullRequests", "pullRequestChecks"], true],
+			closed: [["pullRequests"], false],
+		})
+	})
+
 	test("pull.copy-metadata copies branch, review, and check metadata", async () => {
 		const probe = `
 			import { Effect } from "effect"

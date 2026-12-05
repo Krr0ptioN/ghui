@@ -162,6 +162,15 @@ export interface PullRequestItem {
 	readonly url: string
 }
 
+export interface PullRequestCommit {
+	readonly oid: string
+	readonly messageHeadline: string
+	readonly messageBody: string
+	readonly author: string
+	readonly authoredDate: Date | null
+	readonly url: string
+}
+
 // === Workflow runs (GitHub Actions) ===
 //
 // Modeled after `gh run list` / `gh run view --json jobs`. A WorkflowRun is one

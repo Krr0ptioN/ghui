@@ -56,6 +56,7 @@ import { diffCommentThreadMapKey } from "../ui/diff/comments.js"
 import { useDiffLineColors } from "../ui/diff/useDiffLineColors.js"
 import { useDiffLocationPreservation } from "../ui/diff/useDiffLocationPreservation.js"
 import { useDiffPrefetch } from "../ui/diff/useDiffPrefetch.js"
+import { pullRequestCommitSelectionFor, pullRequestCommitsFor, pullRequestCommitsKey } from "../ui/commits/atoms.js"
 import { themeIdAtom } from "../ui/theme/atoms.js"
 import { useThemeModal } from "../ui/theme/useThemeModal.js"
 import { useMergeFlow } from "../ui/merge/useMergeFlow.js"
@@ -176,9 +177,11 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		readRepoRollup,
 	} = useGitHubActions()
 	const runsFullView = useAtomValue(runsFullViewAtom)
+	const setRunsFullView = useAtomSet(runsFullViewAtom)
 	const activeWorkspacePagePath = useAtomValue(visibleWorkspacePagePathAtom)
-	const showTopLevelWorkspaceTabs = !detailFullView && !diffFullView && !runsFullView && !commentsViewActive
-	const showWorkspaceTabs = activeWorkspacePagePath.length > 1 || showTopLevelWorkspaceTabs
+	const isChecksPage = activeWorkspacePagePath.at(-1) === "pullRequestChecks"
+	const showTopLevelWorkspaceTabs = !commentsViewActive && (!runsFullView || isChecksPage)
+	const showWorkspaceTabs = showTopLevelWorkspaceTabs
 	const diffFilePanelOverride = useAtomValue(diffFilePanelOverrideAtom)
 	const setDiffFilePanelOverride = useAtomSet(diffFilePanelOverrideAtom)
 	// Effective panel visibility: the override (true/false) wins if set, else
@@ -191,6 +194,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		terminalWidth,
 		terminalHeight,
 		showWorkspaceTabs,
+		workspaceTabRows: showWorkspaceTabs ? (activeWorkspacePagePath.length > 1 ? 4 : 2) : 0,
 		showDiffFilePanel: diffFilePanelVisible,
 		diffFilePanelWidth: diffFilePanelWidthFor(terminalWidth),
 	})
@@ -242,6 +246,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		if (!setWorkspacePagePath(registry, page)) return
 		setDetailFullView(page === "pullRequestSummary")
 		setDiffFullView(page === "pullRequestChanges")
+		setRunsFullView(page === "pullRequestChecks")
 		setCommentsViewActive(false)
 		setDiffCommentRangeStartIndex(null)
 	}
@@ -437,6 +442,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		setActiveIssueView,
 		setDetailFullView,
 		setDiffFullView,
+		setRunsFullView,
 		setCommentsViewActive,
 		setDiffCommentRangeStartIndex,
 		activeWorkspaceSurface,
@@ -457,6 +463,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const resumeReviewSession = (session: import("../reviewTracking.js").ReviewSession) => {
 		switchViewTo({ _tag: "Repository", repository: session.repository })
 		switchWorkspaceSurface("pullRequests")
+		setWorkspacePagePath(registry, "pullRequestChanges")
 		void loadReviewPullRequest({ repository: session.repository, number: session.number })
 			.then(() => setDiffFullView(true))
 			.catch(() => flashNotice(`Could not resume review for ${session.repository}#${session.number}`))
@@ -579,6 +586,15 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [diffFullView])
 	const selectedPullRequestDetailKey = selectedPullRequest ? pullRequestDetailKey(selectedPullRequest) : null
+	const commitsPageActive = activeWorkspacePagePath.at(-1) === "pullRequestCommits"
+	const commitsKey = commitsPageActive && selectedPullRequest ? pullRequestCommitsKey(selectedPullRequest.repository, selectedPullRequest.number) : ""
+	const commitsForSelection = useAtomValue(pullRequestCommitsFor(commitsKey))
+	const [, setSelectedCommitIndex] = useAtom(pullRequestCommitSelectionFor(commitsKey))
+	const moveCommitSelection = (delta: number) => {
+		const count = AsyncResult.isSuccess(commitsForSelection) ? commitsForSelection.value.length : 0
+		setSelectedCommitIndex((current) => Math.max(0, Math.min(Math.max(0, count - 1), current + delta)))
+	}
+	const workspaceBreadcrumbLabel = selectedPullRequest ? `‹ #${selectedPullRequest.number} ${selectedPullRequest.title}` : "‹ BACK"
 	const submitReviewTarget =
 		submitReviewModal.repository && submitReviewModal.number !== null
 			? pullRequests.find((pullRequest) => pullRequest.repository === submitReviewModal.repository && pullRequest.number === submitReviewModal.number)
@@ -992,7 +1008,9 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		goUpWorkspaceScope,
 		switchQueueMode,
 		switchWorkspaceSurface,
+		switchWorkspacePage,
 		cycleWorkspaceSurface,
+		moveCommitSelection,
 		scrollDetailPreviewBy,
 		scrollDetailPreviewTo,
 		stepSelected,
@@ -1132,6 +1150,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		headerFooterWidth,
 		headerRight,
 		showWorkspaceTabs,
+		workspaceBreadcrumbLabel,
 		showTopLevelWorkspaceTabs,
 		workspaceTabSurfaces,
 		workspaceTabCounts,

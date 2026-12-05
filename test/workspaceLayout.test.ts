@@ -40,6 +40,13 @@ describe("computeLayout", () => {
 		expect(untabbed.wideBodyHeight).toBe(tabbed.wideBodyHeight + 2)
 	})
 
+	it("reserves the nested tab rows before allocating body and footer space", () => {
+		const root = computeLayout({ terminalWidth: 120, terminalHeight: 40, showWorkspaceTabs: true, workspaceTabRows: 2, ...noPanel })
+		const nested = computeLayout({ terminalWidth: 120, terminalHeight: 40, showWorkspaceTabs: true, workspaceTabRows: 4, ...noPanel })
+		expect(nested.wideBodyHeight).toBe(root.wideBodyHeight - 2)
+		expect(nested.wideBodyHeight + 4 + 4).toBe(40)
+	})
+
 	it("dividerJunctionAt tracks the left pane width", () => {
 		const layout = computeLayout({ terminalWidth: 120, terminalHeight: 40, showWorkspaceTabs: true, ...noPanel })
 		expect(layout.dividerJunctionAt).toBe(layout.leftPaneWidth)

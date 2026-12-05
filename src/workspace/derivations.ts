@@ -5,7 +5,6 @@ import type { IssueList } from "../ui/IssueList.js"
 import type { PullRequestGroups, PullRequestListRow } from "../ui/PullRequestList.js"
 import type { PullRequestList } from "../ui/PullRequestList.js"
 import type { RepoList, RepositoryListItem } from "../ui/RepoList.js"
-import { workspaceTabSeparatorColumns } from "../ui/WorkspaceTabs.js"
 import type { WorkspaceSurface } from "../workspaceSurfaces.js"
 import type { WorkspaceTopLevelPage } from "./pageRegistry.js"
 import { computeIssueDerivations } from "./issueDerivations.js"
@@ -108,7 +107,6 @@ export interface WorkspaceDerivations {
 	readonly narrowRepoListNeedsScroll: boolean
 	readonly workspaceTabCounts: { readonly repos: number; readonly pullRequests: number | string; readonly issues: number | string; readonly reviews: number }
 	readonly filterPlaceholder: string
-	readonly workspaceTabJunctions: readonly number[]
 	readonly workspaceTopDividerJunctions: readonly { readonly at: number; readonly char: string }[]
 	readonly workspaceBottomDividerJunctions: readonly { readonly at: number; readonly char: string }[]
 	readonly preFooterDividerJunctions: readonly { readonly at: number; readonly char: string }[]
@@ -137,19 +135,8 @@ export const computeWorkspaceDerivations = (input: WorkspaceDerivationsInput): W
 				: input.activeWorkspaceSurface === "reviews"
 					? "filter reviews"
 					: "filter repositories"
-	const workspaceTabJunctions = workspaceTabSeparatorColumns(
-		workspaceTabCounts,
-		input.workspaceTabPages.map(({ id }) => id),
-		undefined,
-		input.workspaceTabPages,
-	)
-	const workspaceTopDividerJunctions = [
-		...(input.showWorkspaceTabs ? workspaceTabJunctions.map((at) => ({ at, char: "┬" })) : []),
-		...(input.diffFilePanelDividerColumn !== null ? [{ at: input.diffFilePanelDividerColumn, char: "┬" }] : []),
-	]
-	const workspaceBottomDividerJunctions = input.showWorkspaceTabs
-		? [...workspaceTabJunctions.map((at) => ({ at, char: "┴" })), ...(showPaneSplit ? [{ at: input.dividerJunctionAt, char: "┬" }] : [])]
-		: []
+	const workspaceTopDividerJunctions = input.diffFilePanelDividerColumn !== null ? [{ at: input.diffFilePanelDividerColumn, char: "┬" }] : []
+	const workspaceBottomDividerJunctions = input.showWorkspaceTabs && showPaneSplit ? [{ at: input.dividerJunctionAt, char: "┬" }] : []
 	const preFooterDividerJunctions = [
 		...(showPaneSplit ? [{ at: input.dividerJunctionAt, char: "┴" }] : []),
 		...(input.diffFilePanelDividerColumn !== null ? [{ at: input.diffFilePanelDividerColumn, char: "┴" }] : []),
@@ -162,7 +149,6 @@ export const computeWorkspaceDerivations = (input: WorkspaceDerivationsInput): W
 		showPaneSplit,
 		workspaceTabCounts,
 		filterPlaceholder,
-		workspaceTabJunctions,
 		workspaceTopDividerJunctions,
 		workspaceBottomDividerJunctions,
 		preFooterDividerJunctions,

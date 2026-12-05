@@ -27,6 +27,7 @@ export interface UseWorkspaceNavigationInput {
 	readonly setActiveIssueView: (next: IssueView) => void
 	readonly setDetailFullView: (next: boolean) => void
 	readonly setDiffFullView: (next: boolean) => void
+	readonly setRunsFullView: (next: boolean) => void
 	readonly setCommentsViewActive: (next: boolean) => void
 	readonly setDiffCommentRangeStartIndex: (next: number | null) => void
 	readonly setFilterDraft: (next: string) => void
@@ -74,6 +75,7 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		setActiveIssueView,
 		setDetailFullView,
 		setDiffFullView,
+		setRunsFullView,
 		setCommentsViewActive,
 		setDiffCommentRangeStartIndex,
 		setFilterDraft,
@@ -95,6 +97,7 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 	const resetPullRequestPageModes = () => {
 		setDetailFullView(false)
 		setDiffFullView(false)
+		setRunsFullView(false)
 	}
 
 	const switchViewTo = (view: PullRequestView) => {
@@ -117,6 +120,7 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		resetLoadingMore()
 		setDetailFullView(false)
 		setDiffFullView(false)
+		setRunsFullView(false)
 		setDiffCommentRangeStartIndex(null)
 		setFilterDraft(filterQuery)
 		setNotice(null)
@@ -141,6 +145,7 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		setActiveWorkspaceSurface(target)
 		setDetailFullView(false)
 		setDiffFullView(false)
+		setRunsFullView(false)
 		setCommentsViewActive(false)
 		setDiffCommentRangeStartIndex(null)
 		setFilterMode(false)
@@ -165,6 +170,7 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 				const activePage = registry.get(activeWorkspacePageAtom).at(-1)
 				setDetailFullView(activePage === "pullRequestSummary")
 				setDiffFullView(activePage === "pullRequestChanges")
+				setRunsFullView(activePage === "pullRequestChecks")
 				setCommentsViewActive(false)
 			}
 			return

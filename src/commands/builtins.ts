@@ -176,6 +176,10 @@ export const globalCommands: readonly CommandDefinition[] = [
 		shortcut: "enter",
 		disabledReason: noSelectedItemReasonAtom,
 		run: Effect.gen(function* () {
+			const activePath = yield* Atom.get(activeWorkspacePageAtom)
+			if (activePath[0] === "pullRequests" && activePath.length === 1) {
+				yield* Atom.set(activeWorkspacePageAtom, ["pullRequests", "pullRequestSummary"])
+			}
 			yield* Atom.set(detailFullViewAtom, true)
 			yield* Atom.set(detailScrollOffsetAtom, 0)
 		}),
@@ -188,6 +192,8 @@ export const globalCommands: readonly CommandDefinition[] = [
 		shortcut: "esc",
 		disabledReason: detailCloseDisabledReasonAtom,
 		run: Effect.gen(function* () {
+			const activePath = yield* Atom.get(activeWorkspacePageAtom)
+			if (activePath[0] === "pullRequests" && activePath.length > 1) yield* Atom.set(activeWorkspacePageAtom, ["pullRequests"])
 			yield* Atom.set(detailFullViewAtom, false)
 			yield* Atom.set(detailScrollOffsetAtom, 0)
 		}),
@@ -245,6 +251,8 @@ export const globalCommands: readonly CommandDefinition[] = [
 		shortcut: "esc",
 		disabledReason: diffCloseDisabledReasonAtom,
 		run: Effect.gen(function* () {
+			const activePath = yield* Atom.get(activeWorkspacePageAtom)
+			if (activePath.at(-1) === "pullRequestChanges") yield* Atom.set(activeWorkspacePageAtom, ["pullRequests"])
 			yield* Atom.set(diffFullViewAtom, false)
 			yield* Atom.set(reviewResumePullRequestAtom, null)
 			yield* Atom.set(diffCommentRangeStartIndexAtom, null)
@@ -623,7 +631,11 @@ export const globalCommands: readonly CommandDefinition[] = [
 		shortcut: "d",
 		disabledReason: noPullRequestReasonAtom,
 		keywords: ["files", "patch"],
-		run: Effect.sync(() => invokeHandoff("openDiffView")),
+		run: Effect.gen(function* () {
+			const activePath = yield* Atom.get(activeWorkspacePageAtom)
+			if (activePath[0] === "pullRequests") yield* Atom.set(activeWorkspacePageAtom, ["pullRequests", "pullRequestChanges"])
+			yield* Effect.sync(() => invokeHandoff("openDiffView"))
+		}),
 	}),
 
 	// === View switches ===

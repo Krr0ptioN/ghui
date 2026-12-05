@@ -5,6 +5,7 @@ import {
 	type CreatePullRequestCommentInput,
 	type IssueItem,
 	type PullRequestComment,
+	type PullRequestCommit,
 	type PullRequestItem,
 	type PullRequestMergeAction,
 	type PullRequestMergeInfo,
@@ -46,7 +47,9 @@ import {
 	MergeInfoResponseSchema,
 	PullRequestAdminMergeResponseSchema,
 	PullRequestCommentSchema,
+	PullRequestCommitsResponseSchema,
 	pullRequestDetailQuery,
+	pullRequestCommitsQuery,
 	PullRequestDetailResponseSchema,
 	PullRequestFilesResponseSchema,
 	PullRequestViewedFilesResponseSchema,
@@ -117,6 +120,7 @@ export class GitHubService extends Context.Service<
 		readonly listAllPullRequests: (input: Omit<ItemListInput<"pullRequest">, "cursor" | "pageSize">) => Effect.Effect<readonly PullRequestItem[], GitHubError>
 		readonly listAllIssues: (input: Omit<ItemListInput<"issue">, "cursor" | "pageSize">) => Effect.Effect<readonly IssueItem[], GitHubError>
 		readonly getPullRequestDetails: (repository: string, number: number) => Effect.Effect<PullRequestItem, GitHubError>
+		readonly listPullRequestCommits: (repository: string, number: number) => Effect.Effect<readonly PullRequestCommit[], GitHubError>
 		readonly getRepositoryDetails: (repository: string) => Effect.Effect<RepositoryDetails, GitHubError>
 		readonly getAuthenticatedUser: () => Effect.Effect<string, GitHubError>
 		readonly getPullRequestDiff: (repository: string, number: number) => Effect.Effect<string, GitHubError>
@@ -291,6 +295,54 @@ export class GitHubService extends Context.Service<
 					return yield* new CommandError({ command: "gh", args: [], detail: `Pull request not found: ${repository}#${number}`, cause: `${repository}#${number}` })
 				}
 				return parsePullRequest(pullRequest)
+			})
+
+			const listPullRequestCommits = Effect.fn("GitHubService.listPullRequestCommits")(function* (repository: string, number: number) {
+				const repo = repositoryParts(repository)
+				if (!repo) return yield* new CommandError({ command: "gh", args: [], detail: `Invalid repository: ${repository}`, cause: repository })
+				let cursor: string | null = null
+				let hasNextPage = true
+				const commits: PullRequestCommit[] = []
+				while (hasNextPage) {
+					const response: Schema.Schema.Type<typeof PullRequestCommitsResponseSchema> = yield* command.runSchema(PullRequestCommitsResponseSchema, "gh", [
+						"api",
+						"graphql",
+						"-f",
+						`query=${pullRequestCommitsQuery}`,
+						"-F",
+						`owner=${repo.owner}`,
+						"-F",
+						`name=${repo.name}`,
+						"-F",
+						`number=${number}`,
+						"-F",
+						"first=100",
+						...(cursor ? ["-f", `after=${cursor}`] : []),
+					])
+					const connection = response.data.repository?.pullRequest?.commits
+					if (!connection) return yield* new CommandError({ command: "gh", args: [], detail: `Pull request not found: ${repository}#${number}`, cause: `${repository}#${number}` })
+					commits.push(
+						...connection.nodes.flatMap((node) =>
+							node
+								? [
+										{
+											oid: node.commit.oid,
+											messageHeadline: node.commit.messageHeadline,
+											messageBody: node.commit.message,
+											author: node.commit.author?.user?.login ?? node.commit.author?.name ?? "unknown",
+											authoredDate: node.commit.committedDate ? new Date(node.commit.committedDate) : null,
+											url: node.commit.url,
+										},
+									]
+								: [],
+						),
+					)
+					hasNextPage = connection.pageInfo.hasNextPage
+					cursor = connection.pageInfo.endCursor
+					if (hasNextPage && !cursor)
+						return yield* new CommandError({ command: "gh", args: [], detail: "Pull request commits response omitted end cursor", cause: `${repository}#${number}` })
+				}
+				return commits
 			})
 
 			const authenticatedUser = yield* ghJson("getAuthenticatedUser", ViewerSchema, ["api", "user"]).pipe(
@@ -574,6 +626,7 @@ export class GitHubService extends Context.Service<
 				listAllPullRequests,
 				listAllIssues,
 				getPullRequestDetails,
+				listPullRequestCommits,
 				getRepositoryDetails,
 				getAuthenticatedUser,
 				getPullRequestDiff,

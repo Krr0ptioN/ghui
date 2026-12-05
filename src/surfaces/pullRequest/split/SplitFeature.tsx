@@ -5,6 +5,8 @@ import { useDiffFeatureStore } from "../diff/store.js"
 import { DetailsPreviewFeature } from "../details/DetailsPreviewFeature.js"
 import { PullRequestListFeature } from "../list/PullRequestListFeature.js"
 import { useWorkspaceLayout } from "../../../workspace/WorkspaceLayoutContext.js"
+import { useAtomValue } from "@effect/atom-react"
+import { visibleWorkspacePagePathAtom } from "../../../workspace/pageRegistry.js"
 
 export const SplitFeature = () => {
 	const layout = useWorkspaceLayout((state) => state.layout)
@@ -15,7 +17,8 @@ export const SplitFeature = () => {
 	const comments = usePullRequestSurfaceStore((state) => state.comments)
 	const diffFullView = useDiffFeatureStore((state) => state.diffFullView)
 	const runsFullView = usePullRequestSurfaceStore((state) => state.runs.fullScreenActive)
-	if ((comments.commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView || detailsFullView) return null
+	const activePage = useAtomValue(visibleWorkspacePagePathAtom).at(-1)
+	if ((comments.commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView || detailsFullView || activePage === "pullRequestCommits") return null
 
 	if (viewport.isWideLayout) {
 		return (

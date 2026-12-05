@@ -23,7 +23,7 @@ type ReadyWorkspaceFrameProps = {
 	readonly header: ReadyAppShell["headerProps"] & { readonly right: string | null }
 	readonly tabs: Pick<
 		ReadyAppShell,
-		"showWorkspaceTabs" | "showTopLevelWorkspaceTabs" | "activeWorkspaceSurface" | "switchWorkspaceSurface" | "activeWorkspacePagePath" | "switchWorkspacePage"
+		"showWorkspaceTabs" | "showTopLevelWorkspaceTabs" | "activeWorkspaceSurface" | "switchWorkspaceSurface" | "switchWorkspacePage" | "workspaceBreadcrumbLabel"
 	>
 	readonly dividers: Pick<ReadyAppShell, "workspaceTopDividerJunctions" | "workspaceBottomDividerJunctions" | "preFooterDividerJunctions">
 	readonly content: ReadyAppShell["contentProps"]
@@ -58,8 +58,8 @@ export const workspaceFrameProps = (shell: AppShellModel): WorkspaceFrameProps =
 			showWorkspaceTabs: shell.showWorkspaceTabs,
 			activeWorkspaceSurface: shell.activeWorkspaceSurface,
 			switchWorkspaceSurface: shell.switchWorkspaceSurface,
-			activeWorkspacePagePath: shell.activeWorkspacePagePath,
 			switchWorkspacePage: shell.switchWorkspacePage,
+			workspaceBreadcrumbLabel: shell.workspaceBreadcrumbLabel,
 			showTopLevelWorkspaceTabs: shell.showTopLevelWorkspaceTabs,
 		},
 		dividers: {
@@ -107,11 +107,11 @@ export const WorkspaceFrame = (props: WorkspaceFrameProps) => {
 				<Divider width={viewport.contentWidth} junctions={dividers.workspaceTopDividerJunctions} />
 				{tabs.showWorkspaceTabs ? (
 					<>
-						<box paddingRight={1} backgroundColor={colors.background}>
+						<box paddingRight={1} flexShrink={0} backgroundColor={colors.background}>
 							<WorkspaceTabs
 								activeSurface={tabs.activeWorkspaceSurface}
-								activePath={tabs.activeWorkspacePagePath}
 								showTopLevelTabs={tabs.showTopLevelWorkspaceTabs}
+								breadcrumbLabel={tabs.workspaceBreadcrumbLabel}
 								onSelect={tabs.switchWorkspaceSurface}
 								onSelectPage={tabs.switchWorkspacePage}
 							/>

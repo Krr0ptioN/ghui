@@ -2,4 +2,4 @@
 "@kitlangton/ghui": minor
 ---
 
-Add nested Pull Request summary and changes pages with path-based breadcrumbs and navigation.
+Add nested Pull Request Overview, Commits, Checks, and Changes pages with GitHub-style tab navigation.
