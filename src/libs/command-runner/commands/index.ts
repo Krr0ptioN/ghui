@@ -1,6 +1,8 @@
 import { globalCommands } from "@/libs/command-runner/commands/builtins.js"
 import type { CommandDefinition } from "@/libs/command-runner/commands/registry.js"
 
+export * from "@/libs/command-runner/commands/keymap/index.js"
+
 // Single source of truth for the new command registry. Add a category here as
 // each one is ported off `appCommands.ts`. Once everything is ported,
 // `commands/builtins.ts` becomes the only place commands are declared.

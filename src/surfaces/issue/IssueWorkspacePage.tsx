@@ -6,7 +6,7 @@ import { issueListAtom, issueLoadMoreSlotAvailableAtom, loadMoreIssueRowSelected
 import { WorkspaceKeymap } from "@/surfaces/WorkspaceKeymap.js"
 import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 import { useListSelectionStepping } from "@/hooks/useListSelectionStepping.js"
-import { issueDetailKeymap, issueKeymap } from "@/surfaces/issue/keymap.js"
+import { issueDetailKeymap, issueKeymap } from "@/modules/issues/keymap/index.js"
 import { visibleWorkspacePagesAtom } from "@/workspace/pageRegistry.js"
 import { selectWorkspaceTabShortcut } from "@/workspace/pageShortcuts.js"
 

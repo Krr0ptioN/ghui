@@ -60,8 +60,8 @@ import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 import { useListSelectionStepping } from "@/hooks/useListSelectionStepping.js"
 import { groupIndexAt } from "@/workspace/headerDerivations.js"
 import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom } from "@/workspace/pageRegistry.js"
-import { workspaceShortcutIndex } from "@/keymap/workspaceShortcut.js"
-import { pullRequestDetailKeymap, pullRequestKeymap } from "@/surfaces/pullRequest/keymap.js"
+import { workspaceShortcutIndex } from "@/workspace/keymap/index.js"
+import { pullRequestDetailKeymap, pullRequestKeymap } from "@/modules/pull-requests/keymap/index.js"
 export { pullRequestWorkspacePage } from "@/surfaces/pullRequest/page.js"
 
 export interface PullRequestWorkspacePageProps {

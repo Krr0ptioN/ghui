@@ -20,5 +20,4 @@ export {
 export { MergeModal } from "@/modules/pull-requests/ui/MergeModal.js"
 export { buildStatusBadges, mergeUnavailableReason, MethodStripLine } from "@/modules/pull-requests/ui/mergeModalParts.js"
 export { useMergeFlow, type UseMergeFlowInput, type UseMergeFlowResult } from "@/modules/pull-requests/hooks/useMergeFlow.js"
-export { buildMergeModalCtx, type BuildMergeModalCtxInput } from "@/modules/pull-requests/keymap/mergeModalCtx.js"
-export { mergeModalKeymap, type MergeModalCtx } from "@/modules/pull-requests/keymap/mergeModal.js"
+export * from "@/modules/pull-requests/keymap/index.js"

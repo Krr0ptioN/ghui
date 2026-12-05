@@ -1,4 +1,4 @@
-import { context } from "@ghui/keymap"
+import { context } from "@/libs/keymap/index.js"
 
 export interface MergeModalCtx {
 	readonly availableActionCount: number

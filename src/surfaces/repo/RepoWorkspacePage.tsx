@@ -11,7 +11,7 @@ import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 import { useAtom, useAtomValue } from "@effect/atom-react"
 import { selectedRepositoryIndexAtom } from "@/workspace/atoms.js"
 import { useListSelectionStepping } from "@/hooks/useListSelectionStepping.js"
-import { repoKeymap } from "@/surfaces/repo/keymap.js"
+import { repoKeymap } from "@/modules/repositories/keymap/index.js"
 import { visibleWorkspacePagesAtom } from "@/workspace/pageRegistry.js"
 import { selectWorkspaceTabShortcut } from "@/workspace/pageShortcuts.js"
 
