@@ -1,25 +1,7 @@
-export type CommandScope = "Global" | "View" | "Pull request" | "Issue" | "Diff" | "Runs" | "Comments" | "Labels" | "Navigation" | "System"
-
-const SCOPE_ORDER: readonly CommandScope[] = ["Global", "View", "Pull request", "Issue", "Diff", "Runs", "Comments", "Labels", "Navigation", "System"]
-
-export const sortCommandsByScope = (commands: readonly AppCommand[]) => [...commands].sort((left, right) => SCOPE_ORDER.indexOf(left.scope) - SCOPE_ORDER.indexOf(right.scope))
-
-// When the palette opens with no query, surface commands relevant to the
-// current screen first (e.g. Comments scope while the comments view is open).
-export const sortCommandsByActiveScope = (commands: readonly AppCommand[], activeScope: CommandScope | null) =>
-	[...commands].sort((left, right) => {
-		if (activeScope) {
-			const leftActive = left.scope === activeScope ? 0 : 1
-			const rightActive = right.scope === activeScope ? 0 : 1
-			if (leftActive !== rightActive) return leftActive - rightActive
-		}
-		return SCOPE_ORDER.indexOf(left.scope) - SCOPE_ORDER.indexOf(right.scope)
-	})
-
-export interface AppCommand {
+export interface PaletteCommand<Scope extends string = string> {
 	readonly id: string
 	readonly title: string
-	readonly scope: CommandScope
+	readonly scope: Scope
 	readonly run: () => void
 	readonly subtitle?: string
 	readonly shortcut?: string
@@ -27,9 +9,9 @@ export interface AppCommand {
 	readonly disabledReason?: string | null
 }
 
-export const defineCommand = (command: AppCommand): AppCommand => command
+export const definePaletteCommand = <Command extends PaletteCommand>(command: Command): Command => command
 
-export const commandEnabled = (command: AppCommand) => !command.disabledReason
+export const commandEnabled = (command: PaletteCommand) => !command.disabledReason
 
 const normalize = (text: string) =>
 	text
@@ -53,10 +35,10 @@ const fuzzyIncludes = (text: string, query: string) => {
 	return query.length === 0
 }
 
-const commandSearchText = (command: AppCommand) =>
+const commandSearchText = (command: PaletteCommand) =>
 	normalize([command.title, command.subtitle, command.scope, command.shortcut, ...(command.keywords ?? [])].filter(Boolean).join(" "))
 
-const commandScore = (command: AppCommand, query: string) => {
+const commandScore = (command: PaletteCommand, query: string) => {
 	const normalizedQuery = normalize(query)
 	if (normalizedQuery.length === 0) return 0
 
@@ -72,8 +54,8 @@ const commandScore = (command: AppCommand, query: string) => {
 	return null
 }
 
-export const filterCommands = (commands: readonly AppCommand[], query: string) => {
-	return commands
+export const filterPaletteCommands = <Scope extends string, Command extends PaletteCommand<Scope>>(commands: readonly Command[], query: string) =>
+	commands
 		.flatMap((command, index) => {
 			const score = commandScore(command, query)
 			return score === null ? [] : [{ command, index, score }]
@@ -83,9 +65,25 @@ export const filterCommands = (commands: readonly AppCommand[], query: string) =
 			return enabled || left.score - right.score || left.index - right.index
 		})
 		.map(({ command }) => command)
-}
 
-export const clampCommandIndex = (index: number, commands: readonly AppCommand[]) => {
+export const sortPaletteCommandsByScope = <Scope extends string, Command extends PaletteCommand<Scope>>(commands: readonly Command[], scopeOrder: readonly Scope[]) =>
+	[...commands].sort((left, right) => scopeOrder.indexOf(left.scope) - scopeOrder.indexOf(right.scope))
+
+export const sortPaletteCommandsByActiveScope = <Scope extends string, Command extends PaletteCommand<Scope>>(
+	commands: readonly Command[],
+	activeScope: Scope | null,
+	scopeOrder: readonly Scope[],
+) =>
+	[...commands].sort((left, right) => {
+		if (activeScope) {
+			const leftActive = left.scope === activeScope ? 0 : 1
+			const rightActive = right.scope === activeScope ? 0 : 1
+			if (leftActive !== rightActive) return leftActive - rightActive
+		}
+		return scopeOrder.indexOf(left.scope) - scopeOrder.indexOf(right.scope)
+	})
+
+export const clampCommandIndex = <Command>(index: number, commands: readonly Command[]) => {
 	if (commands.length === 0) return 0
 	return Math.max(0, Math.min(commands.length - 1, index))
 }

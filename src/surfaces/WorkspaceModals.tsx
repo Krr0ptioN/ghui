@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react"
-import type { AppCommand } from "@/commands.js"
+import type { AppCommand } from "@/commands/palette.js"
 import type { PullRequestLabel, PullRequestReviewComment } from "@/domain.js"
 import { CommandPalette } from "@/ui/CommandPalette.js"
 import {

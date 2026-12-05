@@ -1,5 +1,5 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
-import type { CommandScope } from "@/commands.js"
+import type { CommandScope } from "@/commands/palette.js"
 import { allCommands } from "@/commands/index.js"
 
 // A snapshot of a registered command with its dynamic fields resolved

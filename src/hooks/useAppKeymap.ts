@@ -1,5 +1,5 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
-import type { AppCommand } from "@/commands.js"
+import type { AppCommand } from "@/commands/palette.js"
 import type { DiffCommentSide } from "@/domain.js"
 import { useCommentsInteractionState } from "@/ui/comments/useCommentsInteractionState.js"
 import type { RunsViewCtx } from "@/keymap/runsView.js"

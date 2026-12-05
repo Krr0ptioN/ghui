@@ -1,5 +1,14 @@
 import { Context, Effect, Layer, Schema } from "effect"
 import { errorMessage } from "@/common/error/index.js"
+export {
+	clampCommandIndex,
+	commandEnabled,
+	definePaletteCommand,
+	filterPaletteCommands,
+	sortPaletteCommandsByActiveScope,
+	sortPaletteCommandsByScope,
+} from "@/libs/command-runner/palette.js"
+export type { PaletteCommand } from "@/libs/command-runner/palette.js"
 
 export interface CommandResult {
 	readonly stdout: string
