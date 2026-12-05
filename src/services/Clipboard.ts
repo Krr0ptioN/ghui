@@ -1,4 +1,5 @@
 import { Context, Effect, Layer, Schema } from "effect"
+import { config } from "@/config.js"
 import { CommandRunner } from "@/libs/command-runner/index.js"
 
 export class ClipboardError extends Schema.TaggedErrorClass<ClipboardError>()("ClipboardError", {
@@ -43,5 +44,5 @@ export class Clipboard extends Context.Service<
 		}),
 	)
 
-	static readonly layer = Clipboard.layerNoDeps.pipe(Layer.provide(CommandRunner.layer))
+	static readonly layer = Clipboard.layerNoDeps.pipe(Layer.provide(CommandRunner.layer(config.commandTimeoutMs)))
 }

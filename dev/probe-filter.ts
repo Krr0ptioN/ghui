@@ -6,6 +6,7 @@
 // Run with:   bun run dev/probe-filter.ts [owner/repo]
 
 import { Effect, Layer } from "effect"
+import { config } from "@/config.js"
 import { searchQualifier } from "@/libs/github/index.js"
 import { type PullRequestView, viewToListInput } from "@/pullRequestViews.js"
 import { CommandRunner } from "@/libs/command-runner/index.js"
@@ -47,7 +48,7 @@ const program = Effect.gen(function* () {
 	}
 })
 
-const layer = GitHubService.layerNoDeps.pipe(Layer.provide(CommandRunner.layer))
+const layer = GitHubService.layerNoDeps.pipe(Layer.provide(CommandRunner.layer(config.commandTimeoutMs)))
 
 await Effect.runPromise(program.pipe(Effect.provide(layer))).catch((e) => {
 	console.error("FAILED:", e)

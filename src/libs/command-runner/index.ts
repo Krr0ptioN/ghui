@@ -1,5 +1,4 @@
 import { Context, Effect, Layer, Schema } from "effect"
-import { config } from "@/config.js"
 import { errorMessage } from "@/common/error/index.js"
 
 export interface CommandResult {
@@ -51,97 +50,98 @@ export class CommandRunner extends Context.Service<
 		) => Effect.Effect<S["Type"], CommandError | JsonParseError | Schema.SchemaError, S["DecodingServices"]>
 	}
 >()("ghui/CommandRunner") {
-	static readonly layer = Layer.effect(
-		CommandRunner,
-		Effect.gen(function* () {
-			const commandTimeoutError = (command: string, args: readonly string[]) =>
-				new CommandError({
-					command,
-					args: [...args],
-					detail: `Timed out after ${config.commandTimeoutMs}ms`,
-					cause: { timeoutMs: config.commandTimeoutMs },
-				})
+	static readonly layer = (timeoutMs: number) =>
+		Layer.effect(
+			CommandRunner,
+			Effect.gen(function* () {
+				const commandTimeoutError = (command: string, args: readonly string[]) =>
+					new CommandError({
+						command,
+						args: [...args],
+						detail: `Timed out after ${timeoutMs}ms`,
+						cause: { timeoutMs },
+					})
 
-			const runProcessRaw = Effect.fn("CommandRunner.runProcessRaw")((command: string, args: readonly string[], stdin: string | undefined) =>
-				Effect.tryPromise({
-					async try(signal) {
-						const proc = Bun.spawn({
-							cmd: [command, ...args],
-							stdin: stdin === undefined ? "ignore" : "pipe",
-							stdout: "pipe",
-							stderr: "pipe",
-						})
-						const kill = () => proc.kill("SIGKILL")
-						signal.addEventListener("abort", kill, { once: true })
+				const runProcessRaw = Effect.fn("CommandRunner.runProcessRaw")((command: string, args: readonly string[], stdin: string | undefined) =>
+					Effect.tryPromise({
+						async try(signal) {
+							const proc = Bun.spawn({
+								cmd: [command, ...args],
+								stdin: stdin === undefined ? "ignore" : "pipe",
+								stdout: "pipe",
+								stderr: "pipe",
+							})
+							const kill = () => proc.kill("SIGKILL")
+							signal.addEventListener("abort", kill, { once: true })
 
-						try {
-							if (stdin !== undefined && proc.stdin) {
-								proc.stdin.write(stdin)
-								proc.stdin.end()
+							try {
+								if (stdin !== undefined && proc.stdin) {
+									proc.stdin.write(stdin)
+									proc.stdin.end()
+								}
+								const [exitCode, stdout, stderr] = await Promise.all([proc.exited, readStream(proc.stdout), readStream(proc.stderr)])
+								return { stdout, stderr, exitCode }
+							} catch (cause) {
+								proc.kill("SIGKILL")
+								throw cause
+							} finally {
+								signal.removeEventListener("abort", kill)
 							}
-							const [exitCode, stdout, stderr] = await Promise.all([proc.exited, readStream(proc.stdout), readStream(proc.stderr)])
-							return { stdout, stderr, exitCode }
-						} catch (cause) {
-							proc.kill("SIGKILL")
-							throw cause
-						} finally {
-							signal.removeEventListener("abort", kill)
-						}
-					},
-					catch: (cause) =>
-						new CommandError({
-							command,
-							args: [...args],
-							detail: errorMessage(cause) || `Failed to run ${command}`,
-							cause,
-						}),
-				}),
-			)
-			const runProcess = Effect.fn("CommandRunner.runProcess")((command: string, args: readonly string[], stdin: string | undefined) =>
-				runProcessRaw(command, args, stdin).pipe(
-					Effect.timeoutOrElse({
-						duration: `${config.commandTimeoutMs} millis`,
-						orElse: () => Effect.fail(commandTimeoutError(command, args)),
-					}),
-				),
-			)
-
-			const run = Effect.fn("CommandRunner.run")(function* (command: string, args: readonly string[], options?: RunOptions) {
-				const startedAt = Date.now()
-				const attributes = processTelemetryAttributes(command, args)
-				const result = yield* runProcess(command, args, options?.stdin).pipe(
-					Effect.tap((result) =>
-						Effect.annotateCurrentSpan({
-							...attributes,
-							"process.duration_ms": Date.now() - startedAt,
-							"process.exit_code": result.exitCode,
-						}),
-					),
-					Effect.withSpan("ghui.command.runProcess", {
-						attributes,
+						},
+						catch: (cause) =>
+							new CommandError({
+								command,
+								args: [...args],
+								detail: errorMessage(cause) || `Failed to run ${command}`,
+								cause,
+							}),
 					}),
 				)
-				if (result.exitCode !== 0) {
-					const detail = result.stderr.trim() || result.stdout.trim() || `exit code ${result.exitCode}`
-					return yield* new CommandError({ command, args: [...args], detail, cause: detail })
-				}
-				return result
-			})
+				const runProcess = Effect.fn("CommandRunner.runProcess")((command: string, args: readonly string[], stdin: string | undefined) =>
+					runProcessRaw(command, args, stdin).pipe(
+						Effect.timeoutOrElse({
+							duration: `${timeoutMs} millis`,
+							orElse: () => Effect.fail(commandTimeoutError(command, args)),
+						}),
+					),
+				)
 
-			const runJson = Effect.fn("CommandRunner.runJson")(function* <A>(command: string, args: readonly string[]) {
-				const result = yield* run(command, args)
-				return yield* Effect.try({
-					try: () => JSON.parse(result.stdout) as A,
-					catch: (cause) => new JsonParseError({ command, args: [...args], stdout: result.stdout, cause }),
+				const run = Effect.fn("CommandRunner.run")(function* (command: string, args: readonly string[], options?: RunOptions) {
+					const startedAt = Date.now()
+					const attributes = processTelemetryAttributes(command, args)
+					const result = yield* runProcess(command, args, options?.stdin).pipe(
+						Effect.tap((result) =>
+							Effect.annotateCurrentSpan({
+								...attributes,
+								"process.duration_ms": Date.now() - startedAt,
+								"process.exit_code": result.exitCode,
+							}),
+						),
+						Effect.withSpan("ghui.command.runProcess", {
+							attributes,
+						}),
+					)
+					if (result.exitCode !== 0) {
+						const detail = result.stderr.trim() || result.stdout.trim() || `exit code ${result.exitCode}`
+						return yield* new CommandError({ command, args: [...args], detail, cause: detail })
+					}
+					return result
 				})
-			})
 
-			const runSchema = Effect.fn("CommandRunner.runSchema")(function* <S extends Schema.Top>(schema: S, command: string, args: readonly string[]) {
-				const value = yield* runJson<unknown>(command, args)
-				return yield* Schema.decodeUnknownEffect(schema)(value)
-			})
+				const runJson = Effect.fn("CommandRunner.runJson")(function* <A>(command: string, args: readonly string[]) {
+					const result = yield* run(command, args)
+					return yield* Effect.try({
+						try: () => JSON.parse(result.stdout) as A,
+						catch: (cause) => new JsonParseError({ command, args: [...args], stdout: result.stdout, cause }),
+					})
+				})
 
-			return CommandRunner.of({ run, runSchema })
-		}),
-	)
+				const runSchema = Effect.fn("CommandRunner.runSchema")(function* <S extends Schema.Top>(schema: S, command: string, args: readonly string[]) {
+					const value = yield* runJson<unknown>(command, args)
+					return yield* Schema.decodeUnknownEffect(schema)(value)
+				})
+
+				return CommandRunner.of({ run, runSchema })
+			}),
+		)
 }

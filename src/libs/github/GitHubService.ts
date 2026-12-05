@@ -662,5 +662,5 @@ export class GitHubService extends Context.Service<
 		}),
 	)
 
-	static readonly layer = GitHubService.layerNoDeps.pipe(Layer.provide(CommandRunner.layer))
+	static readonly layer = GitHubService.layerNoDeps.pipe(Layer.provide(CommandRunner.layer(config.commandTimeoutMs)))
 }

@@ -59,7 +59,7 @@ const editorOpenerLayer = mockPrCount !== null ? EditorOpener.mockLayer : Editor
 
 export const githubRuntime = Atom.runtime(
 	Layer.mergeAll(githubServiceLayer, cacheServiceLayer, Clipboard.layerNoDeps, BrowserOpener.layerNoDeps, editorOpenerLayer).pipe(
-		Layer.provide(CommandRunner.layer),
+		Layer.provide(CommandRunner.layer(config.commandTimeoutMs)),
 		Layer.provideMerge(Observability.layer),
 	),
 )

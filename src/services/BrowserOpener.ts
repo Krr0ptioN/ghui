@@ -1,4 +1,5 @@
 import { Context, Effect, Layer } from "effect"
+import { config } from "@/config.js"
 import type { PullRequestItem } from "@/domain.js"
 import { CommandRunner, type CommandError } from "@/libs/command-runner/index.js"
 
@@ -35,5 +36,5 @@ export class BrowserOpener extends Context.Service<
 		}),
 	)
 
-	static readonly layer = BrowserOpener.layerNoDeps.pipe(Layer.provide(CommandRunner.layer))
+	static readonly layer = BrowserOpener.layerNoDeps.pipe(Layer.provide(CommandRunner.layer(config.commandTimeoutMs)))
 }
