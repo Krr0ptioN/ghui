@@ -5,9 +5,9 @@ import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import type { MutableRefObject } from "react"
 import type { IssueItem, LoadStatus } from "@/domain.js"
 import { errorMessage } from "@/common/error/index.js"
-import type { IssueView } from "@/issueViews.js"
-import { issueViewCacheKey } from "@/issueViews.js"
-import type { IssueLoad } from "@/issueLoad.js"
+import type { IssueView } from "@/modules/issues/issueViews.js"
+import { issueViewCacheKey } from "@/modules/issues/issueViews.js"
+import type { IssueLoad } from "@/modules/issues/issueLoad.js"
 import { useIssuesLoadMore } from "@/hooks/useIssuesLoadMore.js"
 import {
 	activeIssueViewAtom,

@@ -7,9 +7,9 @@ import { itemQueryCacheKeyHasRepository, type ItemListInput } from "@/libs/items
 import { resolveItemLoad, trimItemLoadCache } from "@/libs/items/load.js"
 import { loadItemQueue } from "@/libs/items/queue.js"
 import { initialRetryProgress, retryItemQueueFirstPage, RetryProgress } from "@/libs/items/retry.js"
-import type { IssueLoad } from "@/issueLoad.js"
-import { freshIssueLoad } from "@/issueCache.js"
-import { type IssueView, initialIssueView, issueViewCacheKey, issueViewMode, issueViewRepository, issueViewToListInput, issueViewToQuery } from "@/issueViews.js"
+import type { IssueLoad } from "@/modules/issues/issueLoad.js"
+import { freshIssueLoad } from "@/modules/issues/issueCache.js"
+import { type IssueView, initialIssueView, issueViewCacheKey, issueViewMode, issueViewRepository, issueViewToListInput, issueViewToQuery } from "@/modules/issues/issueViews.js"
 import { CacheService } from "@/services/CacheService.js"
 import { GitHubService } from "@/libs/github/index.js"
 import { githubRuntime, pullRequestPageSize } from "@/services/runtime.js"
@@ -24,7 +24,7 @@ export const selectedIssueIndexAtom = Atom.make(0)
 
 // Re-export the view type and helpers for back-compat with existing call sites
 // that import from this module. New code should import directly from
-// `src/issueViews.ts`.
+// `src/modules/issues/issueViews.ts`.
 export { initialIssueView, issueViewMode, issueViewRepository, issueViewToQuery, type IssueView }
 
 export const activeIssueViewAtom = Atom.make<IssueView>(initialIssueView(null)).pipe(Atom.keepAlive)

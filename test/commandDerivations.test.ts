@@ -61,7 +61,7 @@ describe("Issue command derivations", () => {
 			import { noOpenIssueReasonAtom } from "./src/commands/derivations.ts"
 			import { activeIssueViewAtom, issueQueueLoadCacheAtom } from "./src/ui/issues/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
-			import { issueViewCacheKey } from "./src/issueViews.ts"
+			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"
 			const registry = AtomRegistry.make()
 			const view = { _tag: "Queue", mode: "authored", repository: null }
 			const issue = { repository: "owner/repo", author: "kit", number: 1, state: "closed", title: "Closed", body: "", labels: [], commentCount: 0, createdAt: new Date(), updatedAt: new Date(), url: "1" }

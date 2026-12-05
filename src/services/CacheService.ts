@@ -17,8 +17,8 @@ import {
 	type PullRequestItem,
 	type RepositoryDetails,
 } from "@/domain.js"
-import type { IssueLoad } from "@/issueLoad.js"
-import { type IssueView, issueViewCacheKey } from "@/issueViews.js"
+import type { IssueLoad } from "@/modules/issues/issueLoad.js"
+import { type IssueView, issueViewCacheKey } from "@/modules/issues/issueViews.js"
 import { mergeCachedDetails } from "@/modules/pull-requests/pullRequestCache.js"
 import type { ReviewSession, ReviewedFileState, ViewedFileIntent } from "@/modules/pull-requests/reviews/reviewTracking.js"
 import type { PullRequestLoad } from "@/modules/pull-requests/pullRequestLoad.js"

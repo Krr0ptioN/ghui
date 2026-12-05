@@ -10,7 +10,7 @@ import { queueSelectionAtom } from "@/ui/pullRequests/atoms.js"
 import { recentRepositoriesAtom } from "@/workspace/atoms.js"
 import { activeWorkspacePageAtom } from "@/workspace/atoms.js"
 import { moveToWorkspacePageSibling, resetNestedWorkspacePathForViewChange } from "@/workspace/pageRegistry.js"
-import type { IssueView } from "@/issueViews.js"
+import type { IssueView } from "@/modules/issues/issueViews.js"
 import { workspaceScopeForRepository } from "@/workspaceScope.js"
 import { setWorkspaceScopeAndEnsureVisiblePage } from "@/workspace/pageRegistry.js"
 

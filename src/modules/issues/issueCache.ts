@@ -1,8 +1,8 @@
 import type { IssueItem } from "@/domain.js"
 import type { ItemPage } from "@/libs/items/query.js"
 import { freshItemLoad, nextItemLoadAfterPage } from "@/libs/items/load.js"
-import type { IssueLoad } from "@/issueLoad.js"
-import type { IssueView } from "@/issueViews.js"
+import type { IssueLoad } from "@/modules/issues/issueLoad.js"
+import type { IssueView } from "@/modules/issues/issueViews.js"
 
 export const freshIssueLoad = (view: IssueView, page: ItemPage<IssueItem>, itemLimit: number, fetchedAt: Date = new Date()): IssueLoad =>
 	freshItemLoad(view, page, (items) => items, itemLimit, fetchedAt)

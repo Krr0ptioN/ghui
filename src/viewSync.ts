@@ -1,4 +1,4 @@
-import type { IssueView } from "@/issueViews.js"
+import type { IssueView } from "@/modules/issues/issueViews.js"
 import type { PullRequestView } from "@/modules/pull-requests/pullRequestViews.js"
 
 // Project a pull-request view onto the matching issue view. The two surfaces
