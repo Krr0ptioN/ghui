@@ -20,7 +20,7 @@ import { useContext } from "react"
 import type { CommentModalState, DeleteCommentModalState, FrozenCommentSubject } from "../modals.js"
 import { initialCommentModalState } from "../modals.js"
 import { selectedIssueAtom } from "../issues/atoms.js"
-import { workspaceSurfaceAtom } from "../../workspace/atoms.js"
+import { activeWorkspacePageIdAtom } from "../../workspace/pageRegistry.js"
 
 const reviewCommentAsPullRequestComment = (comment: PullRequestReviewComment): PullRequestComment => ({ _tag: "review-comment", ...comment })
 
@@ -157,8 +157,8 @@ export const useCommentMutations = (input: UseCommentMutationsInput): UseComment
 		const selectedCommentSubject = registry.get(selectedCommentSubjectAtom)
 		const selectedCommentKey = registry.get(selectedCommentKeyAtom)
 		if (!selectedCommentSubject || !selectedCommentKey) return null
-		const activeWorkspaceSurface = registry.get(workspaceSurfaceAtom)
-		const selectedIssue = activeWorkspaceSurface === "issues" ? registry.get(selectedIssueAtom) : null
+		const activeWorkspacePageId = registry.get(activeWorkspacePageIdAtom)
+		const selectedIssue = activeWorkspacePageId === "issues" ? registry.get(selectedIssueAtom) : null
 		return {
 			repository: selectedCommentSubject.repository,
 			number: selectedCommentSubject.number,

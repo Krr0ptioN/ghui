@@ -1,7 +1,7 @@
-import type { WorkspacePage } from "../../workspace/pageRegistry.js"
+import type { WorkspaceTopLevelPage } from "../../workspace/pageRegistry.js"
 
 /** Metadata-only declaration used by registry consumers without loading page features. */
-export const repoWorkspacePage: WorkspacePage = {
+export const repoWorkspacePage: WorkspaceTopLevelPage = {
 	id: "repos",
 	title: "REPOS",
 	order: 0,

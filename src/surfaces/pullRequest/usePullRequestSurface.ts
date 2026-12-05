@@ -42,7 +42,7 @@ import { useScrollFollowSelected } from "../../ui/useScrollFollowSelected.js"
 import { useScrollPersistence } from "../../ui/useScrollPersistence.js"
 import { AUTO_REFRESH_JITTER_MS, FOCUS_RETURN_REFRESH_MIN_MS, FOCUSED_IDLE_REFRESH_MS } from "../../workspace/placeholders.js"
 import { selectedRepositoryAtom } from "../../workspace/atoms.js"
-import type { WorkspaceSurface } from "../../workspaceSurfaces.js"
+import type { WorkspacePageId } from "../../workspace/pageRegistry.js"
 
 type SetState<T> = (next: T | ((prev: T) => T)) => void
 
@@ -59,7 +59,7 @@ export interface UsePullRequestSurfaceInput {
 	readonly refreshGenerationRef: MutableRefObject<number>
 	readonly username: string | null
 	readonly setQueueSelection: SetState<Partial<Record<string, number>>>
-	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly activeWorkspacePageId: WorkspacePageId
 	readonly detailFullView: boolean
 	readonly diffFullView: boolean
 	readonly commentsViewActive: boolean
@@ -142,7 +142,7 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 		refreshGenerationRef,
 		username,
 		setQueueSelection,
-		activeWorkspaceSurface,
+		activeWorkspacePageId,
 		detailFullView,
 		diffFullView,
 		commentsViewActive,
@@ -311,7 +311,7 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 	})
 
 	useScrollFollowSelected(prListScrollRef, selectedPullRequestRowIndex)
-	useScrollPersistence(prListScrollRef, prListScrollPersistedRef, activeWorkspaceSurface === "pullRequests" && !detailFullView && !diffFullView && !commentsViewActive)
+	useScrollPersistence(prListScrollRef, prListScrollPersistedRef, activeWorkspacePageId === "pullRequests" && !detailFullView && !diffFullView && !commentsViewActive)
 
 	const selectPullRequestByUrl = (url: string) => {
 		const index = visiblePullRequests.findIndex((pullRequest) => pullRequest.url === url)

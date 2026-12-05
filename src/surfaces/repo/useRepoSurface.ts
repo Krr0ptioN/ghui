@@ -8,7 +8,7 @@ import type { RepositoryListItem } from "../../ui/RepoList.js"
 import { useClampedIndex } from "../../ui/useClampedIndex.js"
 import { buildRepositoryItems, type CatalogEntry } from "../../workspace/repositoryItems.js"
 import { favoriteRepositoriesAtom, recentRepositoriesAtom, repoRollupAtom, selectedRepositoryIndexAtom } from "../../workspace/atoms.js"
-import type { WorkspaceSurface } from "../../workspaceSurfaces.js"
+import type { WorkspacePageId } from "../../workspace/pageRegistry.js"
 import type { RepoRollupRow } from "../../services/CacheService.js"
 
 // Match @effect/atom-react's polymorphic setter: accepts either a value
@@ -19,7 +19,7 @@ type SetState<T> = (next: T | ((prev: T) => T)) => void
 export interface UseRepoSurfaceInput {
 	readonly pullRequests: readonly PullRequestItem[]
 	readonly allIssues: readonly IssueItem[]
-	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly activeWorkspacePageId: WorkspacePageId
 	readonly detectedRepository: string | null
 	readonly mockRepositoryCatalog: readonly CatalogEntry[]
 	readonly flashNotice: (message: string) => void
@@ -55,7 +55,7 @@ export interface RepoSurfaceShell {
 // navigation-driven recents updates) read the atoms or setters exposed
 // in the return value.
 export const useRepoSurface = (input: UseRepoSurfaceInput): RepoSurfaceShell => {
-	const { pullRequests, allIssues, activeWorkspaceSurface, detectedRepository, mockRepositoryCatalog, flashNotice } = input
+	const { pullRequests, allIssues, activeWorkspacePageId, detectedRepository, mockRepositoryCatalog, flashNotice } = input
 	const visibleFilterText = useVisibleFilterText()
 
 	const [selectedRepositoryIndex, setSelectedRepositoryIndex] = useAtom(selectedRepositoryIndexAtom)
@@ -78,8 +78,8 @@ export const useRepoSurface = (input: UseRepoSurfaceInput): RepoSurfaceShell => 
 		[favoriteRepositories, recentRepositories, pullRequests, allIssues, repoRollup, detectedRepository, mockRepositoryCatalog],
 	)
 	const repositoryItems = useMemo(
-		() => (activeWorkspaceSurface === "repos" ? allRepositoryItems.filter((repository) => repositoryFilterScore(repository, visibleFilterText) !== null) : allRepositoryItems),
-		[activeWorkspaceSurface, allRepositoryItems, visibleFilterText],
+		() => (activeWorkspacePageId === "repos" ? allRepositoryItems.filter((repository) => repositoryFilterScore(repository, visibleFilterText) !== null) : allRepositoryItems),
+		[activeWorkspacePageId, allRepositoryItems, visibleFilterText],
 	)
 	const selectedRepositoryItem = repositoryItems[Math.max(0, Math.min(selectedRepositoryIndex, repositoryItems.length - 1))] ?? null
 	const selectedRepositoryDetails = useRepositoryDetails(selectedRepositoryItem?.repository ?? null)

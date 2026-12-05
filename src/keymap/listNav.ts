@@ -1,16 +1,16 @@
 import { context } from "@ghui/keymap"
 import { countedVerticalBindings } from "./helpers.ts"
-import type { WorkspaceSurface } from "../workspaceSurfaces.ts"
+import type { WorkspacePageId, WorkspaceTopLevelPageId } from "../workspace/pageRegistry.js"
 import type { WorkspacePagePath } from "../workspace/pageRegistry.js"
 
 export interface ListNavCtx {
 	readonly halfPage: number
 	readonly visibleCount: number
 	readonly hasFilter: boolean
-	readonly activeSurface: WorkspaceSurface
+	readonly activePageId: WorkspacePageId
 	readonly activeWorkspacePagePath: WorkspacePagePath
 	readonly moveCommitSelection: (delta: number) => void
-	readonly surfaces: readonly WorkspaceSurface[]
+	readonly surfaces: readonly WorkspacePageId[]
 	readonly canGoUpWorkspace: boolean
 	readonly canScrollDetailPreview: boolean
 	readonly runCommandById: (id: string) => void
@@ -21,8 +21,8 @@ export interface ListNavCtx {
 	readonly openFilterModal: () => void
 	readonly goUpWorkspace: () => void
 	readonly switchQueueMode: (delta: 1 | -1) => void
-	readonly switchWorkspaceSurface: (surface: WorkspaceSurface) => void
-	readonly cycleWorkspaceSurface: (delta: 1 | -1) => void
+	readonly switchWorkspaceTopLevelPage: (page: WorkspaceTopLevelPageId) => void
+	readonly cycleWorkspacePages: (delta: 1 | -1) => void
 	readonly scrollDetailPreviewBy: (delta: number) => void
 	readonly scrollDetailPreviewTo: (line: number) => void
 	readonly clearFilter: () => void
@@ -38,32 +38,32 @@ export interface ListNavCtx {
 
 const List = context<ListNavCtx>()
 const itemSelected = (s: ListNavCtx) => (s.visibleCount > 0 ? true : "No item selected.")
-const reposActive = (s: ListNavCtx) => s.activeSurface === "repos"
-const filterableSurfaceActive = (s: ListNavCtx) => s.canGoUpWorkspace && (s.activeSurface === "pullRequests" || s.activeSurface === "issues")
-const pullRequestsActive = (s: ListNavCtx) => s.activeSurface === "pullRequests"
-const issuesActive = (s: ListNavCtx) => s.activeSurface === "issues"
+const reposActive = (s: ListNavCtx) => s.activePageId === "repos"
+const filterableSurfaceActive = (s: ListNavCtx) => s.canGoUpWorkspace && (s.activePageId === "pullRequests" || s.activePageId === "issues")
+const pullRequestsActive = (s: ListNavCtx) => s.activePageId === "pullRequests"
+const issuesActive = (s: ListNavCtx) => s.activePageId === "issues"
 const commitsActive = (s: ListNavCtx) => s.activeWorkspacePagePath.at(-1) === "pullRequestCommits"
 const goHome = (s: ListNavCtx) => {
 	if (s.canGoUpWorkspace) s.goUpWorkspace()
-	else s.switchWorkspaceSurface("repos")
+	else s.switchWorkspaceTopLevelPage("repos")
 }
 
 export const listNavKeymap = List(
 	// Single-key command shortcuts (delegate to existing AppCommand registry)
-	{ id: "workspace.next-tab", title: "Next surface", keys: ["tab"], run: (s) => s.cycleWorkspaceSurface(1) },
-	{ id: "workspace.prev-tab", title: "Previous surface", keys: ["shift+tab"], run: (s) => s.cycleWorkspaceSurface(-1) },
+	{ id: "workspace.next-tab", title: "Next surface", keys: ["tab"], run: (s) => s.cycleWorkspacePages(1) },
+	{ id: "workspace.prev-tab", title: "Previous surface", keys: ["shift+tab"], run: (s) => s.cycleWorkspacePages(-1) },
 	{ id: "workspace.go-home", title: "Go home", keys: ["g h"], run: goHome },
 	{ id: "workspace.go-repos", title: "Go to repositories", keys: ["g r"], run: goHome },
-	{ id: "workspace.go-pulls", title: "Go to pull requests", keys: ["g p"], run: (s) => s.switchWorkspaceSurface("pullRequests") },
-	{ id: "workspace.go-issues", title: "Go to issues", keys: ["g i"], run: (s) => s.switchWorkspaceSurface("issues") },
-	{ id: "workspace.go-reviews", title: "Go to reviews", keys: ["g v"], run: (s) => s.switchWorkspaceSurface("reviews") },
-	{ id: "list.filter", title: "Filter", keys: ["/"], when: (s) => s.activeSurface !== "reviews", run: (s) => s.runCommandById("filter.open") },
+	{ id: "workspace.go-pulls", title: "Go to pull requests", keys: ["g p"], run: (s) => s.switchWorkspaceTopLevelPage("pullRequests") },
+	{ id: "workspace.go-issues", title: "Go to issues", keys: ["g i"], run: (s) => s.switchWorkspaceTopLevelPage("issues") },
+	{ id: "workspace.go-reviews", title: "Go to reviews", keys: ["g v"], run: (s) => s.switchWorkspaceTopLevelPage("reviews") },
+	{ id: "list.filter", title: "Filter", keys: ["/"], when: (s) => s.activePageId !== "reviews", run: (s) => s.runCommandById("filter.open") },
 	{ id: "list.add-repo", title: "Add repository", keys: ["a"], when: reposActive, run: (s) => s.openRepositoryPicker() },
 	{ id: "list.favorite-repo", title: "Favorite repository", keys: ["f"], when: reposActive, run: (s) => s.toggleFavoriteRepository() },
 	{ id: "list.scope-filter", title: "Filter items", keys: ["f"], when: filterableSurfaceActive, run: (s) => s.openFilterModal() },
 	{ id: "list.remove-repo", title: "Remove repository", keys: ["x"], when: reposActive, run: (s) => s.removeSelectedRepository() },
 	{ id: "list.refresh", title: "Refresh", keys: ["r"], when: pullRequestsActive, run: (s) => s.runCommandById("pull.refresh") },
-	{ id: "list.refresh-issues", title: "Refresh issues", keys: ["r"], when: (s) => s.activeSurface === "issues", run: (s) => s.runCommandById("issue.refresh") },
+	{ id: "list.refresh-issues", title: "Refresh issues", keys: ["r"], when: (s) => s.activePageId === "issues", run: (s) => s.runCommandById("issue.refresh") },
 	{ id: "list.theme", title: "Theme", keys: ["t"], run: (s) => s.runCommandById("theme.open") },
 	{ id: "list.diff", title: "Open diff", keys: ["d"], when: pullRequestsActive, run: (s) => s.runCommandById("diff.open") },
 	{ id: "list.runs", title: "Open workflow runs", keys: ["a"], when: pullRequestsActive, run: (s) => s.runCommandById("runs.open") },

@@ -22,6 +22,7 @@ import {
 	type WorkspacePageId,
 	visibleWorkspacePagesAtom,
 	workspacePageRegistryAtom,
+	activeWorkspacePageIdAtom,
 	type WorkspacePage,
 } from "../src/workspace/pageRegistry.js"
 import { activeWorkspacePageAtom, workspaceScopeAtom } from "../src/workspace/atoms.js"
@@ -34,20 +35,20 @@ import { pullRequestWorkspacePage } from "../src/surfaces/pullRequest/page.js"
 import { repoWorkspacePage } from "../src/surfaces/repo/page.js"
 import { issueWorkspacePage } from "../src/surfaces/issue/page.js"
 import { reviewsWorkspacePage } from "../src/surfaces/reviews/page.js"
-import { availableWorkspaceSurface, nextWorkspaceSurface } from "../src/workspaceSurfaces.js"
+import { availableWorkspacePage, nextWorkspacePage } from "../src/workspace/pageRegistry.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 describe("WorkspaceTabs", () => {
-	test("cycles registered page IDs and falls back when the active page is unavailable", () => {
+	test("cycles visible registered page IDs and selects an available page", () => {
 		const repositoryPages = ["pullRequests", "issues", "reviews"] as const
-		expect(nextWorkspaceSurface("pullRequests", 1, repositoryPages)).toBe("issues")
-		expect(nextWorkspaceSurface("reviews", 1, repositoryPages)).toBe("pullRequests")
-		expect(nextWorkspaceSurface("repos", 1, repositoryPages)).toBe("pullRequests")
-		expect(availableWorkspaceSurface("repos", repositoryPages)).toBe("pullRequests")
-		expect(availableWorkspaceSurface("issues", repositoryPages)).toBe("issues")
-		expect(availableWorkspaceSurface("repos", [])).toBeNull()
+		expect(nextWorkspacePage("pullRequests", 1, repositoryPages)).toBe("issues")
+		expect(nextWorkspacePage("reviews", 1, repositoryPages)).toBe("pullRequests")
+		expect(nextWorkspacePage("repos", 1, repositoryPages)).toBe("pullRequests")
+		expect(availableWorkspacePage("repos", repositoryPages)).toBe("pullRequests")
+		expect(availableWorkspacePage("issues", repositoryPages)).toBe("issues")
+		expect(availableWorkspacePage("repos", [])).toBeNull()
 	})
 
 	test("Repos page owns its identity and tab metadata", () => {
@@ -122,6 +123,7 @@ describe("WorkspaceTabs", () => {
 		expect(setWorkspacePagePath(registry, "pullRequestChanges")).toBe(true)
 		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestChanges"])
 		expect(registry.get(visibleWorkspacePagePathAtom)).toEqual(["pullRequests", "pullRequestChanges"])
+		expect(registry.get(activeWorkspacePageIdAtom)).toBe("pullRequests")
 		expect(registry.get(workspacePageBreadcrumbsAtom).map(({ id }) => id)).toEqual(["pullRequests", "pullRequestChanges"])
 		expect(moveToWorkspacePageSibling(registry, -1)).toBe(true)
 		expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestChecks"])
@@ -200,7 +202,7 @@ describe("WorkspaceTabs", () => {
 			root.render(
 				<RegistryProvider initialValues={[[workspacePageRegistryAtom, createWorkspacePageRegistry()]]}>
 					<WorkspaceLayoutProvider initialState={layoutState}>
-						<WorkspaceTabs activeSurface="pullRequests" onSelect={() => {}} />
+						<WorkspaceTabs activePageId="pullRequests" onSelect={() => {}} />
 					</WorkspaceLayoutProvider>
 				</RegistryProvider>,
 			)
@@ -240,7 +242,7 @@ describe("WorkspaceTabs", () => {
 					]}
 				>
 					<WorkspaceLayoutProvider initialState={layoutState}>
-						<WorkspaceTabs activeSurface="pullRequests" onSelect={() => {}} onSelectPage={() => {}} />
+						<WorkspaceTabs activePageId="pullRequests" onSelect={() => {}} onSelectPage={() => {}} />
 					</WorkspaceLayoutProvider>
 				</RegistryProvider>,
 			)
@@ -309,7 +311,7 @@ describe("WorkspaceTabs", () => {
 					]}
 				>
 					<WorkspaceLayoutProvider initialState={layoutState}>
-						<WorkspaceTabs activeSurface="pullRequests" breadcrumbLabel="‹ #42 Fix breadcrumb context" onSelect={() => {}} onSelectPage={() => {}} />
+						<WorkspaceTabs activePageId="pullRequests" breadcrumbLabel="‹ #42 Fix breadcrumb context" onSelect={() => {}} onSelectPage={() => {}} />
 					</WorkspaceLayoutProvider>
 				</RegistryProvider>,
 			)

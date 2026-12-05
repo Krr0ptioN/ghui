@@ -21,9 +21,15 @@ import type { PullRequestUserQueueMode } from "../domain.js"
 import { pullRequestQueueModes } from "../domain.js"
 import { issueMetadataText, pullRequestMetadataText } from "../ui/pullRequests.js"
 import { labelCacheAtom, reviewResumePullRequestAtom, selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
-import { activeWorkspacePageAtom, selectedRepositoryAtom, workspaceSurfaceAtom } from "../workspace/atoms.js"
-import { visibleWorkspacePagesAtom, workspacePageShortcutAtom, workspacePages } from "../workspace/pageRegistry.js"
-import { type WorkspaceSurface, workspaceSurfaceLabels } from "../workspaceSurfaces.js"
+import { activeWorkspacePageAtom, selectedRepositoryAtom } from "../workspace/atoms.js"
+import {
+	activeWorkspacePageIdAtom,
+	visibleWorkspacePagesAtom,
+	workspacePageShortcutAtom,
+	workspacePages,
+	type WorkspaceTopLevelPageId,
+	workspacePageLabels,
+} from "../workspace/pageRegistry.js"
 import {
 	changedFilesReasonAtom,
 	changedFilesSubtitleAtom,
@@ -67,8 +73,8 @@ import {
 	repositoryViewSubtitleAtom,
 	repositoryViewTitleAtom,
 	runsCloseDisabledReasonAtom,
-	workspaceSurfaceAlreadyActiveReasonAtom,
-	workspaceSurfaceSubtitleAtom,
+	workspacePageAlreadyActiveReasonAtom,
+	workspacePageSubtitleAtom,
 } from "./derivations.js"
 import { invokeHandoff } from "./handoffs.js"
 import { defineCommand, type CommandDefinition } from "./registry.js"
@@ -98,28 +104,28 @@ const queueViewCommands = pullRequestQueueModes.map(
 		}),
 )
 
-const workspaceSurfaceCommands = workspacePages.map(({ id: surface, title }): CommandDefinition => {
-	const subtitleAtom = workspaceSurfaceSubtitleAtom(surface)
-	const disabledAtom = workspaceSurfaceAlreadyActiveReasonAtom(surface)
+const workspacePageCommands = workspacePages.map(({ id: pageId, title }): CommandDefinition => {
+	const subtitleAtom = workspacePageSubtitleAtom(pageId)
+	const disabledAtom = workspacePageAlreadyActiveReasonAtom(pageId)
 	return defineCommand({
-		id: `workspace.${surface}`,
+		id: `workspace.${pageId}`,
 		title: `Show ${title}`,
 		scope: "View",
 		subtitle: subtitleAtom,
-		shortcut: workspacePageShortcutAtom(surface),
-		keywords: [workspaceSurfaceLabels[surface], "workspace", "surface", "tab"],
+		shortcut: workspacePageShortcutAtom(pageId),
+		keywords: [workspacePageLabels[pageId], "workspace", "tab"],
 		disabledReason: disabledAtom,
-		run: switchWorkspaceSurfaceEffect(surface),
+		run: switchWorkspacePageEffect(pageId),
 	})
 })
 
-function switchWorkspaceSurfaceEffect(surface: WorkspaceSurface) {
+function switchWorkspacePageEffect(pageId: WorkspaceTopLevelPageId) {
 	return Effect.gen(function* () {
 		const allowed = yield* Atom.get(visibleWorkspacePagesAtom)
-		if (!allowed.some((page) => page.id === surface)) return
+		if (!allowed.some((page) => page.id === pageId)) return
 		const current = yield* Atom.get(activeWorkspacePageAtom)
-		if (current[0] === surface && current.length === 1) return
-		yield* Atom.set(activeWorkspacePageAtom, [surface])
+		if (current[0] === pageId && current.length === 1) return
+		yield* Atom.set(activeWorkspacePageAtom, [pageId])
 		yield* Atom.set(detailFullViewAtom, false)
 		yield* Atom.set(diffFullViewAtom, false)
 		yield* Atom.set(commentsViewActiveAtom, false)
@@ -165,7 +171,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 	}),
 
 	// === Workspace surface switches ===
-	...workspaceSurfaceCommands,
+	...workspacePageCommands,
 
 	// === Detail / diff toggles ===
 	defineCommand({
@@ -428,12 +434,12 @@ export const globalCommands: readonly CommandDefinition[] = [
 			const subject = yield* Atom.get(selectedCommentSubjectAtom)
 			const key = yield* Atom.get(selectedCommentKeyAtom)
 			if (!subject || !key) return
-			const surface = yield* Atom.get(workspaceSurfaceAtom)
+			const pageId = yield* Atom.get(activeWorkspacePageIdAtom)
 			yield* Atom.set(
 				activeModalAtom,
 				Modal.Comment({
 					...initialCommentModalState,
-					target: { kind: "issue", subject: { repository: subject.repository, number: subject.number, key, issueUrl: surface === "issues" ? subject.url : null } },
+					target: { kind: "issue", subject: { repository: subject.repository, number: subject.number, key, issueUrl: pageId === "issues" ? subject.url : null } },
 				}),
 			)
 		}),
@@ -449,8 +455,8 @@ export const globalCommands: readonly CommandDefinition[] = [
 			const subject = yield* Atom.get(selectedCommentSubjectAtom)
 			if (!subject) return
 			const repository = subject.repository
-			const surface = yield* Atom.get(workspaceSurfaceAtom)
-			const target = { kind: surface === "issues" ? ("issue" as const) : ("pullRequest" as const), repository, number: subject.number, url: subject.url, labels: subject.labels }
+			const pageId = yield* Atom.get(activeWorkspacePageIdAtom)
+			const target = { kind: pageId === "issues" ? ("issue" as const) : ("pullRequest" as const), repository, number: subject.number, url: subject.url, labels: subject.labels }
 			const cache = yield* Atom.get(labelCacheAtom)
 			const cached = cache[repository]
 			if (cached) {

@@ -53,7 +53,7 @@ export interface ItemModalActions {
 // modals. Three of the four are item-agnostic — close and label work for
 // both PRs and Issues; submit-review and draft-toggle are PR-only. The hook
 // receives both PR and Issue dependencies and branches on
-// `activeWorkspaceSurface` / `closeModal.kind`. Renamed from
+// `activeWorkspacePageId` / `closeModal.kind`. Renamed from
 // `usePullRequestModalActions` — the original name implied PR-only.
 export const useItemModalActions = (input: UseItemModalActionsInput): ItemModalActions => {
 	const {

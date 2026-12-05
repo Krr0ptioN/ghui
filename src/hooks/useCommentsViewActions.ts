@@ -6,7 +6,7 @@ import { detailFullViewAtom } from "../ui/detail/atoms.js"
 import { diffFullViewAtom } from "../ui/diff/atoms.js"
 import { selectedIssueAtom } from "../ui/issues/atoms.js"
 import { selectedPullRequestAtom } from "../ui/pullRequests/atoms.js"
-import { workspaceSurfaceAtom } from "../workspace/atoms.js"
+import { activeWorkspacePageIdAtom } from "../workspace/pageRegistry.js"
 import { errorMessage } from "../errors.js"
 import { useCommentsViewSelectionActions } from "../ui/comments/useCommentsViewSelectionActions.js"
 
@@ -32,7 +32,7 @@ export interface CommentsViewActions {
 /**
  * Imperative actions for the full-screen comments view. The view shows
  * either a PR's or an issue's comments; each action picks the right
- * subject based on `activeWorkspaceSurface`. j/k navigates the visual
+ * subject based on `activeWorkspacePageId`. j/k navigates the visual
  * (threaded) order via `commentsRowCount`, which accounts for reply
  * indentation and the trailing "new comment" placeholder row.
  */
@@ -50,8 +50,8 @@ export const useCommentsViewActions = ({
 	const setDiffFullView = useAtomSet(diffFullViewAtom)
 	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
 	const openCommentsView = () => {
-		const activeWorkspaceSurface = registry.get(workspaceSurfaceAtom)
-		if (activeWorkspaceSurface === "issues") {
+		const activeWorkspacePageId = registry.get(activeWorkspacePageIdAtom)
+		if (activeWorkspacePageId === "issues") {
 			const selectedIssue = registry.get(selectedIssueAtom)
 			if (!selectedIssue) return
 			loadIssueComments(selectedIssue, true)
@@ -83,8 +83,8 @@ export const useCommentsViewActions = ({
 	}
 
 	const refreshSelectedComments = () => {
-		const activeWorkspaceSurface = registry.get(workspaceSurfaceAtom)
-		if (activeWorkspaceSurface === "issues") {
+		const activeWorkspacePageId = registry.get(activeWorkspacePageIdAtom)
+		if (activeWorkspacePageId === "issues") {
 			const selectedIssue = registry.get(selectedIssueAtom)
 			if (selectedIssue) loadIssueComments(selectedIssue, true)
 		} else {

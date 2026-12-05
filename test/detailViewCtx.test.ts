@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test"
 import { buildDetailViewCtx } from "../src/keymap/contexts/detailViewCtx.ts"
 
-const detailCtx = (activeSurface: "issues" | "pullRequests") => {
+const detailCtx = (activePageId: "issues" | "pullRequests") => {
 	const called: string[] = []
 	return {
 		called,
 		ctx: buildDetailViewCtx({
 			halfPage: 4,
-			activeSurface,
+			activePageId,
 			scrollDetailFullViewBy: () => {},
 			scrollDetailFullViewTo: () => {},
 			runCommandById: (id) => called.push(id),

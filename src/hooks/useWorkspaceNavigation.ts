@@ -5,7 +5,7 @@ import { devLog } from "../devLog.js"
 import type { PullRequestItem } from "../domain.js"
 import { type PullRequestView, nextView, viewCacheKey, viewEquals } from "../pullRequestViews.js"
 import { issueViewForPullRequestView } from "../viewSync.js"
-import { availableWorkspaceSurface, type WorkspaceSurface, nextWorkspaceSurface } from "../workspaceSurfaces.js"
+import { availableWorkspacePage, type WorkspaceTopLevelPageId, nextWorkspacePage } from "../workspace/pageRegistry.js"
 import { queueSelectionAtom } from "../ui/pullRequests/atoms.js"
 import { recentRepositoriesAtom } from "../workspace/atoms.js"
 import { activeWorkspacePageAtom } from "../workspace/atoms.js"
@@ -37,9 +37,9 @@ export interface UseWorkspaceNavigationInput {
 	readonly filterQuery: string
 	readonly filterMode: boolean
 	readonly setRecentlyCompletedPullRequests: (next: Record<string, PullRequestItem>) => void
-	readonly setActiveWorkspaceSurface: (next: WorkspaceSurface) => void
-	readonly activeWorkspaceSurface: WorkspaceSurface
-	readonly workspaceTabSurfaces: readonly WorkspaceSurface[]
+	readonly setActiveWorkspacePageId: (next: WorkspaceTopLevelPageId) => void
+	readonly activeWorkspacePageId: WorkspaceTopLevelPageId
+	readonly workspaceTabPageIds: readonly WorkspaceTopLevelPageId[]
 	readonly selectedRepository: string | null
 	readonly refreshGenerationRef: MutableRefObject<number>
 	readonly resetHydration: () => void
@@ -49,8 +49,8 @@ export interface UseWorkspaceNavigationInput {
 export interface WorkspaceNavigation {
 	readonly switchViewTo: (view: PullRequestView) => void
 	readonly switchQueueMode: (delta: 1 | -1) => void
-	readonly switchWorkspaceSurface: (surface: WorkspaceSurface) => void
-	readonly cycleWorkspaceSurface: (delta: 1 | -1) => void
+	readonly switchWorkspaceTopLevelPage: (page: WorkspaceTopLevelPageId) => void
+	readonly cycleWorkspacePages: (delta: 1 | -1) => void
 	readonly goUpWorkspaceScope: () => boolean
 }
 
@@ -85,9 +85,9 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		filterQuery,
 		filterMode,
 		setRecentlyCompletedPullRequests,
-		setActiveWorkspaceSurface,
-		activeWorkspaceSurface,
-		workspaceTabSurfaces,
+		setActiveWorkspacePageId,
+		activeWorkspacePageId,
+		workspaceTabPageIds,
 		selectedRepository,
 		refreshGenerationRef,
 		resetHydration,
@@ -127,22 +127,22 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		cancelRefreshToast()
 		if (view._tag === "Repository") {
 			setRecentRepositories((current) => [view.repository, ...current.filter((repository) => repository !== view.repository)].slice(0, 12))
-			if (activeWorkspaceSurface === "repos") setActiveWorkspaceSurface("pullRequests")
+			if (activeWorkspacePageId === "repos") setActiveWorkspacePageId("pullRequests")
 		} else if (view.repository === null && selectedRepository !== null) {
-			setActiveWorkspaceSurface("repos")
+			setActiveWorkspacePageId("repos")
 		}
 	}
 
 	const switchQueueMode = (delta: 1 | -1) => switchViewTo(nextView(activeView, activeViews, delta))
 
-	const switchWorkspaceSurface = (surface: WorkspaceSurface) => {
-		const target = availableWorkspaceSurface(surface, workspaceTabSurfaces)
+	const switchWorkspaceTopLevelPage = (page: WorkspaceTopLevelPageId) => {
+		const target = availableWorkspacePage(page, workspaceTabPageIds)
 		if (!target) return
-		if (target === activeWorkspaceSurface) {
-			if (registry.get(activeWorkspacePageAtom).length > 1) setActiveWorkspaceSurface(target)
+		if (target === activeWorkspacePageId) {
+			if (registry.get(activeWorkspacePageAtom).length > 1) setActiveWorkspacePageId(target)
 			else return
 		}
-		setActiveWorkspaceSurface(target)
+		setActiveWorkspacePageId(target)
 		setDetailFullView(false)
 		setDiffFullView(false)
 		setRunsFullView(false)
@@ -164,7 +164,7 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		// shrunk in the meantime.
 	}
 
-	const cycleWorkspaceSurface = (delta: 1 | -1) => {
+	const cycleWorkspacePages = (delta: 1 | -1) => {
 		if (registry.get(activeWorkspacePageAtom).length > 1) {
 			if (moveToWorkspacePageSibling(registry, delta)) {
 				const activePage = registry.get(activeWorkspacePageAtom).at(-1)
@@ -175,8 +175,8 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 			}
 			return
 		}
-		if (workspaceTabSurfaces.length === 0) return
-		switchWorkspaceSurface(nextWorkspaceSurface(activeWorkspaceSurface, delta, workspaceTabSurfaces))
+		const nextPage = nextWorkspacePage(activeWorkspacePageId, delta, workspaceTabPageIds)
+		if (nextPage) switchWorkspaceTopLevelPage(nextPage)
 	}
 
 	const goUpWorkspaceScope = (): boolean => {
@@ -184,7 +184,7 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 		// Route through `switchViewTo` so the activeView atom write propagates
 		// cleanly through the same atom-graph path as every other nav action.
 		// Earlier attempt to call `setActiveView`/`setActiveIssueView`/
-		// `setActiveWorkspaceSurface` directly (to skip PR-scoped side effects
+		// `setActiveWorkspacePageId` directly (to skip PR-scoped side effects
 		// when triggered from the Issue surface) left the runtime atom graph
 		// in a state where the next `switchViewTo` invocation no longer
 		// triggered `pullRequestsAtom`'s body — so reopening any repo from
@@ -200,8 +200,8 @@ export const useWorkspaceNavigation = (input: UseWorkspaceNavigationInput): Work
 	return {
 		switchViewTo,
 		switchQueueMode,
-		switchWorkspaceSurface,
-		cycleWorkspaceSurface,
+		switchWorkspaceTopLevelPage,
+		cycleWorkspacePages,
 		goUpWorkspaceScope,
 	}
 }

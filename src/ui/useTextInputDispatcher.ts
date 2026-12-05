@@ -1,6 +1,5 @@
 import { useKeyboard } from "@opentui/react"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
-import type { WorkspacePageId, WorkspacePagePath } from "../workspace/pageRegistry.js"
+import type { WorkspacePageId, WorkspacePagePath, WorkspaceTopLevelPageId } from "../workspace/pageRegistry.js"
 import { type CommentEditorValue, insertText } from "./commentEditor.js"
 import type { ChangedFilesModalState, CommandPaletteState, LabelModalState, OpenRepositoryModalState, SubmitReviewModalState, ThemeModalState } from "./modals.js"
 import { editSingleLineInput, isSingleLineInputKey, printableKeyText } from "./singleLineInput.js"
@@ -28,9 +27,9 @@ export interface UseTextInputDispatcherInput {
 	readonly submitReviewModal: SubmitReviewModalState
 
 	// Workspace surface tabs (for 1/2/3 numeric shortcuts)
-	readonly workspaceTabSurfaces: readonly WorkspaceSurface[]
-	readonly activeWorkspaceSurface: WorkspaceSurface
-	readonly switchWorkspaceSurface: (surface: WorkspaceSurface) => void
+	readonly workspaceTabPageIds: readonly WorkspaceTopLevelPageId[]
+	readonly activeWorkspacePageId: WorkspaceTopLevelPageId
+	readonly switchWorkspaceTopLevelPage: (page: WorkspaceTopLevelPageId) => void
 	readonly activeWorkspacePagePath: WorkspacePagePath
 	readonly pullRequestDetailPages: readonly WorkspacePageId[]
 	readonly switchWorkspacePage: (page: WorkspacePageId) => void
@@ -92,10 +91,10 @@ export const useTextInputDispatcher = (input: UseTextInputDispatcherInput): void
 			selectWorkspaceShortcut(
 				shortcutIndex,
 				input.activeWorkspacePagePath,
-				input.workspaceTabSurfaces,
-				input.activeWorkspaceSurface,
+				input.workspaceTabPageIds,
+				input.activeWorkspacePageId,
 				input.pullRequestDetailPages,
-				input.switchWorkspaceSurface,
+				input.switchWorkspaceTopLevelPage,
 				input.switchWorkspacePage,
 			)
 			return

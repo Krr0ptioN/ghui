@@ -1,4 +1,4 @@
-import type { WorkspaceSurface } from "../../workspaceSurfaces.ts"
+import type { WorkspacePageId, WorkspaceTopLevelPageId } from "../../workspace/pageRegistry.js"
 import type { WorkspacePagePath } from "../../workspace/pageRegistry.js"
 import type { ListNavCtx } from "../listNav.ts"
 
@@ -6,10 +6,10 @@ export interface BuildListNavCtxInput {
 	readonly halfPage: number
 	readonly visibleCount: number
 	readonly hasFilter: boolean
-	readonly activeSurface: WorkspaceSurface
+	readonly activePageId: WorkspacePageId
 	readonly activeWorkspacePagePath: WorkspacePagePath
 	readonly moveCommitSelection: (delta: number) => void
-	readonly surfaces: readonly WorkspaceSurface[]
+	readonly surfaces: readonly WorkspacePageId[]
 	readonly canGoUpWorkspace: boolean
 	readonly canScrollDetailPreview: boolean
 	readonly runCommandById: (id: string) => void
@@ -20,8 +20,8 @@ export interface BuildListNavCtxInput {
 	readonly openFilterModal: () => void
 	readonly goUpWorkspace: () => void
 	readonly switchQueueMode: (delta: 1 | -1) => void
-	readonly switchWorkspaceSurface: (surface: WorkspaceSurface) => void
-	readonly cycleWorkspaceSurface: (delta: 1 | -1) => void
+	readonly switchWorkspaceTopLevelPage: (page: WorkspaceTopLevelPageId) => void
+	readonly cycleWorkspacePages: (delta: 1 | -1) => void
 	readonly scrollDetailPreviewBy: (delta: number) => void
 	readonly scrollDetailPreviewTo: (line: number) => void
 	readonly stepSelected: (delta: number) => void
@@ -38,7 +38,7 @@ export const buildListNavCtx = (input: BuildListNavCtxInput): ListNavCtx => ({
 	halfPage: input.halfPage,
 	visibleCount: input.visibleCount,
 	hasFilter: input.hasFilter,
-	activeSurface: input.activeSurface,
+	activePageId: input.activePageId,
 	activeWorkspacePagePath: input.activeWorkspacePagePath,
 	moveCommitSelection: input.moveCommitSelection,
 	surfaces: input.surfaces,
@@ -52,8 +52,8 @@ export const buildListNavCtx = (input: BuildListNavCtxInput): ListNavCtx => ({
 	openFilterModal: input.openFilterModal,
 	goUpWorkspace: input.goUpWorkspace,
 	switchQueueMode: input.switchQueueMode,
-	switchWorkspaceSurface: input.switchWorkspaceSurface,
-	cycleWorkspaceSurface: input.cycleWorkspaceSurface,
+	switchWorkspaceTopLevelPage: input.switchWorkspaceTopLevelPage,
+	cycleWorkspacePages: input.cycleWorkspacePages,
 	scrollDetailPreviewBy: input.scrollDetailPreviewBy,
 	scrollDetailPreviewTo: input.scrollDetailPreviewTo,
 	clearFilter: () => input.runCommandById("filter.clear"),

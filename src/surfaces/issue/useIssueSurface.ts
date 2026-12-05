@@ -34,13 +34,13 @@ import { issueListRowIndex } from "../../ui/IssueList.js"
 import { useClampedIndex } from "../../ui/useClampedIndex.js"
 import { useScrollFollowSelected } from "../../ui/useScrollFollowSelected.js"
 import { useScrollPersistence } from "../../ui/useScrollPersistence.js"
-import type { WorkspaceSurface } from "../../workspaceSurfaces.js"
+import type { WorkspacePageId } from "../../workspace/pageRegistry.js"
 
 type SetState<T> = (next: T | ((prev: T) => T)) => void
 
 export interface UseIssueSurfaceInput {
 	readonly username: string | null
-	readonly activeWorkspaceSurface: WorkspaceSurface
+	readonly activeWorkspacePageId: WorkspacePageId
 	readonly detailFullView: boolean
 	readonly diffFullView: boolean
 	readonly commentsViewActive: boolean
@@ -89,7 +89,7 @@ export interface IssueSurfaceShell {
 // Item-Surface shell when the PR Surface lands and we collapse shared
 // view-mode state.
 export const useIssueSurface = (input: UseIssueSurfaceInput): IssueSurfaceShell => {
-	const { username, activeWorkspaceSurface, detailFullView, diffFullView, commentsViewActive, refreshGenerationRef, flashNotice, issueListScrollRef, issueListScrollPersistedRef } =
+	const { username, activeWorkspacePageId, detailFullView, diffFullView, commentsViewActive, refreshGenerationRef, flashNotice, issueListScrollRef, issueListScrollPersistedRef } =
 		input
 
 	const [activeIssueView, setActiveIssueView] = useAtom(activeIssueViewAtom)
@@ -134,7 +134,7 @@ export const useIssueSurface = (input: UseIssueSurfaceInput): IssueSurfaceShell 
 
 	useClampedIndex(issues.length + (issueLoadMoreSlotAvailable ? 1 : 0), setSelectedIssueIndex)
 	useScrollFollowSelected(issueListScrollRef, issues.length === 0 ? null : selectedIssueRowIndex)
-	useScrollPersistence(issueListScrollRef, issueListScrollPersistedRef, activeWorkspaceSurface === "issues" && !detailFullView && !diffFullView && !commentsViewActive)
+	useScrollPersistence(issueListScrollRef, issueListScrollPersistedRef, activeWorkspacePageId === "issues" && !detailFullView && !diffFullView && !commentsViewActive)
 
 	return {
 		// The Issue Surface itself is never the source of fullscreen modes

@@ -1,5 +1,4 @@
-import type { WorkspacePageId, WorkspacePagePath } from "../workspace/pageRegistry.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
+import type { WorkspacePageId, WorkspacePagePath, WorkspaceTopLevelPageId } from "../workspace/pageRegistry.js"
 
 export const canUseWorkspaceShortcuts = (state: {
 	readonly modalActive: boolean
@@ -20,10 +19,10 @@ export const canUseWorkspaceShortcuts = (state: {
 export const selectWorkspaceShortcut = (
 	index: number,
 	activePath: WorkspacePagePath,
-	visibleSurfaces: readonly WorkspaceSurface[],
-	activeSurface: WorkspaceSurface,
+	visiblePages: readonly WorkspaceTopLevelPageId[],
+	activePageId: WorkspaceTopLevelPageId,
 	visiblePullRequestPages: readonly WorkspacePageId[],
-	switchSurface: (surface: WorkspaceSurface) => void,
+	switchTopLevelPage: (page: WorkspaceTopLevelPageId) => void,
 	switchPage: (page: WorkspacePageId) => void,
 ): void => {
 	if (activePath[0] === "pullRequests" && activePath.length > 1) {
@@ -31,7 +30,7 @@ export const selectWorkspaceShortcut = (
 		if (page) switchPage(page)
 		return
 	}
-	switchSurface(visibleSurfaces[index] ?? activeSurface)
+	switchTopLevelPage(visiblePages[index] ?? activePageId)
 }
 
 export const workspaceShortcutIndex = (keyText: string | null, enabled: boolean): number | null => {

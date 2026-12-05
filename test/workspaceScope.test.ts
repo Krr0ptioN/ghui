@@ -15,13 +15,14 @@ describe("Workspace Scope", () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { activeViewAtom } from "./src/ui/pullRequests/atoms.ts"
-			import { selectedRepositoryAtom, workspaceScopeAtom, workspaceTabSurfacesAtom } from "./src/workspace/atoms.ts"
+			import { selectedRepositoryAtom, workspaceScopeAtom } from "./src/workspace/atoms.ts"
+			import { visibleWorkspacePagesAtom } from "./src/workspace/pageRegistry.ts"
 			import { workspaceScopeForRepository } from "./src/workspaceScope.ts"
 			const registry = AtomRegistry.make()
 			registry.set(activeViewAtom, { _tag: "Repository", repository: "ignored/pull-request-view" })
-			const user = [registry.get(selectedRepositoryAtom), registry.get(workspaceTabSurfacesAtom)]
+			const user = [registry.get(selectedRepositoryAtom), registry.get(visibleWorkspacePagesAtom).map((page) => page.id)]
 			registry.set(workspaceScopeAtom, workspaceScopeForRepository("kitlangton/ghui"))
-			const repository = [registry.get(selectedRepositoryAtom), registry.get(workspaceTabSurfacesAtom)]
+			const repository = [registry.get(selectedRepositoryAtom), registry.get(visibleWorkspacePagesAtom).map((page) => page.id)]
 			console.log(JSON.stringify({ user, repository }))
 		`
 		const stdout = await runIsolatedProbe(probe)

@@ -106,12 +106,13 @@ describe("workspace page shortcuts", () => {
 describe("commit list navigation", () => {
 	test("j and k move commit selection without invoking PR list selection", () => {
 		const moved: number[] = []
+		const switchedPages: string[] = []
 		let prListMoves = 0
 		const context: ListNavCtx = {
 			halfPage: 10,
 			visibleCount: 4,
 			hasFilter: false,
-			activeSurface: "pullRequests",
+			activePageId: "pullRequests",
 			activeWorkspacePagePath: ["pullRequests", "pullRequestCommits"],
 			moveCommitSelection: (delta) => moved.push(delta),
 			surfaces: ["pullRequests"],
@@ -125,8 +126,8 @@ describe("commit list navigation", () => {
 			openFilterModal: () => {},
 			goUpWorkspace: () => {},
 			switchQueueMode: () => {},
-			switchWorkspaceSurface: () => {},
-			cycleWorkspaceSurface: () => {},
+			switchWorkspaceTopLevelPage: (page) => switchedPages.push(page),
+			cycleWorkspacePages: () => {},
 			scrollDetailPreviewBy: () => {},
 			scrollDetailPreviewTo: () => {},
 			clearFilter: () => {},
@@ -153,5 +154,9 @@ describe("commit list navigation", () => {
 			expect(moved.at(-1)).toBe(expected)
 		}
 		expect(prListMoves).toBe(0)
+		for (const id of ["workspace.go-home", "workspace.go-repos"]) {
+			listNavKeymap.bindings.find((binding) => binding.meta?.id === id)?.action({ ...context, canGoUpWorkspace: false })
+		}
+		expect(switchedPages).toEqual(["repos", "repos"])
 	})
 })

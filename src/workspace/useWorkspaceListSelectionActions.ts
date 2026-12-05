@@ -2,11 +2,11 @@ import { useAtomSet } from "@effect/atom-react"
 import { selectedIssueIndexAtom } from "../ui/issues/atoms.js"
 import { selectedIndexAtom } from "../ui/pullRequests/atoms.js"
 import { selectedRepositoryIndexAtom } from "./atoms.js"
-import type { WorkspaceSurface } from "../workspaceSurfaces.js"
+import type { WorkspacePageId } from "../workspace/pageRegistry.js"
 
 type SetIndex = (next: number | ((current: number) => number)) => void
 
-export const useWorkspaceListSelectionActions = (surface: WorkspaceSurface): { readonly setSelectedIndex: SetIndex } => {
+export const useWorkspaceListSelectionActions = (surface: WorkspacePageId): { readonly setSelectedIndex: SetIndex } => {
 	const setPullRequestIndex = useAtomSet(selectedIndexAtom)
 	const setIssueIndex = useAtomSet(selectedIssueIndexAtom)
 	const setRepositoryIndex = useAtomSet(selectedRepositoryIndexAtom)

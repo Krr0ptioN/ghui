@@ -8,7 +8,6 @@ import { reviewsWorkspacePage } from "../surfaces/reviews/page.js"
 import type { WorkspaceScope } from "../workspaceScope.js"
 
 export type WorkspacePageId = "repos" | "pullRequests" | "pullRequestSummary" | "pullRequestCommits" | "pullRequestChecks" | "pullRequestChanges" | "issues" | "reviews"
-export type WorkspaceSurface = "repos" | "pullRequests" | "issues" | "reviews"
 export type WorkspacePageScope = "user" | "repository" | "both"
 
 export interface WorkspacePage {
@@ -19,19 +18,15 @@ export interface WorkspacePage {
 	readonly parent?: WorkspacePageId
 	readonly countKey?: WorkspacePageId
 }
-export type WorkspaceTopLevelPage = WorkspacePage & { readonly id: WorkspaceSurface }
+export type WorkspaceTopLevelPageId = Exclude<WorkspacePageId, "pullRequestSummary" | "pullRequestCommits" | "pullRequestChecks" | "pullRequestChanges">
+export type WorkspaceTopLevelPage = WorkspacePage & { readonly id: WorkspaceTopLevelPageId; readonly parent?: never }
 
 export const pullRequestSummaryPage: WorkspacePage = { id: "pullRequestSummary", title: "OVERVIEW", order: 0, scope: "both", parent: "pullRequests" }
 export const pullRequestCommitsPage: WorkspacePage = { id: "pullRequestCommits", title: "COMMITS", order: 1, scope: "both", parent: "pullRequests" }
 export const pullRequestChecksPage: WorkspacePage = { id: "pullRequestChecks", title: "CHECKS", order: 2, scope: "both", parent: "pullRequests" }
 export const pullRequestChangesPage: WorkspacePage = { id: "pullRequestChanges", title: "CHANGES", order: 3, scope: "both", parent: "pullRequests" }
 
-export const workspacePages: readonly WorkspaceTopLevelPage[] = [
-	repoWorkspacePage,
-	pullRequestWorkspacePage,
-	issueWorkspacePage,
-	reviewsWorkspacePage,
-] as readonly WorkspaceTopLevelPage[]
+export const workspacePages: readonly WorkspaceTopLevelPage[] = [repoWorkspacePage, pullRequestWorkspacePage, issueWorkspacePage, reviewsWorkspacePage]
 export const workspacePageDescriptors: readonly WorkspacePage[] = [...workspacePages, pullRequestSummaryPage, pullRequestCommitsPage, pullRequestChecksPage, pullRequestChangesPage]
 
 export interface WorkspacePageTabMetadata extends WorkspacePage {
@@ -55,7 +50,7 @@ export const normalizeWorkspacePagePath = (
 	path: WorkspacePagePath,
 	pages: WorkspacePageRegistry,
 	repositoryScope: boolean,
-	defaultPage: WorkspaceSurface = "pullRequests",
+	defaultPage: WorkspacePageId = "pullRequests",
 ): WorkspacePagePath => {
 	for (let length = path.length; length > 0; length -= 1) {
 		const candidate = path.slice(0, length)
@@ -106,8 +101,8 @@ export const workspacePageRegistryAtom = Atom.make<WorkspacePageRegistry>(create
 export const visibleWorkspacePagesAtom = Atom.make((get): readonly WorkspaceTopLevelPage[] => {
 	const repositoryScope = get(workspaceScopeAtom)._tag === "Repository"
 	return [...get(workspacePageRegistryAtom).values()]
-		.filter((page) => page.parent === undefined && pageIsAvailable(get(workspacePageRegistryAtom), page.id, repositoryScope))
-		.sort((left, right) => left.order - right.order) as readonly WorkspaceTopLevelPage[]
+		.filter((page): page is WorkspaceTopLevelPage => page.parent === undefined && pageIsAvailable(get(workspacePageRegistryAtom), page.id, repositoryScope))
+		.sort((left, right) => left.order - right.order)
 })
 
 export const visibleWorkspacePagePathAtom = Atom.make((get): WorkspacePagePath => {
@@ -115,6 +110,29 @@ export const visibleWorkspacePagePathAtom = Atom.make((get): WorkspacePagePath =
 	const repositoryScope = get(workspaceScopeAtom)._tag === "Repository"
 	return normalizeWorkspacePagePath(get(activeWorkspacePageAtom), registry, repositoryScope)
 })
+
+/** Top-level page ID for feature behavior; the active path remains the route owner. */
+export const activeWorkspacePageIdAtom = Atom.make((get): WorkspaceTopLevelPageId => {
+	const activePageId = get(visibleWorkspacePagePathAtom)[0] ?? "pullRequests"
+	return get(visibleWorkspacePagesAtom).find((page) => page.id === activePageId)?.id ?? "pullRequests"
+})
+
+export const workspacePageLabels: Record<WorkspaceTopLevelPageId, string> = {
+	repos: "REPOS",
+	pullRequests: "PULL REQUESTS",
+	issues: "ISSUES",
+	reviews: "REVIEWS",
+}
+
+export const nextWorkspacePage = (id: WorkspaceTopLevelPageId, delta: 1 | -1, pages: readonly WorkspaceTopLevelPageId[]): WorkspaceTopLevelPageId | null => {
+	if (pages.length === 0) return null
+	const currentIndex = pages.indexOf(id)
+	if (currentIndex < 0) return pages[0] ?? null
+	return pages[(Math.max(0, currentIndex) + delta + pages.length) % pages.length] ?? null
+}
+
+export const availableWorkspacePage = (id: WorkspaceTopLevelPageId, pages: readonly WorkspaceTopLevelPageId[]): WorkspaceTopLevelPageId | null =>
+	pages.includes(id) ? id : (pages[0] ?? null)
 
 export const workspacePageBreadcrumbsAtom = Atom.make((get) => {
 	const registry = get(workspacePageRegistryAtom)
@@ -165,7 +183,7 @@ export const setWorkspacePagePath = (registry: Pick<AtomRegistryType, "get" | "s
 	return true
 }
 
-export const setWorkspaceTopLevelPage = (registry: Pick<AtomRegistryType, "get" | "set">, id: WorkspaceSurface): boolean => setWorkspacePagePath(registry, id)
+export const setWorkspaceTopLevelPage = (registry: Pick<AtomRegistryType, "get" | "set">, id: WorkspaceTopLevelPageId): boolean => setWorkspacePagePath(registry, id)
 
 export const resetNestedWorkspacePathForViewChange = (registry: Pick<AtomRegistryType, "get" | "set">): boolean => {
 	const path = registry.get(activeWorkspacePageAtom)

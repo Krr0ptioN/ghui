@@ -2,7 +2,7 @@ import { Data } from "effect"
 import type { DiffCommentSide, PullRequestLabel, PullRequestMergeInfo, PullRequestMergeKind, PullRequestMergeMethod, RepositoryMergeMethods } from "../../domain.js"
 import type { ThemeConfig, ThemeMode } from "../../themeConfig.js"
 import type { ThemeId, ThemeTone } from "../colors.js"
-import type { WorkspaceSurface } from "../../workspaceSurfaces.js"
+import type { WorkspacePageId } from "../../workspace/pageRegistry.js"
 
 export interface LabelModalState {
 	readonly repository: string | null
@@ -106,7 +106,7 @@ export interface ChangedFilesModalState {
 }
 
 export interface FilterModalState {
-	readonly surface: Extract<WorkspaceSurface, "pullRequests" | "issues">
+	readonly surface: Extract<WorkspacePageId, "pullRequests" | "issues">
 	readonly selectedIndex: number
 }
 
