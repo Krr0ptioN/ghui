@@ -6,9 +6,9 @@ import type { WorkspaceLayout } from "../workspace/layout.js"
 import type { WorkspaceDerivations } from "../workspace/derivations.js"
 import { IssueWorkspacePage } from "./issue/IssueWorkspacePage.js"
 import { PullRequestWorkspacePage } from "./pullRequest/PullRequestWorkspacePage.js"
-import { ReviewsSurface } from "./ReviewsSurface.js"
 import type { ReviewSession } from "../reviewTracking.js"
 import { RepoWorkspacePage } from "./repo/RepoWorkspacePage.js"
+import { ReviewsWorkspacePage } from "./reviews/ReviewsWorkspacePage.js"
 import { useWorkspaceLayout } from "../workspace/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
 import { workspaceSurfaceAtom } from "../workspace/atoms.js"
@@ -92,7 +92,7 @@ export const WorkspaceContent = (props: WorkspaceContentProps) => {
 				/>
 			</Workspace.Page>
 			<Workspace.Page id="reviews">
-				<ReviewsSurface width={layout.contentWidth} height={layout.wideBodyHeight} onResume={props.onResumeReviewSession} />
+				<ReviewsWorkspacePage width={layout.contentWidth} height={layout.wideBodyHeight} onResume={props.onResumeReviewSession} />
 			</Workspace.Page>
 		</Workspace.Root>
 	)
