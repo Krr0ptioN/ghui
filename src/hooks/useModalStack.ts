@@ -13,6 +13,7 @@ import {
 	initialOpenRepositoryModalState,
 	initialPullRequestStateModalState,
 	initialSubmitReviewModalState,
+	type ReviewCompletionModalState,
 	initialThemeModalState,
 	type ChangedFilesModalState,
 	type CloseModalState,
@@ -41,6 +42,7 @@ export interface ModalStack {
 	readonly changedFilesModalActive: boolean
 	readonly filterModalActive: boolean
 	readonly submitReviewModalActive: boolean
+	readonly reviewCompletionModalActive: boolean
 	readonly themeModalActive: boolean
 	readonly commandPaletteActive: boolean
 	readonly openRepositoryModalActive: boolean
@@ -53,6 +55,7 @@ export interface ModalStack {
 	readonly changedFilesModal: ChangedFilesModalState
 	readonly filterModal: FilterModalState
 	readonly submitReviewModal: SubmitReviewModalState
+	readonly reviewCompletionModal: ReviewCompletionModalState
 	readonly themeModal: ThemeModalState
 	readonly commandPalette: CommandPaletteState
 	readonly openRepositoryModal: OpenRepositoryModalState
@@ -65,6 +68,7 @@ export interface ModalStack {
 	readonly setChangedFilesModal: ReturnType<typeof makeModalSetter<"ChangedFiles">>
 	readonly setFilterModal: ReturnType<typeof makeModalSetter<"Filter">>
 	readonly setSubmitReviewModal: ReturnType<typeof makeModalSetter<"SubmitReview">>
+	readonly setReviewCompletionModal: ReturnType<typeof makeModalSetter<"ReviewCompletion">>
 	readonly setThemeModal: ReturnType<typeof makeModalSetter<"Theme">>
 	readonly setCommandPalette: ReturnType<typeof makeModalSetter<"CommandPalette">>
 	readonly setOpenRepositoryModal: ReturnType<typeof makeModalSetter<"OpenRepository">>
@@ -104,6 +108,7 @@ export const useModalStack = (): ModalStack => {
 	const changedFilesModalActive = Modal.$is("ChangedFiles")(activeModal)
 	const filterModalActive = Modal.$is("Filter")(activeModal)
 	const submitReviewModalActive = Modal.$is("SubmitReview")(activeModal)
+	const reviewCompletionModalActive = Modal.$is("ReviewCompletion")(activeModal)
 	const themeModalActive = Modal.$is("Theme")(activeModal)
 	const commandPaletteActive = Modal.$is("CommandPalette")(activeModal)
 	const openRepositoryModalActive = Modal.$is("OpenRepository")(activeModal)
@@ -120,6 +125,7 @@ export const useModalStack = (): ModalStack => {
 		changedFilesModalActive,
 		filterModalActive,
 		submitReviewModalActive,
+		reviewCompletionModalActive,
 		themeModalActive,
 		commandPaletteActive,
 		openRepositoryModalActive,
@@ -132,6 +138,7 @@ export const useModalStack = (): ModalStack => {
 		changedFilesModal: changedFilesModalActive ? activeModal : initialChangedFilesModalState,
 		filterModal: filterModalActive ? activeModal : initialFilterModalState,
 		submitReviewModal: submitReviewModalActive ? activeModal : initialSubmitReviewModalState,
+		reviewCompletionModal: reviewCompletionModalActive ? activeModal : { repository: "", number: 0, paths: [] },
 		themeModal: themeModalActive ? activeModal : initialThemeModalState,
 		commandPalette: commandPaletteActive ? activeModal : initialCommandPaletteState,
 		openRepositoryModal: openRepositoryModalActive ? activeModal : initialOpenRepositoryModalState,
@@ -144,6 +151,7 @@ export const useModalStack = (): ModalStack => {
 		setChangedFilesModal: makeModalSetter(setActiveModal, "ChangedFiles"),
 		setFilterModal: makeModalSetter(setActiveModal, "Filter"),
 		setSubmitReviewModal: makeModalSetter(setActiveModal, "SubmitReview"),
+		setReviewCompletionModal: makeModalSetter(setActiveModal, "ReviewCompletion"),
 		setThemeModal: makeModalSetter(setActiveModal, "Theme"),
 		setCommandPalette: makeModalSetter(setActiveModal, "CommandPalette"),
 		setOpenRepositoryModal: makeModalSetter(setActiveModal, "OpenRepository"),

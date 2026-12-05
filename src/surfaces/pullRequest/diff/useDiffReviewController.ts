@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { Effect } from "effect"
+import { activeModalAtom } from "@/ui/modals/atoms.js"
+import { Modal } from "@/ui/modals/types.js"
 import { expandedReviewedFilePathsAtom } from "@/ui/diff/atoms.js"
 import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
 import { useDiffFeatureStore } from "@/surfaces/pullRequest/diff/store.js"
@@ -38,8 +40,10 @@ export const useDiffReviewController = (enabled: boolean): DiffReviewController 
 	const syncPending = useAtomSet(syncPendingReviewedFilesAtom, { mode: "promise" })
 	const start = useAtomSet(startReviewSessionAtom, { mode: "promise" })
 	const complete = useAtomSet(completeReviewSessionAtom, { mode: "promise" })
+	const setActiveModal = useAtomSet(activeModalAtom)
 	const updateSession = useAtomSet(updateReviewSessionAtom, { mode: "promise" })
 	const restoredSessionId = useRef<string | null>(null)
+	const promptedCompletionKey = useRef<string | null>(null)
 	const pendingStart = useRef<{ key: string; promise: Promise<ReviewSession> } | null>(null)
 	const [startingSessionKey, setStartingSessionKey] = useState<string | null>(null)
 	const selectFileRef = useRef(filePanel.onSelectFile)
@@ -69,8 +73,10 @@ export const useDiffReviewController = (enabled: boolean): DiffReviewController 
 	)
 	const collapsedPaths = useMemo(() => new Set(reviewedFiles.filter((file) => file.viewed && !expanded.includes(file.path)).map((file) => file.path)), [reviewedFiles, expanded])
 
-	const beginReview = useCallback(() => {
-		if (!pullRequest) return
+	const beginReview = useCallback(async () => {
+		if (!pullRequest) return null
+		if (pendingStart.current?.key === reviewKey) return pendingStart.current.promise
+		if (activeSession) return Promise.resolve(activeSession)
 		const currentFile = filePanel.files[filePanel.currentFileIndex]
 		setStartingSessionKey(reviewKey)
 		const promise = start({
@@ -91,11 +97,17 @@ export const useDiffReviewController = (enabled: boolean): DiffReviewController 
 				if (pendingStart.current?.promise === promise) pendingStart.current = null
 				setStartingSessionKey((current) => (current === reviewKey ? null : current))
 			})
-	}, [pullRequest, filePanel.files, filePanel.currentFileIndex, reviewKey, start])
+		return promise
+	}, [pullRequest, filePanel.files, filePanel.currentFileIndex, reviewKey, start, activeSession])
 	useEffect(() => {
 		if (!pullRequest || diffState?._tag !== "Ready") return
 		void sync({ repository: pullRequest.repository, number: pullRequest.number, headRefOid: pullRequest.headRefOid, files: diffState.files }).catch(() => undefined)
 	}, [pullRequest?.repository, pullRequest?.number, pullRequest?.headRefOid, diffState, sync])
+	useEffect(() => {
+		if (diffState?._tag !== "Ready" || diffState.files.some((file) => !reviewedCurrentPatchPaths.has(file.name))) {
+			promptedCompletionKey.current = null
+		}
+	}, [diffState, reviewedCurrentPatchPaths])
 	useEffect(() => {
 		if (!enabled || !activeSession || diffState?._tag !== "Ready" || restoredSessionId.current === activeSession.id) return
 		restoredSessionId.current = activeSession.id
@@ -120,9 +132,19 @@ export const useDiffReviewController = (enabled: boolean): DiffReviewController 
 			if (!pullRequest) return
 			const wasViewed = reviewedCurrentPatchPaths.has(file.name)
 			void toggleViewed({ repository: pullRequest.repository, number: pullRequest.number, path: file.name, patch: file.patch })
-				.then(() => {
+				.then(async (viewed) => {
 					setExpandedPaths((current) => ({ ...current, [reviewKey]: (current[reviewKey] ?? []).filter((path) => path !== file.name) }))
 					void syncPending({ repository: pullRequest.repository, number: pullRequest.number }).catch(() => undefined)
+					if (viewed) {
+						const allReviewed = diffState?._tag === "Ready" && diffState.files.every((candidate) => reviewedCurrentPatchPaths.has(candidate.name) || candidate.name === file.name)
+						const completionKey = `${reviewKey}:${pullRequest.headRefOid}`
+						const shouldPrompt = allReviewed && promptedCompletionKey.current !== completionKey
+						if (shouldPrompt) promptedCompletionKey.current = completionKey
+						const session = activeSession ?? (await beginReview())
+						if (shouldPrompt && session) {
+							setActiveModal(Modal.ReviewCompletion({ repository: pullRequest.repository, number: pullRequest.number, paths: diffState.files.map((candidate) => candidate.name) }))
+						}
+					}
 					if (!wasViewed) {
 						const statuses = filePanel.files.map((candidate) => reviewedCurrentPatchPaths.has(candidate.name) || candidate.name === file.name)
 						const next = nextUnreviewedFileIndex(statuses, filePanel.currentFileIndex)

@@ -14,6 +14,7 @@ import {
 	MergeModal,
 	OpenRepositoryModal,
 	PullRequestStateModal,
+	ReviewCompletionModal,
 	SubmitReviewModal,
 	ThemeModal,
 } from "@/ui/modals.js"
@@ -85,6 +86,7 @@ export const WorkspaceModals = (props: WorkspaceModalsProps) => {
 			),
 		Filter: (state) => <FilterModal state={state} {...layoutToProps(props.layouts.Filter)} />,
 		SubmitReview: (state) => <SubmitReviewModal state={state} approveDisabledReason={props.approveReviewDisabledReason} {...layoutToProps(props.layouts.SubmitReview)} />,
+		ReviewCompletion: (state) => <ReviewCompletionModal state={state} {...layoutToProps(props.layouts.ReviewCompletion)} />,
 		Theme: (state) => <ThemeModal state={state} {...layoutToProps(props.layouts.Theme)} />,
 		OpenRepository: (state) => <OpenRepositoryModal state={state} {...layoutToProps(props.layouts.OpenRepository)} />,
 		CommandPalette: (state) => (

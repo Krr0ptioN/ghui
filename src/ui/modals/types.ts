@@ -109,6 +109,12 @@ export interface SubmitReviewModalState {
 	readonly error: string | null
 }
 
+export interface ReviewCompletionModalState {
+	readonly repository: string
+	readonly number: number
+	readonly paths: readonly string[]
+}
+
 export interface CommandPaletteState {
 	readonly query: string
 	readonly selectedIndex: number
@@ -213,6 +219,7 @@ export type Modal = Data.TaggedEnum<{
 	ChangedFiles: ChangedFilesModalState
 	Filter: FilterModalState
 	SubmitReview: SubmitReviewModalState
+	ReviewCompletion: ReviewCompletionModalState
 	Theme: ThemeModalState
 	CommandPalette: CommandPaletteState
 	OpenRepository: OpenRepositoryModalState
@@ -235,6 +242,7 @@ export const modalInitialStates = {
 	ChangedFiles: initialChangedFilesModalState,
 	Filter: initialFilterModalState,
 	SubmitReview: initialSubmitReviewModalState,
+	ReviewCompletion: { repository: "", number: 0, paths: [] },
 	Theme: initialThemeModalState,
 	CommandPalette: initialCommandPaletteState,
 	OpenRepository: initialOpenRepositoryModalState,

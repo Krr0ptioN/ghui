@@ -14,10 +14,10 @@ Confirmed requirements:
 - Collapsed file rendering is a central terminal design concern.
 - A review session can be resumed.
 - A Reviews tab provides an inbox of review sessions, with resume and cancel actions.
-- Sessions are created only through an explicit Start review action. Opening a diff or marking a file reviewed does not implicitly create an inbox session.
+- Opening a diff does not create a session. Marking the first file reviewed starts and persists a session for that pull request; the explicit Start review action remains available when a reviewer wants to track before marking files.
 - Cancelling a review removes its session from the Reviews inbox and preserves reviewed-file marks locally and on GitHub.
 - The Reviews inbox spans all repositories and offers a repository filter.
-- A session remains active after every file is reviewed until the reviewer explicitly ends it.
+- When every current diff file is reviewed, ask whether to submit the review. Yes opens the existing submit-review modal. No expands reviewed files and retains their marks. The session remains active until explicitly ended.
 - When a file's patch changes, its viewed mark is cleared, following GitHub's behavior.
 - Offline viewed-mark changes queue for retry; GitHub's state wins sync conflicts.
 - Resuming restores the last file and its scroll position.
@@ -57,4 +57,4 @@ Persistent data lives in `CacheService`: one record per repository/PR stores rev
 
 ## Status
 
-Implemented in [PR #9](https://github.com/Krr0ptioN/ghui/pull/9) on `feat/mark-reviewed`; all three Feature tickets are addressed. The diff review UI was subsequently decomposed into provider-scoped compound components and reusable variants; see [review-ui-components.md](./review-ui-components.md). The map and three Feature issues are published on GitHub with native parent and blocking relationships. No Wayfinder or ready-for-agent labels are applied. Validation passed: format check, typecheck, lint, and the full test suite (600 tests).
+The original review-session feature shipped in [PR #9](https://github.com/Krr0ptioN/ghui/pull/9) on `feat/mark-reviewed`; issue #43 updates its session-start and completion-prompt lifecycle. The diff review UI was subsequently decomposed into provider-scoped compound components and reusable variants; see [review-ui-components.md](./review-ui-components.md). The issue #43 implementation is in progress.

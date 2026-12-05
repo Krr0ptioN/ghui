@@ -36,6 +36,7 @@ import { pullRequestDetailKey, queueSelectionAtom, usernameAtom } from "@/ui/pul
 
 import { useGitHubActions } from "@/hooks/useGitHubActions.js"
 import { reviewSubmissionRestriction } from "@/modules/pull-requests/reviews/reviewSubmission.js"
+import { expandReviewCompletionPaths, submitReviewModalForCompletion } from "@/modules/pull-requests/reviews/reviewCompletion.js"
 import { useImperativeActions } from "@/hooks/useImperativeActions.js"
 import { useScrollRefs } from "@/hooks/useScrollRefs.js"
 import { useCommentsLoader } from "@/hooks/useCommentsLoader.js"
@@ -155,6 +156,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		changedFilesModal,
 		filterModal,
 		submitReviewModal,
+		reviewCompletionModal,
 		themeModal,
 		commandPalette,
 		openRepositoryModal,
@@ -954,6 +956,21 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		selectChangedFile,
 		applySelectedFilter,
 		confirmSubmitReview,
+		submitCompletedReview: () => {
+			setSubmitReviewModal(
+				submitReviewModalForCompletion(
+					reviewCompletionModal,
+					Math.max(
+						0,
+						submitReviewOptions.findIndex((option) => option.event === "APPROVE"),
+					),
+				),
+			)
+		},
+		keepReviewingCompletedDiff: () => {
+			setExpandedReviewedFilePaths((current) => expandReviewCompletionPaths(current, reviewCompletionModal))
+			closeActiveModal()
+		},
 		toggleLabelAtIndex,
 		closeThemeModal,
 		updateThemeQuery,

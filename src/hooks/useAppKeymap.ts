@@ -49,6 +49,8 @@ export interface UseAppKeymapInput {
 	readonly selectChangedFile: () => void
 	readonly applySelectedFilter: () => void
 	readonly confirmSubmitReview: () => void
+	readonly submitCompletedReview: () => void
+	readonly keepReviewingCompletedDiff: () => void
 	readonly toggleLabelAtIndex: () => void
 	readonly closeThemeModal: (apply: boolean) => void
 	readonly updateThemeQuery: (query: string, options?: { readonly previewFirst?: boolean; readonly filterMode?: boolean }) => void
@@ -185,6 +187,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				changedFilesModalActive: modalStack.changedFilesModalActive,
 				filterModalActive: modalStack.filterModalActive,
 				submitReviewModalActive: modalStack.submitReviewModalActive,
+				reviewCompletionModalActive: modalStack.reviewCompletionModalActive,
 				labelModalActive: modalStack.labelModalActive,
 				themeModalActive: modalStack.themeModalActive,
 				openRepositoryModalActive: modalStack.openRepositoryModalActive,
@@ -202,6 +205,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 					modalStack.openRepositoryModalActive ||
 					modalStack.changedFilesModalActive ||
 					modalStack.submitReviewModalActive ||
+					modalStack.reviewCompletionModalActive ||
 					modalStack.labelModalActive ||
 					filterMode ||
 					(modalStack.themeModalActive && modalStack.themeModal.filterMode),
@@ -240,6 +244,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				editSubmitReview,
 				moveSubmitReviewActionSelection: modalSelectionMovers.moveSubmitReviewActionSelection,
 			},
+			reviewCompletionModal: { submitReview: i.submitCompletedReview, keepReviewing: i.keepReviewingCompletedDiff },
 			labelModal: { closeActiveModal: modalStack.closeActiveModal, toggleLabelAtIndex: i.toggleLabelAtIndex, moveLabelSelection: modalSelectionMovers.moveLabelSelection },
 			themeModal: {
 				themeModal: modalStack.themeModal,
