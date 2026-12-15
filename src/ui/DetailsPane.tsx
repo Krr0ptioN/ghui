@@ -4,13 +4,14 @@ import { Fragment, useEffect, useMemo, useState } from "react"
 import { formatRelativeDate } from "@/common/date.js"
 import type { CheckItem, PullRequestComment, PullRequestItem, PullRequestLabel } from "@/domain.js"
 import { colors, type ThemeId } from "@/libs/theme/index.js"
-import { commentCountText, CommentSegmentsLine, type CommentSegment } from "@/ui/comments.js"
+import { commentCountText, commentDisplayRows, CommentSegmentsLine, type CommentSegment } from "@/ui/comments.js"
 import { detailMergeConflictText, diffStatText, type DiffConflictFileSummary } from "@/ui/diff.js"
 import { DiffStats } from "@/ui/diffStats.js"
 import { collectUrlPositions, findUrlAt, inlineSegments, type InlinePalette } from "@/ui/inlineSegments.js"
 import { LabelChips, labelChipRows } from "@/ui/LabelChips.js"
 import { centerCell, Divider, Filler, fitCell, PaddedRow, PlainLine, TextLine, trimCell } from "@/ui/primitives.js"
 import { SubjectMetaLine } from "@/ui/SubjectMetaLine.js"
+import { PullRequestTimeline, type PullRequestTimelineEvent } from "@/ui/PullRequestTimeline.js"
 
 const inlinePalette = (): InlinePalette => ({ text: colors.text, inlineCode: colors.inlineCode, link: colors.link, count: colors.count })
 
@@ -493,14 +494,17 @@ export const getDetailHeaderHeight = (
 	return computeDetailHeaderLayout(pullRequest, paneWidth, showChecks).headerHeight
 }
 
-export const getDetailBodyHeight = (pullRequest: PullRequestItem | null, contentWidth: number, bodyLines = DETAIL_BODY_LINES) => {
+export const getDetailBodyHeight = (pullRequest: PullRequestItem | null, contentWidth: number, bodyLines = DETAIL_BODY_LINES, comments: readonly PullRequestComment[] = []) => {
 	if (!pullRequest) return bodyLines
 	if (!pullRequest.detailLoaded) return bodyLines
-	return bodyPreview(pullRequest.body, contentWidth, bodyLines).length
+	const overviewWidth = Math.max(1, contentWidth - 8)
+	const overviewHeight = bodyPreview(pullRequest.body, overviewWidth, bodyLines).length + 6
+	const timelineHeight = comments.reduce((total, comment) => total + commentDisplayRows({ item: comment, width: overviewWidth }).length + 4, 0)
+	return overviewHeight + timelineHeight
 }
 
-export const getScrollableDetailBodyHeight = (pullRequest: PullRequestItem | null, contentWidth: number) => {
-	return getDetailBodyHeight(pullRequest, contentWidth, DETAIL_BODY_SCROLL_LIMIT)
+export const getScrollableDetailBodyHeight = (pullRequest: PullRequestItem | null, contentWidth: number, comments: readonly PullRequestComment[] = []) => {
+	return getDetailBodyHeight(pullRequest, contentWidth, DETAIL_BODY_SCROLL_LIMIT, comments)
 }
 
 export const getDetailsPaneHeight = ({
@@ -605,6 +609,8 @@ export const DetailBody = ({
 	contentWidth,
 	bodyLines = DETAIL_BODY_LINES,
 	bodyLineLimit = bodyLines,
+	comments = [],
+	timelineEvents,
 	loadingIndicator,
 	themeId,
 	themeGeneration,
@@ -614,6 +620,8 @@ export const DetailBody = ({
 	contentWidth: number
 	bodyLines?: number
 	bodyLineLimit?: number
+	comments?: readonly PullRequestComment[]
+	timelineEvents?: readonly PullRequestTimelineEvent[]
 	loadingIndicator: string
 	themeId: ThemeId
 	themeGeneration: number
@@ -621,10 +629,12 @@ export const DetailBody = ({
 }) => {
 	const renderer = useRenderer()
 	const [hoveredUrl, setHoveredUrl] = useState<string | null>(null)
+	const overviewContentWidth = Math.max(1, contentWidth - 6)
+	const overviewLineWidth = Math.max(1, overviewContentWidth - 2)
 
 	const previewLines = useMemo(
-		() => bodyPreview(pullRequest.body, contentWidth, bodyLineLimit, { issueReferenceRepository: pullRequest.repository }),
-		[pullRequest, contentWidth, bodyLineLimit, themeId, themeGeneration],
+		() => bodyPreview(pullRequest.body, overviewLineWidth, bodyLineLimit, { issueReferenceRepository: pullRequest.repository }),
+		[pullRequest, overviewLineWidth, bodyLineLimit, themeId, themeGeneration],
 	)
 
 	const urlPositions = useMemo(() => collectUrlPositions(previewLines), [previewLines])
@@ -649,7 +659,7 @@ export const DetailBody = ({
 
 	const handleMouseMove = function (this: BoxRenderable, event: MouseEvent) {
 		if (urlPositions.length === 0) return
-		const localX = event.x - this.x - BODY_PADDING_LEFT
+		const localX = event.x - this.x - BODY_PADDING_LEFT - 2
 		const localY = event.y - this.y
 		const next = findUrlAt(urlPositions, localY, localX)
 		if (next !== hoveredUrl) setHoveredUrl(next)
@@ -661,7 +671,7 @@ export const DetailBody = ({
 
 	const handleMouseDown = function (this: BoxRenderable, event: MouseEvent) {
 		if (!onLinkOpen || event.button !== 0) return
-		const localX = event.x - this.x - BODY_PADDING_LEFT
+		const localX = event.x - this.x - BODY_PADDING_LEFT - 2
 		const localY = event.y - this.y
 		const url = findUrlAt(urlPositions, localY, localX)
 		if (url === null) return
@@ -670,12 +680,28 @@ export const DetailBody = ({
 	}
 
 	return (
-		<box flexDirection="column" height={previewLines.length} onMouseMove={handleMouseMove} onMouseOut={handleMouseOut} onMouseDown={handleMouseDown}>
-			{previewLines.map((line, index) => (
-				<PaddedRow key={`${pullRequest.url}-${index}`}>
-					<CommentSegmentsLine segments={line.segments} hoveredUrl={hoveredUrl} />
-				</PaddedRow>
-			))}
+		<box flexDirection="column">
+			<box
+				flexDirection="column"
+				marginX={2}
+				padding={1}
+				borderColor={colors.muted}
+				borderStyle="single"
+				onMouseMove={handleMouseMove}
+				onMouseOut={handleMouseOut}
+				onMouseDown={handleMouseDown}
+			>
+				<text fg={colors.primary} marginX={1} marginBottom={1}>
+					Overview
+				</text>
+				<Divider width={overviewContentWidth} />
+				{previewLines.map((line, index) => (
+					<PaddedRow key={`${pullRequest.url}-${index}`}>
+						<CommentSegmentsLine segments={line.segments} hoveredUrl={hoveredUrl} />
+					</PaddedRow>
+				))}
+			</box>
+			<PullRequestTimeline events={timelineEvents ?? comments.map((comment) => ({ _tag: "comment" as const, comment }))} contentWidth={overviewLineWidth} />
 		</box>
 	)
 }

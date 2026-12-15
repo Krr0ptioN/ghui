@@ -8,6 +8,9 @@ import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
 import { useItemStateStore } from "@/surfaces/item/ItemState.js"
 import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom } from "@/surfaces/pullRequest/pageState.js"
 import { useAtomValue } from "@effect/atom-react"
+import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
+import { pullRequestCommitsFor, pullRequestCommitsKey } from "@/ui/commits/atoms.js"
+import type { PullRequestTimelineEvent } from "@/ui/PullRequestTimeline.js"
 
 export const DetailsFeature = () => {
 	const layout = useWorkspaceLayout((state) => state.layout)
@@ -25,6 +28,11 @@ export const DetailsFeature = () => {
 	const runsFullView = useAtomValue(pullRequestChecksActiveAtom)
 	const { selectedComments, selectedCommentsStatus } = comments
 	const mergeConflictSummaries = useDiffConflictSummaries()
+	const commits = useAtomValue(pullRequest ? pullRequestCommitsFor(pullRequestCommitsKey(pullRequest.repository, pullRequest.number)) : pullRequestCommitsFor(""))
+	const timelineEvents: readonly PullRequestTimelineEvent[] = [
+		...selectedComments.map((comment) => ({ _tag: "comment" as const, comment })),
+		...(AsyncResult.isSuccess(commits) ? commits.value.map((commit) => ({ _tag: "commit" as const, commit })) : []),
+	]
 	if (!isFullScreen || (commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView) return null
 
 	if (hasError && pullRequest) {
@@ -94,6 +102,8 @@ export const DetailsFeature = () => {
 						<DetailBody
 							pullRequest={pullRequest}
 							contentWidth={viewport.fullscreenContentWidth}
+							comments={selectedComments}
+							timelineEvents={timelineEvents}
 							bodyLines={layout.fullscreenBodyLines}
 							bodyLineLimit={DETAIL_BODY_SCROLL_LIMIT}
 							loadingIndicator={appearance.loadingIndicator}
