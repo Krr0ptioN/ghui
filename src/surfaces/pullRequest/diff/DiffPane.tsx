@@ -288,7 +288,7 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 				flexGrow={1}
 				flexBasis={0}
 				scrollY
-				scrollX={false}
+				scrollX
 				{...(showScrollbar ? {} : { verticalScrollbarOptions: { visible: false } })}
 				onMouseDown={handleDiffMouseDown}
 			>

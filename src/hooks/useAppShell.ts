@@ -731,6 +731,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		readyDiffFiles,
 		wideBodyHeight,
 		diffScrollRef,
+		diffWrapMode,
 		suppressNextDiffCommentScrollRef,
 		selectedPullRequest,
 		changedFilesModal,

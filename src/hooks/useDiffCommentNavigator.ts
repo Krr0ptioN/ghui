@@ -37,6 +37,7 @@ export interface DiffCommentNavigatorInput {
 	readonly readyDiffFiles: readonly DiffFilePatch[]
 	readonly wideBodyHeight: number
 	readonly diffScrollRef: MutableRefObject<ScrollBoxRenderable | null>
+	readonly diffWrapMode: "none" | "word"
 	readonly suppressNextDiffCommentScrollRef: MutableRefObject<boolean>
 	readonly selectedPullRequest: PullRequestItem | null
 	readonly changedFilesModal: ChangedFilesModalState
@@ -223,6 +224,11 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 	}
 
 	const selectDiffCommentSide = (side: DiffCommentSide) => {
+		if (input.diffWrapMode === "none") {
+			const scroll = diffScrollRef.current
+			if (scroll) scroll.scrollTo({ x: Math.max(0, scroll.scrollLeft + (side === "LEFT" ? -4 : 4)), y: scroll.scrollTop })
+			return
+		}
 		setDiffPreferredSide(side)
 		if (!selectedDiffCommentAnchor) return
 		const nextAnchor = diffAnchorOnSide(diffCommentAnchors, selectedDiffCommentAnchor, side)
