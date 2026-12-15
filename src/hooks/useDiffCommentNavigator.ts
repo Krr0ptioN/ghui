@@ -227,11 +227,9 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 	}
 
 	const selectDiffCommentSide = (side: DiffCommentSide) => {
-		if (input.diffWrapMode === "none") {
-			moveDiffHorizontally(diffFileIndex, side, side === "LEFT" ? -4 : 4)
-			return
-		}
 		setDiffPreferredSide(side)
+		moveDiffHorizontally(diffFileIndex, side, side === "LEFT" ? -4 : 4)
+		if (input.diffWrapMode === "none") return
 		if (!selectedDiffCommentAnchor) return
 		const nextAnchor = diffAnchorOnSide(diffCommentAnchors, selectedDiffCommentAnchor, side)
 		if (!nextAnchor) return

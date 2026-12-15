@@ -35,4 +35,36 @@ describe("diff review shortcuts", () => {
 
 		expect(calls).toEqual(["mark-reviewed", "refresh", "submit"])
 	})
+
+	test("h and l select the diff sides", () => {
+		const calls: string[] = []
+		const dispatch = createDispatcher(diffViewKeymap, () => ({
+			halfPage: 10,
+			handleEscape() {},
+			openSelectedComment() {},
+			toggleRange() {},
+			toggleView() {},
+			toggleWrap() {},
+			reload() {},
+			markCurrentFileReviewed() {},
+			nextThread() {},
+			previousThread() {},
+			moveAnchor() {},
+			moveAnchorToBoundary() {},
+			alignAnchor() {},
+			selectSide: (side: "LEFT" | "RIGHT") => calls.push(side),
+			openChangedFiles() {},
+			toggleFilePanel() {},
+			openSubmitReview() {},
+			nextFile() {},
+			previousFile() {},
+			openInBrowser() {},
+			openInEditor() {},
+		}))
+
+		dispatch.dispatch(parseKey("h"))
+		dispatch.dispatch(parseKey("l"))
+
+		expect(calls).toEqual(["LEFT", "RIGHT"])
+	})
 })
