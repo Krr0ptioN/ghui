@@ -595,7 +595,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		syncDiffScrollState: () => syncDiffScrollState(),
 	})
 
-	const { setDiffRenderableRef, resetDiffLineColors } = useDiffLineColors({
+	const { setDiffRenderableRef, moveDiffHorizontally, resetDiffLineColors } = useDiffLineColors({
 		diffLineColorContextKey,
 		effectiveDiffRenderView,
 		selectedDiffCommentAnchor,
@@ -732,6 +732,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		wideBodyHeight,
 		diffScrollRef,
 		diffWrapMode,
+		moveDiffHorizontally,
 		suppressNextDiffCommentScrollRef,
 		selectedPullRequest,
 		changedFilesModal,

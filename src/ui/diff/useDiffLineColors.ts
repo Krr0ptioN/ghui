@@ -18,6 +18,8 @@ type DiffSideRenderable = {
 type DiffRenderableRuntimeSides = {
 	readonly leftSide?: DiffSideRenderable
 	readonly rightSide?: DiffSideRenderable
+	readonly leftCodeRenderable?: { scrollX: number }
+	readonly rightCodeRenderable?: { scrollX: number }
 }
 
 interface AppliedDiffLineColor {
@@ -88,6 +90,7 @@ export interface UseDiffLineColorsInput {
 
 export interface UseDiffLineColorsResult {
 	readonly setDiffRenderableRef: (index: number, diff: DiffRenderable | null) => void
+	readonly moveDiffHorizontally: (index: number, side: "LEFT" | "RIGHT", delta: number) => void
 	/** Clear cached renderables + applied colors. Call when opening a new diff view. */
 	readonly resetDiffLineColors: () => void
 }
@@ -226,5 +229,13 @@ export const useDiffLineColors = ({
 		diffCommentLineColorsRef.current = { contextKey: null, entries: [] }
 	}
 
-	return { setDiffRenderableRef, resetDiffLineColors }
+	const moveDiffHorizontally = (index: number, side: "LEFT" | "RIGHT", delta: number) => {
+		const diff = diffRenderableRefs.current.get(index)
+		if (!diff) return
+		const runtimeDiff = diff as unknown as DiffRenderableRuntimeSides
+		const code = side === "LEFT" ? runtimeDiff.leftCodeRenderable : runtimeDiff.rightCodeRenderable
+		if (code) code.scrollX = Math.max(0, code.scrollX + delta)
+	}
+
+	return { setDiffRenderableRef, moveDiffHorizontally, resetDiffLineColors }
 }

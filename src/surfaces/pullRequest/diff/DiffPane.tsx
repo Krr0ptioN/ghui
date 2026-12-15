@@ -1,4 +1,4 @@
-import { MacOSScrollAccel, type DiffRenderable, type MouseEvent, type ScrollBoxRenderable } from "@opentui/core"
+import type { DiffRenderable, MouseEvent, ScrollBoxRenderable } from "@opentui/core"
 import { memo, useMemo, type ReactNode, type Ref } from "react"
 import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "@/domain.js"
 import { colors, lineNumberTextColor, type ThemeId } from "@/libs/theme/index.js"
@@ -25,7 +25,6 @@ import { DiffStats } from "@/ui/diffStats.js"
 import { Divider, fitCell, PaddedRow, TextLine } from "@/ui/primitives.js"
 import { shortRepoName } from "@/ui/pullRequests.js"
 
-const diffScrollAcceleration = new MacOSScrollAccel()
 
 const DiffPaneHeader = memo(({ pullRequest, paneWidth, loadingIndicator }: { pullRequest: PullRequestItem; paneWidth: number; loadingIndicator: string }) => {
 	const stats = diffStatText(pullRequest, loadingIndicator)
@@ -290,8 +289,7 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 				flexGrow={1}
 				flexBasis={0}
 				scrollY
-				scrollX
-				scrollAcceleration={diffScrollAcceleration}
+				scrollX={false}
 				verticalScrollbarOptions={{
 					visible: showScrollbar,
 					trackOptions: { width: 1 },
