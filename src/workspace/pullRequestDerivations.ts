@@ -61,17 +61,17 @@ export const computePullRequestDerivations = (input: PullRequestInput): PullRequ
 		input.selectedCommentsStatus,
 	)
 	const fullscreenDetailBodyViewportHeight = Math.max(1, input.wideBodyHeight - fullscreenDetailHeaderHeight)
-	const fullscreenDetailBodyHeight = getScrollableDetailBodyHeight(input.selectedPullRequest, input.fullscreenContentWidth)
+	const fullscreenDetailBodyHeight = getScrollableDetailBodyHeight(input.selectedPullRequest, input.fullscreenContentWidth, input.selectedComments)
 	const fullscreenDetailBodyScrollable = fullscreenDetailBodyHeight > fullscreenDetailBodyViewportHeight
 	const wideDetailHeaderHeight = getDetailHeaderHeight(input.selectedPullRequest, input.rightPaneWidth, true, input.selectedComments, input.selectedCommentsStatus)
 	const wideDetailBodyViewportHeight = Math.max(1, input.wideBodyHeight - wideDetailHeaderHeight)
-	const wideDetailBodyHeight = getScrollableDetailBodyHeight(input.selectedPullRequest, input.rightContentWidth)
+	const wideDetailBodyHeight = getScrollableDetailBodyHeight(input.selectedPullRequest, input.rightContentWidth, input.selectedComments)
 	const wideDetailBodyScrollable = wideDetailBodyHeight > wideDetailBodyViewportHeight
 	const narrowPullRequestListHeight = Math.max(1, Math.ceil((input.wideBodyHeight - 1) / 2))
 	const narrowDetailsPaneHeight = Math.max(1, input.wideBodyHeight - narrowPullRequestListHeight - 1)
 	const narrowPreviewHeaderHeight = getDetailHeaderHeight(input.selectedPullRequest, input.contentWidth, false, input.selectedComments, input.selectedCommentsStatus)
 	const narrowPreviewBodyHeight = Math.max(1, narrowDetailsPaneHeight - narrowPreviewHeaderHeight)
-	const narrowPreviewBodyScrollable = getScrollableDetailBodyHeight(input.selectedPullRequest, input.fullscreenContentWidth) > narrowPreviewBodyHeight
+	const narrowPreviewBodyScrollable = getScrollableDetailBodyHeight(input.selectedPullRequest, input.fullscreenContentWidth, input.selectedComments) > narrowPreviewBodyHeight
 	const pullRequestFilterBarHeight = input.pullRequestActiveFilterLabel ? ACTIVE_FILTER_BAR_HEIGHT : 0
 	const widePullRequestListHeight = Math.max(1, input.wideBodyHeight - pullRequestFilterBarHeight)
 	const narrowPullRequestRowsHeight = Math.max(1, narrowPullRequestListHeight - pullRequestFilterBarHeight)

@@ -32,7 +32,7 @@ export const DetailsPreviewFeature = () => {
 	if ((commentsViewActive && comments.commentSubject !== null) || runsFullView || diffFullView || isFullScreen) return null
 
 	const header = (contentWidth: number, paneWidth: number, showChecks: boolean) =>
-		selectedPullRequest ? (
+		selectedPullRequest && (
 			<DetailHeader
 				pullRequest={selectedPullRequest}
 				contentWidth={contentWidth}
@@ -43,7 +43,7 @@ export const DetailsPreviewFeature = () => {
 				commentsStatus={selectedCommentsStatus}
 				mergeConflictSummaries={mergeConflictSummaries}
 			/>
-		) : null
+		)
 
 	const errorMessage = (
 		<>
@@ -85,6 +85,7 @@ export const DetailsPreviewFeature = () => {
 					<DetailBody
 						pullRequest={selectedPullRequest}
 						contentWidth={panes.rightContentWidth}
+						comments={selectedComments}
 						bodyLines={layout.wideDetailLines}
 						bodyLineLimit={DETAIL_BODY_SCROLL_LIMIT}
 						loadingIndicator={appearance.loadingIndicator}
@@ -117,6 +118,7 @@ export const DetailsPreviewFeature = () => {
 						<DetailBody
 							pullRequest={selectedPullRequest}
 							contentWidth={viewport.fullscreenContentWidth}
+							comments={selectedComments}
 							bodyLines={narrowPreviewBodyHeight}
 							bodyLineLimit={DETAIL_BODY_SCROLL_LIMIT}
 							loadingIndicator={appearance.loadingIndicator}
