@@ -86,7 +86,7 @@ export const useDiffLocationPreservation = ({
 				const nextTop = Math.min(maxScrollTop, targetTop)
 				suppressNextDiffCommentScrollRef.current = true
 				if (Math.floor(scroll.scrollTop) !== nextTop) {
-					scroll.scrollTo({ x: 0, y: nextTop })
+					scroll.scrollTo({ x: scroll.scrollLeft, y: nextTop })
 					syncDiffScrollState()
 				}
 				if (maxScrollTop >= targetTop && Math.floor(scroll.scrollTop) === targetTop) {

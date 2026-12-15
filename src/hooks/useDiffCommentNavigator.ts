@@ -124,7 +124,7 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 		const viewportHeight = Math.max(1, wideBodyHeight - (selectedDiffCommentThread.length > 0 ? 6 : 3))
 		const nextTop = scrollTopForVisibleLine(scroll.scrollTop, viewportHeight, line, DIFF_STICKY_HEADER_LINES)
 		if (nextTop !== scroll.scrollTop) {
-			scroll.scrollTo({ x: 0, y: nextTop })
+			scroll.scrollTo({ x: scroll.scrollLeft, y: nextTop })
 			syncDiffScrollState()
 		}
 	}
@@ -138,7 +138,8 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 
 	const scrollToDiffFile = (index: number) => {
 		const stackedFile = stackedDiffFiles[index]
-		diffScrollRef.current?.scrollTo({ x: 0, y: stackedFile?.headerLine ?? 0 })
+		const scroll = diffScrollRef.current
+		scroll?.scrollTo({ x: scroll.scrollLeft, y: stackedFile?.headerLine ?? 0 })
 		syncDiffScrollState()
 	}
 
@@ -191,7 +192,7 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 				const maxScrollTop = Math.max(0, scroll.scrollHeight - scroll.viewport.height)
 				const nextTop = Math.max(0, Math.min(maxScrollTop, nextAnchor.renderLine - screenOffset))
 				suppressNextDiffCommentScrollRef.current = true
-				scroll.scrollTo({ x: 0, y: nextTop })
+				scroll.scrollTo({ x: scroll.scrollLeft, y: nextTop })
 				syncDiffScrollState()
 			}
 		}
@@ -219,7 +220,7 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 					: Math.max(DIFF_STICKY_HEADER_LINES, viewportHeight - 2)
 		const maxScrollTop = Math.max(0, scroll.scrollHeight - viewportHeight)
 		const nextTop = Math.max(0, Math.min(maxScrollTop, selectedDiffCommentAnchor.renderLine - offset))
-		scroll.scrollTo({ x: 0, y: nextTop })
+		scroll.scrollTo({ x: scroll.scrollLeft, y: nextTop })
 		syncDiffScrollState()
 	}
 
