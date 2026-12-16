@@ -1,5 +1,6 @@
 import type { DiffRenderable, MouseEvent, ScrollBoxRenderable } from "@opentui/core"
-import { memo, useMemo, type ReactNode, type Ref } from "react"
+import { useRenderer } from "@opentui/react"
+import { memo, useEffect, useMemo, type ReactNode, type Ref } from "react"
 import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "@/domain.js"
 import { colors, lineNumberTextColor, type ThemeId } from "@/libs/theme/index.js"
 import { DiffFileHeading } from "@/ui/diff/DiffFileHeading.js"
@@ -193,8 +194,10 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 	const { selectedAnchor: selectedCommentAnchor, selectedLabel: selectedCommentLabel, thread: selectedCommentThread, selectLine: onSelectCommentLine } = comments
 	const { scroll: scrollRef, setDiff: setDiffRef } = refs
 	const { id: themeId, generation: themeGeneration } = theme
+	const renderer = useRenderer()
 	const readyFiles = diffState?._tag === "Ready" ? diffState.files : []
-	const syntaxStyle = useMemo(() => createDiffSyntaxStyle(), [themeId, themeGeneration])
+	const syntaxStyle = useMemo(() => createDiffSyntaxStyle(renderer.nativeScene), [renderer, themeId, themeGeneration])
+	useEffect(() => () => syntaxStyle.destroy(), [syntaxStyle])
 	const mergeConflictPaths = useMemo(() => new Set(mergeConflictSummaries.map((summary) => summary.path)), [mergeConflictSummaries])
 
 	if (!pullRequest) {
@@ -315,7 +318,7 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 					left={0}
 					width={paneWidth}
 					height={2}
-					zIndex={Number.POSITIVE_INFINITY}
+					zIndex={2_147_483_647}
 					flexDirection="column"
 					backgroundColor={colors.background}
 					shouldFill

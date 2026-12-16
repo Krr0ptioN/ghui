@@ -1,4 +1,4 @@
-import { parseColor, pathToFiletype, SyntaxStyle } from "@opentui/core"
+import { parseColor, pathToFiletype, SyntaxStyle, type NativeResourceOwner } from "@opentui/core"
 import { Data, Schema } from "effect"
 import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "@/domain.js"
 import { colors } from "@/libs/theme/index.js"
@@ -62,27 +62,30 @@ export type PullRequestDiffState = Data.TaggedEnum<{
 
 export const PullRequestDiffState = Data.taggedEnum<PullRequestDiffState>()
 
-export const createDiffSyntaxStyle = () => {
+export const createDiffSyntaxStyle = (owner: NativeResourceOwner) => {
 	const syntax = colors.syntax
-	return SyntaxStyle.fromStyles({
-		keyword: { fg: parseColor(syntax?.keyword ?? colors.primary), bold: true },
-		"keyword.import": { fg: parseColor(syntax?.keyword ?? colors.primary), bold: true },
-		string: { fg: parseColor(syntax?.string ?? colors.inlineCode) },
-		comment: { fg: parseColor(syntax?.comment ?? colors.muted), italic: true },
-		number: { fg: parseColor(syntax?.primitive ?? colors.status.review) },
-		boolean: { fg: parseColor(syntax?.primitive ?? colors.status.review) },
-		constant: { fg: parseColor(syntax?.constant ?? colors.status.review) },
-		function: { fg: parseColor(syntax?.function ?? colors.status.passing) },
-		"function.call": { fg: parseColor(syntax?.function ?? colors.status.passing) },
-		constructor: { fg: parseColor(syntax?.type ?? colors.status.draft) },
-		type: { fg: parseColor(syntax?.type ?? colors.status.draft) },
-		operator: { fg: parseColor(syntax?.operator ?? colors.status.failing) },
-		variable: { fg: parseColor(syntax?.variable ?? colors.text) },
-		property: { fg: parseColor(syntax?.property ?? colors.status.review) },
-		bracket: { fg: parseColor(syntax?.punctuation ?? colors.text) },
-		punctuation: { fg: parseColor(syntax?.punctuation ?? colors.text) },
-		default: { fg: parseColor(colors.text) },
-	})
+	return SyntaxStyle.fromStyles(
+		{
+			keyword: { fg: parseColor(syntax?.keyword ?? colors.primary), bold: true },
+			"keyword.import": { fg: parseColor(syntax?.keyword ?? colors.primary), bold: true },
+			string: { fg: parseColor(syntax?.string ?? colors.inlineCode) },
+			comment: { fg: parseColor(syntax?.comment ?? colors.muted), italic: true },
+			number: { fg: parseColor(syntax?.primitive ?? colors.status.review) },
+			boolean: { fg: parseColor(syntax?.primitive ?? colors.status.review) },
+			constant: { fg: parseColor(syntax?.constant ?? colors.status.review) },
+			function: { fg: parseColor(syntax?.function ?? colors.status.passing) },
+			"function.call": { fg: parseColor(syntax?.function ?? colors.status.passing) },
+			constructor: { fg: parseColor(syntax?.type ?? colors.status.draft) },
+			type: { fg: parseColor(syntax?.type ?? colors.status.draft) },
+			operator: { fg: parseColor(syntax?.operator ?? colors.status.failing) },
+			variable: { fg: parseColor(syntax?.variable ?? colors.text) },
+			property: { fg: parseColor(syntax?.property ?? colors.status.review) },
+			bracket: { fg: parseColor(syntax?.punctuation ?? colors.text) },
+			punctuation: { fg: parseColor(syntax?.punctuation ?? colors.text) },
+			default: { fg: parseColor(colors.text) },
+		},
+		owner,
+	)
 }
 
 const unquoteDiffPath = (path: string) => path.replace(/^"|"$/g, "").replace(/^a\//, "").replace(/^b\//, "")

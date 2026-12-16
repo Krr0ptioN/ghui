@@ -157,18 +157,18 @@ describe("Workspace composition", () => {
 			const setup = await createTestRenderer({ width: 120, height: 6 })
 			const root = createRoot(setup.renderer)
 			const resumed = []
-			await act(async () => {
+			act(() => {
 				root.render(React.createElement(RegistryProvider, { initialValues: [[reviewSessionsAtom, [session]]] },
 					React.createElement(ReviewsWorkspacePage, { width: 120, height: 6, onResume: (value) => resumed.push(value) })))
-				await setup.renderOnce()
 			})
+			await act(async () => setup.renderOnce())
 			const frame = setup.captureCharFrame()
 			const row = frame.split("\\n").findIndex((line) => line.includes("resume"))
 			const column = frame.split("\\n")[row].indexOf("resume")
 			await act(async () => {
 				await setup.mockMouse.click(column, row)
-				await setup.renderOnce()
 			})
+			await act(async () => setup.renderOnce())
 			console.log(JSON.stringify({ frame, resumed: resumed.map(({ id }) => id) }))
 			act(() => root.unmount())
 			setup.renderer.destroy()
