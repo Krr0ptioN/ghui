@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react"
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
 import { colors, reviewedFileColor } from "@/libs/theme/index.js"
-import { ActionLine, Divider, fitCell, PaddedRow, TextLine } from "@/ui/primitives.js"
 import { loadReviewSessionsAtom, removeReviewSessionAtom, reviewSessionsAtom } from "@/modules/pull-requests/reviews/atoms.js"
 import type { ReviewSession } from "@/modules/pull-requests/reviews/reviewTracking.js"
+import { Page } from "@/ui/page/index.js"
+import { ActionLine, fitCell, PaddedRow, TextLine } from "@/ui/primitives/index.js"
 
 export const ReviewsSurface = ({ width, height, onResume }: { width: number; height: number; onResume: (session: ReviewSession) => void }) => {
 	const sessions = useAtomValue(reviewSessionsAtom)
@@ -23,40 +24,37 @@ export const ReviewsSurface = ({ width, height, onResume }: { width: number; hei
 		const currentIndex = repositoryFilter === null ? -1 : repositories.indexOf(repositoryFilter)
 		setRepositoryFilter(currentIndex + 1 >= repositories.length ? null : (repositories[currentIndex + 1] ?? null))
 	}
+
 	return (
-		<box width={width} height={height} flexDirection="column" paddingLeft={1} paddingRight={1}>
-			<PaddedRow>
-				<TextLine width={innerWidth}>
-					<span fg={colors.primary}>REVIEWS</span>
-					<span fg={colors.muted}> Resume an active review or cancel it</span>
-				</TextLine>
-			</PaddedRow>
+		<Page.Root width={width} height={height} paddingX={1}>
+			<Page.Header padded>
+				<Page.Title>REVIEWS</Page.Title>
+				<Page.Description> Resume an active review or cancel it</Page.Description>
+			</Page.Header>
 			<PaddedRow>
 				<ActionLine label={`Repository: ${repositoryFilter ?? "All repositories"} · click to change`} onClick={cycleRepositoryFilter} variant="reviewed" />
 			</PaddedRow>
-			<Divider width={width} />
-			{visibleSessions.length === 0 ? (
-				<PaddedRow>
-					<TextLine width={innerWidth}>
-						<span fg={colors.muted}>{repositoryFilter ? `No active reviews for ${repositoryFilter}` : "No active reviews. Start review from a pull request diff."}</span>
-					</TextLine>
-				</PaddedRow>
-			) : (
-				visibleSessions.map((session) => (
-					<box key={session.id} flexDirection="row" height={1}>
-						<box flexGrow={1} onMouseDown={() => resume(session)}>
-							<TextLine width={Math.max(1, innerWidth - 22)}>
-								<span fg={reviewedFileColor}>● </span>
-								<span fg={colors.text}>{fitCell(`#${session.number} ${session.title}`, Math.max(1, innerWidth - 24))}</span>
-								<span fg={colors.muted}> {session.repository}</span>
-								{session.lastFilePath ? <span fg={colors.muted}>{` · ${session.lastFilePath}`}</span> : null}
-							</TextLine>
+			<Page.Divider />
+			<Page.Content>
+				{visibleSessions.length === 0 ? (
+					<Page.Empty message={repositoryFilter ? `No active reviews for ${repositoryFilter}` : "No active reviews. Start review from a pull request diff."} width={innerWidth} />
+				) : (
+					visibleSessions.map((session) => (
+						<box key={session.id} flexDirection="row" height={1}>
+							<box flexGrow={1} onMouseDown={() => resume(session)}>
+								<TextLine width={Math.max(1, innerWidth - 22)}>
+									<span fg={reviewedFileColor}>● </span>
+									<span fg={colors.text}>{fitCell(`#${session.number} ${session.title}`, Math.max(1, innerWidth - 24))}</span>
+									<span fg={colors.muted}> {session.repository}</span>
+									{session.lastFilePath ? <span fg={colors.muted}>{` · ${session.lastFilePath}`}</span> : null}
+								</TextLine>
+							</box>
+							<ActionLine label="resume" onClick={() => resume(session)} variant="primary" />
+							<ActionLine label="cancel" onClick={() => void remove({ id: session.id }).catch(() => undefined)} variant="danger" />
 						</box>
-						<ActionLine label="resume" onClick={() => resume(session)} variant="primary" />
-						<ActionLine label="cancel" onClick={() => void remove({ id: session.id }).catch(() => undefined)} variant="danger" />
-					</box>
-				))
-			)}
-		</box>
+					))
+				)}
+			</Page.Content>
+		</Page.Root>
 	)
 }

@@ -48,6 +48,32 @@ describe("Workspace composition", () => {
 		setup.renderer.destroy()
 	})
 
+	test("supports wrapped and composed Workspace.Page components via context", async () => {
+		const setup = await createTestRenderer({ width: 30, height: 2 })
+		const root = createRoot(setup.renderer)
+		const CustomPageWrapper = () => (
+			<Workspace.Page id="issues">
+				<text>Wrapped issue page</text>
+			</Workspace.Page>
+		)
+
+		act(() => {
+			root.render(
+				<RegistryProvider initialValues={[[workspacePageRegistryAtom, createWorkspacePageRegistry()]]}>
+					<Workspace.Root activePage="issues">
+						<CustomPageWrapper />
+					</Workspace.Root>
+				</RegistryProvider>,
+			)
+		})
+		await act(async () => setup.renderOnce())
+
+		expect(setup.captureCharFrame()).toContain("Wrapped issue page")
+
+		act(() => root.unmount())
+		setup.renderer.destroy()
+	})
+
 	test("does not render a page body when its metadata registration is absent", async () => {
 		const setup = await createTestRenderer({ width: 30, height: 2 })
 		const root = createRoot(setup.renderer)

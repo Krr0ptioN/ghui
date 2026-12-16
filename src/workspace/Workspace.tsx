@@ -1,21 +1,35 @@
 import { useAtomValue } from "@effect/atom-react"
-import { Children, isValidElement, type ReactNode } from "react"
+import { createContext, useContext, type ReactNode } from "react"
 import { workspacePageAvailableReasonAtom, type WorkspacePageId } from "@/workspace/pageRegistry.js"
+
+interface WorkspaceContextValue {
+	readonly activePage: WorkspacePageId
+	readonly isAvailable: boolean
+}
+
+const WorkspaceContext = createContext<WorkspaceContextValue | null>(null)
+
+export const useWorkspace = (part = "Consumer"): WorkspaceContextValue => {
+	const value = useContext(WorkspaceContext)
+	if (!value) throw new Error(`Workspace.${part} must be rendered inside Workspace.Root`)
+	return value
+}
 
 export interface WorkspacePageProps {
 	readonly id: WorkspacePageId
 	readonly children: ReactNode
 }
 
-const Page = (_props: WorkspacePageProps) => null
+const Page = ({ id, children }: WorkspacePageProps) => {
+	const workspace = useWorkspace("Page")
+	if (!workspace.isAvailable || workspace.activePage !== id) return null
+	return <>{children}</>
+}
 
 const Root = ({ activePage, children }: { readonly activePage: WorkspacePageId; readonly children: ReactNode }) => {
 	const unavailableReason = useAtomValue(workspacePageAvailableReasonAtom(activePage))
-	if (unavailableReason !== null) return null
-
-	const page = Children.toArray(children).find((child) => isValidElement<WorkspacePageProps>(child) && child.type === Page && child.props.id === activePage)
-	return isValidElement<WorkspacePageProps>(page) ? page.props.children : null
+	return <WorkspaceContext.Provider value={{ activePage, isAvailable: unavailableReason === null }}>{children}</WorkspaceContext.Provider>
 }
 
-/** Composes registered page bodies while leaving navigation state with its existing owner. */
+/** Composes registered page bodies via context while leaving navigation state with its existing owner. */
 export const Workspace = Object.assign(Root, { Root, Page })

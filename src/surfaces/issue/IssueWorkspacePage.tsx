@@ -1,14 +1,12 @@
 import type { ComponentProps } from "react"
 import { useAtom, useAtomValue } from "@effect/atom-react"
-import { IssueSurface } from "@/surfaces/IssueSurface.js"
-import { useItemStateStore } from "@/surfaces/item/ItemState.js"
-import { issueListAtom, issueLoadMoreSlotAvailableAtom, loadMoreIssueRowSelectedAtom, selectedIssueIndexAtom } from "@/ui/issues/atoms.js"
-import { WorkspaceKeymap } from "@/surfaces/WorkspaceKeymap.js"
-import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 import { useListSelectionStepping } from "@/hooks/useListSelectionStepping.js"
 import { issueDetailKeymap, issueKeymap } from "@/modules/issues/keymap/index.js"
-import { visibleWorkspacePagesAtom } from "@/workspace/pageRegistry.js"
-import { selectWorkspaceTabShortcut } from "@/workspace/pageShortcuts.js"
+import { IssueSurface } from "@/surfaces/IssueSurface.js"
+import { useItemStateStore } from "@/surfaces/item/ItemState.js"
+import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
+import { issueListAtom, issueLoadMoreSlotAvailableAtom, loadMoreIssueRowSelectedAtom, selectedIssueIndexAtom } from "@/ui/issues/atoms.js"
+import { WorkspacePage } from "@/workspace/WorkspacePage.js"
 
 export { issueWorkspacePage } from "@/surfaces/issue/page.js"
 
@@ -24,13 +22,6 @@ export const IssueWorkspacePage = (props: IssueWorkspacePageProps) => {
 	const issueLoadMoreSlotAvailable = useAtomValue(issueLoadMoreSlotAvailableAtom)
 	const [, setSelectedIssueIndex] = useAtom(selectedIssueIndexAtom)
 	const loadMoreSelected = useAtomValue(loadMoreIssueRowSelectedAtom)
-	const workspacePages = useAtomValue(visibleWorkspacePagesAtom)
-	const onWorkspaceShortcut = (key: string) =>
-		selectWorkspaceTabShortcut(
-			key,
-			workspacePages.map((page) => page.id),
-			props.keymapProps?.switchWorkspaceTopLevelPage ?? (() => {}),
-		)
 	const listNavigation = useListSelectionStepping({
 		activeWorkspacePageId: "issues",
 		visiblePullRequests: [],
@@ -44,30 +35,24 @@ export const IssueWorkspacePage = (props: IssueWorkspacePageProps) => {
 		setSelectedIssueIndex,
 		setSelectedRepositoryIndex: () => {},
 	})
+
 	return (
-		<>
-			{props.keymapProps ? (
-				<WorkspaceKeymap
-					{...props.keymapProps}
-					pageKeymap={issueKeymap}
-					pageDetailKeymap={issueDetailKeymap}
-					pageCapabilities={{
-						detailFullView,
-						canScrollDetailPreview: props.selectedIssue !== null,
-						setSelectedIndex: setSelectedIssueIndex,
-						pullRequestCommitsActive: false,
-						nestedPage: false,
-						diffFullView: false,
-						runsFullView: false,
-						suppressWorkspaceShortcuts: detailFullView,
-						onWorkspaceShortcut,
-					}}
-					activeListLength={issues.length}
-					openActiveListSelection={() => (loadMoreSelected ? props.onSelectLoadMore() : props.keymapProps!.runCommandById("detail.open"))}
-					{...listNavigation}
-				/>
-			) : null}
+		<WorkspacePage.Root>
+			<WorkspacePage.Keymap
+				keymapProps={props.keymapProps}
+				pageKeymap={issueKeymap}
+				pageDetailKeymap={issueDetailKeymap}
+				capabilities={{
+					detailFullView,
+					canScrollDetailPreview: props.selectedIssue !== null,
+					setSelectedIndex: setSelectedIssueIndex,
+					suppressWorkspaceShortcuts: detailFullView,
+				}}
+				activeListLength={issues.length}
+				openActiveListSelection={() => (loadMoreSelected ? props.onSelectLoadMore() : props.keymapProps!.runCommandById("detail.open"))}
+				listNavigation={listNavigation}
+			/>
 			<IssueSurface {...props} detailFullView={detailFullView} />
-		</>
+		</WorkspacePage.Root>
 	)
 }
