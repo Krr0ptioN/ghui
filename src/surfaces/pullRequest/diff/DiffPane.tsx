@@ -25,7 +25,6 @@ import { DiffStats } from "@/ui/diffStats.js"
 import { Divider, fitCell, PaddedRow, TextLine } from "@/ui/primitives.js"
 import { shortRepoName } from "@/ui/pullRequests.js"
 
-
 const DiffPaneHeader = memo(({ pullRequest, paneWidth, loadingIndicator }: { pullRequest: PullRequestItem; paneWidth: number; loadingIndicator: string }) => {
 	const stats = diffStatText(pullRequest, loadingIndicator)
 	const headerWidth = Math.max(24, paneWidth - 2)

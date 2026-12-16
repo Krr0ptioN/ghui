@@ -20,6 +20,7 @@ describe("diff review shortcuts", () => {
 			moveAnchorToBoundary() {},
 			alignAnchor() {},
 			selectSide() {},
+			moveHorizontally() {},
 			openChangedFiles() {},
 			toggleFilePanel() {},
 			openSubmitReview: () => calls.push("submit"),
@@ -36,7 +37,7 @@ describe("diff review shortcuts", () => {
 		expect(calls).toEqual(["mark-reviewed", "refresh", "submit"])
 	})
 
-	test("h and l select the diff sides", () => {
+	test("h and l scroll the diff horizontally", () => {
 		const calls: string[] = []
 		const dispatch = createDispatcher(diffViewKeymap, () => ({
 			halfPage: 10,
@@ -52,7 +53,8 @@ describe("diff review shortcuts", () => {
 			moveAnchor() {},
 			moveAnchorToBoundary() {},
 			alignAnchor() {},
-			selectSide: (side: "LEFT" | "RIGHT") => calls.push(side),
+			selectSide() {},
+			moveHorizontally: (delta: -4 | 4) => calls.push(String(delta)),
 			openChangedFiles() {},
 			toggleFilePanel() {},
 			openSubmitReview() {},
@@ -65,6 +67,6 @@ describe("diff review shortcuts", () => {
 		dispatch.dispatch(parseKey("h"))
 		dispatch.dispatch(parseKey("l"))
 
-		expect(calls).toEqual(["LEFT", "RIGHT"])
+		expect(calls).toEqual(["-4", "4"])
 	})
 })
