@@ -1,5 +1,5 @@
 import { colors } from "@/libs/theme/index.js"
-import { diffFileStats, diffFileStatsText } from "@/ui/diff.js"
+import { diffFileStats, diffFileStatsText } from "@/modules/pull-requests/diff/diff.js"
 import { Dialog, searchModalDims, SearchModalFrame } from "@/ui/dialog/index.js"
 import type { ChangedFileSearchResult } from "@/ui/modals/shared.js"
 import type { ChangedFilesModalState } from "@/ui/modals/types.js"

@@ -1,4 +1,4 @@
-import { PullRequestRunsPane } from "@/ui/runs/RunsPane.js"
+import { PullRequestRunsPane } from "@/modules/pull-requests/runs/RunsPane.js"
 import { usePullRequestSurfaceStore } from "@/modules/pull-requests/state/store.js"
 import { RunsFeatureProvider, useRunsFeatureStore } from "@/modules/pull-requests/ui/runs/store.js"
 import { useWorkspaceLayout } from "@/app/shell/WorkspaceLayoutContext.js"

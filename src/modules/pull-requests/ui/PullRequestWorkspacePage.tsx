@@ -1,7 +1,7 @@
 import type { DiffRenderable } from "@opentui/core"
 import type { MutableRefObject } from "react"
 import type { DiffCommentSide, LoadStatus } from "@/domain.js"
-import type { DiffView } from "@/ui/diff.js"
+import type { DiffView } from "@/modules/pull-requests/diff/diff.js"
 import type { DiffFilePanelState } from "@/modules/pull-requests/ui/diff/store.js"
 import type { ScrollBoxRenderable } from "@opentui/core"
 import { PullRequestSurface } from "@/modules/pull-requests/ui/PullRequestSurface.js"
@@ -9,9 +9,9 @@ import { useAtom, useAtomValue } from "@effect/atom-react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { Cause } from "effect"
 import { useMemo } from "react"
-import { selectedCommentsAtom, selectedCommentsLoadStateAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom } from "@/ui/comments/atoms.js"
+import { selectedCommentsAtom, selectedCommentsLoadStateAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom } from "@/modules/items/comments/atoms.js"
 import { themeIdAtom } from "@/libs/theme/ui/index.js"
-import { activeViewAtom, selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
+import { activeViewAtom, selectedPullRequestAtom } from "@/modules/pull-requests/state/atoms.js"
 import {
 	isLoadingMorePullRequestsAtom,
 	loadMoreRowSelectedAtom,
@@ -27,7 +27,7 @@ import {
 	visibleGroupsAtom,
 	selectedIndexAtom,
 	groupStartsAtom,
-} from "@/ui/pullRequests/atoms.js"
+} from "@/modules/pull-requests/state/atoms.js"
 import { useVisibleFilterText } from "@/ui/filter/useFilterState.js"
 import { errorMessage } from "@/common/error/index.js"
 import { getDetailPlaceholderContent } from "@/app/shell/placeholders.js"
@@ -45,14 +45,14 @@ import {
 	selectedDiffKeyAtom,
 	selectedDiffStateAtom,
 	diffScrollTopAtom,
-} from "@/ui/diff/atoms.js"
+} from "@/modules/pull-requests/diff/atoms.js"
 import { useDiffCommentDerivations } from "@/hooks/useDiffCommentDerivations.js"
 import { pullRequestReviewKey, reviewedFilesForPullRequestAtom } from "@/modules/pull-requests/reviews/atoms.js"
 import { selectedRepositoryAtom } from "@/app/router/atoms.js"
 import { useRunsView } from "@/hooks/useRunsView.js"
 import { useModalStack } from "@/hooks/useModalStack.js"
 import { filterChangedFiles } from "@/ui/modals/shared.js"
-import { PullRequestCommitsPane } from "@/ui/commits/CommitsPane.js"
+import { PullRequestCommitsPane } from "@/modules/pull-requests/commits/CommitsPane.js"
 import { pullRequestChangesActiveAtom } from "@/modules/pull-requests/state/pageState.js"
 import { pullRequestSummaryActiveAtom } from "@/modules/pull-requests/state/pageState.js"
 import { WorkspaceKeymap } from "@/app/shell/WorkspaceKeymap.js"

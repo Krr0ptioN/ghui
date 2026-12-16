@@ -26,7 +26,7 @@ import {
 	type WorkspacePage,
 } from "@/app/router/pageRegistry.js"
 import { activeWorkspacePageAtom, workspaceScopeAtom } from "@/app/router/atoms.js"
-import { reviewResumePullRequestAtom } from "@/ui/pullRequests/atoms.js"
+import { reviewResumePullRequestAtom } from "@/modules/pull-requests/state/atoms.js"
 import { setWorkspaceScopeAndEnsureVisiblePage } from "@/app/router/pageRegistry.js"
 import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "@/app/shell/WorkspaceLayoutContext.js"
 import { pullRequestWorkspacePage } from "@/modules/pull-requests/page.js"

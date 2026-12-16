@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react"
-import { orderedCommentsAtom } from "@/ui/comments/atoms.js"
-import { CommentsPane } from "@/ui/CommentsPane.js"
+import { orderedCommentsAtom } from "@/modules/items/comments/atoms.js"
+import { CommentsPane } from "@/modules/items/comments/CommentsPane.js"
 import { usePullRequestSurfaceStore } from "@/modules/pull-requests/state/store.js"
 import { useWorkspaceLayout } from "@/app/shell/WorkspaceLayoutContext.js"
 import { useItemStateStore } from "@/modules/items/ItemState.js"

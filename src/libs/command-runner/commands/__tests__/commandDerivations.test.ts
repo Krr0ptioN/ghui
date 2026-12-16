@@ -26,7 +26,7 @@ describe("PR command derivations", () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { noOpenPullRequestReasonAtom } from "./src/libs/command-runner/commands/derivations.ts"
-			import { activeViewAtom, queueLoadCacheAtom } from "./src/ui/pullRequests/atoms.ts"
+			import { activeViewAtom, queueLoadCacheAtom } from "./src/modules/pull-requests/state/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			const registry = AtomRegistry.make()
 			const view = { _tag: "Repository", repository: "owner/repo" }
@@ -59,7 +59,7 @@ describe("Issue command derivations", () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { noOpenIssueReasonAtom } from "./src/libs/command-runner/commands/derivations.ts"
-			import { activeIssueViewAtom, issueQueueLoadCacheAtom } from "./src/ui/issues/atoms.ts"
+			import { activeIssueViewAtom, issueQueueLoadCacheAtom } from "./src/modules/issues/state/atoms.ts"
 			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"
 			const registry = AtomRegistry.make()

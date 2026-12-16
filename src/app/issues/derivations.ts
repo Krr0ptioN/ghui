@@ -1,5 +1,5 @@
 import { ACTIVE_FILTER_BAR_HEIGHT } from "@/ui/ActiveFilterBar.js"
-import { getIssueDetailJunctionRows, issueListVisualLineCount } from "@/ui/IssueList.js"
+import { getIssueDetailJunctionRows, issueListVisualLineCount } from "@/modules/issues/ui/IssueList.js"
 import type { WorkspaceDerivations, WorkspaceDerivationsInput } from "@/app/shell/derivations.js"
 import { showsSplit, type ViewInput } from "@/app/shell/surfaceSplit.js"
 

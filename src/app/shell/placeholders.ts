@@ -1,5 +1,5 @@
 import type { LoadStatus, PullRequestItem, SubmitPullRequestReviewInput } from "@/domain.js"
-import type { DetailPlaceholderContent } from "@/ui/DetailsPane.js"
+import type { DetailPlaceholderContent } from "@/modules/items/detail/DetailsPane.js"
 import type { RetryProgress } from "@/libs/items/retry.js"
 
 export const FOCUS_RETURN_REFRESH_MIN_MS = 60_000

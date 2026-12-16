@@ -1,10 +1,10 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
-import { detailScrollOffsetAtom } from "@/ui/detail/atoms.js"
+import { detailScrollOffsetAtom } from "@/modules/items/detail/atoms.js"
 import { activeWorkspacePageIdAtom, setWorkspacePagePath, visibleWorkspacePagePathAtom } from "@/app/router/pageRegistry.js"
 import { pullRequestChecksActiveAtom, pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/modules/pull-requests/state/pageState.js"
 import { useItemStateStore } from "@/modules/items/ItemState.js"
-import { diffCommentRangeStartIndexAtom } from "@/ui/diff/atoms.js"
+import { diffCommentRangeStartIndexAtom } from "@/modules/pull-requests/diff/atoms.js"
 
 /**
  * The three full-screen view-mode flags plus the comments-view

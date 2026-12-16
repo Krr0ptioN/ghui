@@ -16,7 +16,7 @@ import {
 	moveWordBackward,
 	moveWordForward,
 	type CommentEditorValue,
-} from "@/ui/commentEditor.js"
+} from "@/modules/items/comments/commentEditor.js"
 
 const state = (body: string, cursor = body.length): CommentEditorValue => ({ body, cursor })
 

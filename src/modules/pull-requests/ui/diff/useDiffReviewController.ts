@@ -3,7 +3,7 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { Effect } from "effect"
 import { activeModalAtom } from "@/ui/modals/atoms.js"
 import { Modal } from "@/ui/modals/types.js"
-import { expandedReviewedFilePathsAtom } from "@/ui/diff/atoms.js"
+import { expandedReviewedFilePathsAtom } from "@/modules/pull-requests/diff/atoms.js"
 import { usePullRequestSurfaceStore } from "@/modules/pull-requests/state/store.js"
 import { useDiffFeatureStore } from "@/modules/pull-requests/ui/diff/store.js"
 import {
@@ -22,7 +22,7 @@ import {
 import { nextUnreviewedFileIndex, patchFingerprint } from "@/modules/pull-requests/reviews/reviewTracking.js"
 import type { ReviewSession } from "@/modules/pull-requests/reviews/reviewTracking.js"
 import { resolveReviewWorkflow } from "@/modules/pull-requests/reviews/reviewWorkflow.js"
-import type { DiffReviewController } from "@/ui/diff/DiffReview.js"
+import type { DiffReviewController } from "@/modules/pull-requests/diff/DiffReview.js"
 
 export const useDiffReviewController = (enabled: boolean): DiffReviewController => {
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)

@@ -3,7 +3,7 @@ import type { LoadStatus } from "@/domain.js"
 import type { RetryProgress } from "@/libs/items/retry.js"
 import type { CloseModalState, PullRequestStateModalState, SubmitReviewModalState } from "@/ui/modals/types.js"
 import type { MergeModalState } from "@/modules/pull-requests/index.js"
-import type { RepositoryListItem } from "@/ui/RepoList.js"
+import type { RepositoryListItem } from "@/modules/repositories/ui/RepoList.js"
 import type { WorkspaceFooterProps } from "@/app/shell/WorkspaceFooter.js"
 import type { WorkspacePageId } from "@/app/router/pageRegistry.js"
 

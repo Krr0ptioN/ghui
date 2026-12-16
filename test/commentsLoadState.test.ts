@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { IssueItem, PullRequestComment } from "@/domain.js"
 import { createCommentsLoader } from "@/hooks/useCommentsLoader.js"
-import { commentsHeaderStatus, commentsPaneMode, type StoredCommentLoadState } from "@/ui/comments/loadState.js"
+import { commentsHeaderStatus, commentsPaneMode, type StoredCommentLoadState } from "@/modules/items/comments/loadState.js"
 
 const issue = { repository: "owner/repo", number: 42 } as IssueItem
 const key = "issue:owner/repo#42"

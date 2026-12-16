@@ -4,7 +4,7 @@ import { Dialog, searchModalDims, SearchModalFrame } from "@/ui/dialog/index.js"
 import { filterLabels } from "@/ui/modals/shared.js"
 import type { LabelModalState } from "@/ui/modals/types.js"
 import { fitCell, TextLine } from "@/ui/primitives/index.js"
-import { labelColor } from "@/ui/pullRequests.js"
+import { labelColor } from "@/modules/pull-requests/ui/pullRequests.js"
 
 export const LabelModal = ({
 	state,

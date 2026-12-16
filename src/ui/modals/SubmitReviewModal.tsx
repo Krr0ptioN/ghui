@@ -1,5 +1,5 @@
 import { colors } from "@/libs/theme/index.js"
-import { clampCursor, commentEditorLines, cursorLineIndexForLines } from "@/ui/commentEditor.js"
+import { clampCursor, commentEditorLines, cursorLineIndexForLines } from "@/modules/items/comments/commentEditor.js"
 import { Dialog, standardModalDims } from "@/ui/dialog/index.js"
 import { submitReviewEventColor, submitReviewOptions } from "@/ui/modals/shared.js"
 import type { SubmitReviewModalState } from "@/ui/modals/types.js"

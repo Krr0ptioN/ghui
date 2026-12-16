@@ -5,7 +5,7 @@ import { issueDetailKeymap, issueKeymap } from "@/modules/issues/keymap/index.js
 import { IssueSurface } from "@/modules/issues/ui/IssueSurface.js"
 import { useItemStateStore } from "@/modules/items/ItemState.js"
 import type { WorkspacePageKeymapProps } from "@/app/shell/WorkspaceKeymap.js"
-import { issueListAtom, issueLoadMoreSlotAvailableAtom, loadMoreIssueRowSelectedAtom, selectedIssueIndexAtom } from "@/ui/issues/atoms.js"
+import { issueListAtom, issueLoadMoreSlotAvailableAtom, loadMoreIssueRowSelectedAtom, selectedIssueIndexAtom } from "@/modules/issues/state/atoms.js"
 import { WorkspacePage } from "@/app/router/WorkspacePage.js"
 
 export { issueWorkspacePage } from "@/modules/issues/page.js"

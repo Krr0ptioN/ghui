@@ -27,10 +27,10 @@ import {
 	selectedIssueAtom,
 	selectedIssueIndexAtom,
 	showIssueRepositoryGroupsAtom,
-} from "@/ui/issues/atoms.js"
+} from "@/modules/issues/state/atoms.js"
 import type { RetryProgress } from "@/libs/items/retry.js"
 import { useMemo } from "react"
-import { issueListRowIndex } from "@/ui/IssueList.js"
+import { issueListRowIndex } from "@/modules/issues/ui/IssueList.js"
 import { useClampedIndex } from "@/ui/useClampedIndex.js"
 import { useScrollFollowSelected } from "@/ui/useScrollFollowSelected.js"
 import { useScrollPersistence } from "@/ui/useScrollPersistence.js"

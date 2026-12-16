@@ -1,10 +1,10 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
 import type { PullRequestUserQueueMode } from "@/domain.js"
 import { type PullRequestView, viewEquals, viewLabel } from "@/modules/pull-requests/pullRequestViews.js"
-import { selectedCommentSubjectAtom } from "@/ui/comments/atoms.js"
-import { diffReadyAtom } from "@/ui/diff/atoms.js"
+import { selectedCommentSubjectAtom } from "@/modules/items/comments/atoms.js"
+import { diffReadyAtom } from "@/modules/pull-requests/diff/atoms.js"
 import { filterModeAtom, filterQueryAtom } from "@/ui/filter/atoms.js"
-import { selectedIssueAtom } from "@/ui/issues/atoms.js"
+import { selectedIssueAtom } from "@/modules/issues/state/atoms.js"
 import {
 	activeViewAtom,
 	isLoadingMorePullRequestsAtom,
@@ -12,7 +12,7 @@ import {
 	pullRequestLoadMoreSlotAvailableAtom,
 	pullRequestStatusAtom,
 	selectedPullRequestAtom,
-} from "@/ui/pullRequests/atoms.js"
+} from "@/modules/pull-requests/state/atoms.js"
 import { selectedRepositoryAtom } from "@/app/router/atoms.js"
 import { workspacePageAvailableReasonAtom } from "@/app/router/pageRegistry.js"
 import { activeWorkspacePageIdAtom, type WorkspacePageId, workspacePageLabels } from "@/app/router/pageRegistry.js"

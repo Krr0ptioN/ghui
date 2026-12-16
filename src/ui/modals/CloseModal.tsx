@@ -2,7 +2,7 @@ import { colors } from "@/libs/theme/index.js"
 import { Dialog, standardModalDims } from "@/ui/dialog/index.js"
 import type { CloseModalState } from "@/ui/modals/types.js"
 import { Filler, fitCell, HintRow, PlainLine } from "@/ui/primitives/index.js"
-import { shortRepoName } from "@/ui/pullRequests.js"
+import { shortRepoName } from "@/modules/pull-requests/ui/pullRequests.js"
 
 export const CloseModal = ({
 	state,

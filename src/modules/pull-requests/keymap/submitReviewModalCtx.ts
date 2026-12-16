@@ -14,7 +14,7 @@ import {
 	moveVertically,
 	moveWordBackward,
 	moveWordForward,
-} from "@/ui/commentEditor.js"
+} from "@/modules/items/comments/commentEditor.js"
 import type { SubmitReviewModalState } from "@/ui/modals.js"
 import type { SubmitReviewModalCtx } from "@/modules/pull-requests/keymap/submitReviewModal.js"
 

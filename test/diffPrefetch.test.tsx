@@ -3,7 +3,7 @@ import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
 import type { PullRequestItem } from "@/domain.js"
-import { useDiffPrefetch } from "@/ui/diff/useDiffPrefetch.js"
+import { useDiffPrefetch } from "@/modules/pull-requests/diff/useDiffPrefetch.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

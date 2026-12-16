@@ -3,9 +3,9 @@ import { useRenderer } from "@opentui/react"
 import { memo, useEffect, useMemo, type ReactNode, type Ref } from "react"
 import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "@/domain.js"
 import { colors, lineNumberTextColor, type ThemeId } from "@/libs/theme/index.js"
-import { DiffFileHeading } from "@/ui/diff/DiffFileHeading.js"
-import { DiffReview, diffReviewFileActionsWidth, useDiffReview } from "@/ui/diff/DiffReview.js"
-import { CommentBodyLine, commentCountText, commentMetaSegments, CommentSegmentsLine } from "@/ui/comments.js"
+import { DiffFileHeading } from "@/modules/pull-requests/diff/DiffFileHeading.js"
+import { DiffReview, diffReviewFileActionsWidth, useDiffReview } from "@/modules/pull-requests/diff/DiffReview.js"
+import { CommentBodyLine, commentCountText, commentMetaSegments, CommentSegmentsLine } from "@/modules/items/comments/comments.js"
 import {
 	createDiffSyntaxStyle,
 	diffCommentAnchorLabel,
@@ -20,11 +20,11 @@ import {
 	type PullRequestDiffState,
 	type StackedDiffCommentAnchor,
 	type StackedDiffFilePatch,
-} from "@/ui/diff.js"
-import { LoadingPane, StatusCard } from "@/ui/DetailsPane.js"
-import { DiffStats } from "@/ui/diffStats.js"
+} from "@/modules/pull-requests/diff/diff.js"
+import { LoadingPane, StatusCard } from "@/modules/items/detail/DetailsPane.js"
+import { DiffStats } from "@/modules/pull-requests/diff/diffStats.js"
 import { Divider, fitCell, PaddedRow, TextLine } from "@/ui/primitives.js"
-import { shortRepoName } from "@/ui/pullRequests.js"
+import { shortRepoName } from "@/modules/pull-requests/ui/pullRequests.js"
 
 const DiffPaneHeader = memo(({ pullRequest, paneWidth, loadingIndicator }: { pullRequest: PullRequestItem; paneWidth: number; loadingIndicator: string }) => {
 	const stats = diffStatText(pullRequest, loadingIndicator)

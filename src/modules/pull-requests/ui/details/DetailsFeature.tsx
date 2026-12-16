@@ -1,4 +1,4 @@
-import { DetailBody, DetailHeader, DetailsPane, DETAIL_BODY_SCROLL_LIMIT } from "@/ui/DetailsPane.js"
+import { DetailBody, DetailHeader, DetailsPane, DETAIL_BODY_SCROLL_LIMIT } from "@/modules/items/detail/DetailsPane.js"
 import { Filler, PlainLine } from "@/ui/primitives.js"
 import { colors } from "@/libs/theme/index.js"
 import { usePullRequestSurfaceStore } from "@/modules/pull-requests/state/store.js"
@@ -9,8 +9,8 @@ import { useItemStateStore } from "@/modules/items/ItemState.js"
 import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom } from "@/modules/pull-requests/state/pageState.js"
 import { useAtomValue } from "@effect/atom-react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
-import { pullRequestCommitsFor, pullRequestCommitsKey } from "@/ui/commits/atoms.js"
-import type { PullRequestTimelineEvent } from "@/ui/PullRequestTimeline.js"
+import { pullRequestCommitsFor, pullRequestCommitsKey } from "@/modules/pull-requests/commits/atoms.js"
+import type { PullRequestTimelineEvent } from "@/modules/pull-requests/ui/PullRequestTimeline.js"
 
 export const DetailsFeature = () => {
 	const layout = useWorkspaceLayout((state) => state.layout)

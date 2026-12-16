@@ -1,6 +1,6 @@
 import { ACTIVE_FILTER_BAR_HEIGHT } from "@/ui/ActiveFilterBar.js"
-import { getDetailHeaderHeight, getDetailJunctionRows, getScrollableDetailBodyHeight } from "@/ui/DetailsPane.js"
-import { pullRequestListVisualLineCount } from "@/ui/PullRequestList.js"
+import { getDetailHeaderHeight, getDetailJunctionRows, getScrollableDetailBodyHeight } from "@/modules/items/detail/DetailsPane.js"
+import { pullRequestListVisualLineCount } from "@/modules/pull-requests/ui/PullRequestList.js"
 import type { WorkspaceDerivations, WorkspaceDerivationsInput } from "@/app/shell/derivations.js"
 import { showsSplit, type ViewInput } from "@/app/shell/surfaceSplit.js"
 

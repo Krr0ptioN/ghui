@@ -4,7 +4,7 @@ import { motion, tween, useAnimatedColor } from "@/motion/index.js"
 import { FooterHints } from "@/ui/FooterHints.js"
 import type { RetryProgress } from "@/libs/items/retry.js"
 import { PlainLine } from "@/ui/primitives.js"
-import { useCommentsInteractionState } from "@/ui/comments/useCommentsInteractionState.js"
+import { useCommentsInteractionState } from "@/modules/items/comments/useCommentsInteractionState.js"
 import { useFilterPresentation } from "@/ui/filter/useFilterState.js"
 
 const NOTICE_TRANSITION = tween({ duration: motion.fast.duration })

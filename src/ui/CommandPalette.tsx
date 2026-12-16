@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react"
 import type { AppCommand } from "@/libs/command-runner/commands/palette.js"
 import { clampCommandIndex } from "@/libs/command-runner/index.js"
 import { colors } from "@/libs/theme/index.js"
-import { scrollTopForVisibleLine } from "@/ui/diff.js"
+import { scrollTopForVisibleLine } from "@/modules/pull-requests/diff/diff.js"
 import { Dialog, searchModalDims, SearchModalFrame } from "@/ui/dialog/index.js"
 import { Filler, fitCell, HintRow, PlainLine, TextLine, trimCell } from "@/ui/primitives/index.js"
 

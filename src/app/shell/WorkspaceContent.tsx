@@ -1,7 +1,7 @@
 import type { ScrollBoxRenderable, DiffRenderable } from "@opentui/core"
 import type { MutableRefObject } from "react"
 import type { DiffCommentSide, IssueItem, RepositoryDetails } from "@/domain.js"
-import type { RepositoryListItem } from "@/ui/RepoList.js"
+import type { RepositoryListItem } from "@/modules/repositories/ui/RepoList.js"
 import type { WorkspaceLayout } from "@/app/shell/layout.js"
 import type { WorkspaceDerivations } from "@/app/shell/derivations.js"
 import { IssueWorkspacePage } from "@/app/issues/page.js"

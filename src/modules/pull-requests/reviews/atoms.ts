@@ -11,8 +11,8 @@ import {
 	type ReviewedFileState,
 	type ViewedFileIntent,
 } from "@/modules/pull-requests/reviews/reviewTracking.js"
-import type { DiffFilePatch } from "@/ui/diff.js"
-import { reviewResumePullRequestAtom } from "@/ui/pullRequests/atoms.js"
+import type { DiffFilePatch } from "@/modules/pull-requests/diff/diff.js"
+import { reviewResumePullRequestAtom } from "@/modules/pull-requests/state/atoms.js"
 
 export const reviewSessionsAtom = Atom.make<readonly ReviewSession[]>([]).pipe(Atom.keepAlive)
 export const reviewSessionsLoadedAtom = Atom.make(false).pipe(Atom.keepAlive)

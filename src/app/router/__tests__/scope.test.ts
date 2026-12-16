@@ -14,7 +14,7 @@ describe("Workspace Scope", () => {
 		// terminal-render suite installs its mock environment.
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { activeViewAtom } from "./src/ui/pullRequests/atoms.ts"
+			import { activeViewAtom } from "./src/modules/pull-requests/state/atoms.ts"
 			import { selectedRepositoryAtom, workspaceScopeAtom } from "./src/app/router/atoms.ts"
 			import { visibleWorkspacePagesAtom } from "./src/app/router/pageRegistry.ts"
 			import { workspaceScopeForRepository } from "./src/app/router/scope.ts"

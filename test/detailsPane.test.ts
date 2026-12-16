@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { PullRequestComment, PullRequestItem } from "@/domain.js"
-import { bodyPreview, getDetailHeaderHeight, getDetailJunctionRows, getScrollableDetailBodyHeight, truncateConversationPath } from "@/ui/DetailsPane.js"
-import { diffStatText } from "@/ui/diff.js"
+import { bodyPreview, getDetailHeaderHeight, getDetailJunctionRows, getScrollableDetailBodyHeight, truncateConversationPath } from "@/modules/items/detail/DetailsPane.js"
+import { diffStatText } from "@/modules/pull-requests/diff/diff.js"
 
 const pullRequest = (body: string): PullRequestItem => ({
 	repository: "owner/repo",

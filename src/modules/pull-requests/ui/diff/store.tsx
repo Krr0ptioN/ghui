@@ -2,7 +2,15 @@ import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } fr
 import type { DiffRenderable, ScrollBoxRenderable } from "@opentui/core"
 import type { DiffCommentSide, PullRequestReviewComment } from "@/domain.js"
 import type { ThemeId } from "@/libs/theme/index.js"
-import type { DiffView, DiffWhitespaceMode, DiffWrapMode, PullRequestDiffState, StackedDiffCommentAnchor, StackedDiffFilePatch, DiffFilePatch } from "@/ui/diff.js"
+import type {
+	DiffView,
+	DiffWhitespaceMode,
+	DiffWrapMode,
+	PullRequestDiffState,
+	StackedDiffCommentAnchor,
+	StackedDiffFilePatch,
+	DiffFilePatch,
+} from "@/modules/pull-requests/diff/diff.js"
 import type { ChangedFileSearchResult } from "@/ui/modals/shared.js"
 import { useStore } from "zustand"
 import { createStore, type StoreApi } from "zustand/vanilla"
