@@ -1,13 +1,12 @@
-import { RegistryContext } from "@effect/atom-react"
-import { useContext } from "react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import type { IssueItem, PullRequestItem } from "@/domain.js"
-import { orderedCommentsAtom, selectedCommentsAtom } from "@/ui/comments/atoms.js"
-import { selectedIssueAtom } from "@/ui/issues/atoms.js"
-import { selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
-import { activeWorkspacePageIdAtom, setWorkspacePagePath } from "@/workspace/pageRegistry.js"
+import { orderedCommentsAtom, selectedCommentsAtom } from "@/modules/items/comments/atoms.js"
+import { selectedIssueAtom } from "@/modules/issues/state/atoms.js"
+import { selectedPullRequestAtom } from "@/modules/pull-requests/state/atoms.js"
+import { activeWorkspacePageIdAtom, setWorkspacePagePath } from "@/app/router/pageRegistry.js"
 import { errorMessage } from "@/common/error/index.js"
-import { useCommentsViewSelectionActions } from "@/ui/comments/useCommentsViewSelectionActions.js"
-import { useItemStateApi, useItemStateStore } from "@/surfaces/item/ItemState.js"
+import { useCommentsViewSelectionActions } from "@/modules/items/comments/useCommentsViewSelectionActions.js"
+import { useItemStateApi, useItemStateStore } from "@/modules/items/ItemState.js"
 
 export interface UseCommentsViewActionsInput {
 	readonly loadPullRequestComments: (pr: PullRequestItem, force?: boolean) => void
@@ -43,7 +42,7 @@ export const useCommentsViewActions = ({
 	openUrl,
 	flashNotice,
 }: UseCommentsViewActionsInput): CommentsViewActions => {
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	if (!registry) throw new Error("Comments actions require the Effect atom registry")
 	const itemState = useItemStateApi()
 	const setCommentsViewActive = useItemStateStore((state) => state.setCommentsViewActive)

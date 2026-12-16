@@ -1,6 +1,6 @@
 import type { IssueItem, PullRequestItem } from "@/domain.js"
-import type { WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
-import type { RepositoryListItem } from "@/ui/RepoList.js"
+import type { WorkspaceTopLevelPageId } from "@/app/router/pageRegistry.js"
+import type { RepositoryListItem } from "@/modules/repositories/ui/RepoList.js"
 
 export interface UseListSelectionSteppingInput {
 	readonly activeWorkspacePageId: WorkspaceTopLevelPageId

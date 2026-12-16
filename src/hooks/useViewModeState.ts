@@ -1,10 +1,10 @@
-import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react"
-import { useContext } from "react"
-import { detailScrollOffsetAtom } from "@/ui/detail/atoms.js"
-import { activeWorkspacePageIdAtom, setWorkspacePagePath, visibleWorkspacePagePathAtom } from "@/workspace/pageRegistry.js"
-import { pullRequestChecksActiveAtom, pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
-import { useItemStateStore } from "@/surfaces/item/ItemState.js"
-import { diffCommentRangeStartIndexAtom } from "@/ui/diff/atoms.js"
+import { useAtomSet, useAtomValue } from "@effect/atom-react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
+import { detailScrollOffsetAtom } from "@/modules/items/detail/atoms.js"
+import { activeWorkspacePageIdAtom, setWorkspacePagePath, visibleWorkspacePagePathAtom } from "@/app/router/pageRegistry.js"
+import { pullRequestChecksActiveAtom, pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/modules/pull-requests/state/pageState.js"
+import { useItemStateStore } from "@/modules/items/ItemState.js"
+import { diffCommentRangeStartIndexAtom } from "@/modules/pull-requests/diff/atoms.js"
 
 /**
  * The three full-screen view-mode flags plus the comments-view
@@ -12,7 +12,7 @@ import { diffCommentRangeStartIndexAtom } from "@/ui/diff/atoms.js"
  * inside `PullRequestSurface` and which keymap layer is active.
  */
 export const useViewModeState = () => {
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	if (!registry) throw new Error("Workspace page mode requires the Effect atom registry")
 	const activePage = useAtomValue(activeWorkspacePageIdAtom)
 	const issueDetail = useItemStateStore((state) => state.issueDetailFullView)

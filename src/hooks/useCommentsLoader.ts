@@ -3,9 +3,9 @@ import { useAtomSet } from "@effect/atom-react"
 import type { IssueItem, PullRequestComment, PullRequestItem } from "@/domain.js"
 import { errorMessage } from "@/common/error/index.js"
 import { capRecord } from "@/recordCap.js"
-import { pullRequestDiffKey } from "@/ui/diff.js"
-import type { StoredCommentLoadState } from "@/ui/comments/loadState.js"
-import { pullRequestCommentsAtom, pullRequestCommentsLoadedAtom } from "@/ui/comments/atoms.js"
+import { pullRequestDiffKey } from "@/modules/pull-requests/diff/diff.js"
+import type { StoredCommentLoadState } from "@/modules/items/comments/loadState.js"
+import { pullRequestCommentsAtom, pullRequestCommentsLoadedAtom } from "@/modules/items/comments/atoms.js"
 
 // Cap of the in-memory comments cache. One entry per PR/issue ever opened;
 // without a cap, day-long TUI sessions accumulate forever.

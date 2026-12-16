@@ -2,7 +2,7 @@ import type { ScrollBoxRenderable } from "@opentui/core"
 import type { MutableRefObject } from "react"
 import type { PullRequestItem } from "@/domain.js"
 import type { CommentModalState } from "@/ui/modals/types.js"
-import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
+import type { WorkspacePageId } from "@/app/router/pageRegistry.js"
 
 export interface UseImperativeActionsInput {
 	readonly contentWidth: number

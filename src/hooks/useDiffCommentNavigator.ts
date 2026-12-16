@@ -1,7 +1,7 @@
 import { useEffect, type MutableRefObject } from "react"
 import type { ScrollBoxRenderable } from "@opentui/core"
 import type { DiffCommentSide, PullRequestItem } from "@/domain.js"
-import type { DiffFilePatch, StackedDiffCommentAnchor, StackedDiffFilePatch } from "@/ui/diff.js"
+import type { DiffFilePatch, StackedDiffCommentAnchor, StackedDiffFilePatch } from "@/modules/pull-requests/diff/diff.js"
 import {
 	diffAnchorOnSide,
 	diffCommentLocationKey,
@@ -10,8 +10,8 @@ import {
 	scrollTopForVisibleLine,
 	stackedDiffFileIndexAtLine,
 	verticalDiffAnchor,
-} from "@/ui/diff.js"
-import { diffCommentRangeSelection, sameDiffCommentTarget } from "@/ui/diff/comments.js"
+} from "@/modules/pull-requests/diff/diff.js"
+import { diffCommentRangeSelection, sameDiffCommentTarget } from "@/modules/pull-requests/diff/comments.js"
 
 const DIFF_STICKY_HEADER_LINES = 2
 import type { ChangedFilesModalState, CommentModalState } from "@/ui/modals/types.js"
@@ -131,8 +131,13 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 
 	useEffect(() => {
 		if (!diffFullView) return
-		const interval = globalThis.setInterval(syncDiffScrollState, 80)
-		return () => globalThis.clearInterval(interval)
+		const scroll = diffScrollRef.current
+		if (!scroll) return
+		scroll.verticalScrollBar.on("change", syncDiffScrollState)
+		scroll.afterLayout(syncDiffScrollState)
+		return () => {
+			scroll.verticalScrollBar.off("change", syncDiffScrollState)
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [diffFullView, stackedDiffFiles])
 

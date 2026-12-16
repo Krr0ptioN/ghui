@@ -1,4 +1,4 @@
-import type { CommentSegment } from "@/ui/comments.js"
+import type { CommentSegment } from "@/modules/items/comments/comments.js"
 
 export interface InlinePalette {
 	readonly text: string

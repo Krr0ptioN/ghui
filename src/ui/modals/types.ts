@@ -3,7 +3,7 @@ import type { DiffCommentSide, PullRequestLabel } from "@/domain.js"
 import { initialMergeModalState, type MergeModalState } from "@/modules/pull-requests/mergeModalState.js"
 import { initialThemeModalState, type ThemeModalState } from "@/libs/theme/modalState.js"
 export { initialThemeModalState, type ThemeModalState } from "@/libs/theme/modalState.js"
-import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
+import type { WorkspacePageId } from "@/app/router/pageRegistry.js"
 
 export interface LabelModalState {
 	readonly repository: string | null

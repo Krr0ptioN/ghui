@@ -6,22 +6,22 @@ import { Clipboard } from "@/services/Clipboard.js"
 import { EditorOpener } from "@/services/EditorOpener.js"
 import { GitHubService } from "@/libs/github/index.js"
 import { saveStoredDiffWhitespaceMode } from "@/modules/pull-requests/index.js"
-import { selectedCommentKeyAtom } from "@/ui/comments/atoms.js"
-import { detailScrollOffsetAtom } from "@/ui/detail/atoms.js"
-import { diffCommentRangeStartIndexAtom, diffRenderViewAtom, diffWhitespaceModeAtom, diffWrapModeAtom } from "@/ui/diff/atoms.js"
-import { pullRequestRunsFor, runsKey } from "@/ui/runs/atoms.js"
-import { closeRunsViewEffect, openRunsViewEffect } from "@/ui/runs/actions.js"
+import { selectedCommentKeyAtom } from "@/modules/items/comments/atoms.js"
+import { detailScrollOffsetAtom } from "@/modules/items/detail/atoms.js"
+import { diffCommentRangeStartIndexAtom, diffRenderViewAtom, diffWhitespaceModeAtom, diffWrapModeAtom } from "@/modules/pull-requests/diff/atoms.js"
+import { pullRequestRunsFor, runsKey } from "@/modules/pull-requests/runs/atoms.js"
+import { closeRunsViewEffect, openRunsViewEffect } from "@/modules/pull-requests/runs/actions.js"
 import { clearFilterEffect, openFilterEditingEffect, resetFilterForWorkspaceSwitchEffect } from "@/ui/filter/actions.js"
-import { selectedIssueAtom } from "@/ui/issues/atoms.js"
+import { selectedIssueAtom } from "@/modules/issues/state/atoms.js"
 import { activeModalAtom } from "@/ui/modals/atoms.js"
 import { submitReviewOptions } from "@/ui/modals/shared.js"
 import { initialCommandPaletteState, initialCommentModalState, initialOpenRepositoryModalState, Modal } from "@/ui/modals/types.js"
 import { noticeAtom } from "@/ui/notice/atoms.js"
 import type { PullRequestUserQueueMode } from "@/domain.js"
 import { pullRequestQueueModes } from "@/domain.js"
-import { issueMetadataText, pullRequestMetadataText } from "@/ui/pullRequests.js"
-import { labelCacheAtom, reviewResumePullRequestAtom, selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
-import { activeWorkspacePageAtom, selectedRepositoryAtom } from "@/workspace/atoms.js"
+import { issueMetadataText, pullRequestMetadataText } from "@/modules/pull-requests/ui/pullRequests.js"
+import { labelCacheAtom, reviewResumePullRequestAtom, selectedPullRequestAtom } from "@/modules/pull-requests/state/atoms.js"
+import { activeWorkspacePageAtom, selectedRepositoryAtom } from "@/app/router/atoms.js"
 import {
 	activeWorkspacePageIdAtom,
 	visibleWorkspacePagesAtom,
@@ -29,7 +29,7 @@ import {
 	workspacePages,
 	type WorkspaceTopLevelPageId,
 	workspacePageLabels,
-} from "@/workspace/pageRegistry.js"
+} from "@/app/router/pageRegistry.js"
 import {
 	changedFilesReasonAtom,
 	changedFilesSubtitleAtom,

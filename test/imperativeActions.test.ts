@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import { useImperativeActions } from "@/hooks/useImperativeActions.js"
-import { activeWorkspacePageAtom } from "@/workspace/atoms.js"
-import { setWorkspacePagePath } from "@/workspace/pageRegistry.js"
+import { activeWorkspacePageAtom } from "@/app/router/atoms.js"
+import { setWorkspacePagePath } from "@/app/router/pageRegistry.js"
 import type { PullRequestItem } from "@/domain.js"
 
 describe("imperative actions", () => {

@@ -1,6 +1,6 @@
 import type { PullRequestReviewComment } from "@/domain.js"
 import { colors } from "@/libs/theme/index.js"
-import { CommentSegmentsLine } from "@/ui/comments.js"
+import { CommentSegmentsLine } from "@/modules/items/comments/comments.js"
 import { fitCell, HintRow, PlainLine, standardModalDims, StandardModal } from "@/ui/primitives.js"
 import { commentThreadRows } from "@/ui/modals/shared.js"
 import type { CommentThreadModalState } from "@/ui/modals/types.js"

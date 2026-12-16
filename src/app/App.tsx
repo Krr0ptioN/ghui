@@ -1,8 +1,8 @@
-import { WorkspaceFrame, workspaceFrameProps } from "@/app/WorkspaceFrame.js"
-import { CommandRuntimeSync } from "@/surfaces/CommandRuntimeSync.js"
+import { WorkspaceFrame, workspaceFrameProps } from "@/app/layout.js"
+import { CommandRuntimeSync } from "@/app/shell/CommandRuntimeSync.js"
 import { useAppShell } from "@/hooks/useAppShell.js"
 import { AcceptableTerminalSizeBoundary } from "@/app/boundaries/index.js"
-import { WorkspacePageStateProvider } from "@/surfaces/item/ItemState.js"
+import { WorkspacePageStateProvider } from "@/modules/items/ItemState.js"
 
 interface AppProps {
 	readonly systemThemeGeneration?: number

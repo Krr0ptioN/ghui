@@ -6,8 +6,8 @@ describe("item view atoms", () => {
 		const probe = `
 			import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { activeIssueViewAtom, issuesAtom, issueQueueLoadCacheAtom } from "./src/ui/issues/atoms.ts"
-			import { activeViewAtom, pullRequestsAtom, queueLoadCacheAtom } from "./src/ui/pullRequests/atoms.ts"
+			import { activeIssueViewAtom, issuesAtom, issueQueueLoadCacheAtom } from "./src/modules/issues/state/atoms.ts"
+			import { activeViewAtom, pullRequestsAtom, queueLoadCacheAtom } from "./src/modules/pull-requests/state/atoms.ts"
 			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"
 			import { viewCacheKey } from "./src/modules/pull-requests/pullRequestViews.ts"
 			const registry = AtomRegistry.make()
@@ -64,7 +64,7 @@ describe("item view atoms", () => {
 		const probe = `
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { pullRequestDetailsForRevision, recentlyCompletedPullRequestsAtom } from "./src/ui/pullRequests/atoms.ts"
+			import { pullRequestDetailsForRevision, recentlyCompletedPullRequestsAtom } from "./src/modules/pull-requests/state/atoms.ts"
 			const registry = AtomRegistry.make()
 			const completedUrl = "https://github.com/owner/repo/pull/1000"
 			const first = pullRequestDetailsForRevision("owner/repo\\u00001000\\u0000deadbeef00000000")
@@ -94,7 +94,7 @@ describe("item view atoms", () => {
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { filterQueryAtom } from "./src/ui/filter/atoms.ts"
-			import { activeViewAtom, pullRequestLoadMoreSlotAvailableAtom, pullRequestsAtom } from "./src/ui/pullRequests/atoms.ts"
+			import { activeViewAtom, pullRequestLoadMoreSlotAvailableAtom, pullRequestsAtom } from "./src/modules/pull-requests/state/atoms.ts"
 			const registry = AtomRegistry.make()
 			const view = { _tag: "Queue", mode: "authored", repository: null }
 			registry.set(activeViewAtom, view)
@@ -120,7 +120,7 @@ describe("item view atoms", () => {
 		// layer used by terminal-render tests in the same Bun test run.
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { activeViewAtom, loadedPullRequestCountAtom, queueLoadCacheAtom, visiblePullRequestsAtom } from "./src/ui/pullRequests/atoms.ts"
+			import { activeViewAtom, loadedPullRequestCountAtom, queueLoadCacheAtom, visiblePullRequestsAtom } from "./src/modules/pull-requests/state/atoms.ts"
 			import { viewCacheKey } from "./src/modules/pull-requests/pullRequestViews.ts"
 			const registry = AtomRegistry.make()
 			const repositoryView = { _tag: "Repository", repository: "anomalyco/opencode" }
@@ -146,7 +146,7 @@ describe("item view atoms", () => {
 	test("issue display atoms follow the active cached view after a repo filter switch", async () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { activeIssueViewAtom, issueListAtom, issueQueueLoadCacheAtom, loadedIssueCountAtom } from "./src/ui/issues/atoms.ts"
+			import { activeIssueViewAtom, issueListAtom, issueQueueLoadCacheAtom, loadedIssueCountAtom } from "./src/modules/issues/state/atoms.ts"
 			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"
 			const registry = AtomRegistry.make()
 			const repositoryView = { _tag: "Repository", repository: "anomalyco/opencode" }
@@ -172,11 +172,11 @@ describe("item view atoms", () => {
 	test("commands and comments target the same filtered issue the surface displays", async () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { activeIssueViewAtom, issueListAtom, issueQueueLoadCacheAtom, selectedIssueAtom } from "./src/ui/issues/atoms.ts"
+			import { activeIssueViewAtom, issueListAtom, issueQueueLoadCacheAtom, selectedIssueAtom } from "./src/modules/issues/state/atoms.ts"
 			import { filterQueryAtom } from "./src/ui/filter/atoms.ts"
-			import { selectedIssueIndexAtom } from "./src/ui/issues/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
-			import { selectedCommentSubjectAtom } from "./src/ui/comments/atoms.ts"
+			import { selectedIssueIndexAtom } from "./src/modules/issues/state/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
+			import { selectedCommentSubjectAtom } from "./src/modules/items/comments/atoms.ts"
 			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"
 			const registry = AtomRegistry.make()
 			const view = { _tag: "Queue", mode: "authored", repository: null }
@@ -196,9 +196,9 @@ describe("item view atoms", () => {
 	test("the issue load-more row does not leave the last issue selected", async () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { activeIssueViewAtom, issueQueueLoadCacheAtom, selectedIssueAtom } from "./src/ui/issues/atoms.ts"
-			import { selectedIssueIndexAtom } from "./src/ui/issues/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeIssueViewAtom, issueQueueLoadCacheAtom, selectedIssueAtom } from "./src/modules/issues/state/atoms.ts"
+			import { selectedIssueIndexAtom } from "./src/modules/issues/state/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"
 			const registry = AtomRegistry.make()
 			const view = { _tag: "Queue", mode: "authored", repository: null }
@@ -216,7 +216,7 @@ describe("item view atoms", () => {
 	test("an authoritative issue refresh removes a closed optimistic override", async () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-			import { activeIssueViewAtom, issueListAtom, issueOverridesAtom, issueQueueLoadCacheAtom } from "./src/ui/issues/atoms.ts"
+			import { activeIssueViewAtom, issueListAtom, issueOverridesAtom, issueQueueLoadCacheAtom } from "./src/modules/issues/state/atoms.ts"
 			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"
 			const registry = AtomRegistry.make()
 			const view = { _tag: "Queue", mode: "authored", repository: null }

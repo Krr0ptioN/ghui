@@ -11,7 +11,6 @@ import { setTuiSuspender } from "@/tuiSuspension.js"
 import { loadStoredSystemThemeAutoReload } from "@/libs/theme/index.js"
 import { colors, setSystemThemeColors } from "@/libs/theme/index.js"
 import { LoadingLogoPane } from "@/ui/LoadingLogo.js"
-import { SPINNER_INTERVAL_MS } from "@/ui/spinner.js"
 
 process.env.OTUI_USE_ALTERNATE_SCREEN = "true"
 
@@ -50,20 +49,14 @@ const logReloadEvent = (event: SystemThemeReloadEvent) => {
 const StartupLogo = ({ hint }: { readonly hint: string }) => {
 	const startupRenderer = useRenderer()
 	const { width, height } = useTerminalDimensions()
-	const [frame, setFrame] = useState(0)
 
 	useEffect(() => {
 		startupRenderer.setBackgroundColor(colors.background)
 	}, [startupRenderer])
 
-	useEffect(() => {
-		const interval = globalThis.setInterval(() => setFrame((current) => current + 1), SPINNER_INTERVAL_MS)
-		return () => globalThis.clearInterval(interval)
-	}, [])
-
 	return (
 		<box width={width} height={height} flexDirection="column" backgroundColor={colors.background}>
-			<LoadingLogoPane content={{ hint }} width={width} height={height} frame={frame} />
+			<LoadingLogoPane content={{ hint }} width={width} height={height} />
 		</box>
 	)
 }

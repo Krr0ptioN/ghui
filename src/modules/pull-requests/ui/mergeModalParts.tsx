@@ -4,7 +4,7 @@ import { allowedMergeMethodList } from "@/modules/pull-requests/domain.js"
 import type { RepositoryMergeMethods } from "@/modules/repositories/index.js"
 import { colors } from "@/libs/theme/index.js"
 import { TokenLine, type Token } from "@/ui/primitives.js"
-import { shortRepoName } from "@/ui/pullRequests.js"
+import { shortRepoName } from "@/modules/pull-requests/ui/pullRequests.js"
 
 export const mergeUnavailableReason = (info: PullRequestMergeInfo | null): string => {
 	if (!info) return "Loading merge status from GitHub."

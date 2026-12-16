@@ -1,7 +1,7 @@
 import type { PullRequestLabel, PullRequestReviewComment, PullRequestReviewEvent } from "@/domain.js"
 import { colors } from "@/libs/theme/index.js"
-import { commentDisplayRows, type CommentDisplayLine } from "@/ui/comments.js"
-import type { DiffFilePatch } from "@/ui/diff.js"
+import { commentDisplayRows, type CommentDisplayLine } from "@/modules/items/comments/comments.js"
+import type { DiffFilePatch } from "@/modules/pull-requests/diff/diff.js"
 
 export const filterLabels = (labels: readonly PullRequestLabel[], query: string): readonly PullRequestLabel[] => {
 	const normalized = query.trim().toLowerCase()
