@@ -7,9 +7,9 @@ import { repoKeymap } from "@/modules/repositories/keymap/index.js"
 import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 import { DETAIL_BODY_SCROLL_LIMIT } from "@/ui/DetailsPane.js"
 import { getRepoDetailJunctionRows, RepoDetailPane, RepoList, type RepositoryListItem } from "@/ui/RepoList.js"
-import { selectedRepositoryIndexAtom } from "@/workspace/atoms.js"
-import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
-import { WorkspacePage } from "@/workspace/WorkspacePage.js"
+import { selectedRepositoryIndexAtom } from "@/app/router/atoms.js"
+import { useWorkspaceLayout } from "@/app/shell/WorkspaceLayoutContext.js"
+import { WorkspacePage } from "@/app/router/WorkspacePage.js"
 
 export interface RepoWorkspacePageProps {
 	readonly keymapProps?: WorkspacePageKeymapProps

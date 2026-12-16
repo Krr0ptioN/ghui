@@ -41,9 +41,9 @@ import {
 import { buildPullRequestListRows, pullRequestListRowIndex, type PullRequestGroups, type PullRequestListRow } from "@/ui/PullRequestList.js"
 import { useScrollFollowSelected } from "@/ui/useScrollFollowSelected.js"
 import { useScrollPersistence } from "@/ui/useScrollPersistence.js"
-import { AUTO_REFRESH_JITTER_MS, FOCUS_RETURN_REFRESH_MIN_MS, FOCUSED_IDLE_REFRESH_MS } from "@/workspace/placeholders.js"
-import { selectedRepositoryAtom } from "@/workspace/atoms.js"
-import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
+import { AUTO_REFRESH_JITTER_MS, FOCUS_RETURN_REFRESH_MIN_MS, FOCUSED_IDLE_REFRESH_MS } from "@/app/shell/placeholders.js"
+import { selectedRepositoryAtom } from "@/app/router/atoms.js"
+import type { WorkspacePageId } from "@/app/router/pageRegistry.js"
 
 type SetState<T> = (next: T | ((prev: T) => T)) => void
 

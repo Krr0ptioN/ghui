@@ -1,4 +1,4 @@
-import type { WorkspaceTopLevelPage } from "@/workspace/pageRegistry.js"
+import type { WorkspaceTopLevelPage } from "@/app/router/pageRegistry.js"
 import * as Atom from "effect/unstable/reactivity/Atom"
 import { reviewSessionsAtom } from "@/modules/pull-requests/reviews/atoms.js"
 

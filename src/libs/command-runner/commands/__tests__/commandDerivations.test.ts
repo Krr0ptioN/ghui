@@ -6,7 +6,7 @@ describe("PR command derivations", () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { commandSnapshotsAtom } from "./src/libs/command-runner/commands/atoms.ts"
-			import { workspaceScopeAtom } from "./src/workspace/atoms.ts"
+			import { workspaceScopeAtom } from "./src/app/router/atoms.ts"
 			const registry = AtomRegistry.make()
 			const shortcuts = () => Object.fromEntries(registry.get(commandSnapshotsAtom).filter((command) => command.id.startsWith("workspace.")).map((command) => [command.id, command.shortcut ?? null]))
 			const user = shortcuts()
@@ -27,7 +27,7 @@ describe("PR command derivations", () => {
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { noOpenPullRequestReasonAtom } from "./src/libs/command-runner/commands/derivations.ts"
 			import { activeViewAtom, queueLoadCacheAtom } from "./src/ui/pullRequests/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			const registry = AtomRegistry.make()
 			const view = { _tag: "Repository", repository: "owner/repo" }
 			const pr = { repository: "owner/repo", author: "kit", headRefOid: "abc", headRefName: "feature", baseRefName: "main", defaultBranchName: "main", number: 1, title: "Open PR", body: "", labels: [], additions: 0, deletions: 0, changedFiles: 0, state: "open", reviewStatus: "none", checkStatus: "none", checkSummary: null, checks: [], autoMergeEnabled: false, mergeStatus: "unknown", detailLoaded: false, createdAt: new Date(), updatedAt: new Date(), closedAt: null, url: "https://github.com/owner/repo/pull/1" }
@@ -46,7 +46,7 @@ describe("Issue command derivations", () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { workspacePageAlreadyActiveReasonAtom } from "./src/libs/command-runner/commands/derivations.ts"
-			import { workspaceScopeAtom } from "./src/workspace/atoms.ts"
+			import { workspaceScopeAtom } from "./src/app/router/atoms.ts"
 			const registry = AtomRegistry.make()
 			registry.set(workspaceScopeAtom, { _tag: "Repository", repository: "owner/repo" })
 			console.log(registry.get(workspacePageAlreadyActiveReasonAtom("repos")))
@@ -60,7 +60,7 @@ describe("Issue command derivations", () => {
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { noOpenIssueReasonAtom } from "./src/libs/command-runner/commands/derivations.ts"
 			import { activeIssueViewAtom, issueQueueLoadCacheAtom } from "./src/ui/issues/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"
 			const registry = AtomRegistry.make()
 			const view = { _tag: "Queue", mode: "authored", repository: null }

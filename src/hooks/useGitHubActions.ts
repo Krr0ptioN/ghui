@@ -6,7 +6,7 @@ import { toggleDraftAtom } from "@/modules/pull-requests/index.js"
 import { addIssueLabelAtom, closeIssueAtom, issuesAtom, removeIssueLabelAtom } from "@/ui/issues/atoms.js"
 import { listIssueCommentsAtom, listPullRequestCommentsAtom } from "@/ui/comments/atoms.js"
 import { openUrlAtom, submitPullRequestReviewAtom } from "@/services/systemAtoms.js"
-import { readRepoRollupAtom, readWorkspacePreferencesAtom, writeWorkspacePreferencesAtom } from "@/workspace/atoms.js"
+import { readRepoRollupAtom, readWorkspacePreferencesAtom, writeWorkspacePreferencesAtom } from "@/app/router/atoms.js"
 
 /**
  * Bundle of `useAtomSet` calls for every GitHubService action the App

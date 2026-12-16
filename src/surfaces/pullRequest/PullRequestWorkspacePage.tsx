@@ -30,8 +30,8 @@ import {
 } from "@/ui/pullRequests/atoms.js"
 import { useVisibleFilterText } from "@/ui/filter/useFilterState.js"
 import { errorMessage } from "@/common/error/index.js"
-import { getDetailPlaceholderContent } from "@/workspace/placeholders.js"
-import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
+import { getDetailPlaceholderContent } from "@/app/shell/placeholders.js"
+import { useWorkspaceLayout } from "@/app/shell/WorkspaceLayoutContext.js"
 import {
 	diffCommentAnchorIndexAtom,
 	diffCommentRangeStartIndexAtom,
@@ -48,7 +48,7 @@ import {
 } from "@/ui/diff/atoms.js"
 import { useDiffCommentDerivations } from "@/hooks/useDiffCommentDerivations.js"
 import { pullRequestReviewKey, reviewedFilesForPullRequestAtom } from "@/modules/pull-requests/reviews/atoms.js"
-import { selectedRepositoryAtom } from "@/workspace/atoms.js"
+import { selectedRepositoryAtom } from "@/app/router/atoms.js"
 import { useRunsView } from "@/hooks/useRunsView.js"
 import { useModalStack } from "@/hooks/useModalStack.js"
 import { filterChangedFiles } from "@/ui/modals/shared.js"
@@ -58,9 +58,9 @@ import { pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.j
 import { WorkspaceKeymap } from "@/surfaces/WorkspaceKeymap.js"
 import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 import { useListSelectionStepping } from "@/hooks/useListSelectionStepping.js"
-import { groupIndexAt } from "@/workspace/headerDerivations.js"
-import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom } from "@/workspace/pageRegistry.js"
-import { workspaceShortcutIndex } from "@/workspace/keymap/index.js"
+import { groupIndexAt } from "@/app/shell/headerDerivations.js"
+import { visibleWorkspacePagesAtom, visibleWorkspacePagePathAtom, workspacePageChildrenAtom } from "@/app/router/pageRegistry.js"
+import { workspaceShortcutIndex } from "@/app/keymap/workspace/index.js"
 import { pullRequestDetailKeymap, pullRequestKeymap } from "@/modules/pull-requests/keymap/index.js"
 export { pullRequestWorkspacePage } from "@/surfaces/pullRequest/page.js"
 

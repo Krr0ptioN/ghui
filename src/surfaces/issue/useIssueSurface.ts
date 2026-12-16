@@ -34,7 +34,7 @@ import { issueListRowIndex } from "@/ui/IssueList.js"
 import { useClampedIndex } from "@/ui/useClampedIndex.js"
 import { useScrollFollowSelected } from "@/ui/useScrollFollowSelected.js"
 import { useScrollPersistence } from "@/ui/useScrollPersistence.js"
-import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
+import type { WorkspacePageId } from "@/app/router/pageRegistry.js"
 
 type SetState<T> = (next: T | ((prev: T) => T)) => void
 

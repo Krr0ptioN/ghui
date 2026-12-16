@@ -6,7 +6,7 @@ import type { PullRequestDiffState } from "@/ui/diff.js"
 import type { DetailHydrationState } from "@/ui/pullRequests/useDetailHydration.js"
 import { SPINNER_FRAMES } from "@/ui/spinner.js"
 import { useSpinnerFrame } from "@/ui/useSpinnerFrame.js"
-import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
+import type { WorkspacePageId } from "@/app/router/pageRegistry.js"
 
 interface PullRequestLoadShape {
 	readonly fetchedAt?: Date | null

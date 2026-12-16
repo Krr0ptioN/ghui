@@ -1,7 +1,7 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import { detailScrollOffsetAtom } from "@/ui/detail/atoms.js"
-import { activeWorkspacePageIdAtom, setWorkspacePagePath, visibleWorkspacePagePathAtom } from "@/workspace/pageRegistry.js"
+import { activeWorkspacePageIdAtom, setWorkspacePagePath, visibleWorkspacePagePathAtom } from "@/app/router/pageRegistry.js"
 import { pullRequestChecksActiveAtom, pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
 import { useItemStateStore } from "@/surfaces/item/ItemState.js"
 import { diffCommentRangeStartIndexAtom } from "@/ui/diff/atoms.js"

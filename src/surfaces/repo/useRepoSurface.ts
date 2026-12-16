@@ -6,9 +6,9 @@ import { useVisibleFilterText } from "@/ui/filter/useFilterState.js"
 import { useRepositoryDetails } from "@/ui/pullRequests/useRepositoryDetails.js"
 import type { RepositoryListItem } from "@/ui/RepoList.js"
 import { useClampedIndex } from "@/ui/useClampedIndex.js"
-import { buildRepositoryItems, type CatalogEntry } from "@/workspace/repositoryItems.js"
-import { favoriteRepositoriesAtom, recentRepositoriesAtom, repoRollupAtom, selectedRepositoryIndexAtom } from "@/workspace/atoms.js"
-import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
+import { buildRepositoryItems, type CatalogEntry } from "@/app/repos/repositoryItems.js"
+import { favoriteRepositoriesAtom, recentRepositoriesAtom, repoRollupAtom, selectedRepositoryIndexAtom } from "@/app/router/atoms.js"
+import type { WorkspacePageId } from "@/app/router/pageRegistry.js"
 import type { RepoRollupRow } from "@/services/CacheService.js"
 
 // Match @effect/atom-react's polymorphic setter: accepts either a value

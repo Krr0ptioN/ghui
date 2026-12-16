@@ -10,7 +10,7 @@ describe("command runtime", () => {
 			import { closeRunsViewEffect, openRunsViewEffect } from "./src/ui/runs/actions.ts"
 			import { registerHandoff } from "./src/libs/command-runner/commands/handoffs.ts"
 			import { runDetailSelectionAtom, runsListSelectionAtom, selectedRunIdAtom } from "./src/ui/runs/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			const registry = AtomRegistry.make()
 			registerHandoff("resetItemPageModes", () => {})
 			registry.set(selectedRunIdAtom, 42)
@@ -34,7 +34,7 @@ describe("command runtime", () => {
 			import { registerHandoff } from "./src/libs/command-runner/commands/handoffs.ts"
 			import { diffCommentRangeStartIndexAtom } from "./src/ui/diff/atoms.ts"
 			import { filterModeAtom } from "./src/ui/filter/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			const registry = AtomRegistry.make()
 			const itemModes = { detail: true, comments: true }
 			registerHandoff("resetItemPageModes", () => { itemModes.detail = false; itemModes.comments = false })
@@ -58,7 +58,7 @@ describe("command runtime", () => {
 			import { Effect } from "effect"
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { commandsById } from "./src/libs/command-runner/commands/index.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [[activeWorkspacePageAtom, ["pullRequests"]]] })
 			const run = async (id) => {
 				const command = commandsById.get(id)
@@ -84,7 +84,7 @@ describe("command runtime", () => {
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { commandsById } from "./src/libs/command-runner/commands/index.ts"
 			import { reviewResumePullRequestAtom } from "./src/ui/pullRequests/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [[activeWorkspacePageAtom, ["pullRequests"]]] })
 			registry.set(reviewResumePullRequestAtom, { repository: "owner/repo", number: 42, headRefOid: "abc123" })
 			const run = async (id) => {
@@ -113,7 +113,7 @@ describe("command runtime", () => {
 			import { Clipboard } from "./src/services/Clipboard.ts"
 			import { noticeAtom } from "./src/ui/notice/atoms.ts"
 			import { selectedPullRequestAtom } from "./src/ui/pullRequests/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [
 				[activeWorkspacePageAtom, ["pullRequests"]],
 				[selectedPullRequestAtom, {
@@ -162,7 +162,7 @@ describe("command runtime", () => {
 			import { Clipboard } from "./src/services/Clipboard.ts"
 			import { selectedIssueAtom } from "./src/ui/issues/atoms.ts"
 			import { noticeAtom } from "./src/ui/notice/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			const registry = AtomRegistry.make({ initialValues: [
 				[activeWorkspacePageAtom, ["issues"]],
 				[selectedIssueAtom, {

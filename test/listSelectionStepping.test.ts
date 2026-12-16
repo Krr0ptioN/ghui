@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import type { IssueItem, PullRequestItem } from "@/domain.js"
 import { useListSelectionStepping, type UseListSelectionSteppingInput } from "@/hooks/useListSelectionStepping.js"
 import type { RepositoryListItem } from "@/ui/RepoList.js"
-import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
+import type { WorkspacePageId } from "@/app/router/pageRegistry.js"
 
 const createStepping = (activeWorkspacePageId: WorkspacePageId) => {
 	const selected = { pullRequests: 0, issues: 0, repos: 0 }

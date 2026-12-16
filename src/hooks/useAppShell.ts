@@ -17,16 +17,16 @@ import {
 	visibleWorkspacePagesAtom,
 	type WorkspacePageId,
 	type WorkspaceTopLevelPageId,
-} from "@/workspace/pageRegistry.js"
+} from "@/app/router/pageRegistry.js"
 import { useRepoSurface } from "@/surfaces/repo/useRepoSurface.js"
 import { usePullRequestSurface } from "@/surfaces/pullRequest/usePullRequestSurface.js"
-import { computeLayout, diffFilePanelWidthFor } from "@/workspace/layout.js"
-import { getDetailPlaceholderContent, reviewStatusAfterSubmit } from "@/workspace/placeholders.js"
-import { computeModalLayouts } from "@/workspace/modalLayouts.js"
-import { computeWorkspaceDerivations } from "@/workspace/derivations.js"
-import { computeFooterProps } from "@/workspace/footerProps.js"
-import { computeHeaderDerivations } from "@/workspace/headerDerivations.js"
-import { useWorkspacePreferencesPersistence } from "@/workspace/useWorkspacePreferencesPersistence.js"
+import { computeLayout, diffFilePanelWidthFor } from "@/app/shell/layout.js"
+import { getDetailPlaceholderContent, reviewStatusAfterSubmit } from "@/app/shell/placeholders.js"
+import { computeModalLayouts } from "@/app/shell/modalLayouts.js"
+import { computeWorkspaceDerivations } from "@/app/shell/derivations.js"
+import { computeFooterProps } from "@/app/shell/footerProps.js"
+import { computeHeaderDerivations } from "@/app/shell/headerDerivations.js"
+import { useWorkspacePreferencesPersistence } from "@/app/shell/useWorkspacePreferencesPersistence.js"
 import { pullRequestCommentsLoadedAtom } from "@/ui/comments/atoms.js"
 import { useIssueSurface } from "@/surfaces/issue/useIssueSurface.js"
 import { useFilterState } from "@/ui/filter/useFilterState.js"
@@ -83,7 +83,7 @@ import {
 	startReviewSessionAtom,
 	syncPendingReviewedFilesAtom,
 } from "@/modules/pull-requests/reviews/atoms.js"
-import { workspacePageCountsAtom } from "@/workspace/pageRegistry.js"
+import { workspacePageCountsAtom } from "@/app/router/pageRegistry.js"
 import { nextUnreviewedFileIndex, patchFingerprint, type ReviewSession } from "@/modules/pull-requests/reviews/reviewTracking.js"
 import { markReviewedFileAndStartSession } from "@/modules/pull-requests/reviews/reviewMarking.js"
 

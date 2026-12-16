@@ -3,8 +3,8 @@ import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
 import { RepoWorkspacePage } from "@/surfaces/repo/RepoWorkspacePage.js"
-import { computeLayout } from "@/workspace/layout.js"
-import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "@/workspace/WorkspaceLayoutContext.js"
+import { computeLayout } from "@/app/shell/layout.js"
+import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "@/app/shell/WorkspaceLayoutContext.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

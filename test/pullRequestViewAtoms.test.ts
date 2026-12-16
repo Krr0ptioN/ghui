@@ -175,7 +175,7 @@ describe("item view atoms", () => {
 			import { activeIssueViewAtom, issueListAtom, issueQueueLoadCacheAtom, selectedIssueAtom } from "./src/ui/issues/atoms.ts"
 			import { filterQueryAtom } from "./src/ui/filter/atoms.ts"
 			import { selectedIssueIndexAtom } from "./src/ui/issues/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			import { selectedCommentSubjectAtom } from "./src/ui/comments/atoms.ts"
 			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"
 			const registry = AtomRegistry.make()
@@ -198,7 +198,7 @@ describe("item view atoms", () => {
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { activeIssueViewAtom, issueQueueLoadCacheAtom, selectedIssueAtom } from "./src/ui/issues/atoms.ts"
 			import { selectedIssueIndexAtom } from "./src/ui/issues/atoms.ts"
-			import { activeWorkspacePageAtom } from "./src/workspace/atoms.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
 			import { issueViewCacheKey } from "./src/modules/issues/issueViews.ts"
 			const registry = AtomRegistry.make()
 			const view = { _tag: "Queue", mode: "authored", repository: null }

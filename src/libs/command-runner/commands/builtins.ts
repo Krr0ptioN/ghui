@@ -21,7 +21,7 @@ import type { PullRequestUserQueueMode } from "@/domain.js"
 import { pullRequestQueueModes } from "@/domain.js"
 import { issueMetadataText, pullRequestMetadataText } from "@/ui/pullRequests.js"
 import { labelCacheAtom, reviewResumePullRequestAtom, selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
-import { activeWorkspacePageAtom, selectedRepositoryAtom } from "@/workspace/atoms.js"
+import { activeWorkspacePageAtom, selectedRepositoryAtom } from "@/app/router/atoms.js"
 import {
 	activeWorkspacePageIdAtom,
 	visibleWorkspacePagesAtom,
@@ -29,7 +29,7 @@ import {
 	workspacePages,
 	type WorkspaceTopLevelPageId,
 	workspacePageLabels,
-} from "@/workspace/pageRegistry.js"
+} from "@/app/router/pageRegistry.js"
 import {
 	changedFilesReasonAtom,
 	changedFilesSubtitleAtom,

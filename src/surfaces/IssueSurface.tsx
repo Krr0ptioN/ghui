@@ -6,7 +6,7 @@ import { DETAIL_BODY_SCROLL_LIMIT } from "@/ui/DetailsPane.js"
 import { getIssueDetailContentHeight, IssueDetailPane, IssueList } from "@/ui/IssueList.js"
 import { SplitPane } from "@/ui/paneLayout.js"
 import { Divider } from "@/ui/primitives.js"
-import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
+import { useWorkspaceLayout } from "@/app/shell/WorkspaceLayoutContext.js"
 
 export interface IssueSurfaceProps {
 	readonly activeFilterLabel: string | null

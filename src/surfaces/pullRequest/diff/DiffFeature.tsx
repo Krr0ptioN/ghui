@@ -7,7 +7,7 @@ import { PullRequestDiffPane, type PullRequestDiffPaneProps } from "@/surfaces/p
 import { DiffReview, useDiffReview } from "@/ui/diff/DiffReview.js"
 import { SeparatorColumn } from "@/ui/primitives.js"
 import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
-import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
+import { useWorkspaceLayout } from "@/app/shell/WorkspaceLayoutContext.js"
 import { useDiffReviewController } from "@/surfaces/pullRequest/diff/useDiffReviewController.js"
 import { SPINNER_FRAMES } from "@/ui/spinner.js"
 import { useSpinnerFrame } from "@/ui/useSpinnerFrame.js"

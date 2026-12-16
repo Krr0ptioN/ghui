@@ -1,7 +1,7 @@
 import { PullRequestRunsPane } from "@/ui/runs/RunsPane.js"
 import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
 import { RunsFeatureProvider, useRunsFeatureStore } from "@/surfaces/pullRequest/runs/store.js"
-import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
+import { useWorkspaceLayout } from "@/app/shell/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
 import { useItemStateStore } from "@/surfaces/item/ItemState.js"
 import { pullRequestChecksActiveAtom } from "@/surfaces/pullRequest/pageState.js"

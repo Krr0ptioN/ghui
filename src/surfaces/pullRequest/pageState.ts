@@ -1,5 +1,5 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
-import { visibleWorkspacePagePathAtom } from "@/workspace/pageRegistry.js"
+import { visibleWorkspacePagePathAtom } from "@/app/router/pageRegistry.js"
 
 export const pullRequestPageIdAtom = Atom.make((get) => {
 	const path = get(visibleWorkspacePagePathAtom)

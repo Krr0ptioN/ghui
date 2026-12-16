@@ -1,6 +1,6 @@
 import { context } from "@/libs/keymap/index.js"
-import type { ListNavCtx } from "@/workspace/keymap/listNav.js"
-import type { DetailViewCtx } from "@/workspace/keymap/detailView.js"
+import type { ListNavCtx } from "@/app/keymap/workspace/listNav.js"
+import type { DetailViewCtx } from "@/app/keymap/workspace/detailView.js"
 import { countedVerticalBindings } from "@/libs/keymap/helpers.js"
 
 const List = context<ListNavCtx>()

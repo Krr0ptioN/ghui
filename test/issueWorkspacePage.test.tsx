@@ -4,8 +4,8 @@ import { createRoot } from "@opentui/react"
 import { act } from "react"
 import { IssueList } from "@/ui/IssueList.js"
 import { IssueWorkspacePage } from "@/surfaces/issue/IssueWorkspacePage.js"
-import { computeLayout } from "@/workspace/layout.js"
-import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "@/workspace/WorkspaceLayoutContext.js"
+import { computeLayout } from "@/app/shell/layout.js"
+import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "@/app/shell/WorkspaceLayoutContext.js"
 import { ItemStateProvider } from "@/surfaces/item/ItemState.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT

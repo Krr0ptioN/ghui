@@ -1,4 +1,4 @@
-import { WorkspaceFrame, workspaceFrameProps } from "@/app/WorkspaceFrame.js"
+import { WorkspaceFrame, workspaceFrameProps } from "@/app/layout.js"
 import { CommandRuntimeSync } from "@/surfaces/CommandRuntimeSync.js"
 import { useAppShell } from "@/hooks/useAppShell.js"
 import { AcceptableTerminalSizeBoundary } from "@/app/boundaries/index.js"

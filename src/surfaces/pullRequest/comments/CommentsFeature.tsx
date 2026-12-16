@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react"
 import { orderedCommentsAtom } from "@/ui/comments/atoms.js"
 import { CommentsPane } from "@/ui/CommentsPane.js"
 import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
-import { useWorkspaceLayout } from "@/workspace/WorkspaceLayoutContext.js"
+import { useWorkspaceLayout } from "@/app/shell/WorkspaceLayoutContext.js"
 import { useItemStateStore } from "@/surfaces/item/ItemState.js"
 
 export const CommentsFeature = () => {

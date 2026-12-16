@@ -6,7 +6,7 @@ import { IssueSurface } from "@/surfaces/IssueSurface.js"
 import { useItemStateStore } from "@/surfaces/item/ItemState.js"
 import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 import { issueListAtom, issueLoadMoreSlotAvailableAtom, loadMoreIssueRowSelectedAtom, selectedIssueIndexAtom } from "@/ui/issues/atoms.js"
-import { WorkspacePage } from "@/workspace/WorkspacePage.js"
+import { WorkspacePage } from "@/app/router/WorkspacePage.js"
 
 export { issueWorkspacePage } from "@/surfaces/issue/page.js"
 

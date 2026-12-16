@@ -3,7 +3,7 @@ import { useAtomValue } from "@effect/atom-react"
 import { ReviewsSurface } from "@/surfaces/ReviewsSurface.js"
 import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
 import { reviewsWorkspacePageCountAtom } from "@/surfaces/reviews/page.js"
-import { WorkspacePage } from "@/workspace/WorkspacePage.js"
+import { WorkspacePage } from "@/app/router/WorkspacePage.js"
 
 export { reviewsWorkspacePage } from "@/surfaces/reviews/page.js"
 

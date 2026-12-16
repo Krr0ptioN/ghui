@@ -1,7 +1,7 @@
 import { Effect } from "effect"
 import * as Atom from "effect/unstable/reactivity/Atom"
 import { runDetailSelectionAtom, runsListSelectionAtom, selectedRunIdAtom } from "@/ui/runs/atoms.js"
-import { activeWorkspacePageAtom } from "@/workspace/atoms.js"
+import { activeWorkspacePageAtom } from "@/app/router/atoms.js"
 import { invokeHandoff } from "@/libs/command-runner/commands/handoffs.js"
 
 export const openRunsViewEffect = Effect.gen(function* () {

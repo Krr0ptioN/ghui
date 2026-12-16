@@ -20,7 +20,7 @@ import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import type { CommentModalState, DeleteCommentModalState, FrozenCommentSubject } from "@/ui/modals.js"
 import { initialCommentModalState } from "@/ui/modals.js"
 import { selectedIssueAtom } from "@/ui/issues/atoms.js"
-import { activeWorkspacePageIdAtom } from "@/workspace/pageRegistry.js"
+import { activeWorkspacePageIdAtom } from "@/app/router/pageRegistry.js"
 import { useItemStateApi } from "@/surfaces/item/ItemState.js"
 
 const reviewCommentAsPullRequestComment = (comment: PullRequestReviewComment): PullRequestComment => ({ _tag: "review-comment", ...comment })
