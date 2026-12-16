@@ -15,7 +15,7 @@ type AppShellModel = ReturnType<typeof useAppShell>
 type LoadingAppShell = Extract<AppShellModel, { readonly isInitialLoading: true }>
 type ReadyAppShell = Extract<AppShellModel, { readonly isInitialLoading: false }>
 
-type LoadingWorkspaceFrameProps = Pick<LoadingAppShell, "isInitialLoading" | "terminalWidth" | "terminalHeight" | "contentWidth" | "detailPlaceholderContent" | "loadingFrame">
+type LoadingWorkspaceFrameProps = Pick<LoadingAppShell, "isInitialLoading" | "terminalWidth" | "terminalHeight" | "contentWidth" | "detailPlaceholderContent">
 
 type ReadyWorkspaceFrameProps = {
 	readonly isInitialLoading: false
@@ -41,7 +41,6 @@ export const workspaceFrameProps = (shell: AppShellModel): WorkspaceFrameProps =
 			terminalHeight: shell.terminalHeight,
 			contentWidth: shell.contentWidth,
 			detailPlaceholderContent: shell.detailPlaceholderContent,
-			loadingFrame: shell.loadingFrame,
 		}
 	}
 
@@ -78,7 +77,7 @@ export const WorkspaceFrame = (props: WorkspaceFrameProps) => {
 	if (props.isInitialLoading) {
 		return (
 			<box width={props.terminalWidth} height={props.terminalHeight} flexDirection="column" backgroundColor={colors.background}>
-				<LoadingLogoPane content={props.detailPlaceholderContent} width={props.contentWidth} height={props.terminalHeight} frame={props.loadingFrame} />
+				<LoadingLogoPane content={props.detailPlaceholderContent} width={props.contentWidth} height={props.terminalHeight} />
 			</box>
 		)
 	}

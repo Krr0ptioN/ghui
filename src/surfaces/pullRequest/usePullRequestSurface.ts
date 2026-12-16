@@ -1,8 +1,9 @@
-import { RegistryContext, useAtom, useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react"
+import { useAtom, useAtomRefresh, useAtomSet, useAtomValue } from "@effect/atom-react"
 import type { ScrollBoxRenderable } from "@opentui/core"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { Cause } from "effect"
-import { type MutableRefObject, useCallback, useContext, useLayoutEffect, useMemo, useRef } from "react"
+import { type MutableRefObject, useCallback, useLayoutEffect, useMemo, useRef } from "react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import type { LoadStatus, PullRequestItem } from "@/domain.js"
 import { errorMessage } from "@/common/error/index.js"
 import { type PullRequestView, viewCacheKey } from "@/modules/pull-requests/pullRequestViews.js"
@@ -151,7 +152,7 @@ export const usePullRequestSurface = (input: UsePullRequestSurfaceInput): PullRe
 		prListScrollPersistedRef,
 	} = input
 	const visibleFilterText = useVisibleFilterText()
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	const [selectedIndex, setSelectedIndex] = useAtom(selectedIndexAtom)
 
 	// Refresh refs — Surface-internal; passed to refresh sub-hooks below.

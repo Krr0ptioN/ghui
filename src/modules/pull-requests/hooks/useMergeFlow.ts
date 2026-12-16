@@ -1,5 +1,5 @@
-import { RegistryContext, useAtomSet } from "@effect/atom-react"
-import { useContext } from "react"
+import { useAtomSet } from "@effect/atom-react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import type { PullRequestItem, RepositoryMergeMethods } from "@/domain.js"
 import { errorMessage } from "@/common/error/index.js"
 import {
@@ -73,7 +73,7 @@ export const useMergeFlow = ({
 	restoreOptimisticPullRequest,
 	refreshPullRequests,
 }: UseMergeFlowInput): UseMergeFlowResult => {
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	const setRepoMergeMethodsCache = useAtomSet(repoMergeMethodsCacheAtom)
 	const setLastUsedMergeMethod = useAtomSet(lastUsedMergeMethodAtom)
 	const getPullRequestMergeInfo = useAtomSet(getPullRequestMergeInfoAtom, { mode: "promise" })

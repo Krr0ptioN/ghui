@@ -1,5 +1,6 @@
-import { RegistryContext, useAtomSet } from "@effect/atom-react"
-import { useCallback, useContext } from "react"
+import { useAtomSet } from "@effect/atom-react"
+import { useCallback } from "react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import { addPullRequestLabelAtom, closePullRequestAtom, prewarmRepositoryDetailsAtom, pruneCacheAtom, removePullRequestLabelAtom } from "@/ui/pullRequests/atoms.js"
 import { toggleDraftAtom } from "@/modules/pull-requests/index.js"
 import { addIssueLabelAtom, closeIssueAtom, issuesAtom, removeIssueLabelAtom } from "@/ui/issues/atoms.js"
@@ -27,7 +28,7 @@ export const useGitHubActions = () => {
 	const prewarmRepositoryDetails = useAtomSet(prewarmRepositoryDetailsAtom, { mode: "promise" })
 	const closePullRequest = useAtomSet(closePullRequestAtom, { mode: "promise" })
 	const closeIssue = useAtomSet(closeIssueAtom, { mode: "promise" })
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	const refreshIssues = useCallback(() => registry.refresh(issuesAtom), [registry])
 	const submitPullRequestReview = useAtomSet(submitPullRequestReviewAtom, { mode: "promise" })
 	const openUrl = useAtomSet(openUrlAtom, { mode: "promise" })

@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from "react"
-import { useRenderer } from "@opentui/react"
-import { SPINNER_INTERVAL_MS } from "@/ui/spinner.js"
+import { useAnimationTick } from "@opentui/react"
+import { useEffect, useState } from "react"
+import { isReducedMotionEnabled } from "@/motion/presets.js"
+import { SPINNER_FRAMES_PER_SECOND } from "@/ui/spinner.js"
 
 export interface UseSpinnerFrameInput {
 	readonly active: boolean
@@ -8,20 +9,12 @@ export interface UseSpinnerFrameInput {
 }
 
 export const useSpinnerFrame = ({ active, reset }: UseSpinnerFrameInput): number => {
-	const renderer = useRenderer()
 	const [frame, setFrame] = useState(0)
+	const rate = active && !isReducedMotionEnabled() ? SPINNER_FRAMES_PER_SECOND : undefined
 
-	useLayoutEffect(() => {
-		if (active) renderer.requestRender()
-	}, [active, frame, renderer])
-
-	useEffect(() => {
-		if (!active) return
-		const interval = globalThis.setInterval(() => {
-			setFrame((current) => current + 1)
-		}, SPINNER_INTERVAL_MS)
-		return () => globalThis.clearInterval(interval)
-	}, [active, renderer])
+	useAnimationTick(rate, (_deltaTime, ticks) => {
+		setFrame((current) => current + ticks)
+	})
 
 	useEffect(() => {
 		if (reset) setFrame(0)

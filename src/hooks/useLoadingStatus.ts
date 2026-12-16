@@ -47,7 +47,6 @@ export interface LoadingStatus {
 	readonly isRefreshingPullRequests: boolean
 	readonly isActiveSurfaceLoading: boolean
 	readonly hasActiveLoadingIndicator: boolean
-	readonly loadingFrame: number
 	readonly loadingIndicator: string
 }
 
@@ -103,7 +102,7 @@ export const useLoadingStatus = ({
 		mergeModal.running ||
 		submitReviewModal.running ||
 		selectedDiffState?._tag === "Loading"
-	const loadingFrame = useSpinnerFrame({ active: hasActiveLoadingIndicator, reset: isInitialLoading })
+	const loadingFrame = useSpinnerFrame({ active: !isInitialLoading && hasActiveLoadingIndicator, reset: isInitialLoading })
 	const loadingIndicator = SPINNER_FRAMES[loadingFrame % SPINNER_FRAMES.length]!
 
 	useEffect(() => {
@@ -123,7 +122,6 @@ export const useLoadingStatus = ({
 		isRefreshingPullRequests,
 		isActiveSurfaceLoading,
 		hasActiveLoadingIndicator,
-		loadingFrame,
 		loadingIndicator,
 	}
 }

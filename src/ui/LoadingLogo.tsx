@@ -1,8 +1,8 @@
 import { TextAttributes } from "@opentui/core"
 import { colors, mixHex } from "@/libs/theme/index.js"
 import type { DetailPlaceholderContent } from "@/ui/DetailsPane.js"
-import { centerCell, Filler, PlainLine, TextLine } from "@/ui/primitives.js"
-import { SPINNER_FRAMES } from "@/ui/spinner.js"
+import { Filler, TextLine, trimCell } from "@/ui/primitives.js"
+import { Spinner } from "@/ui/spinner/index.js"
 
 type LoadingLogoContent = Pick<DetailPlaceholderContent, "hint">
 
@@ -33,8 +33,20 @@ const LogoRow = ({ row, left }: { row: (typeof LOGO_ROWS)[number]; left: number 
 	</TextLine>
 )
 
-export const LoadingLogo = ({ content, width, frame }: { content: LoadingLogoContent; width: number; frame: number }) => {
-	const spinner = SPINNER_FRAMES[frame % SPINNER_FRAMES.length]!
+const SpinnerHintRow = ({ hint, width }: { readonly hint: string; readonly width: number }) => {
+	const trimmedHint = trimCell(hint, Math.max(0, width - 2))
+	const totalWidth = 2 + trimmedHint.length
+	const leftPad = Math.max(0, Math.floor((width - totalWidth) / 2))
+	return (
+		<box height={1} width={width} flexDirection="row">
+			{leftPad > 0 ? <box width={leftPad} height={1} /> : null}
+			<Spinner color={colors.muted} />
+			<text wrapMode="none" truncate fg={colors.muted}>{` ${trimmedHint}`}</text>
+		</box>
+	)
+}
+
+export const LoadingLogo = ({ content, width }: { content: LoadingLogoContent; width: number }) => {
 	const logoLeft = Math.max(0, Math.floor((width - LOGO_WIDTH) / 2))
 
 	return (
@@ -43,20 +55,19 @@ export const LoadingLogo = ({ content, width, frame }: { content: LoadingLogoCon
 				<LogoRow key={index} row={row} left={logoLeft} />
 			))}
 			<box height={1} />
-			<PlainLine text={centerCell(`${spinner} ${content.hint}`, width)} fg={colors.muted} />
+			<SpinnerHintRow hint={content.hint} width={width} />
 		</box>
 	)
 }
 
-export const LoadingLogoPane = ({ content, width, height, frame }: { content: LoadingLogoContent; width: number; height: number; frame: number }) => {
+export const LoadingLogoPane = ({ content, width, height }: { content: LoadingLogoContent; width: number; height: number }) => {
 	if (width < LOGO_WIDTH + 2 || height < LOGO_BLOCK_HEIGHT) {
-		const spinner = SPINNER_FRAMES[frame % SPINNER_FRAMES.length]!
 		const topRows = Math.max(0, Math.floor((height - 1) / 2))
 		const bottomRows = Math.max(0, height - topRows - 1)
 		return (
 			<box height={height} flexDirection="column">
 				<Filler rows={topRows} prefix="loading-logo-compact-top" />
-				<PlainLine text={centerCell(`${spinner} ${content.hint}`, width)} fg={colors.muted} />
+				<SpinnerHintRow hint={content.hint} width={width} />
 				<Filler rows={bottomRows} prefix="loading-logo-compact-bottom" />
 			</box>
 		)
@@ -68,7 +79,7 @@ export const LoadingLogoPane = ({ content, width, height, frame }: { content: Lo
 	return (
 		<box height={height} flexDirection="column">
 			<Filler rows={topRows} prefix="loading-logo-top" />
-			<LoadingLogo content={content} width={width} frame={frame} />
+			<LoadingLogo content={content} width={width} />
 			<Filler rows={bottomRows} prefix="loading-logo-bottom" />
 		</box>
 	)

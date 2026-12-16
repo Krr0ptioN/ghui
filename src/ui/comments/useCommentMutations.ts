@@ -15,8 +15,8 @@ import {
 	selectedCommentSubjectAtom,
 	selectedCommentsAtom,
 } from "@/ui/comments/atoms.js"
-import { RegistryContext, useAtomSet } from "@effect/atom-react"
-import { useContext } from "react"
+import { useAtomSet } from "@effect/atom-react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import type { CommentModalState, DeleteCommentModalState, FrozenCommentSubject } from "@/ui/modals.js"
 import { initialCommentModalState } from "@/ui/modals.js"
 import { selectedIssueAtom } from "@/ui/issues/atoms.js"
@@ -92,7 +92,7 @@ export interface UseCommentMutationsResult {
  * cache touches (diff thread map, issue commentCount).
  */
 export const useCommentMutations = (input: UseCommentMutationsInput): UseCommentMutationsResult => {
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	if (!registry) throw new Error("Comment mutations require the Effect atom registry")
 	const itemState = useItemStateApi()
 	const getSelectedComment = () => registry.get(orderedCommentsAtom)[itemState.getState().commentsViewSelection]?.comment ?? null

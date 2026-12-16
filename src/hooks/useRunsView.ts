@@ -1,5 +1,5 @@
-import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
-import { useContext } from "react"
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import { useCallback, useMemo } from "react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import type { PullRequestItem, WorkflowRun, WorkflowRunDetails } from "@/domain.js"
@@ -41,7 +41,7 @@ export interface RunsViewModel {
  * plus the data the pane renders.
  */
 export const useRunsView = (selectedPullRequest: PullRequestItem | null, halfPage: number): RunsViewModel => {
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	if (!registry) throw new Error("Runs page requires the Effect atom registry")
 	const runsFullView = useAtomValue(pullRequestChecksActiveAtom)
 	const [selectedRunId, setSelectedRunId] = useAtom(selectedRunIdAtom)

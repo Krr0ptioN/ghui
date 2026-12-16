@@ -1,7 +1,8 @@
-import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useRenderer } from "@opentui/react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
-import { useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import type { AppCommand } from "@/libs/command-runner/commands/palette.js"
 import { clampCommandIndex } from "@/libs/command-runner/index.js"
 import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
@@ -92,7 +93,7 @@ export interface UseAppShellInput {
 
 export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const renderer = useRenderer()
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	const registeredPageCounts = useAtomValue(workspacePageCountsAtom)
 	const loadReviewSessions = useAtomSet(loadReviewSessionsAtom, { mode: "promise" })
 	const loadReviewPullRequest = useAtomSet(loadReviewPullRequestAtom, { mode: "promise" })
@@ -633,7 +634,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		pullRequestAuthor: submitReviewTarget?.author ?? null,
 		viewerLogin: username,
 	})
-	const { selectedPullRequestDetailError, isActiveSurfaceLoading, loadingFrame, loadingIndicator } = useLoadingStatus({
+	const { selectedPullRequestDetailError, isActiveSurfaceLoading, loadingIndicator } = useLoadingStatus({
 		selectedPullRequestDetailKey,
 		detailHydrationState,
 		pullRequestResult,
@@ -1077,7 +1078,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			terminalHeight,
 			contentWidth,
 			detailPlaceholderContent,
-			loadingFrame,
 		}
 	}
 

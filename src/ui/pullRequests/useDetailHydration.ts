@@ -1,7 +1,7 @@
-import { RegistryContext } from "@effect/atom-react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import { Effect } from "effect"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
-import { type MutableRefObject, useContext, useEffect, useRef, useState } from "react"
+import { type MutableRefObject, useEffect, useRef, useState } from "react"
 import { useAtom } from "@effect/atom-react"
 import type { LoadStatus, PullRequestItem } from "@/domain.js"
 import { errorMessage } from "@/common/error/index.js"
@@ -60,7 +60,7 @@ export const useDetailHydration = ({
 	queueFetchedAtMs,
 	flashNotice,
 }: UseDetailHydrationInput): UseDetailHydrationResult => {
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 
 	const [detailHydrationState, setDetailHydrationState] = useAtom(detailHydrationStateAtom)
 	const [hydrationResetEpoch, setHydrationResetEpoch] = useState(0)

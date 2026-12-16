@@ -1,5 +1,4 @@
-import { RegistryContext } from "@effect/atom-react"
-import { useContext } from "react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import type { IssueItem, PullRequestItem } from "@/domain.js"
 import { orderedCommentsAtom, selectedCommentsAtom } from "@/ui/comments/atoms.js"
 import { selectedIssueAtom } from "@/ui/issues/atoms.js"
@@ -43,7 +42,7 @@ export const useCommentsViewActions = ({
 	openUrl,
 	flashNotice,
 }: UseCommentsViewActionsInput): CommentsViewActions => {
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	if (!registry) throw new Error("Comments actions require the Effect atom registry")
 	const itemState = useItemStateApi()
 	const setCommentsViewActive = useItemStateStore((state) => state.setCommentsViewActive)
