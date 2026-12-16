@@ -7,10 +7,8 @@ const DEFAULT_STICKY_HEADER = 2
 /**
  * Scrolls a scrollbox to keep the selected line visible whenever it changes.
  * Pass `null` for selectedLine to skip (e.g., when the list is empty or no row
- * is highlighted). Uses useLayoutEffect so the scroll happens before paint —
- * otherwise the freshly-mounted scrollbox briefly flashes at scrollTop=0
- * (e.g. when switching back to a surface where the selected row is far down).
- * Retries via rAF if the scrollbox hasn't measured its viewport yet.
+ * is highlighted). Uses `useLayoutEffect` + OpenTUI's `scroll.afterLayout` so
+ * newly mounted scrollboxes snap before paint without retry timers.
  */
 export const useScrollFollowSelected = (
 	scrollRef: MutableRefObject<ScrollBoxRenderable | null>,
@@ -21,18 +19,15 @@ export const useScrollFollowSelected = (
 		const scroll = scrollRef.current
 		if (!scroll || selectedLine === null) return
 		let cancelled = false
-		let attempts = 0
 		const apply = () => {
-			if (cancelled) return
+			if (cancelled || scroll.isDestroyed) return
 			const viewportHeight = scroll.viewport.height
-			if (viewportHeight <= 0) {
-				if (attempts++ < 20) globalThis.setTimeout(apply, 16)
-				return
-			}
+			if (viewportHeight <= 0) return
 			const nextTop = scrollTopForVisibleLine(scroll.scrollTop, viewportHeight, selectedLine, stickyHeader)
 			if (nextTop !== scroll.scrollTop) scroll.scrollTo({ x: 0, y: nextTop })
 		}
-		apply()
+		if (scroll.viewport.height > 0) apply()
+		else scroll.afterLayout(apply)
 		return () => {
 			cancelled = true
 		}

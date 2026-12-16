@@ -131,8 +131,13 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 
 	useEffect(() => {
 		if (!diffFullView) return
-		const interval = globalThis.setInterval(syncDiffScrollState, 80)
-		return () => globalThis.clearInterval(interval)
+		const scroll = diffScrollRef.current
+		if (!scroll) return
+		scroll.verticalScrollBar.on("change", syncDiffScrollState)
+		scroll.afterLayout(syncDiffScrollState)
+		return () => {
+			scroll.verticalScrollBar.off("change", syncDiffScrollState)
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [diffFullView, stackedDiffFiles])
 
