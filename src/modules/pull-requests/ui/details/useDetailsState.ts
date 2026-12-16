@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react"
-import { pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
-import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
+import { pullRequestSummaryActiveAtom } from "@/modules/pull-requests/state/pageState.js"
+import { usePullRequestSurfaceStore } from "@/modules/pull-requests/state/store.js"
 
 export const useDetailsState = () => {
 	const pullRequest = usePullRequestSurfaceStore((state) => state.pullRequest.selection.selectedPullRequest)

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
-import { RepoWorkspacePage } from "@/surfaces/repo/RepoWorkspacePage.js"
+import { RepoWorkspacePage } from "@/modules/repositories/ui/RepoWorkspacePage.js"
 import { computeLayout } from "@/app/shell/layout.js"
 import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "@/app/shell/WorkspaceLayoutContext.js"
 

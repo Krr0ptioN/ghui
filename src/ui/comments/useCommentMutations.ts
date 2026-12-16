@@ -21,7 +21,7 @@ import type { CommentModalState, DeleteCommentModalState, FrozenCommentSubject }
 import { initialCommentModalState } from "@/ui/modals.js"
 import { selectedIssueAtom } from "@/ui/issues/atoms.js"
 import { activeWorkspacePageIdAtom } from "@/app/router/pageRegistry.js"
-import { useItemStateApi } from "@/surfaces/item/ItemState.js"
+import { useItemStateApi } from "@/modules/items/ItemState.js"
 
 const reviewCommentAsPullRequestComment = (comment: PullRequestReviewComment): PullRequestComment => ({ _tag: "review-comment", ...comment })
 

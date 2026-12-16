@@ -1,2 +1,2 @@
-export { RepoWorkspacePage, type RepoWorkspacePageProps } from "@/surfaces/repo/RepoWorkspacePage.js"
-export { repoWorkspacePage } from "@/surfaces/repo/page.js"
+export { RepoWorkspacePage, type RepoWorkspacePageProps } from "@/modules/repositories/ui/RepoWorkspacePage.js"
+export { repoWorkspacePage } from "@/modules/repositories/page.js"

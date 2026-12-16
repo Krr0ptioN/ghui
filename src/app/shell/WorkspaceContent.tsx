@@ -13,7 +13,7 @@ import { useWorkspaceLayout } from "@/app/shell/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
 import { Workspace } from "@/app/router/Workspace.js"
 import { activeWorkspacePageIdAtom, visibleWorkspacePagePathAtom } from "@/app/router/pageRegistry.js"
-import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
+import type { WorkspacePageKeymapProps } from "@/app/shell/WorkspaceKeymap.js"
 
 export interface WorkspaceContentProps {
 	readonly layout: WorkspaceLayout

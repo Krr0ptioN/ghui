@@ -9,7 +9,7 @@ import { Workspace } from "@/app/router/Workspace.js"
 import { createWorkspacePageRegistry, setWorkspacePageRegistration, workspacePageRegistryAtom } from "@/app/router/pageRegistry.js"
 import { runIsolatedProbe } from "@/test/isolatedProbe.js"
 import { activeWorkspacePageAtom } from "@/app/router/atoms.js"
-import { pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
+import { pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/modules/pull-requests/state/pageState.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -166,7 +166,7 @@ describe("Workspace composition", () => {
 			const { RegistryProvider } = await import("@effect/atom-react")
 			const { createTestRenderer } = await import("@opentui/core/testing")
 			const { createRoot } = await import("@opentui/react")
-			const { ReviewsWorkspacePage } = await import("./src/surfaces/reviews/ReviewsWorkspacePage.tsx")
+			const { ReviewsWorkspacePage } = await import("./src/modules/pull-requests/reviews/ui/ReviewsWorkspacePage.tsx")
 			const { reviewSessionsAtom } = await import("./src/modules/pull-requests/reviews/atoms.ts")
 			const session = {
 				id: "kitlangton/ghui#28",

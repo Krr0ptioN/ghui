@@ -29,11 +29,11 @@ import { activeWorkspacePageAtom, workspaceScopeAtom } from "@/app/router/atoms.
 import { reviewResumePullRequestAtom } from "@/ui/pullRequests/atoms.js"
 import { setWorkspaceScopeAndEnsureVisiblePage } from "@/app/router/pageRegistry.js"
 import { WorkspaceLayoutProvider, type WorkspaceLayoutState } from "@/app/shell/WorkspaceLayoutContext.js"
-import { pullRequestWorkspacePage } from "@/surfaces/pullRequest/page.js"
-import { repoWorkspacePage } from "@/surfaces/repo/page.js"
-import { issueWorkspacePage } from "@/surfaces/issue/page.js"
-import { reviewsWorkspacePage } from "@/surfaces/reviews/page.js"
-import { reviewsWorkspacePageCountAtom } from "@/surfaces/reviews/page.js"
+import { pullRequestWorkspacePage } from "@/modules/pull-requests/page.js"
+import { repoWorkspacePage } from "@/modules/repositories/page.js"
+import { issueWorkspacePage } from "@/modules/issues/page.js"
+import { reviewsWorkspacePage } from "@/modules/pull-requests/reviews/page.js"
+import { reviewsWorkspacePageCountAtom } from "@/modules/pull-requests/reviews/page.js"
 import { availableWorkspacePage, nextWorkspacePage } from "@/app/router/pageRegistry.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT

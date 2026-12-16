@@ -4,7 +4,7 @@ import type { RetryProgress } from "@/libs/items/retry.js"
 import type { CloseModalState, PullRequestStateModalState, SubmitReviewModalState } from "@/ui/modals/types.js"
 import type { MergeModalState } from "@/modules/pull-requests/index.js"
 import type { RepositoryListItem } from "@/ui/RepoList.js"
-import type { WorkspaceFooterProps } from "@/surfaces/WorkspaceFooter.js"
+import type { WorkspaceFooterProps } from "@/app/shell/WorkspaceFooter.js"
 import type { WorkspacePageId } from "@/app/router/pageRegistry.js"
 
 export interface ComputeFooterPropsInput {

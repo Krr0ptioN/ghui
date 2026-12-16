@@ -6,7 +6,7 @@ import { selectedPullRequestAtom } from "@/ui/pullRequests/atoms.js"
 import { activeWorkspacePageIdAtom, setWorkspacePagePath } from "@/app/router/pageRegistry.js"
 import { errorMessage } from "@/common/error/index.js"
 import { useCommentsViewSelectionActions } from "@/ui/comments/useCommentsViewSelectionActions.js"
-import { useItemStateApi, useItemStateStore } from "@/surfaces/item/ItemState.js"
+import { useItemStateApi, useItemStateStore } from "@/modules/items/ItemState.js"
 
 export interface UseCommentsViewActionsInput {
 	readonly loadPullRequestComments: (pr: PullRequestItem, force?: boolean) => void

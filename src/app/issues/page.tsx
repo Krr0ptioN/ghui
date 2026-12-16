@@ -1,2 +1,2 @@
-export { IssueWorkspacePage, type IssueWorkspacePageProps } from "@/surfaces/issue/IssueWorkspacePage.js"
-export { issueWorkspacePage } from "@/surfaces/issue/page.js"
+export { IssueWorkspacePage, type IssueWorkspacePageProps } from "@/modules/issues/ui/IssueWorkspacePage.js"
+export { issueWorkspacePage } from "@/modules/issues/page.js"

@@ -1,2 +1,2 @@
-export { PullRequestWorkspacePage, type PullRequestWorkspacePageProps } from "@/surfaces/pullRequest/PullRequestWorkspacePage.js"
-export { pullRequestWorkspacePage } from "@/surfaces/pullRequest/page.js"
+export { PullRequestWorkspacePage, type PullRequestWorkspacePageProps } from "@/modules/pull-requests/ui/PullRequestWorkspacePage.js"
+export { pullRequestWorkspacePage } from "@/modules/pull-requests/page.js"

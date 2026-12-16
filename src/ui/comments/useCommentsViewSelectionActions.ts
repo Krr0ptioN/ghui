@@ -1,6 +1,6 @@
 import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import { commentsRowCountAtom } from "@/ui/comments/atoms.js"
-import { useItemStateStore } from "@/surfaces/item/ItemState.js"
+import { useItemStateStore } from "@/modules/items/ItemState.js"
 
 export const useCommentsViewSelectionActions = () => {
 	const registry = useAtomRegistry()

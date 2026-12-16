@@ -2,13 +2,13 @@ import type { ComponentProps } from "react"
 import { useAtom, useAtomValue } from "@effect/atom-react"
 import { useListSelectionStepping } from "@/hooks/useListSelectionStepping.js"
 import { issueDetailKeymap, issueKeymap } from "@/modules/issues/keymap/index.js"
-import { IssueSurface } from "@/surfaces/IssueSurface.js"
-import { useItemStateStore } from "@/surfaces/item/ItemState.js"
-import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
+import { IssueSurface } from "@/modules/issues/ui/IssueSurface.js"
+import { useItemStateStore } from "@/modules/items/ItemState.js"
+import type { WorkspacePageKeymapProps } from "@/app/shell/WorkspaceKeymap.js"
 import { issueListAtom, issueLoadMoreSlotAvailableAtom, loadMoreIssueRowSelectedAtom, selectedIssueIndexAtom } from "@/ui/issues/atoms.js"
 import { WorkspacePage } from "@/app/router/WorkspacePage.js"
 
-export { issueWorkspacePage } from "@/surfaces/issue/page.js"
+export { issueWorkspacePage } from "@/modules/issues/page.js"
 
 export type IssueWorkspacePageProps = Omit<ComponentProps<typeof IssueSurface>, "detailFullView"> & {
 	readonly keymapProps?: WorkspacePageKeymapProps

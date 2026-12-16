@@ -4,8 +4,8 @@ import { Effect } from "effect"
 import { activeModalAtom } from "@/ui/modals/atoms.js"
 import { Modal } from "@/ui/modals/types.js"
 import { expandedReviewedFilePathsAtom } from "@/ui/diff/atoms.js"
-import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
-import { useDiffFeatureStore } from "@/surfaces/pullRequest/diff/store.js"
+import { usePullRequestSurfaceStore } from "@/modules/pull-requests/state/store.js"
+import { useDiffFeatureStore } from "@/modules/pull-requests/ui/diff/store.js"
 import {
 	completeReviewSessionAtom,
 	pullRequestReviewKey,

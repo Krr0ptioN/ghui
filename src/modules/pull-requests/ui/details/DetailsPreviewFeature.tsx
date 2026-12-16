@@ -1,13 +1,13 @@
 import { DETAIL_BODY_SCROLL_LIMIT, DetailBody, DetailHeader, DetailPlaceholder, DetailsPane } from "@/ui/DetailsPane.js"
 import { colors } from "@/libs/theme/index.js"
 import { Filler, PlainLine } from "@/ui/primitives.js"
-import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
-import { useDiffConflictSummaries } from "@/surfaces/pullRequest/diff/DiffFeature.js"
-import { useDetailsState } from "@/surfaces/pullRequest/details/useDetailsState.js"
+import { usePullRequestSurfaceStore } from "@/modules/pull-requests/state/store.js"
+import { useDiffConflictSummaries } from "@/modules/pull-requests/ui/diff/DiffFeature.js"
+import { useDetailsState } from "@/modules/pull-requests/ui/details/useDetailsState.js"
 import { useWorkspaceLayout } from "@/app/shell/WorkspaceLayoutContext.js"
 import { useAtomValue } from "@effect/atom-react"
-import { useItemStateStore } from "@/surfaces/item/ItemState.js"
-import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom } from "@/surfaces/pullRequest/pageState.js"
+import { useItemStateStore } from "@/modules/items/ItemState.js"
+import { pullRequestChangesActiveAtom, pullRequestChecksActiveAtom } from "@/modules/pull-requests/state/pageState.js"
 
 export const DetailsPreviewFeature = () => {
 	const layout = useWorkspaceLayout((state) => state.layout)

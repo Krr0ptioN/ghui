@@ -16,7 +16,7 @@ import {
 import { selectedRepositoryAtom } from "@/app/router/atoms.js"
 import { workspacePageAvailableReasonAtom } from "@/app/router/pageRegistry.js"
 import { activeWorkspacePageIdAtom, type WorkspacePageId, workspacePageLabels } from "@/app/router/pageRegistry.js"
-import { pullRequestChecksActiveAtom, pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
+import { pullRequestChecksActiveAtom, pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/modules/pull-requests/state/pageState.js"
 import { commandRuntimeAtom } from "@/libs/command-runner/commands/runtimeAtom.js"
 
 // Shared derivations that command titles / subtitles / disabledReason fields

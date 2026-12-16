@@ -1,11 +1,11 @@
 import type { ComponentProps } from "react"
 import { useAtomValue } from "@effect/atom-react"
-import { ReviewsSurface } from "@/surfaces/ReviewsSurface.js"
-import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
-import { reviewsWorkspacePageCountAtom } from "@/surfaces/reviews/page.js"
+import { ReviewsSurface } from "@/modules/pull-requests/reviews/ui/ReviewsSurface.js"
+import type { WorkspacePageKeymapProps } from "@/app/shell/WorkspaceKeymap.js"
+import { reviewsWorkspacePageCountAtom } from "@/modules/pull-requests/reviews/page.js"
 import { WorkspacePage } from "@/app/router/WorkspacePage.js"
 
-export { reviewsWorkspacePage } from "@/surfaces/reviews/page.js"
+export { reviewsWorkspacePage } from "@/modules/pull-requests/reviews/page.js"
 
 export type ReviewsWorkspacePageProps = ComponentProps<typeof ReviewsSurface> & {
 	readonly keymapProps?: WorkspacePageKeymapProps

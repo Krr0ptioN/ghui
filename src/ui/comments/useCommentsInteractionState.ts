@@ -3,7 +3,7 @@ import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import { commentsRowCountAtom, orderedCommentsAtom, selectedCommentsAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom } from "@/ui/comments/atoms.js"
 import { canEditComment } from "@/ui/comments/useCommentMutations.js"
 import { usernameAtom } from "@/ui/pullRequests/atoms.js"
-import { useItemStateStore } from "@/surfaces/item/ItemState.js"
+import { useItemStateStore } from "@/modules/items/ItemState.js"
 
 export const useCommentsInteractionState = () => {
 	const visibleCount = useAtomValue(commentsRowCountAtom)

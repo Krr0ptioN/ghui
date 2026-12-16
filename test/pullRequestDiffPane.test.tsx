@@ -5,7 +5,7 @@ import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
 import type { PullRequestItem } from "@/domain.js"
-import { PullRequestDiffPane } from "@/surfaces/pullRequest/diff/DiffPane.js"
+import { PullRequestDiffPane } from "@/modules/pull-requests/ui/diff/DiffPane.js"
 import { DiffReview } from "@/ui/diff/DiffReview.js"
 import { buildStackedDiffFiles, PullRequestDiffState, type DiffFilePatch } from "@/ui/diff.js"
 
