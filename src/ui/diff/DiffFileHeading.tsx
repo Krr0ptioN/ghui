@@ -16,6 +16,7 @@ export const DiffFileHeading = ({
 	index,
 	count,
 	width,
+	collapsed = false,
 	variant = "remaining",
 	annotation = "",
 	annotationColor,
@@ -24,11 +25,12 @@ export const DiffFileHeading = ({
 	index: number
 	count: number
 	width: number
+	collapsed?: boolean
 	variant?: DiffFileVariant
 	annotation?: string
 	annotationColor?: string
 }) => {
-	const counter = `${index + 1}/${count}`
+	const counter = `${collapsed ? "▸ " : ""}${index + 1}/${count}`
 	const stats = diffFileStats(file)
 	const statsText = diffFileStatsText(stats)
 	const presentation = diffFileVariantPresentation[variant]

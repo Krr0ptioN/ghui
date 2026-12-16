@@ -1,7 +1,7 @@
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useRenderer } from "@opentui/react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
-import { useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useContext, useEffect, useRef, useState } from "react"
 import type { AppCommand } from "@/libs/command-runner/commands/palette.js"
 import { clampCommandIndex } from "@/libs/command-runner/index.js"
 import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
@@ -57,8 +57,9 @@ import { useDiffSelectionSync } from "@/hooks/useDiffSelectionSync.js"
 import { useDiffViewState } from "@/hooks/useDiffViewState.js"
 import { useViewModeState } from "@/hooks/useViewModeState.js"
 import { useFilterModal } from "@/ui/filter/useFilterModal.js"
-import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, expandedReviewedFilePathsAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "@/ui/diff/atoms.js"
+import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "@/ui/diff/atoms.js"
 import { diffCommentThreadMapKey } from "@/ui/diff/comments.js"
+import { diffFileCollapseOverridesAtom, useDiffFileCollapse } from "@/surfaces/pullRequest/diff/fileCollapse.js"
 import { useDiffLineColors } from "@/ui/diff/useDiffLineColors.js"
 import { useDiffLocationPreservation } from "@/ui/diff/useDiffLocationPreservation.js"
 import { useDiffPrefetch } from "@/ui/diff/useDiffPrefetch.js"
@@ -76,6 +77,7 @@ import { useTerminalView } from "@/hooks/use-terminal-view.js"
 import {
 	loadReviewPullRequestAtom,
 	loadReviewSessionsAtom,
+	pullRequestReviewKey,
 	reviewSessionsAtom,
 	reviewedFilesForPullRequestAtom,
 	setReviewedFileViewedAtom,
@@ -392,20 +394,15 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const { toggleFavoriteRepository, removeSelectedRepository } = repo.actions
 	const selectedDiffKey = useAtomValue(selectedDiffKeyAtom)
 	const selectedDiffState = useAtomValue(selectedDiffStateAtom)
-	const selectedReviewKey = selectedPullRequest ? `${selectedPullRequest.repository}#${selectedPullRequest.number}` : ""
+	const selectedReviewKey = selectedPullRequest ? pullRequestReviewKey(selectedPullRequest.repository, selectedPullRequest.number) : ""
 	const reviewedFiles = useAtomValue(reviewedFilesForPullRequestAtom(selectedReviewKey))
 	const reviewSessions = useAtomValue(reviewSessionsAtom)
 	const setReviewedFileViewed = useAtomSet(setReviewedFileViewedAtom, { mode: "promise" })
 	const startReviewSession = useAtomSet(startReviewSessionAtom, { mode: "promise" })
 	const syncPendingReviewedFiles = useAtomSet(syncPendingReviewedFilesAtom, { mode: "promise" })
-	const expandedReviewedFilePaths = useAtomValue(expandedReviewedFilePathsAtom)
-	const setExpandedReviewedFilePaths = useAtomSet(expandedReviewedFilePathsAtom)
+	const fileCollapse = useDiffFileCollapse(selectedReviewKey)
 	const pendingShortcutReviewStart = useRef<{ key: string; promise: Promise<ReviewSession> } | null>(null)
 	const promptedShortcutCompletionKey = useRef<string | null>(null)
-	const collapsedReviewedFilePaths = useMemo(
-		() => new Set(reviewedFiles.filter((file) => file.viewed && !(expandedReviewedFilePaths[selectedReviewKey] ?? []).includes(file.path)).map((file) => file.path)),
-		[reviewedFiles, expandedReviewedFilePaths, selectedReviewKey],
-	)
 	const { selectedCommentSubject, selectedItemLabels, selectedComments, selectedCommentsStatus, effectiveDiffRenderView, readyDiffFiles, changedFileResults } =
 		useSelectionDerivations({
 			diffRenderView,
@@ -424,6 +421,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const {
 		stackedDiffFiles,
 		diffCommentAnchors,
+		visibleDiffCommentAnchors,
 		selectedDiffCommentAnchorIndex,
 		selectedDiffCommentAnchor,
 		diffCommentRangeStartAnchor,
@@ -448,7 +446,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		diffCommentRangeStartIndex,
 		selectedDiffKey,
 		diffCommentThreads,
-		collapsedFilePaths: collapsedReviewedFilePaths,
+		collapsedFilePaths: fileCollapse.collapsedPaths,
 	})
 	const { headerRight, headerLeftWidth, footerNotice, homeCrumb, breadcrumbSeparatorText, headerRepoWidth } = computeHeaderDerivations({
 		username,
@@ -722,6 +720,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		diffCommentRangeStartAnchor,
 		setDiffCommentRangeStartIndex,
 		diffCommentAnchors,
+		visibleDiffCommentAnchors,
 		diffCommentThreadAnchors,
 		selectedDiffCommentAnchor,
 		selectedDiffCommentAnchorIndex,
@@ -941,10 +940,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 					if (!reviewedFiles.some((reviewed) => reviewed.path === file.name && reviewed.patchHash === patchFingerprint(file.patch) && reviewed.viewed)) {
 						void syncPendingReviewedFiles({ repository: selectedPullRequest.repository, number: selectedPullRequest.number }).catch(() => undefined)
 					}
-					setExpandedReviewedFilePaths((current) => ({
-						...current,
-						[selectedReviewKey]: (current[selectedReviewKey] ?? []).filter((path) => path !== file.name),
-					}))
+					fileCollapse.reset(file.name)
 					if (allReviewed) {
 						const completionKey = `${selectedReviewKey}:${selectedPullRequest.headRefOid}`
 						if (promptedShortcutCompletionKey.current !== completionKey) {
@@ -1023,7 +1019,8 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			)
 		},
 		keepReviewingCompletedDiff: () => {
-			setExpandedReviewedFilePaths((current) => expandReviewCompletionPaths(current, reviewCompletionModal))
+			const key = pullRequestReviewKey(reviewCompletionModal.repository, reviewCompletionModal.number)
+			registry.update(diffFileCollapseOverridesAtom(key), (current) => expandReviewCompletionPaths(current, reviewCompletionModal))
 			closeActiveModal()
 		},
 		toggleLabelAtIndex,
@@ -1047,6 +1044,12 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		moveDiffCommentToBoundary,
 		alignSelectedDiffCommentAnchor,
 		selectDiffCommentSide,
+		changeDiffFileCollapse: (action) => {
+			if (!readyDiffFiles.length) return
+			if (action !== "toggle") return fileCollapse.setAll(readyDiffFiles, action === "collapse-all")
+			const file = readyDiffFiles[diffFileIndex]
+			if (file) fileCollapse.toggle(file.name)
+		},
 		moveDiffHorizontally: (delta) => moveDiffHorizontally(diffFileIndex, delta),
 		scrollDetailFullViewBy,
 		scrollDetailFullViewTo,

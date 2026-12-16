@@ -2,7 +2,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react"
 import type { AppCommand } from "@/libs/command-runner/commands/palette.js"
 import type { DiffCommentSide } from "@/domain.js"
 import { useCommentsInteractionState } from "@/ui/comments/useCommentsInteractionState.js"
-import type { RunsViewCtx } from "@/modules/pull-requests/keymap/index.js"
+import type { DiffViewCtx, RunsViewCtx } from "@/modules/pull-requests/keymap/index.js"
 import type { WorkspacePageId, WorkspaceTopLevelPageId } from "@/workspace/pageRegistry.js"
 import { useKeymapWiring } from "@/hooks/useKeymapWiring.js"
 import type { CommentEditorValue } from "@/ui/commentEditor.js"
@@ -77,6 +77,7 @@ export interface UseAppKeymapInput {
 	readonly moveDiffCommentToBoundary: (boundary: "first" | "last") => void
 	readonly alignSelectedDiffCommentAnchor: (position: "top" | "center" | "bottom") => void
 	readonly selectDiffCommentSide: (side: DiffCommentSide) => void
+	readonly changeDiffFileCollapse: DiffViewCtx["changeDiffFileCollapse"]
 	readonly moveDiffHorizontally: (delta: -4 | 4) => void
 
 	// Detail actions
@@ -284,6 +285,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				moveDiffCommentToBoundary: i.moveDiffCommentToBoundary,
 				alignSelectedDiffCommentAnchor: i.alignSelectedDiffCommentAnchor,
 				selectDiffCommentSide: i.selectDiffCommentSide,
+				changeDiffFileCollapse: i.changeDiffFileCollapse,
 				moveDiffHorizontally: i.moveDiffHorizontally,
 			},
 			runs: i.runsViewCtx,

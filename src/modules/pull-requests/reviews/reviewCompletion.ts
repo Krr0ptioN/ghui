@@ -12,7 +12,8 @@ export const submitReviewModalForCompletion = (state: ReviewCompletionModalState
 		error: null,
 	})
 
-export const expandReviewCompletionPaths = (current: Readonly<Record<string, readonly string[]>>, state: ReviewCompletionModalState) => {
-	const key = `${state.repository}#${state.number}`
-	return { ...current, [key]: [...new Set([...(current[key] ?? []), ...state.paths])] }
+export const expandReviewCompletionPaths = (current: ReadonlyMap<string, boolean>, state: ReviewCompletionModalState) => {
+	const next = new Map(current)
+	for (const path of state.paths) next.set(path, false)
+	return next
 }

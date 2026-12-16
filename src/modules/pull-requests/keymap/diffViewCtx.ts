@@ -11,6 +11,7 @@ export interface BuildDiffViewCtxInput {
 	readonly moveDiffCommentToBoundary: (boundary: "first" | "last") => void
 	readonly alignSelectedDiffCommentAnchor: (position: "top" | "center" | "bottom") => void
 	readonly selectDiffCommentSide: (side: DiffCommentSide) => void
+	readonly changeDiffFileCollapse: DiffViewCtx["changeDiffFileCollapse"]
 	readonly moveDiffHorizontally: (delta: -4 | 4) => void
 }
 
@@ -24,6 +25,7 @@ export const buildDiffViewCtx = ({
 	moveDiffCommentToBoundary,
 	alignSelectedDiffCommentAnchor,
 	selectDiffCommentSide,
+	changeDiffFileCollapse,
 	moveDiffHorizontally,
 }: BuildDiffViewCtxInput): DiffViewCtx => ({
 	halfPage,
@@ -43,6 +45,7 @@ export const buildDiffViewCtx = ({
 	moveAnchorToBoundary: moveDiffCommentToBoundary,
 	alignAnchor: alignSelectedDiffCommentAnchor,
 	selectSide: selectDiffCommentSide,
+	changeDiffFileCollapse,
 	moveHorizontally: moveDiffHorizontally,
 	openChangedFiles: () => runCommandById("diff.changed-files"),
 	toggleFilePanel: () => runCommandById("diff.toggle-file-panel"),

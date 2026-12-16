@@ -217,6 +217,137 @@ describe("PR list scrolling", () => {
 		renderer.destroy()
 	})
 
+	const openThreeFileDiff = async (lineCount: number, width: number) => {
+		const app = await setupApp(width, 26)
+		const { captureCharFrame, mockInput, renderOnce, registry } = app
+		const { diffFileIndexAtom, pullRequestDiffCacheAtom, selectedDiffKeyAtom } = await import("@/ui/diff/atoms.js")
+		const { PullRequestDiffState, splitPatchFiles } = await import("@/ui/diff.js")
+		const key = (name: string, shift = false) => press(mockInput, renderOnce, { kind: "key", name, shift })
+		await key("d")
+		expect(await settle(renderOnce, () => captureCharFrame().includes("src/mockDiff.ts"))).toBe(true)
+		const diffKey = registry.get(selectedDiffKeyAtom)!
+		const patch = ["one", "two", "three"]
+			.map(
+				(name) => `diff --git a/${name}.ts b/${name}.ts
+--- a/${name}.ts
++++ b/${name}.ts
+@@ -1,${lineCount} +1,${lineCount} @@
+${Array.from({ length: lineCount }, (_, i) => ` const ${name}${i} = 1`).join("\n")}`,
+			)
+			.join("\n")
+		act(() => registry.set(pullRequestDiffCacheAtom, { [diffKey]: PullRequestDiffState.Ready({ patch, files: splitPatchFiles(patch) }) }))
+		expect(await settle(renderOnce, () => captureCharFrame().includes("3 remaining")), captureCharFrame()).toBe(true)
+		return { ...app, key, diffKey, diffFileIndexAtom }
+	}
+
+	test("diff folds keep the selected file, comment range, review marks and active session", async () => {
+		const { captureCharFrame, key, renderOnce, renderer, registry, diffKey, diffFileIndexAtom } = await openThreeFileDiff(2, 160)
+		const { diffCommentRangeStartIndexAtom, diffCommentAnchorIndexAtom, diffCommentThreadsAtom } = await import("@/ui/diff/atoms.js")
+		const { reviewSessionsAtom, reviewedFilesByPullRequestAtom } = await import("@/modules/pull-requests/reviews/atoms.js")
+		const fold = async (name: string, shift = false) => {
+			await key("z")
+			await key(name, shift)
+		}
+		act(() => {
+			registry.set(diffCommentThreadsAtom, {
+				[`${diffKey}:two.ts:RIGHT:2`]: [
+					{ id: "note", path: "two.ts", side: "RIGHT", line: 2, body: "keep this thread", author: "reader", createdAt: null, url: null, inReplyTo: null },
+				],
+			})
+		})
+		await key("r")
+		expect(await settle(renderOnce, () => captureCharFrame().includes("1 reviewed") && captureCharFrame().includes("End review")), captureCharFrame()).toBe(true)
+		await key("n")
+		await key("k")
+		await key("v")
+		await key("j")
+		expect(captureCharFrame()).toContain("keep this thread")
+		const rangeStart = registry.get(diffCommentRangeStartIndexAtom)
+		const anchor = registry.get(diffCommentAnchorIndexAtom)
+		expect(rangeStart).not.toBeNull()
+		const reviewed = registry.get(reviewedFilesByPullRequestAtom)
+		const sessions = registry.get(reviewSessionsAtom)
+		const threads = registry.get(diffCommentThreadsAtom)
+		await fold("f")
+		expect(registry.get(diffFileIndexAtom)).toBe(1)
+		expect(captureCharFrame()).not.toContain("const two")
+		expect(captureCharFrame()).toContain("const three")
+		expect(captureCharFrame()).not.toContain("keep this thread")
+		await fold("f")
+		expect(captureCharFrame()).toContain("keep this thread")
+		await fold("m")
+		expect(captureCharFrame()).not.toContain("const ")
+		expect(registry.get(diffFileIndexAtom)).toBe(1)
+		await fold("m", true)
+		expect(captureCharFrame()).toContain("const one")
+		expect(captureCharFrame()).toContain("keep this thread")
+		expect(registry.get(diffCommentRangeStartIndexAtom)).toBe(rangeStart)
+		expect(registry.get(diffCommentAnchorIndexAtom)).toBe(anchor)
+		expect(registry.get(diffFileIndexAtom)).toBe(1)
+		expect(registry.get(reviewedFilesByPullRequestAtom)).toEqual(reviewed)
+		expect(registry.get(reviewSessionsAtom)).toEqual(sessions)
+		expect(registry.get(diffCommentThreadsAtom)).toEqual(threads)
+		expect(captureCharFrame()).toContain("✓1 · 2 left")
+		await fold("m")
+		await key("]")
+		await fold("f")
+		expect(captureCharFrame()).toContain("const three")
+		expect(captureCharFrame()).not.toContain("const two")
+		renderer.destroy()
+	})
+
+	test("folding a long diff keeps the selected header visible and skips hidden lines", async () => {
+		const { captureCharFrame, key, renderOnce, renderer, registry, diffFileIndexAtom } = await openThreeFileDiff(25, 120)
+		await key("]")
+		expect(captureCharFrame()).toContain("2/3 two.ts")
+		await key("z")
+		await key("f")
+		expect(captureCharFrame()).toContain("▸ 2/3 two.ts")
+		await key("j")
+		expect(registry.get(diffFileIndexAtom)).toBe(2)
+		await key("[")
+		await key("k")
+		expect(registry.get(diffFileIndexAtom)).toBe(0)
+		await key("]")
+		await key("]")
+		expect(registry.get(diffFileIndexAtom)).toBe(2)
+		await key("z")
+		await key("m")
+		await act(async () => {
+			await Bun.sleep(100)
+		})
+		await stepFrame(renderOnce)
+		expect(registry.get(diffFileIndexAtom)).toBe(2)
+		await key("z")
+		await key("m", true)
+		expect(await settle(renderOnce, () => captureCharFrame().includes("3/3 three.ts")), captureCharFrame()).toBe(true)
+		expect(registry.get(diffFileIndexAtom)).toBe(2)
+		renderer.destroy()
+	})
+
+	test("mouse scrolling and boundary jumps keep folds targeted to the visible file", async () => {
+		const { key, renderOnce, mockMouse, renderer, registry, diffFileIndexAtom } = await openThreeFileDiff(25, 120)
+		const { diffCommentRangeStartIndexAtom, diffScrollTopAtom } = await import("@/ui/diff/atoms.js")
+		await act(async () => {
+			for (let i = 0; i < 32; i++) await mockMouse.scroll(50, 15, "down")
+		})
+		expect(await settle(renderOnce, () => registry.get(diffFileIndexAtom) === 1), String(registry.get(diffScrollTopAtom))).toBe(true)
+		await key("z")
+		await key("m")
+		await key("z")
+		await key("m", true)
+		expect(registry.get(diffFileIndexAtom)).toBe(1)
+		await key("v")
+		expect(registry.get(diffCommentRangeStartIndexAtom)).not.toBeNull()
+		await key("z")
+		await key("f")
+		await key("g")
+		await key("g")
+		expect(registry.get(diffFileIndexAtom)).toBe(0)
+		expect(registry.get(diffCommentRangeStartIndexAtom)).toBeNull()
+		renderer.destroy()
+	})
+
 	test("starting a review updates its progress and completing it offers Review again", async () => {
 		const { captureCharFrame, mockInput, mockMouse, renderOnce, renderer } = await setupApp(120, 24)
 		await press(mockInput, renderOnce, { kind: "key", name: "d" }, 4)

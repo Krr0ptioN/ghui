@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
+import { useAtomSet, useAtomValue } from "@effect/atom-react"
 import { Effect } from "effect"
 import { activeModalAtom } from "@/ui/modals/atoms.js"
 import { Modal } from "@/ui/modals/types.js"
-import { expandedReviewedFilePathsAtom } from "@/ui/diff/atoms.js"
+import { useDiffFileCollapse } from "@/surfaces/pullRequest/diff/fileCollapse.js"
 import { usePullRequestSurfaceStore } from "@/surfaces/pullRequest/store.js"
 import { useDiffFeatureStore } from "@/surfaces/pullRequest/diff/store.js"
 import {
@@ -34,7 +34,7 @@ export const useDiffReviewController = (enabled: boolean): DiffReviewController 
 	const reviewedFiles = useAtomValue(reviewedFilesForPullRequestAtom(reviewKey))
 	const sessions = useAtomValue(reviewSessionsAtom)
 	const sessionsLoaded = useAtomValue(reviewSessionsLoadedAtom)
-	const [expandedPaths, setExpandedPaths] = useAtom(expandedReviewedFilePathsAtom)
+	const fileCollapse = useDiffFileCollapse(reviewKey)
 	const sync = useAtomSet(syncPullRequestReviewDataAtom, { mode: "promise" })
 	const toggleViewed = useAtomSet(toggleReviewedFileAtom, { mode: "promise" })
 	const syncPending = useAtomSet(syncPendingReviewedFilesAtom, { mode: "promise" })
@@ -50,7 +50,6 @@ export const useDiffReviewController = (enabled: boolean): DiffReviewController 
 	selectFileRef.current = filePanel.onSelectFile
 	const activeSession = sessions.find((session) => session.id === reviewKey) ?? null
 	const reviewedHeadRefOid = useAtomValue(reviewedHeadRefOidForPullRequestAtom(reviewKey))
-	const expanded = expandedPaths[reviewKey] ?? []
 	const reviewedCurrentPatchPaths = useMemo(() => {
 		const fileStates = new Map(reviewedFiles.map((file) => [file.path, file]))
 		return new Set(
@@ -71,7 +70,6 @@ export const useDiffReviewController = (enabled: boolean): DiffReviewController 
 			unreviewedFileCount: diffState?._tag === "Ready" ? diffState.files.filter((file) => !reviewedCurrentPatchPaths.has(file.name)).length : 0,
 		}),
 	)
-	const collapsedPaths = useMemo(() => new Set(reviewedFiles.filter((file) => file.viewed && !expanded.includes(file.path)).map((file) => file.path)), [reviewedFiles, expanded])
 
 	const beginReview = useCallback(async () => {
 		if (!pullRequest) return null
@@ -126,14 +124,15 @@ export const useDiffReviewController = (enabled: boolean): DiffReviewController 
 
 	return {
 		reviewedFiles,
-		collapsedPaths,
+		currentFileIndex: filePanel.currentFileIndex,
+		collapsedPaths: fileCollapse.collapsedPaths,
 		workflowState,
 		onToggleViewed: (file) => {
 			if (!pullRequest) return
 			const wasViewed = reviewedCurrentPatchPaths.has(file.name)
 			void toggleViewed({ repository: pullRequest.repository, number: pullRequest.number, path: file.name, patch: file.patch })
 				.then(async (viewed) => {
-					setExpandedPaths((current) => ({ ...current, [reviewKey]: (current[reviewKey] ?? []).filter((path) => path !== file.name) }))
+					fileCollapse.reset(file.name)
 					void syncPending({ repository: pullRequest.repository, number: pullRequest.number }).catch(() => undefined)
 					if (viewed) {
 						const allReviewed = diffState?._tag === "Ready" && diffState.files.every((candidate) => reviewedCurrentPatchPaths.has(candidate.name) || candidate.name === file.name)
@@ -153,11 +152,7 @@ export const useDiffReviewController = (enabled: boolean): DiffReviewController 
 				})
 				.catch(() => undefined)
 		},
-		onToggleCollapsed: (path) =>
-			setExpandedPaths((current) => {
-				const currentPaths = current[reviewKey] ?? []
-				return { ...current, [reviewKey]: currentPaths.includes(path) ? currentPaths.filter((entry) => entry !== path) : [...currentPaths, path] }
-			}),
+		onToggleCollapsed: fileCollapse.toggle,
 		onStartReview: () => {
 			if (!pullRequest || activeSession || pendingStart.current?.key === reviewKey) return
 			beginReview()

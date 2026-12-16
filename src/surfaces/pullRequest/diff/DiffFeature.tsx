@@ -105,6 +105,7 @@ const DiffFileRail = () => {
 				pickerSelectedIndex={panel.pickerSelectedIndex}
 				pickerResults={panel.pickerResults}
 				mergeConflictSummaries={summaries}
+				collapsedPaths={review.collapsedPaths}
 				reviewedPaths={reviewedPaths}
 				reviewedCount={reviewedPaths.length}
 				onSelectFile={panel.onSelectFile}

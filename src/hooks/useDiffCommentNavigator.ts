@@ -1,4 +1,4 @@
-import { useEffect, type MutableRefObject } from "react"
+import { useEffect, useRef, type MutableRefObject } from "react"
 import type { ScrollBoxRenderable } from "@opentui/core"
 import type { DiffCommentSide, PullRequestItem } from "@/domain.js"
 import type { DiffFilePatch, StackedDiffCommentAnchor, StackedDiffFilePatch } from "@/ui/diff.js"
@@ -28,6 +28,7 @@ export interface DiffCommentNavigatorInput {
 	readonly diffCommentRangeStartAnchor: StackedDiffCommentAnchor | null
 	readonly setDiffCommentRangeStartIndex: (next: number | null | ((current: number | null) => number | null)) => void
 	readonly diffCommentAnchors: readonly StackedDiffCommentAnchor[]
+	readonly visibleDiffCommentAnchors: readonly StackedDiffCommentAnchor[]
 	readonly diffCommentThreadAnchors: readonly StackedDiffCommentAnchor[]
 	readonly selectedDiffCommentAnchor: StackedDiffCommentAnchor | null
 	readonly selectedDiffCommentAnchorIndex: number
@@ -89,6 +90,7 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 		diffCommentRangeStartAnchor,
 		setDiffCommentRangeStartIndex,
 		diffCommentAnchors,
+		visibleDiffCommentAnchors,
 		diffCommentThreadAnchors,
 		selectedDiffCommentAnchor,
 		selectedDiffCommentAnchorIndex,
@@ -110,12 +112,24 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 		flashNotice,
 	} = input
 
-	const syncDiffScrollState = () => {
+	// A short stack can fit entirely in the viewport. Only user scrolling
+	// should replace the selected file with the one at the top of the pane.
+	const lastScrollTop = useRef(0)
+	const syncDiffScrollState = (followScroll = false) => {
 		const scrollTop = diffScrollRef.current?.scrollTop
-		if (scrollTop === undefined || stackedDiffFiles.length === 0) return
-		setDiffScrollTop((current) => (current === scrollTop ? current : scrollTop))
-		const nextIndex = Math.max(0, stackedDiffFileIndexAtLine(stackedDiffFiles, scrollTop))
-		setDiffFileIndex((current) => (current === nextIndex ? current : nextIndex))
+		if (scrollTop === undefined || stackedDiffFiles.length === 0 || scrollTop === lastScrollTop.current) return
+		lastScrollTop.current = scrollTop
+		setDiffScrollTop(scrollTop)
+		if (!followScroll) return
+		const index = Math.max(0, stackedDiffFileIndexAtLine(stackedDiffFiles, scrollTop))
+		if (index === diffFileIndex) return
+		setDiffFileIndex(index)
+		setDiffCommentRangeStartIndex(null)
+		const fileAnchors = diffCommentAnchors.filter((entry) => entry.fileIndex === index)
+		const anchor = fileAnchors.find((entry) => entry.renderLine >= scrollTop + DIFF_STICKY_HEADER_LINES) ?? fileAnchors.at(-1)
+		if (!anchor) return
+		suppressNextDiffCommentScrollRef.current = true
+		setDiffCommentAnchorIndex(diffCommentAnchors.indexOf(anchor))
 	}
 
 	const ensureDiffLineVisible = (line: number) => {
@@ -129,12 +143,36 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 		}
 	}
 
+	const previousStack = useRef(stackedDiffFiles)
+	useEffect(() => {
+		const previous = previousStack.current
+		previousStack.current = stackedDiffFiles
+		if (!diffFullView) return
+		const before = previous[diffFileIndex]
+		const after = stackedDiffFiles[diffFileIndex]
+		// OpenTUI clamps scrollTop when the stack shrinks and only accepts
+		// larger offsets after layout. Keep the same header or line visible.
+		if (!before || !after || before.file !== after.file || !stackedDiffFiles.some((file, index) => (file.diffHeight === 0) !== (previous[index]?.diffHeight === 0))) return
+		const offset = Math.max(0, before.headerLine - lastScrollTop.current)
+		const timeout = globalThis.setTimeout(() => {
+			const scroll = diffScrollRef.current
+			if (!scroll) return
+			const top =
+				selectedDiffCommentAnchor?.fileIndex === diffFileIndex
+					? scrollTopForVisibleLine(scroll.scrollTop, scroll.viewport.height, selectedDiffCommentAnchor.renderLine, DIFF_STICKY_HEADER_LINES)
+					: Math.max(0, after.headerLine - offset)
+			scroll.scrollTo({ x: scroll.scrollLeft, y: top })
+			syncDiffScrollState()
+		}, 16)
+		return () => globalThis.clearTimeout(timeout)
+	}, [diffFullView, stackedDiffFiles, diffFileIndex])
+
 	useEffect(() => {
 		if (!diffFullView) return
-		const interval = globalThis.setInterval(syncDiffScrollState, 80)
+		const interval = globalThis.setInterval(() => syncDiffScrollState(true), 80)
 		return () => globalThis.clearInterval(interval)
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [diffFullView, stackedDiffFiles])
+	}, [diffFullView, stackedDiffFiles, diffFileIndex])
 
 	const scrollToDiffFile = (index: number) => {
 		const stackedFile = stackedDiffFiles[index]
@@ -176,12 +214,19 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 	}
 
 	const navigableDiffCommentAnchors = (): readonly StackedDiffCommentAnchor[] =>
-		diffCommentRangeStartAnchor ? diffCommentAnchors.filter((anchor) => sameDiffCommentTarget(anchor, diffCommentRangeStartAnchor)) : diffCommentAnchors
+		diffCommentRangeStartAnchor ? visibleDiffCommentAnchors.filter((anchor) => sameDiffCommentTarget(anchor, diffCommentRangeStartAnchor)) : visibleDiffCommentAnchors
 
 	const moveDiffCommentAnchor = (delta: number, options: { readonly preserveViewportRow?: boolean } = {}) => {
 		const anchors = navigableDiffCommentAnchors()
+		if (!selectedDiffCommentAnchor) {
+			const nearest = delta > 0 ? anchors.find((anchor) => anchor.fileIndex > diffFileIndex) : [...anchors].reverse().find((anchor) => anchor.fileIndex < diffFileIndex)
+			if (!nearest) return jumpDiffFile(delta > 0 ? 1 : -1)
+			setDiffCommentRangeStartIndex(null)
+			setDiffCommentAnchorIndex(diffCommentAnchors.indexOf(nearest))
+			return
+		}
 		if (anchors.length === 0) return
-		const currentAnchor = selectedDiffCommentAnchor && anchors.includes(selectedDiffCommentAnchor) ? selectedDiffCommentAnchor : anchors[0]
+		const currentAnchor = anchors.includes(selectedDiffCommentAnchor) ? selectedDiffCommentAnchor : anchors[0]
 		const nextAnchor = verticalDiffAnchor(anchors, currentAnchor ?? null, delta, diffPreferredSide)
 		if (!nextAnchor) return
 		if (options.preserveViewportRow) {
@@ -203,6 +248,7 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 		const anchors = navigableDiffCommentAnchors()
 		const nextAnchor = boundary === "first" ? anchors[0] : anchors[anchors.length - 1]
 		if (!nextAnchor) return
+		if (!selectedDiffCommentAnchor) setDiffCommentRangeStartIndex(null)
 		setDiffCommentAnchorIndex(diffCommentAnchors.indexOf(nextAnchor))
 		setDiffFileIndex(nextAnchor.fileIndex)
 	}
@@ -228,7 +274,7 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 		setDiffPreferredSide(side)
 		if (input.diffWrapMode === "none") return
 		if (!selectedDiffCommentAnchor) return
-		const nextAnchor = diffAnchorOnSide(diffCommentAnchors, selectedDiffCommentAnchor, side)
+		const nextAnchor = diffAnchorOnSide(visibleDiffCommentAnchors, selectedDiffCommentAnchor, side)
 		if (!nextAnchor) return
 		setDiffCommentRangeStartIndex(null)
 		setDiffCommentAnchorIndex(diffCommentAnchors.indexOf(nextAnchor))
