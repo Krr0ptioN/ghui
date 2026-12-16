@@ -90,7 +90,7 @@ export interface UseDiffLineColorsInput {
 
 export interface UseDiffLineColorsResult {
 	readonly setDiffRenderableRef: (index: number, diff: DiffRenderable | null) => void
-	readonly moveDiffHorizontally: (index: number, side: "LEFT" | "RIGHT", delta: number) => void
+	readonly moveDiffHorizontally: (index: number, delta: number) => void
 	/** Clear cached renderables + applied colors. Call when opening a new diff view. */
 	readonly resetDiffLineColors: () => void
 }
@@ -229,12 +229,15 @@ export const useDiffLineColors = ({
 		diffCommentLineColorsRef.current = { contextKey: null, entries: [] }
 	}
 
-	const moveDiffHorizontally = (index: number, side: "LEFT" | "RIGHT", delta: number) => {
+	const moveDiffHorizontally = (index: number, delta: number) => {
 		const diff = diffRenderableRefs.current.get(index)
 		if (!diff) return
 		const runtimeDiff = diff as unknown as DiffRenderableRuntimeSides
-		const code = side === "LEFT" ? runtimeDiff.leftCodeRenderable : runtimeDiff.rightCodeRenderable
-		if (code) code.scrollX = Math.max(0, code.scrollX + delta)
+		const codeRenderables = [runtimeDiff.leftCodeRenderable, runtimeDiff.rightCodeRenderable].filter((code): code is { scrollX: number } => code !== undefined)
+		if (codeRenderables.length === 0) return
+		const current = Math.max(...codeRenderables.map((code) => code.scrollX))
+		const next = Math.max(0, current + delta)
+		for (const code of codeRenderables) code.scrollX = next
 	}
 
 	return { setDiffRenderableRef, moveDiffHorizontally, resetDiffLineColors }
