@@ -19,6 +19,7 @@ export interface DiffViewCtx {
 	readonly moveAnchorToBoundary: (boundary: "first" | "last") => void
 	readonly alignAnchor: (align: DiffAlign) => void
 	readonly selectSide: (side: DiffSide) => void
+	readonly moveHorizontally: (delta: -4 | 4) => void
 	readonly openChangedFiles: () => void
 	readonly toggleFilePanel: () => void
 	readonly openSubmitReview: () => void
@@ -77,8 +78,10 @@ export const diffViewKeymap = Diff(
 	{ id: "diff.down", title: "Down", keys: ["down", "j"], run: (s) => s.moveAnchor(1) },
 
 	// Side selection
-	{ id: "diff.side-left", title: "Old side", keys: ["left", "h"], run: (s) => s.selectSide("LEFT") },
-	{ id: "diff.side-right", title: "New side", keys: ["right", "l"], run: (s) => s.selectSide("RIGHT") },
+	{ id: "diff.side-left", title: "Old side", keys: ["left"], run: (s) => s.selectSide("LEFT") },
+	{ id: "diff.side-right", title: "New side", keys: ["right"], run: (s) => s.selectSide("RIGHT") },
+	{ id: "diff.scroll-left", title: "Scroll diff left", keys: ["h"], run: (s) => s.moveHorizontally(-4) },
+	{ id: "diff.scroll-right", title: "Scroll diff right", keys: ["l"], run: (s) => s.moveHorizontally(4) },
 
 	// File nav
 	{ id: "diff.changed-files", title: "Changed files", keys: ["f"], run: (s) => s.openChangedFiles() },

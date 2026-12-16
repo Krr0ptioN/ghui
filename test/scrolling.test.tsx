@@ -187,7 +187,7 @@ describe("PR list scrolling", () => {
 		renderer.destroy()
 	})
 
-	test("diff arrows preserve left/right side preference across minimized context rows", async () => {
+	test("diff horizontal shortcuts preserve navigation across minimized context rows", async () => {
 		const { captureCharFrame, mockInput, renderOnce, renderer, registry, activeWorkspacePageAtom } = await setupApp(120, 24)
 		await press(mockInput, renderOnce, { kind: "key", name: "d" }, 4)
 		const loaded = await settle(renderOnce, () => captureCharFrame().includes("src/mockDiff.ts"))
@@ -211,8 +211,8 @@ describe("PR list scrolling", () => {
 		await press(mockInput, renderOnce, { kind: "arrow", dir: "down" })
 		expect(captureCharFrame()).toContain("← -4")
 
-		await press(mockInput, renderOnce, { kind: "arrow", dir: "right" })
-		expect(captureCharFrame()).toContain("→ +4")
+		await press(mockInput, renderOnce, { kind: "key", name: "l" })
+		expect(captureCharFrame()).toContain("← -4")
 		expect(captureCharFrame()).not.toContain("remainingmark")
 		renderer.destroy()
 	})

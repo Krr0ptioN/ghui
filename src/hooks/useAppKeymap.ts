@@ -77,6 +77,7 @@ export interface UseAppKeymapInput {
 	readonly moveDiffCommentToBoundary: (boundary: "first" | "last") => void
 	readonly alignSelectedDiffCommentAnchor: (position: "top" | "center" | "bottom") => void
 	readonly selectDiffCommentSide: (side: DiffCommentSide) => void
+	readonly moveDiffHorizontally: (delta: -4 | 4) => void
 
 	// Detail actions
 	readonly scrollDetailFullViewBy: (delta: number) => void
@@ -283,6 +284,7 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				moveDiffCommentToBoundary: i.moveDiffCommentToBoundary,
 				alignSelectedDiffCommentAnchor: i.alignSelectedDiffCommentAnchor,
 				selectDiffCommentSide: i.selectDiffCommentSide,
+				moveDiffHorizontally: i.moveDiffHorizontally,
 			},
 			runs: i.runsViewCtx,
 			detail: {
