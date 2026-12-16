@@ -231,8 +231,8 @@ describe("PR list scrolling", () => {
 				(name) => `diff --git a/${name}.ts b/${name}.ts
 --- a/${name}.ts
 +++ b/${name}.ts
-@@ -1,${lineCount} +1,${lineCount} @@
-${Array.from({ length: lineCount }, (_, i) => ` const ${name}${i} = 1`).join("\n")}`,
+@@ -0,0 +1,${lineCount} @@
+${Array.from({ length: lineCount }, (_, i) => `+const ${name}${i} = 1`).join("\n")}`,
 			)
 			.join("\n")
 		act(() => registry.set(pullRequestDiffCacheAtom, { [diffKey]: PullRequestDiffState.Ready({ patch, files: splitPatchFiles(patch) }) }))
