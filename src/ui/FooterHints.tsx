@@ -135,7 +135,7 @@ const defaultHints = (ctx: HintsContext): readonly HintItem[] => {
 			when: retrying,
 			keyFg: colors.status.pending,
 		},
-		{ key: ctx.loadingIndicator, label: "loading", when: !retrying && ctx.isLoading, keyFg: colors.status.pending },
+		{ key: ctx.loadingIndicator, label: "loading", when: !retrying && ctx.isLoading, keyFg: colors.status.pending, spinner: true },
 		{ key: "r", label: "retry", when: ctx.hasError },
 		{ key: "a", label: "add repo", when: ctx.canAddRepository },
 		{ key: "enter", label: "open repo", when: ctx.canOpenRepository },

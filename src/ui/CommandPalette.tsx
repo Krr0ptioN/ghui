@@ -4,7 +4,8 @@ import type { AppCommand } from "@/libs/command-runner/commands/palette.js"
 import { clampCommandIndex } from "@/libs/command-runner/index.js"
 import { colors } from "@/libs/theme/index.js"
 import { scrollTopForVisibleLine } from "@/ui/diff.js"
-import { centerCell, Filler, fitCell, HintRow, PlainLine, searchModalDims, SearchModalFrame, TextLine, trimCell } from "@/ui/primitives.js"
+import { Dialog, searchModalDims, SearchModalFrame } from "@/ui/dialog/index.js"
+import { Filler, fitCell, HintRow, PlainLine, TextLine, trimCell } from "@/ui/primitives/index.js"
 
 const scopeLabels = {
 	Global: "App",
@@ -93,8 +94,6 @@ export const CommandPalette = ({
 	const visibleRows = rows.slice(scrollTop, scrollTop + listHeight)
 	const bottomPaddingRows = Math.max(0, listHeight - visibleRows.length)
 	const countText = commands.length === 1 ? "1 command" : `${commands.length} commands`
-	const emptyTopRows = Math.max(0, Math.floor((listHeight - 1) / 2))
-	const emptyBottomRows = Math.max(0, listHeight - emptyTopRows - 1)
 	const runCommandOnMouseDown = (command: AppCommand) => (event: MouseEvent) => {
 		if (event.button !== 0) return
 		event.preventDefault()
@@ -115,11 +114,7 @@ export const CommandPalette = ({
 	}
 	const content =
 		rows.length === 0 ? (
-			<>
-				<Filler rows={emptyTopRows} prefix="top" />
-				<PlainLine text={centerCell("No matching command", rowWidth)} fg={colors.muted} />
-				<Filler rows={emptyBottomRows} prefix="bottom" />
-			</>
+			<Dialog.Empty message="No matching command" />
 		) : (
 			<>
 				{visibleRows.map((row, index) => {

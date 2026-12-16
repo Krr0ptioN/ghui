@@ -1,9 +1,9 @@
-import { TextAttributes } from "@opentui/core"
 import { colors } from "@/libs/theme/index.js"
 import { clampCursor, commentEditorLines, cursorLineIndexForLines } from "@/ui/commentEditor.js"
-import { Divider, fitCell, HintRow, ModalFrame, PaddedRow, PlainLine, standardModalDims, TextLine } from "@/ui/primitives.js"
+import { Dialog, standardModalDims } from "@/ui/dialog/index.js"
 import { submitReviewEventColor, submitReviewOptions } from "@/ui/modals/shared.js"
 import type { SubmitReviewModalState } from "@/ui/modals/types.js"
+import { fitCell, HintRow, PaddedRow, PlainLine, TextLine } from "@/ui/primitives/index.js"
 
 export const SubmitReviewModal = ({
 	state,
@@ -20,7 +20,7 @@ export const SubmitReviewModal = ({
 	offsetLeft: number
 	offsetTop: number
 }) => {
-	const { innerWidth, contentWidth } = standardModalDims(modalWidth, modalHeight)
+	const { contentWidth } = standardModalDims(modalWidth, modalHeight)
 	const selectedIndex = Math.max(0, Math.min(state.selectedIndex, submitReviewOptions.length - 1))
 	const headerRows = 1
 	const actionHeight = submitReviewOptions.length
@@ -71,15 +71,18 @@ export const SubmitReviewModal = ({
 	}
 
 	return (
-		<ModalFrame left={offsetLeft} top={offsetTop} width={modalWidth} height={modalHeight} junctionRows={[actionDividerRow, editorDividerRow, footerDividerRow]}>
-			<PaddedRow>
-				<TextLine>
-					<span fg={colors.primary} attributes={TextAttributes.BOLD}>
-						{title}
-					</span>
-				</TextLine>
-			</PaddedRow>
-			<Divider width={innerWidth} />
+		<Dialog.Root
+			left={offsetLeft}
+			top={offsetTop}
+			width={modalWidth}
+			height={modalHeight}
+			bodyHeight={editorHeight}
+			junctionRows={[actionDividerRow, editorDividerRow, footerDividerRow]}
+		>
+			<Dialog.Header>
+				<Dialog.Title>{title}</Dialog.Title>
+			</Dialog.Header>
+			<Dialog.Divider />
 			<box height={actionHeight} flexDirection="column" paddingLeft={1} paddingRight={1}>
 				{submitReviewOptions.map((option, index) => {
 					const isSelected = index === selectedIndex
@@ -101,17 +104,15 @@ export const SubmitReviewModal = ({
 					)
 				})}
 			</box>
-			<Divider width={innerWidth} />
+			<Dialog.Divider />
 			{state.error ? (
 				<PaddedRow>
 					<PlainLine text={fitCell(state.error, contentWidth)} fg={colors.error} />
 				</PaddedRow>
 			) : null}
-			<box height={editorHeight} flexDirection="column" paddingLeft={1} paddingRight={1}>
-				{visibleLines.map(renderEditorLine)}
-			</box>
-			<Divider width={innerWidth} />
-			<PaddedRow>
+			<Dialog.Content padding={1}>{visibleLines.map(renderEditorLine)}</Dialog.Content>
+			<Dialog.Divider />
+			<Dialog.Footer>
 				<HintRow
 					items={
 						editorFocused
@@ -127,7 +128,7 @@ export const SubmitReviewModal = ({
 								]
 					}
 				/>
-			</PaddedRow>
-		</ModalFrame>
+			</Dialog.Footer>
+		</Dialog.Root>
 	)
 }
