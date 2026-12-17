@@ -37,6 +37,8 @@ import {
 	diffCloseDisabledReasonAtom,
 	diffCommentAnchorSubtitleAtom,
 	diffFileSubtitleAtom,
+	diffFullscreenSubtitleAtom,
+	diffFullscreenTitleAtom,
 	diffOpenCommentTargetTitleAtom,
 	diffOpenRequiredReasonAtom,
 	diffReloadDisabledReasonAtom,
@@ -128,6 +130,7 @@ function switchWorkspacePageEffect(pageId: WorkspaceTopLevelPageId) {
 		yield* Effect.sync(() => invokeHandoff("resetItemPageModes"))
 		yield* Atom.set(activeWorkspacePageAtom, [pageId])
 		yield* Atom.set(diffCommentRangeStartIndexAtom, null)
+		yield* Effect.sync(() => invokeHandoff("exitDiffFullscreen"))
 		yield* resetFilterForWorkspaceSwitchEffect
 		yield* Atom.set(noticeAtom, null)
 	})
@@ -247,6 +250,17 @@ export const globalCommands: readonly CommandDefinition[] = [
 	}),
 
 	defineCommand({
+		id: "diff.toggle-fullscreen",
+		title: diffFullscreenTitleAtom,
+		scope: "Diff",
+		subtitle: diffFullscreenSubtitleAtom,
+		shortcut: "shift-z",
+		keywords: ["fullscreen", "full-screen", "zen", "focus", "chrome", "headers", "status", "maximize"],
+		disabledReason: diffOpenRequiredReasonAtom,
+		run: Effect.sync(() => invokeHandoff("toggleDiffFullscreen")),
+	}),
+
+	defineCommand({
 		id: "diff.close",
 		title: "Close diff view",
 		scope: "Diff",
@@ -258,6 +272,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 			if (activePath.at(-1) === "pullRequestChanges") yield* Atom.set(activeWorkspacePageAtom, ["pullRequests"])
 			yield* Atom.set(reviewResumePullRequestAtom, null)
 			yield* Atom.set(diffCommentRangeStartIndexAtom, null)
+			yield* Effect.sync(() => invokeHandoff("exitDiffFullscreen"))
 		}),
 	}),
 

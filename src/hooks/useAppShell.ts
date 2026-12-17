@@ -20,7 +20,8 @@ import {
 } from "@/app/router/pageRegistry.js"
 import { useRepoSurface } from "@/modules/repositories/hooks/useRepoSurface.js"
 import { usePullRequestSurface } from "@/modules/pull-requests/hooks/usePullRequestSurface.js"
-import { computeLayout, diffFilePanelWidthFor } from "@/app/shell/layout.js"
+import { computeLayout, diffFilePanelWidthFor, workspaceTabRowsFor } from "@/app/shell/layout.js"
+import { useWorkspaceChromeStore } from "@/app/shell/WorkspaceChromeContext.js"
 import { getDetailPlaceholderContent, reviewStatusAfterSubmit } from "@/app/shell/placeholders.js"
 import { computeModalLayouts } from "@/app/shell/modalLayouts.js"
 import { computeWorkspaceDerivations } from "@/app/shell/derivations.js"
@@ -208,7 +209,11 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	} = useGitHubActions()
 	const activeWorkspacePagePath = useAtomValue(visibleWorkspacePagePathAtom)
 	const isChecksPage = activeWorkspacePagePath.at(-1) === "pullRequestChecks"
-	const showTopLevelWorkspaceTabs = !commentsViewActive && (!runsFullView || isChecksPage)
+	const diffFullscreen = useWorkspaceChromeStore((state) => state.diffFullscreen)
+	const toggleDiffFullscreen = useWorkspaceChromeStore((state) => state.toggleDiffFullscreen)
+	const exitDiffFullscreen = useWorkspaceChromeStore((state) => state.exitDiffFullscreen)
+	const showWorkspaceChrome = !(diffFullView && !commentsViewActive && !runsFullView && diffFullscreen)
+	const showTopLevelWorkspaceTabs = showWorkspaceChrome && !commentsViewActive && (!runsFullView || isChecksPage)
 	const showWorkspaceTabs = showTopLevelWorkspaceTabs
 	const diffFilePanelOverride = useAtomValue(diffFilePanelOverrideAtom)
 	const setDiffFilePanelOverride = useAtomSet(diffFilePanelOverrideAtom)
@@ -222,7 +227,8 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		terminalWidth,
 		terminalHeight,
 		showWorkspaceTabs,
-		workspaceTabRows: showWorkspaceTabs ? (activeWorkspacePagePath.length > 1 ? 4 : 2) : 0,
+		workspaceTabRows: workspaceTabRowsFor(showWorkspaceTabs, activeWorkspacePagePath.length > 1),
+		hideWorkspaceChrome: !showWorkspaceChrome,
 		showDiffFilePanel: diffFilePanelVisible,
 		diffFilePanelWidth: diffFilePanelWidthFor(terminalWidth),
 	})
@@ -973,6 +979,8 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			const currentlyVisible = diffFilePanelOverride ?? diffFilePanelAutoVisible
 			setDiffFilePanelOverride(!currentlyVisible)
 		},
+		toggleDiffFullscreen,
+		exitDiffFullscreen,
 		jumpDiffFile,
 		moveDiffCommentThread,
 		openSelectedDiffComment,
@@ -1202,6 +1210,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		contentWidth,
 		headerFooterWidth,
 		headerRight,
+		showWorkspaceChrome,
 		showWorkspaceTabs,
 		workspaceBreadcrumbLabel,
 		showTopLevelWorkspaceTabs,

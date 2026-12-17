@@ -39,6 +39,35 @@ describe("PR command derivations", () => {
 		const stdout = await runIsolatedProbe(probe)
 		expect(stdout).toBe("Pull request surface is not active.")
 	})
+
+	test("registers diff.toggle-fullscreen and reflects diff fullscreen state", async () => {
+		const probe = `
+			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
+			import { commandSnapshotsAtom } from "./src/libs/command-runner/commands/atoms.ts"
+			import { commandRuntimeAtom } from "./src/libs/command-runner/commands/runtimeAtom.ts"
+			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
+			const registry = AtomRegistry.make()
+			const snapshot = () => registry.get(commandSnapshotsAtom).find((command) => command.id === "diff.toggle-fullscreen")
+			const outsideDiff = snapshot()
+			registry.set(activeWorkspacePageAtom, ["pullRequests", "pullRequestChanges"])
+			const inDiff = snapshot()
+			registry.set(commandRuntimeAtom, { ...registry.get(commandRuntimeAtom), diffFullscreen: true })
+			const inFullscreen = snapshot()
+			console.log(JSON.stringify({
+				outsideDisabled: outsideDiff?.disabledReason ?? null,
+				inDiffTitle: inDiff?.title ?? null,
+				inDiffDisabled: inDiff?.disabledReason ?? null,
+				inFullscreenTitle: inFullscreen?.title ?? null,
+			}))
+		`
+		const stdout = await runIsolatedProbe(probe)
+		expect(JSON.parse(stdout)).toEqual({
+			outsideDisabled: "Open a diff first.",
+			inDiffTitle: "Enter full-screen diff",
+			inDiffDisabled: null,
+			inFullscreenTitle: "Exit full-screen diff",
+		})
+	})
 })
 
 describe("Issue command derivations", () => {

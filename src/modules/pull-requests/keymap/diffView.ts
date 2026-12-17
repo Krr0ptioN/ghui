@@ -11,6 +11,7 @@ export interface DiffViewCtx {
 	readonly toggleRange: () => void
 	readonly toggleView: () => void
 	readonly toggleWrap: () => void
+	readonly toggleFullscreen: () => void
 	readonly reload: () => void
 	readonly markCurrentFileReviewed: () => void
 	readonly nextThread: () => void
@@ -38,6 +39,7 @@ export const diffViewKeymap = Diff(
 	{ id: "diff.toggle-range", title: "Toggle comment range", keys: ["v"], run: (s) => s.toggleRange() },
 	{ id: "diff.toggle-view", title: "Toggle split/unified", keys: ["shift+v"], run: (s) => s.toggleView() },
 	{ id: "diff.toggle-wrap", title: "Toggle wrap", keys: ["w"], run: (s) => s.toggleWrap() },
+	{ id: "diff.toggle-fullscreen", title: "Toggle full-screen diff", keys: ["shift+z"], run: (s) => s.toggleFullscreen() },
 	{ id: "diff.mark-reviewed", title: "Mark current file reviewed", keys: ["r"], run: (s) => s.markCurrentFileReviewed() },
 	{ id: "diff.reload", title: "Reload diff", keys: ["ctrl+r"], run: (s) => s.reload() },
 	{ id: "diff.next-thread", title: "Next thread", keys: ["n"], run: (s) => s.nextThread() },

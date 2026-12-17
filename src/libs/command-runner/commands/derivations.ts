@@ -71,6 +71,12 @@ export const detailCloseDisabledReasonAtom = Atom.make((get) =>
 
 export const diffOpenRequiredReasonAtom = Atom.make((get) => (get(pullRequestChangesActiveAtom) ? null : "Open a diff first."))
 
+export const diffFullscreenTitleAtom = Atom.make((get) => (get(commandRuntimeAtom).diffFullscreen ? "Exit full-screen diff" : "Enter full-screen diff"))
+
+export const diffFullscreenSubtitleAtom = Atom.make((get) =>
+	get(commandRuntimeAtom).diffFullscreen ? "Show top headers and status bar" : "Hide top headers and status bar for review",
+)
+
 export const diffCloseDisabledReasonAtom = Atom.make((get) => (get(pullRequestChangesActiveAtom) ? null : "Diff view is not open."))
 
 export const runsCloseDisabledReasonAtom = Atom.make((get) => (get(pullRequestChecksActiveAtom) ? null : "Runs view is not open."))

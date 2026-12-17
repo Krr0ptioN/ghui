@@ -19,6 +19,7 @@ type LoadingWorkspaceFrameProps = Pick<LoadingAppShell, "isInitialLoading" | "te
 
 type ReadyWorkspaceFrameProps = {
 	readonly isInitialLoading: false
+	readonly showWorkspaceChrome: boolean
 	readonly viewport: Pick<ReadyAppShell, "terminalWidth" | "terminalHeight" | "contentWidth" | "headerFooterWidth">
 	readonly header: ReadyAppShell["headerProps"] & { readonly right: string | null }
 	readonly tabs: Pick<
@@ -46,6 +47,7 @@ export const workspaceFrameProps = (shell: AppShellModel): WorkspaceFrameProps =
 
 	return {
 		isInitialLoading: false,
+		showWorkspaceChrome: shell.showWorkspaceChrome,
 		viewport: {
 			terminalWidth: shell.terminalWidth,
 			terminalHeight: shell.terminalHeight,
@@ -82,45 +84,53 @@ export const WorkspaceFrame = (props: WorkspaceFrameProps) => {
 		)
 	}
 
-	const { viewport, header, tabs, dividers, content, footer, modals } = props
+	const { showWorkspaceChrome, viewport, header, tabs, dividers, content, footer, modals } = props
 	return (
 		<WorkspaceLayoutProvider initialState={{ showScrollbars, layout: content.layout, derivations: content.derivations }}>
 			<box width={viewport.terminalWidth} height={viewport.terminalHeight} flexDirection="column" backgroundColor={colors.background}>
-				<box paddingLeft={1} paddingRight={1} flexDirection="column" backgroundColor={colors.background}>
-					<box width={viewport.headerFooterWidth} height={1} flexDirection="row">
-						<WorkspaceHeader
-							selectedRepository={header.selectedRepository}
-							homeCrumb={header.homeCrumb}
-							breadcrumbSeparatorText={header.breadcrumbSeparatorText}
-							headerLeftWidth={header.headerLeftWidth}
-							headerRepoWidth={header.headerRepoWidth}
-							goUpWorkspaceScope={header.goUpWorkspaceScope}
-						/>
-						{header.right && (
-							<TextLine width={header.right.length}>
-								<span fg={colors.muted}>{header.right}</span>
-							</TextLine>
-						)}
-					</box>
-				</box>
-				<Divider width={viewport.contentWidth} junctions={dividers.workspaceTopDividerJunctions} />
-				{tabs.showWorkspaceTabs ? (
+				{showWorkspaceChrome ? (
 					<>
-						<box paddingRight={1} flexShrink={0} backgroundColor={colors.background}>
-							<WorkspaceTabs
-								activePageId={tabs.activeWorkspacePageId}
-								showTopLevelTabs={tabs.showTopLevelWorkspaceTabs}
-								breadcrumbLabel={tabs.workspaceBreadcrumbLabel}
-								onSelect={tabs.switchWorkspaceTopLevelPage}
-								onSelectPage={tabs.activateWorkspacePage}
-							/>
+						<box paddingLeft={1} paddingRight={1} flexDirection="column" backgroundColor={colors.background}>
+							<box width={viewport.headerFooterWidth} height={1} flexDirection="row">
+								<WorkspaceHeader
+									selectedRepository={header.selectedRepository}
+									homeCrumb={header.homeCrumb}
+									breadcrumbSeparatorText={header.breadcrumbSeparatorText}
+									headerLeftWidth={header.headerLeftWidth}
+									headerRepoWidth={header.headerRepoWidth}
+									goUpWorkspaceScope={header.goUpWorkspaceScope}
+								/>
+								{header.right && (
+									<TextLine width={header.right.length}>
+										<span fg={colors.muted}>{header.right}</span>
+									</TextLine>
+								)}
+							</box>
 						</box>
-						<Divider width={viewport.contentWidth} junctions={dividers.workspaceBottomDividerJunctions} />
+						<Divider width={viewport.contentWidth} junctions={dividers.workspaceTopDividerJunctions} />
+						{tabs.showWorkspaceTabs ? (
+							<>
+								<box paddingRight={1} flexShrink={0} backgroundColor={colors.background}>
+									<WorkspaceTabs
+										activePageId={tabs.activeWorkspacePageId}
+										showTopLevelTabs={tabs.showTopLevelWorkspaceTabs}
+										breadcrumbLabel={tabs.workspaceBreadcrumbLabel}
+										onSelect={tabs.switchWorkspaceTopLevelPage}
+										onSelectPage={tabs.activateWorkspacePage}
+									/>
+								</box>
+								<Divider width={viewport.contentWidth} junctions={dividers.workspaceBottomDividerJunctions} />
+							</>
+						) : null}
 					</>
 				) : null}
 				<WorkspaceContent {...content} />
-				<Divider width={viewport.contentWidth} junctions={dividers.preFooterDividerJunctions} />
-				<WorkspaceFooter {...footer} />
+				{showWorkspaceChrome ? (
+					<>
+						<Divider width={viewport.contentWidth} junctions={dividers.preFooterDividerJunctions} />
+						<WorkspaceFooter {...footer} />
+					</>
+				) : null}
 				<WorkspaceModals {...modals} />
 			</box>
 		</WorkspaceLayoutProvider>

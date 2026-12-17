@@ -172,6 +172,7 @@ Requires the GitHub CLI (`gh`) the same as the rest of ghui; nothing extra to co
 - `v`: start or clear a multi-line diff comment range
 - `n` / `p`: jump between diff comment threads
 - `f`: open the changed-files navigator while viewing a diff
+- `shift-z`: toggle full-screen diff mode (hides top headers, tabs, and status bar)
 - `left` / `right`: choose the deleted or added side while in split diff comment mode
 - `[` / `]`: switch files while viewing or commenting on a diff
 - `zf` toggles the current diff file, `zm` collapses all files, and `zM` expands all files. These shortcuts leave reviewed marks unchanged.

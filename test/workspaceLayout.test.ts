@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { computeLayout, diffFilePanelWidthFor, isTerminalTooSmall } from "@/app/shell/layout.js"
+import {
+	computeLayout,
+	diffFilePanelWidthFor,
+	isTerminalTooSmall,
+	NESTED_WORKSPACE_TAB_ROWS,
+	ROOT_WORKSPACE_TAB_ROWS,
+	WORKSPACE_BASE_CHROME_ROWS,
+	workspaceChromeRows,
+	workspaceTabRowsFor,
+} from "@/app/shell/layout.js"
 
 const noPanel = { showDiffFilePanel: false, diffFilePanelWidth: 0 } as const
 
@@ -45,6 +54,35 @@ describe("computeLayout", () => {
 		const nested = computeLayout({ terminalWidth: 120, terminalHeight: 40, showWorkspaceTabs: true, workspaceTabRows: 4, ...noPanel })
 		expect(nested.wideBodyHeight).toBe(root.wideBodyHeight - 2)
 		expect(nested.wideBodyHeight + 4 + 4).toBe(40)
+	})
+
+	it("reclaims all header, tab, and footer rows when workspace chrome is hidden", () => {
+		const normal = computeLayout({
+			terminalWidth: 120,
+			terminalHeight: 40,
+			showWorkspaceTabs: true,
+			workspaceTabRows: NESTED_WORKSPACE_TAB_ROWS,
+			...noPanel,
+		})
+		const fullscreen = computeLayout({
+			terminalWidth: 120,
+			terminalHeight: 40,
+			showWorkspaceTabs: true,
+			workspaceTabRows: NESTED_WORKSPACE_TAB_ROWS,
+			hideWorkspaceChrome: true,
+			...noPanel,
+		})
+		expect(normal.wideBodyHeight).toBe(40 - (WORKSPACE_BASE_CHROME_ROWS + NESTED_WORKSPACE_TAB_ROWS))
+		expect(fullscreen.wideBodyHeight).toBe(40)
+	})
+
+	it("derives workspace tab and chrome row counts from explicit rules", () => {
+		expect(workspaceTabRowsFor(false, false)).toBe(0)
+		expect(workspaceTabRowsFor(false, true)).toBe(0)
+		expect(workspaceTabRowsFor(true, false)).toBe(ROOT_WORKSPACE_TAB_ROWS)
+		expect(workspaceTabRowsFor(true, true)).toBe(NESTED_WORKSPACE_TAB_ROWS)
+		expect(workspaceChromeRows({ hideWorkspaceChrome: false, workspaceTabRows: ROOT_WORKSPACE_TAB_ROWS })).toBe(WORKSPACE_BASE_CHROME_ROWS + ROOT_WORKSPACE_TAB_ROWS)
+		expect(workspaceChromeRows({ hideWorkspaceChrome: true, workspaceTabRows: NESTED_WORKSPACE_TAB_ROWS })).toBe(0)
 	})
 
 	it("dividerJunctionAt tracks the left pane width", () => {

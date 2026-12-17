@@ -33,6 +33,8 @@ type Handoff =
 	| "markCurrentDiffFileReviewed"
 	| "openChangedFilesModal"
 	| "toggleDiffFilePanel"
+	| "toggleDiffFullscreen"
+	| "exitDiffFullscreen"
 	| "jumpDiffFileNext"
 	| "jumpDiffFilePrevious"
 	| "moveDiffCommentThreadNext"

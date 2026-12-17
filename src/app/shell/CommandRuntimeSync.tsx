@@ -1,6 +1,7 @@
 import { useAtomSet } from "@effect/atom-react"
 import { useEffect } from "react"
 import { commandRuntimeAtom } from "@/libs/command-runner/commands/runtimeAtom.js"
+import { useWorkspaceChromeStore } from "@/app/shell/WorkspaceChromeContext.js"
 import { useCommentsInteractionState } from "@/modules/items/comments/useCommentsInteractionState.js"
 import { useItemStateStore } from "@/modules/items/ItemState.js"
 
@@ -18,6 +19,7 @@ export const CommandRuntimeSync = ({ snapshot }: { readonly snapshot: CommandRun
 	const comments = useCommentsInteractionState()
 	const commentsViewActive = useItemStateStore((state) => state.commentsViewActive)
 	const issueDetailFullView = useItemStateStore((state) => state.issueDetailFullView)
+	const diffFullscreen = useWorkspaceChromeStore((state) => state.diffFullscreen)
 	const { readyDiffFileCount, diffFileIndex, selectedDiffCommentAnchorLabel, selectedDiffCommentThreadCount, hasDiffCommentThreads, diffRangeActive } = snapshot
 
 	useEffect(() => {
@@ -32,6 +34,7 @@ export const CommandRuntimeSync = ({ snapshot }: { readonly snapshot: CommandRun
 			canEditSelectedComment: comments.canEditSelected,
 			commentsViewActive,
 			issueDetailFullView,
+			diffFullscreen,
 		})
 	}, [
 		setCommandRuntime,
@@ -45,6 +48,7 @@ export const CommandRuntimeSync = ({ snapshot }: { readonly snapshot: CommandRun
 		comments.canEditSelected,
 		commentsViewActive,
 		issueDetailFullView,
+		diffFullscreen,
 	])
 
 	return null
