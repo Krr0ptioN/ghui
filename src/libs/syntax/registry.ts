@@ -1,4 +1,5 @@
 import type { FiletypeParserOptions } from "@opentui/core"
+import { CONFIG_AND_INFRA_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/configAndInfra.js"
 import { SYSTEMS_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/systems.js"
 import { WEB_AND_SCRIPTING_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/webAndScripting.js"
 import type { SyntaxLanguageDefinition, SyntaxParserDescriptor, SyntaxRegistryIssue } from "@/libs/syntax/types.js"
@@ -52,87 +53,14 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 	// Registered external grammars (Systems & Compiled in #62; Web, Markup & Scripting in #61; Config/Data/Infra in #63)
 	...SYSTEMS_SYNTAX_LANGUAGES,
 	...WEB_AND_SCRIPTING_SYNTAX_LANGUAGES,
+	...CONFIG_AND_INFRA_SYNTAX_LANGUAGES,
 
-	// Declarative language metadata & resolver mappings (grammars attached in #63)
-	{
-		filetype: "xml",
-		extensions: ["xml", "svg", "plist"],
-	},
-	{
-		filetype: "yaml",
-		aliases: ["yml"],
-		extensions: ["yaml", "yml"],
-	},
-	{
-		filetype: "toml",
-		extensions: ["toml"],
-	},
-	{
-		filetype: "sql",
-		extensions: ["sql"],
-	},
-	{
-		filetype: "dockerfile",
-		aliases: ["docker"],
-		extensions: ["dockerfile"],
-		basenames: ["dockerfile", "containerfile"],
-		filenamePatterns: [
-			{ kind: "prefix", value: "dockerfile." },
-			{ kind: "suffix", value: ".dockerfile" },
-			{ kind: "prefix", value: "containerfile." },
-			{ kind: "suffix", value: ".containerfile" },
-		],
-	},
-	{
-		filetype: "make",
-		aliases: ["makefile", "mk"],
-		extensions: ["mk", "mak"],
-		basenames: ["makefile", "gnumakefile"],
-	},
-	{
-		filetype: "cmake",
-		extensions: ["cmake"],
-		basenames: ["cmakelists.txt"],
-	},
+	// Declarative language metadata & resolver mappings without attached external grammars
 	{
 		filetype: "just",
 		aliases: ["justfile"],
 		extensions: ["just"],
 		basenames: ["justfile", ".justfile"],
-	},
-	{
-		filetype: "terraform",
-		aliases: ["tf", "tfvars"],
-		extensions: ["tf", "tfvars"],
-	},
-	{
-		filetype: "hcl",
-		extensions: ["hcl"],
-	},
-	{
-		filetype: "nix",
-		extensions: ["nix"],
-	},
-	{
-		filetype: "proto",
-		aliases: ["protobuf"],
-		extensions: ["proto"],
-	},
-	{
-		filetype: "prisma",
-		extensions: ["prisma"],
-	},
-	{
-		filetype: "solidity",
-		aliases: ["sol"],
-		extensions: ["sol"],
-	},
-	{
-		filetype: "dotenv",
-		aliases: ["env"],
-		extensions: ["env"],
-		basenames: [".env"],
-		filenamePatterns: [{ kind: "prefix", value: ".env." }],
 	},
 ]
 

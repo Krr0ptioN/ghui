@@ -1,5 +1,6 @@
 export * from "@/libs/syntax/cache.js"
 export * from "@/libs/syntax/client.js"
+export * from "@/libs/syntax/grammars/configAndInfra.js"
 export * from "@/libs/syntax/grammars/systems.js"
 export * from "@/libs/syntax/grammars/webAndScripting.js"
 export * from "@/libs/syntax/loader.js"
