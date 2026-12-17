@@ -1,6 +1,7 @@
 import type { FiletypeParserOptions } from "@opentui/core"
 import { CONFIG_AND_INFRA_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/configAndInfra.js"
 import { SYSTEMS_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/systems.js"
+import { WEB_AND_SCRIPTING_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/webAndScripting.js"
 import type { SyntaxLanguageDefinition, SyntaxParserDescriptor, SyntaxRegistryIssue } from "@/libs/syntax/types.js"
 
 const CANONICAL_FILETYPE_PATTERN = /^[a-z0-9][a-z0-9_-]*$/
@@ -31,13 +32,13 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		filetype: "typescriptreact",
 		builtin: true,
 		aliases: ["tsx"],
-		extensions: ["tsx"],
+		extensions: ["tsx", "mtsx", "ctsx"],
 	},
 	{
 		filetype: "markdown",
 		builtin: true,
-		aliases: ["md", "mkd"],
-		extensions: ["md", "markdown", "mkd"],
+		aliases: ["md", "mkd", "mdx"],
+		extensions: ["md", "markdown", "mkd", "mdx"],
 	},
 	{
 		filetype: "markdown_inline",
@@ -49,87 +50,17 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		extensions: ["zig"],
 	},
 
-	// Registered external grammars (Systems & Compiled in #62; Config/Data/Infra in #63; Web/Scripting in #61)
+	// Registered external grammars (Systems & Compiled in #62; Web, Markup & Scripting in #61; Config/Data/Infra in #63)
 	...SYSTEMS_SYNTAX_LANGUAGES,
+	...WEB_AND_SCRIPTING_SYNTAX_LANGUAGES,
 	...CONFIG_AND_INFRA_SYNTAX_LANGUAGES,
-	{
-		filetype: "bash",
-		aliases: ["sh", "shell", "zsh", "ksh", "shellscript"],
-		extensions: ["sh", "bash", "zsh", "ksh"],
-		basenames: [".bashrc", ".bash_profile", ".bash_logout", ".zshrc", ".zprofile", ".zshenv", ".profile", ".kshrc", ".shrc"],
-		parser: {
-			wasm: "https://github.com/tree-sitter/tree-sitter-bash/releases/download/v0.25.1/tree-sitter-bash.wasm",
-			queries: {
-				highlights: ["https://raw.githubusercontent.com/tree-sitter/tree-sitter-bash/v0.25.1/queries/highlights.scm"],
-			},
-		},
-	},
 
-	// Declarative language metadata & resolver mappings (grammars attached in #61)
-	{
-		filetype: "python",
-		aliases: ["py", "python3"],
-		extensions: ["py", "pyi", "pyw"],
-	},
-	{
-		filetype: "ruby",
-		aliases: ["rb"],
-		extensions: ["rb", "rake", "gemspec"],
-		basenames: ["gemfile", "rakefile"],
-	},
-	{
-		filetype: "php",
-		extensions: ["php"],
-	},
-	{
-		filetype: "lua",
-		extensions: ["lua"],
-	},
-	{
-		filetype: "fish",
-		extensions: ["fish"],
-	},
-	{
-		filetype: "html",
-		aliases: ["htm"],
-		extensions: ["html", "htm"],
-	},
-	{
-		filetype: "css",
-		extensions: ["css"],
-	},
-	{
-		filetype: "scss",
-		extensions: ["scss"],
-	},
-	{
-		filetype: "json",
-		extensions: ["json"],
-	},
-	{
-		filetype: "jsonc",
-		extensions: ["jsonc"],
-	},
-	{
-		filetype: "mdx",
-		extensions: ["mdx"],
-	},
+	// Declarative language metadata & resolver mappings without attached external grammars
 	{
 		filetype: "just",
 		aliases: ["justfile"],
 		extensions: ["just"],
 		basenames: ["justfile", ".justfile"],
-	},
-	{
-		filetype: "graphql",
-		aliases: ["gql"],
-		extensions: ["graphql", "gql"],
-	},
-	{
-		filetype: "groovy",
-		aliases: ["jenkinsfile"],
-		extensions: ["groovy", "gradle"],
-		basenames: ["jenkinsfile"],
 	},
 ]
 
