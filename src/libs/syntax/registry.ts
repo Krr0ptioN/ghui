@@ -1,4 +1,5 @@
 import type { FiletypeParserOptions } from "@opentui/core"
+import { CONFIG_AND_INFRA_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/configAndInfra.js"
 import { SYSTEMS_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/systems.js"
 import type { SyntaxLanguageDefinition, SyntaxParserDescriptor, SyntaxRegistryIssue } from "@/libs/syntax/types.js"
 
@@ -48,8 +49,9 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		extensions: ["zig"],
 	},
 
-	// Registered external grammars (Systems & Compiled in #62; remaining batches in #61, #63)
+	// Registered external grammars (Systems & Compiled in #62; Config/Data/Infra in #63; Web/Scripting in #61)
 	...SYSTEMS_SYNTAX_LANGUAGES,
+	...CONFIG_AND_INFRA_SYNTAX_LANGUAGES,
 	{
 		filetype: "bash",
 		aliases: ["sh", "shell", "zsh", "ksh", "shellscript"],
@@ -63,7 +65,7 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		},
 	},
 
-	// Declarative language metadata & resolver mappings (grammars attached in #61, #63)
+	// Declarative language metadata & resolver mappings (grammars attached in #61)
 	{
 		filetype: "python",
 		aliases: ["py", "python3"],
@@ -101,10 +103,6 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		extensions: ["scss"],
 	},
 	{
-		filetype: "xml",
-		extensions: ["xml", "svg", "plist"],
-	},
-	{
 		filetype: "json",
 		extensions: ["json"],
 	},
@@ -113,44 +111,8 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		extensions: ["jsonc"],
 	},
 	{
-		filetype: "yaml",
-		aliases: ["yml"],
-		extensions: ["yaml", "yml"],
-	},
-	{
-		filetype: "toml",
-		extensions: ["toml"],
-	},
-	{
-		filetype: "sql",
-		extensions: ["sql"],
-	},
-	{
 		filetype: "mdx",
 		extensions: ["mdx"],
-	},
-	{
-		filetype: "dockerfile",
-		aliases: ["docker"],
-		extensions: ["dockerfile"],
-		basenames: ["dockerfile", "containerfile"],
-		filenamePatterns: [
-			{ kind: "prefix", value: "dockerfile." },
-			{ kind: "suffix", value: ".dockerfile" },
-			{ kind: "prefix", value: "containerfile." },
-			{ kind: "suffix", value: ".containerfile" },
-		],
-	},
-	{
-		filetype: "make",
-		aliases: ["makefile", "mk"],
-		extensions: ["mk", "mak"],
-		basenames: ["makefile", "gnumakefile"],
-	},
-	{
-		filetype: "cmake",
-		extensions: ["cmake"],
-		basenames: ["cmakelists.txt"],
 	},
 	{
 		filetype: "just",
@@ -159,49 +121,15 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		basenames: ["justfile", ".justfile"],
 	},
 	{
-		filetype: "terraform",
-		aliases: ["tf", "tfvars"],
-		extensions: ["tf", "tfvars"],
-	},
-	{
-		filetype: "hcl",
-		extensions: ["hcl"],
-	},
-	{
-		filetype: "nix",
-		extensions: ["nix"],
-	},
-	{
-		filetype: "proto",
-		aliases: ["protobuf"],
-		extensions: ["proto"],
-	},
-	{
 		filetype: "graphql",
 		aliases: ["gql"],
 		extensions: ["graphql", "gql"],
-	},
-	{
-		filetype: "prisma",
-		extensions: ["prisma"],
-	},
-	{
-		filetype: "solidity",
-		aliases: ["sol"],
-		extensions: ["sol"],
 	},
 	{
 		filetype: "groovy",
 		aliases: ["jenkinsfile"],
 		extensions: ["groovy", "gradle"],
 		basenames: ["jenkinsfile"],
-	},
-	{
-		filetype: "dotenv",
-		aliases: ["env"],
-		extensions: ["env"],
-		basenames: [".env"],
-		filenamePatterns: [{ kind: "prefix", value: ".env." }],
 	},
 ]
 
