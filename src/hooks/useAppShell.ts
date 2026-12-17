@@ -58,7 +58,7 @@ import { useDiffSelectionSync } from "@/hooks/useDiffSelectionSync.js"
 import { useDiffViewState } from "@/hooks/useDiffViewState.js"
 import { useViewModeState } from "@/hooks/useViewModeState.js"
 import { useFilterModal } from "@/ui/filter/useFilterModal.js"
-import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "@/modules/pull-requests/diff/atoms.js"
+import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, diffFullscreenAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "@/modules/pull-requests/diff/atoms.js"
 import { diffCommentThreadMapKey } from "@/modules/pull-requests/diff/comments.js"
 import { diffFileCollapseOverridesAtom, useDiffFileCollapse } from "@/modules/pull-requests/ui/diff/fileCollapse.js"
 import { useDiffLineColors } from "@/modules/pull-requests/diff/useDiffLineColors.js"
@@ -208,7 +208,9 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	} = useGitHubActions()
 	const activeWorkspacePagePath = useAtomValue(visibleWorkspacePagePathAtom)
 	const isChecksPage = activeWorkspacePagePath.at(-1) === "pullRequestChecks"
-	const showTopLevelWorkspaceTabs = !commentsViewActive && (!runsFullView || isChecksPage)
+	const diffFullscreen = useAtomValue(diffFullscreenAtom)
+	const showWorkspaceChrome = !(diffFullView && !commentsViewActive && !runsFullView && diffFullscreen)
+	const showTopLevelWorkspaceTabs = showWorkspaceChrome && !commentsViewActive && (!runsFullView || isChecksPage)
 	const showWorkspaceTabs = showTopLevelWorkspaceTabs
 	const diffFilePanelOverride = useAtomValue(diffFilePanelOverrideAtom)
 	const setDiffFilePanelOverride = useAtomSet(diffFilePanelOverrideAtom)
@@ -223,6 +225,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		terminalHeight,
 		showWorkspaceTabs,
 		workspaceTabRows: showWorkspaceTabs ? (activeWorkspacePagePath.length > 1 ? 4 : 2) : 0,
+		hideWorkspaceChrome: !showWorkspaceChrome,
 		showDiffFilePanel: diffFilePanelVisible,
 		diffFilePanelWidth: diffFilePanelWidthFor(terminalWidth),
 	})
@@ -1202,6 +1205,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		contentWidth,
 		headerFooterWidth,
 		headerRight,
+		showWorkspaceChrome,
 		showWorkspaceTabs,
 		workspaceBreadcrumbLabel,
 		showTopLevelWorkspaceTabs,

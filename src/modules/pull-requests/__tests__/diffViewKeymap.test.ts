@@ -12,6 +12,7 @@ describe("diff review shortcuts", () => {
 			toggleRange() {},
 			toggleView() {},
 			toggleWrap() {},
+			toggleFullscreen() {},
 			reload: () => calls.push("refresh"),
 			markCurrentFileReviewed: () => calls.push("mark-reviewed"),
 			nextThread() {},
@@ -44,6 +45,8 @@ describe("diff review shortcuts", () => {
 			halfPage: 10,
 			diffCommentRangeActive: false,
 			setDiffCommentRangeStartIndex() {},
+			diffFullscreen: false,
+			setDiffFullscreen() {},
 			runCommandById: (id) => calls.push(id),
 			openSelectedDiffComment() {},
 			moveDiffCommentAnchor() {},
@@ -73,6 +76,7 @@ describe("diff review shortcuts", () => {
 			toggleRange() {},
 			toggleView() {},
 			toggleWrap() {},
+			toggleFullscreen() {},
 			reload() {},
 			markCurrentFileReviewed() {},
 			nextThread() {},
@@ -96,5 +100,41 @@ describe("diff review shortcuts", () => {
 		dispatch.dispatch(parseKey("l"))
 
 		expect(calls).toEqual(["-4", "4"])
+	})
+
+	test("shift+z toggles full-screen diff and escape exits range, then full-screen, then diff", () => {
+		const calls: string[] = []
+		let rangeActive = true
+		let fullscreen = true
+		const dispatcher = createDispatcher(diffViewKeymap, () =>
+			buildDiffViewCtx({
+				halfPage: 10,
+				diffCommentRangeActive: rangeActive,
+				setDiffCommentRangeStartIndex: (index) => {
+					rangeActive = index !== null
+					calls.push("clear-range")
+				},
+				diffFullscreen: fullscreen,
+				setDiffFullscreen: (next) => {
+					fullscreen = next
+					calls.push(`fullscreen:${next}`)
+				},
+				runCommandById: (id) => calls.push(id),
+				openSelectedDiffComment() {},
+				moveDiffCommentAnchor() {},
+				moveDiffCommentToBoundary() {},
+				alignSelectedDiffCommentAnchor() {},
+				selectDiffCommentSide() {},
+				moveDiffHorizontally() {},
+				changeDiffFileCollapse() {},
+			}),
+		)
+
+		dispatcher.dispatch(parseKey("shift+z"))
+		dispatcher.dispatch(parseKey("escape"))
+		dispatcher.dispatch(parseKey("escape"))
+		dispatcher.dispatch(parseKey("escape"))
+
+		expect(calls).toEqual(["diff.toggle-fullscreen", "clear-range", "fullscreen:false", "diff.close"])
 	})
 })

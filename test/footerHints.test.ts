@@ -11,6 +11,7 @@ describe("diff footer hints", () => {
 			["enter", "open"],
 			["v", "range"],
 			["w", "wrap"],
+			["Z", "full"],
 			["[]", "files"],
 			["r", "mark"],
 			["ctrl+r", "reload"],

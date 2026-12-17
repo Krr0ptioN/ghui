@@ -47,6 +47,20 @@ describe("computeLayout", () => {
 		expect(nested.wideBodyHeight + 4 + 4).toBe(40)
 	})
 
+	it("reclaims all header, tab, and footer rows when workspace chrome is hidden", () => {
+		const normal = computeLayout({ terminalWidth: 120, terminalHeight: 40, showWorkspaceTabs: true, workspaceTabRows: 4, ...noPanel })
+		const fullscreen = computeLayout({
+			terminalWidth: 120,
+			terminalHeight: 40,
+			showWorkspaceTabs: true,
+			workspaceTabRows: 4,
+			hideWorkspaceChrome: true,
+			...noPanel,
+		})
+		expect(normal.wideBodyHeight).toBe(32)
+		expect(fullscreen.wideBodyHeight).toBe(40)
+	})
+
 	it("dividerJunctionAt tracks the left pane width", () => {
 		const layout = computeLayout({ terminalWidth: 120, terminalHeight: 40, showWorkspaceTabs: true, ...noPanel })
 		expect(layout.dividerJunctionAt).toBe(layout.leftPaneWidth)

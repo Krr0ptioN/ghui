@@ -82,6 +82,7 @@ export const diffViewHints = (ctx: Pick<HintsContext, "diffRangeActive">): reado
 	{ key: diffShortcutHint("diff.open-comment"), label: ctx.diffRangeActive ? "comment" : "open" },
 	{ key: diffShortcutHint("diff.toggle-range"), label: ctx.diffRangeActive ? "clear" : "range" },
 	{ key: diffShortcutHint("diff.toggle-wrap"), label: "wrap" },
+	{ key: diffShortcutHint("diff.toggle-fullscreen"), label: "full" },
 	{ key: diffShortcutHint("diff.previous-file", "diff.next-file"), label: "files" },
 	{ key: diffShortcutHint("diff.mark-reviewed"), label: "mark" },
 	{ key: diffShortcutHint("diff.reload"), label: "reload" },

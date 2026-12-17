@@ -9,6 +9,7 @@ export interface LayoutInput {
 	readonly terminalHeight: number
 	readonly showWorkspaceTabs: boolean
 	readonly workspaceTabRows?: number
+	readonly hideWorkspaceChrome?: boolean
 	readonly showDiffFilePanel: boolean
 	readonly diffFilePanelWidth: number
 }
@@ -54,6 +55,7 @@ export const computeLayout = ({
 	terminalHeight,
 	showWorkspaceTabs,
 	workspaceTabRows = showWorkspaceTabs ? 2 : 0,
+	hideWorkspaceChrome = false,
 	showDiffFilePanel,
 	diffFilePanelWidth,
 }: LayoutInput): WorkspaceLayout => {
@@ -67,7 +69,8 @@ export const computeLayout = ({
 	const leftContentWidth = isWideLayout ? Math.max(24, leftPaneWidth - 2) : Math.max(24, contentWidth - sectionPadding * 2)
 	const rightContentWidth = isWideLayout ? Math.max(24, rightPaneWidth - sectionPadding * 2) : Math.max(24, contentWidth - sectionPadding * 2)
 	const wideDetailLines = Math.max(8, terminalHeight - 10)
-	const wideBodyHeight = Math.max(8, terminalHeight - (workspaceTabRows + 4))
+	const chromeRows = hideWorkspaceChrome ? 0 : workspaceTabRows + 4
+	const wideBodyHeight = Math.max(8, terminalHeight - chromeRows)
 	const headerFooterWidth = Math.max(24, contentWidth - 2)
 	const fullscreenContentWidth = Math.max(24, contentWidth - 2)
 	const fullscreenBodyLines = Math.max(8, terminalHeight - 8)

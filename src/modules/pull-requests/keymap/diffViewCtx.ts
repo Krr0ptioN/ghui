@@ -5,6 +5,8 @@ export interface BuildDiffViewCtxInput {
 	readonly halfPage: number
 	readonly diffCommentRangeActive: boolean
 	readonly setDiffCommentRangeStartIndex: (index: number | null) => void
+	readonly diffFullscreen: boolean
+	readonly setDiffFullscreen: (next: boolean) => void
 	readonly runCommandById: (id: string) => void
 	readonly openSelectedDiffComment: () => void
 	readonly moveDiffCommentAnchor: (delta: number, options?: { readonly preserveViewportRow?: boolean }) => void
@@ -19,6 +21,8 @@ export const buildDiffViewCtx = ({
 	halfPage,
 	diffCommentRangeActive,
 	setDiffCommentRangeStartIndex,
+	diffFullscreen,
+	setDiffFullscreen,
 	runCommandById,
 	openSelectedDiffComment,
 	moveDiffCommentAnchor,
@@ -30,13 +34,21 @@ export const buildDiffViewCtx = ({
 }: BuildDiffViewCtxInput): DiffViewCtx => ({
 	halfPage,
 	handleEscape: () => {
-		if (diffCommentRangeActive) setDiffCommentRangeStartIndex(null)
-		else runCommandById("diff.close")
+		if (diffCommentRangeActive) {
+			setDiffCommentRangeStartIndex(null)
+			return
+		}
+		if (diffFullscreen) {
+			setDiffFullscreen(false)
+			return
+		}
+		runCommandById("diff.close")
 	},
 	openSelectedComment: openSelectedDiffComment,
 	toggleRange: () => runCommandById("diff.toggle-range"),
 	toggleView: () => runCommandById("diff.toggle-view"),
 	toggleWrap: () => runCommandById("diff.toggle-wrap"),
+	toggleFullscreen: () => runCommandById("diff.toggle-fullscreen"),
 	reload: () => runCommandById("diff.reload"),
 	markCurrentFileReviewed: () => runCommandById("diff.mark-reviewed"),
 	nextThread: () => runCommandById("diff.next-thread"),

@@ -8,7 +8,7 @@ import { GitHubService } from "@/libs/github/index.js"
 import { saveStoredDiffWhitespaceMode } from "@/modules/pull-requests/index.js"
 import { selectedCommentKeyAtom } from "@/modules/items/comments/atoms.js"
 import { detailScrollOffsetAtom } from "@/modules/items/detail/atoms.js"
-import { diffCommentRangeStartIndexAtom, diffRenderViewAtom, diffWhitespaceModeAtom, diffWrapModeAtom } from "@/modules/pull-requests/diff/atoms.js"
+import { diffCommentRangeStartIndexAtom, diffFullscreenAtom, diffRenderViewAtom, diffWhitespaceModeAtom, diffWrapModeAtom } from "@/modules/pull-requests/diff/atoms.js"
 import { pullRequestRunsFor, runsKey } from "@/modules/pull-requests/runs/atoms.js"
 import { closeRunsViewEffect, openRunsViewEffect } from "@/modules/pull-requests/runs/actions.js"
 import { clearFilterEffect, openFilterEditingEffect, resetFilterForWorkspaceSwitchEffect } from "@/ui/filter/actions.js"
@@ -37,6 +37,8 @@ import {
 	diffCloseDisabledReasonAtom,
 	diffCommentAnchorSubtitleAtom,
 	diffFileSubtitleAtom,
+	diffFullscreenSubtitleAtom,
+	diffFullscreenTitleAtom,
 	diffOpenCommentTargetTitleAtom,
 	diffOpenRequiredReasonAtom,
 	diffReloadDisabledReasonAtom,
@@ -128,6 +130,7 @@ function switchWorkspacePageEffect(pageId: WorkspaceTopLevelPageId) {
 		yield* Effect.sync(() => invokeHandoff("resetItemPageModes"))
 		yield* Atom.set(activeWorkspacePageAtom, [pageId])
 		yield* Atom.set(diffCommentRangeStartIndexAtom, null)
+		yield* Atom.set(diffFullscreenAtom, false)
 		yield* resetFilterForWorkspaceSwitchEffect
 		yield* Atom.set(noticeAtom, null)
 	})
@@ -247,6 +250,17 @@ export const globalCommands: readonly CommandDefinition[] = [
 	}),
 
 	defineCommand({
+		id: "diff.toggle-fullscreen",
+		title: diffFullscreenTitleAtom,
+		scope: "Diff",
+		subtitle: diffFullscreenSubtitleAtom,
+		shortcut: "shift-z",
+		keywords: ["fullscreen", "full-screen", "zen", "focus", "chrome", "headers", "status", "maximize"],
+		disabledReason: diffOpenRequiredReasonAtom,
+		run: Atom.update(diffFullscreenAtom, (current) => !current),
+	}),
+
+	defineCommand({
 		id: "diff.close",
 		title: "Close diff view",
 		scope: "Diff",
@@ -258,6 +272,7 @@ export const globalCommands: readonly CommandDefinition[] = [
 			if (activePath.at(-1) === "pullRequestChanges") yield* Atom.set(activeWorkspacePageAtom, ["pullRequests"])
 			yield* Atom.set(reviewResumePullRequestAtom, null)
 			yield* Atom.set(diffCommentRangeStartIndexAtom, null)
+			yield* Atom.set(diffFullscreenAtom, false)
 		}),
 	}),
 

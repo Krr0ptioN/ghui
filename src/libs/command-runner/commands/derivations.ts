@@ -2,7 +2,7 @@ import * as Atom from "effect/unstable/reactivity/Atom"
 import type { PullRequestUserQueueMode } from "@/domain.js"
 import { type PullRequestView, viewEquals, viewLabel } from "@/modules/pull-requests/pullRequestViews.js"
 import { selectedCommentSubjectAtom } from "@/modules/items/comments/atoms.js"
-import { diffReadyAtom } from "@/modules/pull-requests/diff/atoms.js"
+import { diffFullscreenAtom, diffReadyAtom } from "@/modules/pull-requests/diff/atoms.js"
 import { filterModeAtom, filterQueryAtom } from "@/ui/filter/atoms.js"
 import { selectedIssueAtom } from "@/modules/issues/state/atoms.js"
 import {
@@ -70,6 +70,10 @@ export const detailCloseDisabledReasonAtom = Atom.make((get) =>
 )
 
 export const diffOpenRequiredReasonAtom = Atom.make((get) => (get(pullRequestChangesActiveAtom) ? null : "Open a diff first."))
+
+export const diffFullscreenTitleAtom = Atom.make((get) => (get(diffFullscreenAtom) ? "Exit full-screen diff" : "Enter full-screen diff"))
+
+export const diffFullscreenSubtitleAtom = Atom.make((get) => (get(diffFullscreenAtom) ? "Show top headers and status bar" : "Hide top headers and status bar for review"))
 
 export const diffCloseDisabledReasonAtom = Atom.make((get) => (get(pullRequestChangesActiveAtom) ? null : "Diff view is not open."))
 

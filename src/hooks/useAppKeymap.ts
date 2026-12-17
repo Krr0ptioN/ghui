@@ -12,7 +12,7 @@ import { useCommentsViewSelectionActions } from "@/modules/items/comments/useCom
 import { selectedRepositoryAtom } from "@/app/router/atoms.js"
 import { useItemStateStore } from "@/modules/items/ItemState.js"
 import { useModalSelectionMovers } from "@/hooks/useModalSelectionMovers.js"
-import { diffCommentRangeStartIndexAtom } from "@/modules/pull-requests/diff/atoms.js"
+import { diffCommentRangeStartIndexAtom, diffFullscreenAtom } from "@/modules/pull-requests/diff/atoms.js"
 import { canUseWorkspaceShortcuts } from "@/app/keymap/workspace/index.js"
 import { Keymap } from "@/libs/keymap/index.js"
 import type { ListNavCtx } from "@/app/keymap/workspace/index.js"
@@ -154,6 +154,8 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 	})
 	const selectedRepository = useAtomValue(selectedRepositoryAtom)
 	const setDiffCommentRangeStartIndex = useAtomSet(diffCommentRangeStartIndexAtom)
+	const diffFullscreen = useAtomValue(diffFullscreenAtom)
+	const setDiffFullscreen = useAtomSet(diffFullscreenAtom)
 	const { moveCommentsSelection, setCommentsSelection, closeCommentsView } = useCommentsViewSelectionActions()
 	const openRepositoryPicker = () => modalStack.setOpenRepositoryModal({ query: selectedRepository ?? "", error: null })
 	const editSubmitReview = (transform: (value: CommentEditorValue) => CommentEditorValue) =>
@@ -279,6 +281,8 @@ export const useAppKeymap = (i: UseAppKeymapInput): void => {
 				halfPage: i.halfPage,
 				diffCommentRangeActive: i.diffCommentRangeActive,
 				setDiffCommentRangeStartIndex,
+				diffFullscreen,
+				setDiffFullscreen,
 				runCommandById: i.runCommandById,
 				openSelectedDiffComment: i.openSelectedDiffComment,
 				moveDiffCommentAnchor: i.moveDiffCommentAnchor,
