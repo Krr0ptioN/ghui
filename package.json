@@ -50,6 +50,7 @@
 		"lint": "oxlint --tsconfig tsconfig.json src/ test/",
 		"format": "oxfmt src/ test/ dev/",
 		"format:check": "oxfmt --check src/ test/ dev/",
+		"syntax:verify": "bun run dev/verify-syntax-grammars.ts",
 		"package:smoke": "bun run dev/package-smoke.ts",
 		"prepublishOnly": "printf '%s\n' 'Publish dist/npm/main, not the source checkout.' && exit 1",
 		"prepack": "bun run build:cli"
