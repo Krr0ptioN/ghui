@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { useRenderer } from "@opentui/react"
 import { daysOpen, formatRelativeDate } from "@/common/date.js"
 import type { IssueItem, LoadStatus } from "@/domain.js"
+import { useMarkdownCodeHighlights } from "@/libs/syntax/index.js"
 import { colors } from "@/libs/theme/index.js"
 import { CommentSegments } from "@/modules/items/comments/comments.js"
 import { bodyPreview, wrapText } from "@/modules/items/detail/DetailsPane.js"
@@ -222,9 +223,11 @@ export const IssueDetailPane = ({
 	const titleLines = issue ? wrapText(issue.title, Math.max(1, contentWidth)) : []
 	const labelRows = issue ? labelChipRows(issue.labels, contentWidth) : []
 	const resolvedBodyLineLimit = bodyLineLimit ?? Math.max(1, height - titleLines.length - labelRows.length - 2)
+	const highlightSources = useMemo(() => (issue?.body ? [issue.body] : []), [issue?.body])
+	const highlightRevision = useMarkdownCodeHighlights(highlightSources)
 	const visibleBodyLines = useMemo(
 		() => bodyPreview(issue?.body ?? "", contentWidth, resolvedBodyLineLimit, { tableMode: "truncate", issueReferenceRepository: issue?.repository ?? null }),
-		[issue?.body, issue?.repository, contentWidth, resolvedBodyLineLimit],
+		[issue?.body, issue?.repository, contentWidth, resolvedBodyLineLimit, highlightRevision],
 	)
 	const urlPositions = useMemo(() => collectUrlPositions(visibleBodyLines), [visibleBodyLines])
 

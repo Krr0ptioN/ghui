@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react"
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
 import type { PullRequestComment } from "@/domain.js"
+import { useMarkdownCodeHighlights } from "@/libs/syntax/index.js"
 import { colors } from "@/libs/theme/index.js"
 import {
 	commentBodyRows,
@@ -133,7 +134,7 @@ export const orderCommentsForDisplay = (comments: readonly PullRequestComment[])
 	return ordered
 }
 
-const buildBlocks = (ordered: readonly OrderedComment[], width: number): readonly CommentBlock[] =>
+const buildBlocks = (ordered: readonly OrderedComment[], width: number, themeKey: string): readonly CommentBlock[] =>
 	ordered.map(({ comment, indent }) => {
 		const usableWidth = Math.max(8, width - indent * REPLY_INDENT_COLS)
 		// Don't repeat the file path for replies — the thread root carries it.
@@ -142,7 +143,7 @@ const buildBlocks = (ordered: readonly OrderedComment[], width: number): readonl
 		const meta: CommentDisplayLine = { key: `${comment.id}:meta`, segments: commentMetaSegments({ item: comment, groups, marker }) }
 		// When nested, the parent is right above — the quote header becomes noise.
 		const renderedBody = indent > 0 && comment._tag === "comment" ? stripQuoteHeader(comment.body) : comment.body
-		const body = commentBodyRows({ keyPrefix: comment.id, body: renderedBody, width: usableWidth })
+		const body = commentBodyRows({ keyPrefix: comment.id, body: renderedBody, width: usableWidth, themeKey })
 		// Reserve 1 spacer line between blocks for breathing room.
 		return { key: comment.id, comment, meta, body, height: 1 + body.length + 1, indent, isPlaceholder: false }
 	})
@@ -195,7 +196,13 @@ export const CommentsPane = ({
 	themeGeneration: number
 	showScrollbar: boolean
 }) => {
-	const realBlocks = useMemo(() => buildBlocks(orderedComments, contentWidth), [orderedComments, contentWidth, themeGeneration])
+	const commentBodies = useMemo(
+		() => orderedComments.map(({ comment, indent }) => (indent > 0 && comment._tag === "comment" ? stripQuoteHeader(comment.body) : comment.body)),
+		[orderedComments],
+	)
+	const highlightRevision = useMarkdownCodeHighlights(commentBodies)
+	const themeKey = `comments:${themeGeneration}`
+	const realBlocks = useMemo(() => buildBlocks(orderedComments, contentWidth, themeKey), [orderedComments, contentWidth, themeKey, highlightRevision])
 	const blocks = useMemo<readonly CommentBlock[]>(() => [...realBlocks, placeholderBlock], [realBlocks])
 	const offsets = useMemo(() => blockOffsets(blocks), [blocks])
 	const scrollboxRef = useRef<ScrollBoxRenderable | null>(null)

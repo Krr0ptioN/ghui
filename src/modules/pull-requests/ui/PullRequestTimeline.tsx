@@ -1,5 +1,6 @@
-import type { PullRequestComment } from "@/domain.js"
-import type { PullRequestCommit } from "@/domain.js"
+import { useMemo } from "react"
+import type { PullRequestComment, PullRequestCommit } from "@/domain.js"
+import { useMarkdownCodeHighlights } from "@/libs/syntax/index.js"
 import { colors } from "@/libs/theme/index.js"
 import { commentDisplayRows, CommentSegmentsLine } from "@/modules/items/comments/comments.js"
 
@@ -14,37 +15,67 @@ const eventDate = (event: PullRequestTimelineEvent) => {
 	return event.createdAt?.getTime() ?? Number.MAX_SAFE_INTEGER
 }
 
-export const PullRequestTimeline = ({ events, contentWidth }: { events: readonly PullRequestTimelineEvent[]; contentWidth: number }) => (
-	<box flexDirection="column">
-		{events
-			.map((event, index) => ({ event, index }))
-			.sort((left, right) => eventDate(left.event) - eventDate(right.event) || left.index - right.index)
-			.map(({ event }, index, sorted) => (
+export const PullRequestTimeline = ({ events, contentWidth, themeKey }: { events: readonly PullRequestTimelineEvent[]; contentWidth: number; themeKey?: string | undefined }) => {
+	const commentBodies = useMemo(() => events.flatMap((event) => (event._tag === "comment" ? [event.comment.body] : [])), [events])
+	const highlightRevision = useMarkdownCodeHighlights(commentBodies)
+	const sortedEvents = useMemo(
+		() => events.map((event, index) => ({ event, index })).sort((left, right) => eventDate(left.event) - eventDate(right.event) || left.index - right.index),
+		[events],
+	)
+
+	return (
+		<box flexDirection="column">
+			{sortedEvents.map(({ event }, index, sorted) => (
 				<TimelineRow
 					key={event._tag === "comment" ? event.comment.id : event._tag === "commit" ? event.commit.oid : event.id}
 					event={event}
 					contentWidth={contentWidth}
 					isLast={index === sorted.length - 1}
+					themeKey={themeKey}
+					highlightRevision={highlightRevision}
 				/>
 			))}
-	</box>
-)
+		</box>
+	)
+}
 
-const TimelineRow = ({ event, contentWidth, isLast }: { event: PullRequestTimelineEvent; contentWidth: number; isLast: boolean }) => (
+const TimelineRow = ({
+	event,
+	contentWidth,
+	isLast,
+	themeKey,
+	highlightRevision,
+}: {
+	event: PullRequestTimelineEvent
+	contentWidth: number
+	isLast: boolean
+	themeKey?: string | undefined
+	highlightRevision?: number | undefined
+}) => (
 	<box flexDirection="row">
 		<box width={3} flexDirection="column" alignItems="center">
 			<text fg={colors.separator}>{event._tag === "comment" ? "●" : event._tag === "commit" ? "◆" : "○"}</text>
 			{isLast ? null : <box width={1} flexGrow={1} backgroundColor={colors.separator} />}
 		</box>
-		<TimelineCard event={event} contentWidth={contentWidth - 3} />
+		<TimelineCard event={event} contentWidth={contentWidth - 3} themeKey={themeKey} highlightRevision={highlightRevision} />
 	</box>
 )
 
-export const TimelineCard = ({ event, contentWidth }: { event: PullRequestTimelineEvent; contentWidth: number }) => {
+export const TimelineCard = ({
+	event,
+	contentWidth,
+	themeKey,
+	highlightRevision: _highlightRevision,
+}: {
+	event: PullRequestTimelineEvent
+	contentWidth: number
+	themeKey?: string | undefined
+	highlightRevision?: number | undefined
+}) => {
 	if (event._tag === "comment") {
 		return (
 			<box flexDirection="column" marginBottom={1} padding={1} borderColor={colors.muted} borderStyle="single" flexGrow={1}>
-				{commentDisplayRows({ item: event.comment, width: contentWidth }).map((line) => (
+				{commentDisplayRows({ item: event.comment, width: contentWidth, themeKey }).map((line) => (
 					<CommentSegmentsLine key={line.key} segments={line.segments} />
 				))}
 			</box>

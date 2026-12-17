@@ -1,6 +1,7 @@
 import { TextAttributes } from "@opentui/core"
 import { formatRelativeDate } from "@/common/date.js"
 import type { DiffCommentSide } from "@/domain.js"
+import { getHighlightedCodeLines, isMarkdownFenceClose, normalizeCodeLine, parseMarkdownFenceOpen, sliceSegments, type MarkdownFenceOpen } from "@/libs/syntax/index.js"
 import { colors } from "@/libs/theme/index.js"
 import { fitCell, TextLine } from "@/ui/primitives.js"
 
@@ -8,7 +9,9 @@ export interface CommentSegment {
 	readonly text: string
 	readonly fg: string
 	readonly bold?: boolean
+	readonly italic?: boolean
 	readonly underline?: boolean
+	readonly strikethrough?: boolean
 	readonly url?: string
 }
 
@@ -46,35 +49,79 @@ const inlineCommentSegments = (text: string, fg = colors.text): readonly Comment
 		.filter((part) => part.length > 0)
 		.map((part) => (part.startsWith("`") && part.endsWith("`") ? { text: part.slice(1, -1), fg: colors.inlineCode } : { text: part, fg }))
 
-interface WrappedLine {
+interface CommentCodeBlock {
+	readonly kind: "code"
+	readonly filetype: string | undefined
+	readonly lines: readonly string[]
+}
+
+interface CommentTextLine {
+	readonly kind: "text"
 	readonly text: string
 	readonly quote: boolean
 }
 
+type ParsedCommentPart = CommentCodeBlock | CommentTextLine
+
 const QUOTE_PREFIX = /^>\s?/
 
-const wrapCommentText = (body: string, width: number): readonly WrappedLine[] => {
-	const safeWidth = Math.max(1, width)
-	const sourceLines =
-		body.trim().length === 0
-			? [{ text: "(empty comment)", quote: false }]
-			: body
-					.replace(/\r/g, "")
-					.trim()
-					.split("\n")
-					.flatMap((raw) => {
-						const trimmed = raw.trim()
-						if (trimmed.length === 0) return []
-						const isQuote = QUOTE_PREFIX.test(trimmed)
-						return [{ text: isQuote ? trimmed.replace(QUOTE_PREFIX, "") : trimmed, quote: isQuote }]
-					})
-	return sourceLines.flatMap(({ text, quote }) => {
-		const chunks: WrappedLine[] = []
-		const effectiveWidth = quote ? Math.max(1, safeWidth - 2) : safeWidth
-		if (text.length === 0) chunks.push({ text: "", quote })
-		else for (let index = 0; index < text.length; index += effectiveWidth) chunks.push({ text: text.slice(index, index + effectiveWidth), quote })
-		return chunks
-	})
+const parseCommentBodyParts = (body: string): readonly ParsedCommentPart[] => {
+	if (body.trim().length === 0) return [{ kind: "text", text: "(empty comment)", quote: false }]
+
+	const sourceLines = body.replace(/\r/g, "").trim().split("\n")
+	const parts: ParsedCommentPart[] = []
+	let openFence: MarkdownFenceOpen | null = null
+	let codeLines: string[] = []
+
+	const flushCodeBlock = () => {
+		if (!openFence) return
+		parts.push({ kind: "code", filetype: openFence.filetype, lines: codeLines })
+		openFence = null
+		codeLines = []
+	}
+
+	for (const raw of sourceLines) {
+		if (openFence) {
+			if (isMarkdownFenceClose(raw, openFence.markerChar, openFence.markerLength)) {
+				flushCodeBlock()
+				continue
+			}
+			codeLines.push(normalizeCodeLine(raw))
+			continue
+		}
+
+		const opened = parseMarkdownFenceOpen(raw)
+		if (opened) {
+			openFence = opened
+			codeLines = []
+			continue
+		}
+
+		const trimmed = raw.trim()
+		if (trimmed.length === 0) continue
+		const isQuote = QUOTE_PREFIX.test(trimmed)
+		parts.push({ kind: "text", text: isQuote ? trimmed.replace(QUOTE_PREFIX, "") : trimmed, quote: isQuote })
+	}
+
+	flushCodeBlock()
+	return parts.length > 0 ? parts : [{ kind: "text", text: "(empty comment)", quote: false }]
+}
+
+const wrapCodeBlockRows = (block: CommentCodeBlock, safeWidth: number, themeKey: string | undefined): readonly (readonly CommentSegment[])[] => {
+	const code = block.lines.join("\n")
+	const highlighted = getHighlightedCodeLines(code, block.filetype, themeKey ? { themeKey } : undefined)
+	const rows: (readonly CommentSegment[])[] = []
+
+	for (let lineIndex = 0; lineIndex < block.lines.length; lineIndex++) {
+		const line = block.lines[lineIndex]!
+		if (line.length === 0) continue
+		const segments = highlighted?.[lineIndex] ?? [{ text: line, fg: colors.text }]
+		for (let offset = 0; offset < line.length; offset += safeWidth) {
+			rows.push([{ text: COMMENT_BODY_INDENT, fg: colors.muted }, ...sliceSegments(segments, offset, offset + safeWidth, colors.text)])
+		}
+	}
+
+	return rows
 }
 
 const appendMetaGroup = (segments: CommentSegment[], group: readonly CommentSegment[]) => {
@@ -112,27 +159,66 @@ export const commentMetaSegments = ({
 export const COMMENT_BODY_INDENT = "  "
 const COMMENT_QUOTE_PREFIX = `${COMMENT_BODY_INDENT}▎ `
 
-export const commentBodyRows = ({ keyPrefix, body, width }: { readonly keyPrefix: string; readonly body: string; readonly width: number }): readonly CommentDisplayLine[] =>
-	wrapCommentText(body, Math.max(1, width - COMMENT_BODY_INDENT.length)).map((line, index) => ({
+export const commentBodyRows = ({
+	keyPrefix,
+	body,
+	width,
+	themeKey,
+}: {
+	readonly keyPrefix: string
+	readonly body: string
+	readonly width: number
+	readonly themeKey?: string | undefined
+}): readonly CommentDisplayLine[] => {
+	const safeWidth = Math.max(1, width - COMMENT_BODY_INDENT.length)
+	const rows: (readonly CommentSegment[])[] = []
+
+	for (const part of parseCommentBodyParts(body)) {
+		if (part.kind === "code") {
+			rows.push(...wrapCodeBlockRows(part, safeWidth, themeKey))
+			continue
+		}
+
+		const effectiveWidth = part.quote ? Math.max(1, safeWidth - 2) : safeWidth
+		const prefix = part.quote ? { text: COMMENT_QUOTE_PREFIX, fg: colors.separator } : { text: COMMENT_BODY_INDENT, fg: colors.muted }
+		const fg = part.quote ? colors.muted : colors.text
+		if (part.text.length === 0) {
+			rows.push([prefix, ...inlineCommentSegments("", fg)])
+			continue
+		}
+		for (let offset = 0; offset < part.text.length; offset += effectiveWidth) {
+			rows.push([prefix, ...inlineCommentSegments(part.text.slice(offset, offset + effectiveWidth), fg)])
+		}
+	}
+
+	if (rows.length === 0) {
+		rows.push([
+			{ text: COMMENT_BODY_INDENT, fg: colors.muted },
+			{ text: "(empty comment)", fg: colors.text },
+		])
+	}
+
+	return rows.map((segments, index) => ({
 		key: `${keyPrefix}:body:${index}`,
-		segments: line.quote
-			? [{ text: COMMENT_QUOTE_PREFIX, fg: colors.separator }, ...inlineCommentSegments(line.text, colors.muted)]
-			: [{ text: COMMENT_BODY_INDENT, fg: colors.muted }, ...inlineCommentSegments(line.text)],
+		segments,
 	}))
+}
 
 export const commentDisplayRows = ({
 	item,
 	width,
 	markerLabel,
 	groups,
+	themeKey,
 }: {
 	readonly item: CommentDisplayItem
 	readonly width: number
 	readonly markerLabel?: string | null | undefined
 	readonly groups?: readonly (readonly CommentSegment[])[] | undefined
+	readonly themeKey?: string | undefined
 }): readonly CommentDisplayLine[] => [
 	{ key: `${item.id}:meta`, segments: commentMetaSegments({ item, markerLabel, groups }) },
-	...commentBodyRows({ keyPrefix: item.id, body: item.body, width }),
+	...commentBodyRows({ keyPrefix: item.id, body: item.body, width, themeKey }),
 ]
 
 // `quotedReplyBody` and `QUOTE_HEADER_RE` are paired — the producer's exact
@@ -181,7 +267,11 @@ export const CommentSegments = ({
 }) => (
 	<>
 		{segments.map((segment, index) => {
-			const attributes = (segment.bold || selected ? TextAttributes.BOLD : 0) | (segment.underline ? TextAttributes.UNDERLINE : 0)
+			const attributes =
+				(segment.bold || selected ? TextAttributes.BOLD : 0) |
+				(segment.italic ? TextAttributes.ITALIC : 0) |
+				(segment.underline ? TextAttributes.UNDERLINE : 0) |
+				(segment.strikethrough ? TextAttributes.STRIKETHROUGH : 0)
 			const isHovered = segment.url !== undefined && segment.url === hoveredUrl
 			const fg = selected ? colors.primary : isHovered ? colors.primary : segment.fg
 			return (

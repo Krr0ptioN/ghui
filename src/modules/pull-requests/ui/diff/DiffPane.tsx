@@ -1,8 +1,8 @@
-import type { DiffRenderable, MouseEvent, ScrollBoxRenderable, SyntaxStyle } from "@opentui/core"
+import type { DiffRenderable, MouseEvent, ScrollBoxRenderable, SyntaxStyle, TreeSitterClient } from "@opentui/core"
 import { useRenderer } from "@opentui/react"
 import { memo, useEffect, useMemo, type ReactNode, type Ref } from "react"
 import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "@/domain.js"
-import { createSyntaxStyle } from "@/libs/syntax/index.js"
+import { createSyntaxStyle, getSyntaxTreeSitterClient } from "@/libs/syntax/index.js"
 import { colors, lineNumberTextColor, type ThemeId } from "@/libs/theme/index.js"
 import { DiffFileHeading } from "@/modules/pull-requests/diff/DiffFileHeading.js"
 import { DiffReview, diffReviewFileActionsWidth, useDiffReview } from "@/modules/pull-requests/diff/DiffReview.js"
@@ -134,6 +134,7 @@ const DiffFileContent = memo(
 		mergeConflictPaths,
 		reviewedPaths,
 		syntaxStyle,
+		treeSitterClient,
 		lineNumberFg,
 		setDiffRef,
 	}: {
@@ -145,6 +146,7 @@ const DiffFileContent = memo(
 		mergeConflictPaths: ReadonlySet<string>
 		reviewedPaths: ReadonlySet<string>
 		syntaxStyle: SyntaxStyle
+		treeSitterClient: TreeSitterClient
 		lineNumberFg: string
 		setDiffRef: (index: number, diff: DiffRenderable | null) => void
 	}) => {
@@ -169,6 +171,7 @@ const DiffFileContent = memo(
 									syncScroll
 									filetype={stackedFile.file.filetype ?? "text"}
 									syntaxStyle={syntaxStyle}
+									treeSitterClient={treeSitterClient}
 									fg={colors.text}
 									showLineNumbers
 									wrapMode={wrapMode}
@@ -229,6 +232,7 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 	const reviewedPaths = useMemo(() => new Set(review.reviewedFiles.filter((file) => file.viewed).map((file) => file.path)), [review.reviewedFiles])
 	const readyFiles = diffState?._tag === "Ready" ? diffState.files : []
 	const syntaxStyle = useMemo(() => createSyntaxStyle(renderer.nativeScene), [renderer, themeId, themeGeneration])
+	const treeSitterClient = useMemo(() => getSyntaxTreeSitterClient(), [])
 	useEffect(() => () => syntaxStyle.destroy(), [syntaxStyle])
 	const mergeConflictPaths = useMemo(() => new Set(mergeConflictSummaries.map((summary) => summary.path)), [mergeConflictSummaries])
 
@@ -343,6 +347,7 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 					mergeConflictPaths={mergeConflictPaths}
 					reviewedPaths={reviewedPaths}
 					syntaxStyle={syntaxStyle}
+					treeSitterClient={treeSitterClient}
 					lineNumberFg={diffLineNumberFg}
 					setDiffRef={setDiffRef}
 				/>

@@ -5,6 +5,8 @@ import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
 import type { PullRequestItem } from "@/domain.js"
+import { getSyntaxTreeSitterClient, resetSyntaxClientForTests } from "@/libs/syntax/index.js"
+import { setActiveTheme } from "@/libs/theme/index.js"
 import { PullRequestDiffPane } from "@/modules/pull-requests/ui/diff/DiffPane.js"
 import { DiffFilePanel } from "@/modules/pull-requests/diff/DiffFilePanel.js"
 import { DiffReview } from "@/modules/pull-requests/diff/DiffReview.js"
@@ -248,5 +250,83 @@ new file mode 100644
 
 		act(() => root.unmount())
 		setup.renderer.destroy()
+	})
+
+	test("wires the shared SyntaxTreeSitterClient and regenerates SyntaxStyle on theme switches across unified and split views", async () => {
+		await resetSyntaxClientForTests()
+		setActiveTheme("ghui")
+		const setup = await createTestRenderer({ width: 100, height: 14 })
+		const root = createRoot(setup.renderer)
+		const patch = `diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1,2 +1,2 @@
+-fn old_fn() -> i32 { 1 }
++fn new_fn() -> i32 { 2 }`
+		const files: readonly DiffFilePatch[] = [{ name: "src/lib.rs", filetype: "rust", patch }]
+		const noop = () => {}
+		const diffRefs = new Map<number, DiffRenderable>()
+		const setDiff = (index: number, diff: DiffRenderable | null) => {
+			if (diff) diffRefs.set(index, diff)
+			else diffRefs.delete(index)
+		}
+
+		const renderPane = async (view: "unified" | "split", themeId: "ghui" | "tokyo-night", generation: number) => {
+			setActiveTheme(themeId)
+			const stackedFiles = buildStackedDiffFiles(files, view, "none", 100)
+			act(() => {
+				root.render(
+					<DiffReview.Provider
+						value={{
+							reviewedFiles: [],
+							collapsedPaths: new Set(),
+							workflowState: { _tag: "NotStarted", action: "start", label: "Start review" },
+							onToggleViewed: noop,
+							onToggleCollapsed: noop,
+							onStartReview: noop,
+							onEndReview: noop,
+						}}
+					>
+						<PullRequestDiffPane
+							identity={{ pullRequest, loadingIndicator: "" }}
+							layout={{ paneWidth: 100, height: 14, showScrollbar: false }}
+							render={{
+								diffState: PullRequestDiffState.Ready({ patch, files }),
+								stackedFiles,
+								scrollTop: 0,
+								view,
+								whitespaceMode: "show",
+								wrapMode: "none",
+							}}
+							comments={{ selectedAnchor: null, selectedLabel: null, thread: [], selectLine: noop }}
+							refs={{ scroll: createRef<ScrollBoxRenderable>(), setDiff }}
+							theme={{ id: themeId, generation }}
+						/>
+					</DiffReview.Provider>,
+				)
+			})
+			await act(async () => setup.renderOnce())
+			return diffRefs.get(0)!
+		}
+
+		try {
+			const unifiedInitial = await renderPane("unified", "ghui", 0)
+			expect(unifiedInitial.treeSitterClient).toBe(getSyntaxTreeSitterClient())
+			expect(unifiedInitial.filetype).toBe("rust")
+			const firstStyle = unifiedInitial.syntaxStyle
+
+			const unifiedRethemed = await renderPane("unified", "tokyo-night", 0)
+			expect(unifiedRethemed.syntaxStyle).not.toBe(firstStyle)
+			const secondStyle = unifiedRethemed.syntaxStyle
+
+			const splitRethemed = await renderPane("split", "tokyo-night", 1)
+			expect(splitRethemed.treeSitterClient).toBe(getSyntaxTreeSitterClient())
+			expect(splitRethemed.syntaxStyle).not.toBe(secondStyle)
+		} finally {
+			setActiveTheme("ghui")
+			act(() => root.unmount())
+			setup.renderer.destroy()
+			await resetSyntaxClientForTests()
+		}
 	})
 })
