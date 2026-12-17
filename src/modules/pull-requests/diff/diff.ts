@@ -1,6 +1,7 @@
-import { parseColor, pathToFiletype, SyntaxStyle, type NativeResourceOwner } from "@opentui/core"
+import { parseColor, SyntaxStyle, type NativeResourceOwner } from "@opentui/core"
 import { Data, Schema } from "effect"
 import type { DiffCommentSide, PullRequestItem, PullRequestReviewComment } from "@/domain.js"
+import { resolvePathFiletype } from "@/libs/syntax/index.js"
 import { colors } from "@/libs/theme/index.js"
 
 export const DiffView = Schema.Literals(["unified", "split"])
@@ -390,7 +391,7 @@ export const splitPatchFiles = (patch: string): readonly DiffFilePatch[] => {
 		const end = index + 1 < matches.length ? (matches[index + 1]!.index ?? trimmed.length) : trimmed.length
 		const filePatch = normalizeHunkLineCounts(trimmed.slice(start, end).trimEnd())
 		const name = patchFileName(filePatch)
-		return { name, filetype: pathToFiletype(name), patch: filePatch }
+		return { name, filetype: resolvePathFiletype(name), patch: filePatch }
 	})
 }
 

@@ -1,11 +1,12 @@
 #!/usr/bin/env bun
 
-import { addDefaultParsers, createCliRenderer } from "@opentui/core"
+import { createCliRenderer } from "@opentui/core"
 import { createRoot, useRenderer, useTerminalDimensions } from "@opentui/react"
 import { Effect } from "effect"
 import { appendFile } from "node:fs/promises"
 import { useEffect, useState } from "react"
 import { errorMessage } from "@/common/error/index.js"
+import { registerSyntaxParsers } from "@/libs/syntax/index.js"
 import { createSystemThemeReloader, type SystemThemeReloadEvent } from "@/libs/theme/index.js"
 import { setTuiSuspender } from "@/tuiSuspension.js"
 import { loadStoredSystemThemeAutoReload } from "@/libs/theme/index.js"
@@ -13,18 +14,6 @@ import { colors, setSystemThemeColors } from "@/libs/theme/index.js"
 import { LoadingLogoPane } from "@/ui/LoadingLogo.js"
 
 process.env.OTUI_USE_ALTERNATE_SCREEN = "true"
-
-const addGhUiParsers = () =>
-	addDefaultParsers([
-		{
-			filetype: "bash",
-			aliases: ["sh", "shell", "zsh", "ksh"],
-			wasm: "https://github.com/tree-sitter/tree-sitter-bash/releases/download/v0.25.1/tree-sitter-bash.wasm",
-			queries: {
-				highlights: ["https://raw.githubusercontent.com/tree-sitter/tree-sitter-bash/v0.25.1/queries/highlights.scm"],
-			},
-		},
-	])
 
 const FOCUS_REPORTING_ENABLE = "\x1b[?1004h"
 const FOCUS_REPORTING_DISABLE = "\x1b[?1004l"
@@ -120,7 +109,7 @@ const Bootstrap = () => {
 		notifySystemThemeReload = () => setSystemThemeGeneration((current) => current + 1)
 		const timer = globalThis.setTimeout(() => {
 			setBootHint("Registering syntax parsers")
-			addGhUiParsers()
+			registerSyntaxParsers()
 
 			setBootHint("Loading ghui app")
 			void Promise.all([import("@effect/atom-react"), import("@/app/App.js")]).then(
