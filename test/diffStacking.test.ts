@@ -141,7 +141,7 @@ describe("stacked diff helpers", () => {
 			["build/CMakeLists.txt", "cmake"],
 			[".bashrc", "bash"],
 			[".zshrc", "bash"],
-			[".env.production", "dotenv"],
+			[".env.production", "ini"],
 			["src/main.cpp", "cpp"],
 			["include/engine.hpp", "cpp"],
 			["src/native.c", "c"],
