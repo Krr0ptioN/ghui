@@ -44,14 +44,14 @@ describe("PR command derivations", () => {
 		const probe = `
 			import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 			import { commandSnapshotsAtom } from "./src/libs/command-runner/commands/atoms.ts"
+			import { commandRuntimeAtom } from "./src/libs/command-runner/commands/runtimeAtom.ts"
 			import { activeWorkspacePageAtom } from "./src/app/router/atoms.ts"
-			import { diffFullscreenAtom } from "./src/modules/pull-requests/diff/atoms.ts"
 			const registry = AtomRegistry.make()
 			const snapshot = () => registry.get(commandSnapshotsAtom).find((command) => command.id === "diff.toggle-fullscreen")
 			const outsideDiff = snapshot()
 			registry.set(activeWorkspacePageAtom, ["pullRequests", "pullRequestChanges"])
 			const inDiff = snapshot()
-			registry.set(diffFullscreenAtom, true)
+			registry.set(commandRuntimeAtom, { ...registry.get(commandRuntimeAtom), diffFullscreen: true })
 			const inFullscreen = snapshot()
 			console.log(JSON.stringify({
 				outsideDisabled: outsideDiff?.disabledReason ?? null,

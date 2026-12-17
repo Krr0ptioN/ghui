@@ -27,6 +27,7 @@ export interface CommandRuntimeSnapshot {
 	readonly canEditSelectedComment: boolean
 	readonly commentsViewActive: boolean
 	readonly issueDetailFullView: boolean
+	readonly diffFullscreen: boolean
 }
 
 const initialSnapshot: CommandRuntimeSnapshot = {
@@ -40,6 +41,7 @@ const initialSnapshot: CommandRuntimeSnapshot = {
 	canEditSelectedComment: false,
 	commentsViewActive: false,
 	issueDetailFullView: false,
+	diffFullscreen: false,
 }
 
 export const commandRuntimeAtom = Atom.make<CommandRuntimeSnapshot>(initialSnapshot).pipe(Atom.keepAlive)

@@ -28,10 +28,6 @@ export const diffWhitespaceModeAtom = Atom.make<DiffWhitespaceMode>(initialDiffW
 // `false` is a sticky user override (toggled with shift+f) that survives
 // resize so the user gets the layout they asked for.
 export const diffFilePanelOverrideAtom = Atom.make<boolean | null>(null).pipe(Atom.keepAlive)
-// Full-screen (zen) diff review mode: hides the workspace top header, tabs,
-// and bottom status bar while PR diff view is active so those rows go to the
-// diff pane.
-export const diffFullscreenAtom = Atom.make(false).pipe(Atom.keepAlive)
 // Auto-visibility threshold in cols. Picked so the diff still gets ~100 cols
 // of usable width once the (min-sized) panel is subtracted. The width
 // calculation itself lives in `workspace/layout.ts` (side-effect-free).

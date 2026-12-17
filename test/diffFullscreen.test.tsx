@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, test } from "bun:test"
 import type { AtomRegistry } from "effect/unstable/reactivity/AtomRegistry"
 import { act, useContext } from "react"
+import { WorkspaceChromeProvider, useWorkspaceChromeApi, useWorkspaceChromeStore } from "@/app/shell/WorkspaceChromeContext.js"
 
 const originalConsoleError = console.error
 console.error = (...args: unknown[]) => {
@@ -24,9 +25,9 @@ const loadApp = async () => {
 	const { createRoot } = await import("@opentui/react")
 	const { RegistryContext, RegistryProvider } = await import("@effect/atom-react")
 	const { activeWorkspacePageAtom } = await import("@/app/router/atoms.js")
-	const { diffFullscreenAtom } = await import("@/modules/pull-requests/diff/atoms.js")
+	const { commandRuntimeAtom } = await import("@/libs/command-runner/commands/runtimeAtom.js")
 	const { App } = await import("@/app/App.js")
-	return { createTestRenderer, createRoot, RegistryContext, RegistryProvider, activeWorkspacePageAtom, diffFullscreenAtom, App }
+	return { createTestRenderer, createRoot, RegistryContext, RegistryProvider, activeWorkspacePageAtom, commandRuntimeAtom, App }
 }
 
 let cached: Awaited<ReturnType<typeof loadApp>> | null = null
@@ -53,7 +54,7 @@ const settle = async (renderOnce: () => Promise<void>, predicate: () => boolean,
 
 const setupApp = async (cols = 120, rows = 24) => {
 	if (!cached) cached = await loadApp()
-	const { createTestRenderer, createRoot, RegistryContext, RegistryProvider, activeWorkspacePageAtom, diffFullscreenAtom, App } = cached
+	const { createTestRenderer, createRoot, RegistryContext, RegistryProvider, activeWorkspacePageAtom, commandRuntimeAtom, App } = cached
 	const setup = await createTestRenderer({ width: cols, height: rows })
 	const root = createRoot(setup.renderer)
 	let registry: AtomRegistry | undefined
@@ -72,12 +73,65 @@ const setupApp = async (cols = 120, rows = 24) => {
 	const ready = await settle(setup.renderOnce, () => setup.captureCharFrame().includes("#1000"))
 	if (!ready) throw new Error("App never rendered mock PRs:\n" + setup.captureCharFrame())
 	if (!registry) throw new Error("Workspace registry was not captured")
-	return { ...setup, root, registry, activeWorkspacePageAtom, diffFullscreenAtom }
+	return { ...setup, root, registry, activeWorkspacePageAtom, commandRuntimeAtom }
 }
+
+describe("WorkspaceChromeProvider", () => {
+	test("isolates mounted providers and mutates state via explicit methods", async () => {
+		if (!cached) cached = await loadApp()
+		const { createTestRenderer, createRoot } = cached
+		const setup = await createTestRenderer({ width: 40, height: 4 })
+		const root = createRoot(setup.renderer)
+		let firstApi: ReturnType<typeof useWorkspaceChromeApi> | undefined
+		let secondApi: ReturnType<typeof useWorkspaceChromeApi> | undefined
+		const Probe = ({ label, onApi }: { readonly label: string; readonly onApi: (api: ReturnType<typeof useWorkspaceChromeApi>) => void }) => {
+			onApi(useWorkspaceChromeApi())
+			const fullscreen = useWorkspaceChromeStore((state) => state.diffFullscreen)
+			return <text>{`${label}:${fullscreen}`}</text>
+		}
+		try {
+			act(() => {
+				root.render(
+					<box flexDirection="column">
+						<WorkspaceChromeProvider>
+							<Probe label="first" onApi={(api) => (firstApi = api)} />
+						</WorkspaceChromeProvider>
+						<WorkspaceChromeProvider>
+							<Probe label="second" onApi={(api) => (secondApi = api)} />
+						</WorkspaceChromeProvider>
+					</box>,
+				)
+			})
+			await act(async () => setup.renderOnce())
+			expect(setup.captureCharFrame()).toContain("first:false")
+			expect(setup.captureCharFrame()).toContain("second:false")
+
+			act(() => firstApi!.getState().enterDiffFullscreen())
+			await act(async () => setup.renderOnce())
+			expect(setup.captureCharFrame()).toContain("first:true")
+			expect(setup.captureCharFrame()).toContain("second:false")
+
+			act(() => firstApi!.getState().toggleDiffFullscreen())
+			await act(async () => setup.renderOnce())
+			expect(setup.captureCharFrame()).toContain("first:false")
+
+			act(() => secondApi!.getState().setDiffFullscreen(true))
+			await act(async () => setup.renderOnce())
+			expect(setup.captureCharFrame()).toContain("second:true")
+
+			act(() => secondApi!.getState().exitDiffFullscreen())
+			await act(async () => setup.renderOnce())
+			expect(setup.captureCharFrame()).toContain("second:false")
+		} finally {
+			act(() => root.unmount())
+			setup.renderer.destroy()
+		}
+	})
+})
 
 describe("full-screen diff mode", () => {
 	test("toggles chrome via shift+z and command palette, preserves diff interactions, and restores chrome on escape or page switch", async () => {
-		const { captureCharFrame, mockInput, renderOnce, renderer, root, registry, activeWorkspacePageAtom, diffFullscreenAtom } = await setupApp(120, 24)
+		const { captureCharFrame, mockInput, renderOnce, renderer, root, registry, activeWorkspacePageAtom, commandRuntimeAtom } = await setupApp(120, 24)
 		const frameRows = () => captureCharFrame().replace(/\n$/, "").split("\n")
 		try {
 			// Open PR diff view
@@ -95,7 +149,7 @@ describe("full-screen diff mode", () => {
 
 			// Enter full-screen diff via shift+z
 			act(() => mockInput.pressKey("z", { shift: true }))
-			const enteredFullscreen = await settle(renderOnce, () => registry.get(diffFullscreenAtom) && !captureCharFrame().includes("PULL REQUESTS"))
+			const enteredFullscreen = await settle(renderOnce, () => registry.get(commandRuntimeAtom).diffFullscreen && !captureCharFrame().includes("PULL REQUESTS"))
 			expect(enteredFullscreen).toBe(true)
 
 			const fullscreenRows = frameRows()
@@ -132,15 +186,15 @@ describe("full-screen diff mode", () => {
 			const commandMatched = await settle(renderOnce, () => captureCharFrame().includes("Exit full-screen diff"))
 			expect(commandMatched).toBe(true)
 			act(() => mockInput.pressEnter())
-			const exitedViaPalette = await settle(renderOnce, () => !registry.get(diffFullscreenAtom) && frameRows()[0]!.includes("HOME"))
+			const exitedViaPalette = await settle(renderOnce, () => !registry.get(commandRuntimeAtom).diffFullscreen && frameRows()[0]!.includes("HOME"))
 			expect(exitedViaPalette).toBe(true)
 
 			// Re-enter full-screen and verify Escape exits full-screen first, then closes diff
 			act(() => mockInput.pressKey("z", { shift: true }))
-			await settle(renderOnce, () => registry.get(diffFullscreenAtom))
+			await settle(renderOnce, () => registry.get(commandRuntimeAtom).diffFullscreen)
 
 			act(() => mockInput.pressEscape())
-			const exitedFullscreenOnEsc = await settle(renderOnce, () => !registry.get(diffFullscreenAtom) && frameRows()[0]!.includes("HOME"))
+			const exitedFullscreenOnEsc = await settle(renderOnce, () => !registry.get(commandRuntimeAtom).diffFullscreen && frameRows()[0]!.includes("HOME"))
 			expect(exitedFullscreenOnEsc).toBe(true)
 			expect(registry.get(activeWorkspacePageAtom)).toEqual(["pullRequests", "pullRequestChanges"])
 
@@ -152,7 +206,7 @@ describe("full-screen diff mode", () => {
 			act(() => mockInput.pressKey("d"))
 			await settle(renderOnce, () => captureCharFrame().includes("src/mockDiff.ts"))
 			act(() => mockInput.pressKey("z", { shift: true }))
-			await settle(renderOnce, () => registry.get(diffFullscreenAtom))
+			await settle(renderOnce, () => registry.get(commandRuntimeAtom).diffFullscreen)
 			act(() => registry.set(activeWorkspacePageAtom, ["pullRequests"]))
 			const chromeRestored = await settle(renderOnce, () => {
 				const rows = frameRows()

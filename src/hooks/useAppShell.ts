@@ -20,7 +20,8 @@ import {
 } from "@/app/router/pageRegistry.js"
 import { useRepoSurface } from "@/modules/repositories/hooks/useRepoSurface.js"
 import { usePullRequestSurface } from "@/modules/pull-requests/hooks/usePullRequestSurface.js"
-import { computeLayout, diffFilePanelWidthFor } from "@/app/shell/layout.js"
+import { computeLayout, diffFilePanelWidthFor, workspaceTabRowsFor } from "@/app/shell/layout.js"
+import { useWorkspaceChromeStore } from "@/app/shell/WorkspaceChromeContext.js"
 import { getDetailPlaceholderContent, reviewStatusAfterSubmit } from "@/app/shell/placeholders.js"
 import { computeModalLayouts } from "@/app/shell/modalLayouts.js"
 import { computeWorkspaceDerivations } from "@/app/shell/derivations.js"
@@ -58,7 +59,7 @@ import { useDiffSelectionSync } from "@/hooks/useDiffSelectionSync.js"
 import { useDiffViewState } from "@/hooks/useDiffViewState.js"
 import { useViewModeState } from "@/hooks/useViewModeState.js"
 import { useFilterModal } from "@/ui/filter/useFilterModal.js"
-import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, diffFullscreenAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "@/modules/pull-requests/diff/atoms.js"
+import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "@/modules/pull-requests/diff/atoms.js"
 import { diffCommentThreadMapKey } from "@/modules/pull-requests/diff/comments.js"
 import { diffFileCollapseOverridesAtom, useDiffFileCollapse } from "@/modules/pull-requests/ui/diff/fileCollapse.js"
 import { useDiffLineColors } from "@/modules/pull-requests/diff/useDiffLineColors.js"
@@ -208,7 +209,9 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	} = useGitHubActions()
 	const activeWorkspacePagePath = useAtomValue(visibleWorkspacePagePathAtom)
 	const isChecksPage = activeWorkspacePagePath.at(-1) === "pullRequestChecks"
-	const diffFullscreen = useAtomValue(diffFullscreenAtom)
+	const diffFullscreen = useWorkspaceChromeStore((state) => state.diffFullscreen)
+	const toggleDiffFullscreen = useWorkspaceChromeStore((state) => state.toggleDiffFullscreen)
+	const exitDiffFullscreen = useWorkspaceChromeStore((state) => state.exitDiffFullscreen)
 	const showWorkspaceChrome = !(diffFullView && !commentsViewActive && !runsFullView && diffFullscreen)
 	const showTopLevelWorkspaceTabs = showWorkspaceChrome && !commentsViewActive && (!runsFullView || isChecksPage)
 	const showWorkspaceTabs = showTopLevelWorkspaceTabs
@@ -224,7 +227,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		terminalWidth,
 		terminalHeight,
 		showWorkspaceTabs,
-		workspaceTabRows: showWorkspaceTabs ? (activeWorkspacePagePath.length > 1 ? 4 : 2) : 0,
+		workspaceTabRows: workspaceTabRowsFor(showWorkspaceTabs, activeWorkspacePagePath.length > 1),
 		hideWorkspaceChrome: !showWorkspaceChrome,
 		showDiffFilePanel: diffFilePanelVisible,
 		diffFilePanelWidth: diffFilePanelWidthFor(terminalWidth),
@@ -976,6 +979,8 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			const currentlyVisible = diffFilePanelOverride ?? diffFilePanelAutoVisible
 			setDiffFilePanelOverride(!currentlyVisible)
 		},
+		toggleDiffFullscreen,
+		exitDiffFullscreen,
 		jumpDiffFile,
 		moveDiffCommentThread,
 		openSelectedDiffComment,

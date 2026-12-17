@@ -46,7 +46,7 @@ describe("diff review shortcuts", () => {
 			diffCommentRangeActive: false,
 			setDiffCommentRangeStartIndex() {},
 			diffFullscreen: false,
-			setDiffFullscreen() {},
+			exitDiffFullscreen() {},
 			runCommandById: (id) => calls.push(id),
 			openSelectedDiffComment() {},
 			moveDiffCommentAnchor() {},
@@ -115,9 +115,9 @@ describe("diff review shortcuts", () => {
 					calls.push("clear-range")
 				},
 				diffFullscreen: fullscreen,
-				setDiffFullscreen: (next) => {
-					fullscreen = next
-					calls.push(`fullscreen:${next}`)
+				exitDiffFullscreen: () => {
+					fullscreen = false
+					calls.push("fullscreen:false")
 				},
 				runCommandById: (id) => calls.push(id),
 				openSelectedDiffComment() {},

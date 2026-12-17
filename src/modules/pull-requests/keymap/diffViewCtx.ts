@@ -6,7 +6,7 @@ export interface BuildDiffViewCtxInput {
 	readonly diffCommentRangeActive: boolean
 	readonly setDiffCommentRangeStartIndex: (index: number | null) => void
 	readonly diffFullscreen: boolean
-	readonly setDiffFullscreen: (next: boolean) => void
+	readonly exitDiffFullscreen: () => void
 	readonly runCommandById: (id: string) => void
 	readonly openSelectedDiffComment: () => void
 	readonly moveDiffCommentAnchor: (delta: number, options?: { readonly preserveViewportRow?: boolean }) => void
@@ -22,7 +22,7 @@ export const buildDiffViewCtx = ({
 	diffCommentRangeActive,
 	setDiffCommentRangeStartIndex,
 	diffFullscreen,
-	setDiffFullscreen,
+	exitDiffFullscreen,
 	runCommandById,
 	openSelectedDiffComment,
 	moveDiffCommentAnchor,
@@ -39,7 +39,7 @@ export const buildDiffViewCtx = ({
 			return
 		}
 		if (diffFullscreen) {
-			setDiffFullscreen(false)
+			exitDiffFullscreen()
 			return
 		}
 		runCommandById("diff.close")
