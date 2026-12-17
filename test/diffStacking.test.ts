@@ -134,6 +134,40 @@ describe("stacked diff helpers", () => {
 		expect(file?.filetype).toBe("bash")
 	})
 
+	test("resolves filetypes for compound filenames, dotfiles, and multi-language paths in splitPatchFiles", () => {
+		const paths = [
+			["Dockerfile.prod", "dockerfile"],
+			["docker/app.dockerfile", "dockerfile"],
+			["build/CMakeLists.txt", "cmake"],
+			[".bashrc", "bash"],
+			[".zshrc", "bash"],
+			[".env.production", "ini"],
+			["src/main.cpp", "cpp"],
+			["include/engine.hpp", "cpp"],
+			["src/native.c", "c"],
+			["crates/core/src/lib.rs", "rust"],
+			["src/App.tsx", "typescriptreact"],
+			["src/index.ts", "typescript"],
+			["scripts/deploy.sh", "bash"],
+			["Makefile", "make"],
+			["notes/unknown.customext", undefined],
+		] as const
+
+		const multiFilePatch = paths
+			.map(
+				([filePath]) => `diff --git a/${filePath} b/${filePath}
+--- a/${filePath}
++++ b/${filePath}
+@@ -1,1 +1,1 @@
+-old
++new`,
+			)
+			.join("\n")
+
+		const files = splitPatchFiles(multiFilePatch)
+		expect(files.map((file) => [file.name, file.filetype])).toEqual(paths.map(([filePath, filetype]) => [filePath, filetype]))
+	})
+
 	test("renders created files in unified view even when split view is active", () => {
 		const files = splitPatchFiles(`diff --git a/created.ts b/created.ts
 new file mode 100644

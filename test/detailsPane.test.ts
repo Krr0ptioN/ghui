@@ -1,5 +1,15 @@
-import { describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, test } from "bun:test"
+import { rgbToHex } from "@opentui/core"
 import type { PullRequestComment, PullRequestItem } from "@/domain.js"
+import {
+	buildSyntaxStyleDefinitions,
+	extractMarkdownCodeFences,
+	requestCodeHighlights,
+	resetMarkdownHighlightCacheForTests,
+	type MarkdownHighlightClient,
+} from "@/libs/syntax/index.js"
+import { colors, setActiveTheme } from "@/libs/theme/index.js"
+import { commentBodyRows } from "@/modules/items/comments/comments.js"
 import { bodyPreview, getDetailHeaderHeight, getDetailJunctionRows, getScrollableDetailBodyHeight, truncateConversationPath } from "@/modules/items/detail/DetailsPane.js"
 import { diffStatText } from "@/modules/pull-requests/diff/diff.js"
 
@@ -142,5 +152,128 @@ describe("detail pane junction rows", () => {
 
 		expect(getDetailHeaderHeight(pr, 60, true, comments, "ready")).toBe(baseHeaderHeight)
 		expect(getScrollableDetailBodyHeight(pr, 58)).toBe(baseBodyHeight)
+	})
+})
+
+describe("markdown code fence syntax highlighting", () => {
+	afterEach(() => {
+		resetMarkdownHighlightCacheForTests()
+		setActiveTheme("ghui")
+	})
+
+	const lineText = (line: { readonly segments: readonly { readonly text: string }[] }) => line.segments.map((segment) => segment.text).join("")
+
+	test("renders plain text on first paint and applies language-aware highlights without shifting wrapped layout", async () => {
+		const rustCode = 'fn greet_user(name: &str) -> String { format!("hello {}", name) }'
+		const markdown = ["Intro paragraph", "", '```rs title="demo.rs"', rustCode, "```"].join("\n")
+
+		const fences = extractMarkdownCodeFences(markdown)
+		expect(fences).toEqual([{ code: rustCode, filetype: "rust" }])
+
+		const before = bodyPreview(markdown, 28, 20, { themeKey: "ghui:0" })
+		const beforeCodeLines = before.slice(1)
+		expect(beforeCodeLines.length).toBeGreaterThan(1)
+		expect(beforeCodeLines.every((line) => line.segments.every((segment) => segment.fg === colors.text))).toBe(true)
+
+		let calls = 0
+		const mockClient: MarkdownHighlightClient = {
+			highlightOnce: async (content, filetype) => {
+				calls += 1
+				expect(filetype).toBe("rust")
+				const fnStart = content.indexOf("fn")
+				const strStart = content.indexOf('"hello {}"')
+				return {
+					highlights: [
+						[fnStart, fnStart + 2, "keyword.function"],
+						[strStart, strStart + '"hello {}"'.length, "string"],
+					],
+				}
+			},
+		}
+
+		await Promise.all([requestCodeHighlights(rustCode, "rust", mockClient), requestCodeHighlights(rustCode, "rust", mockClient)])
+		expect(calls).toBe(1)
+
+		const after = bodyPreview(markdown, 28, 20, { themeKey: "ghui:0" })
+		const afterCodeLines = after.slice(1)
+		expect(afterCodeLines.map(lineText)).toEqual(beforeCodeLines.map(lineText))
+
+		const ghuiStyles = buildSyntaxStyleDefinitions(colors)
+		const keywordSegment = afterCodeLines.flatMap((line) => line.segments).find((segment) => segment.text === "fn")
+		const stringSegment = afterCodeLines.flatMap((line) => line.segments).find((segment) => segment.text.includes("hello"))
+		expect(keywordSegment?.fg).toBe(rgbToHex(ghuiStyles["keyword.function"]!.fg!))
+		expect(keywordSegment?.bold).toBe(true)
+		expect(stringSegment?.fg).toBe(rgbToHex(ghuiStyles.string!.fg!))
+
+		setActiveTheme("tokyo-night")
+		const rethemed = bodyPreview(markdown, 28, 20, { themeKey: "tokyo-night:0" })
+		const tokyoStyles = buildSyntaxStyleDefinitions(colors)
+		const rethemedKeyword = rethemed
+			.slice(1)
+			.flatMap((line) => line.segments)
+			.find((segment) => segment.text === "fn")
+		expect(rethemedKeyword?.fg).toBe(rgbToHex(tokyoStyles["keyword.function"]!.fg!))
+		expect(rethemedKeyword?.fg).not.toBe(keywordSegment?.fg)
+		expect(calls).toBe(1)
+	})
+
+	test("falls back cleanly to plain text for untagged fences, unknown languages, and offline/unavailable grammars", async () => {
+		const untagged = ["```", "const x = 1", "```"].join("\n")
+		const unknown = ["```totallyunknownlang", "let y = 2", "```"].join("\n")
+		const offlineCode = "int main() { return 0; }"
+		const offline = ["```cpp", offlineCode, "```"].join("\n")
+
+		expect(extractMarkdownCodeFences(untagged)).toEqual([])
+
+		const untaggedRows = bodyPreview(untagged, 60, 10)
+		expect(untaggedRows.map(lineText)).toEqual(["const x = 1"])
+		expect(untaggedRows[0]?.segments).toEqual([{ text: "const x = 1", fg: colors.text }])
+
+		const offlineClient: MarkdownHighlightClient = {
+			highlightOnce: async () => ({ highlights: [] }),
+		}
+		await requestCodeHighlights(offlineCode, "cpp", offlineClient)
+
+		const unknownRows = bodyPreview(unknown, 60, 10)
+		expect(unknownRows.map(lineText)).toEqual(["let y = 2"])
+		expect(unknownRows[0]?.segments).toEqual([{ text: "let y = 2", fg: colors.text }])
+
+		const offlineRows = bodyPreview(offline, 60, 10)
+		expect(offlineRows.map(lineText)).toEqual([offlineCode])
+		expect(offlineRows[0]?.segments).toEqual([{ text: offlineCode, fg: colors.text }])
+	})
+
+	test("highlights fenced code blocks in comment bodies while preserving indentation and wrapping", async () => {
+		const code = "  const answer = 42"
+		const commentBody = ["Check this snippet:", "```ts", code, "```"].join("\n")
+
+		const before = commentBodyRows({ keyPrefix: "c1", body: commentBody, width: 32, themeKey: "ghui:0" })
+		expect(before.map(lineText)).toEqual(["  Check this snippet:", `  ${code}`])
+
+		const mockClient: MarkdownHighlightClient = {
+			highlightOnce: async (content, filetype) => {
+				expect(filetype).toBe("typescript")
+				const kwStart = content.indexOf("const")
+				const numStart = content.indexOf("42")
+				return {
+					highlights: [
+						[kwStart, kwStart + 5, "keyword"],
+						[numStart, numStart + 2, "number"],
+					],
+				}
+			},
+		}
+
+		await requestCodeHighlights(code, "typescript", mockClient)
+
+		const after = commentBodyRows({ keyPrefix: "c1", body: commentBody, width: 32, themeKey: "ghui:0" })
+		expect(after.map(lineText)).toEqual(before.map(lineText))
+
+		const styles = buildSyntaxStyleDefinitions(colors)
+		const kwSegment = after[1]?.segments.find((segment) => segment.text === "const")
+		const numSegment = after[1]?.segments.find((segment) => segment.text === "42")
+		expect(kwSegment?.fg).toBe(rgbToHex(styles.keyword!.fg!))
+		expect(kwSegment?.bold).toBe(true)
+		expect(numSegment?.fg).toBe(rgbToHex(styles.number!.fg!))
 	})
 })

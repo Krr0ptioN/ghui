@@ -3,6 +3,7 @@ import { useRenderer } from "@opentui/react"
 import { Fragment, useEffect, useMemo, useState } from "react"
 import { formatRelativeDate } from "@/common/date.js"
 import type { CheckItem, PullRequestComment, PullRequestItem, PullRequestLabel } from "@/domain.js"
+import { getHighlightedCodeLines, isMarkdownFenceClose, normalizeCodeLine, parseMarkdownFenceOpen, sliceSegments, useMarkdownCodeHighlights } from "@/libs/syntax/index.js"
 import { colors, type ThemeId } from "@/libs/theme/index.js"
 import { commentCountText, commentDisplayRows, CommentSegmentsLine, type CommentSegment } from "@/modules/items/comments/comments.js"
 import { detailMergeConflictText, diffStatText, type DiffConflictFileSummary } from "@/modules/pull-requests/diff/diff.js"
@@ -33,11 +34,6 @@ export const DETAIL_BODY_SCROLL_LIMIT = 1_000
 
 export type DetailCommentsStatus = "idle" | "loading" | "ready" | "error"
 
-const codeFencePattern = /^```\s*([a-zA-Z0-9_-]+)?/
-const codeTokenPattern =
-	/(\/\/.*|`(?:\\.|[^`])*`|"(?:\\.|[^"])*"|'(?:\\.|[^'])*'|\b(?:async|await|break|case|catch|class|const|continue|default|else|export|extends|finally|for|from|function|if|import|interface|let|new|return|switch|throw|try|type|var|while|yield)\b|\b(?:true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b)/g
-const codeFenceLine = (line: string) => line.trim().replace(/\\`/g, "`").match(codeFencePattern)
-
 export const wrapText = (text: string, width: number): string[] => {
 	if (text.length === 0 || width <= 0) return [""]
 	const words = text.split(/\s+/)
@@ -59,27 +55,26 @@ export const wrapText = (text: string, width: number): string[] => {
 const parseInlineSegments = (text: string, fg: string, bold = false, repository?: string | null): readonly CommentSegment[] =>
 	inlineSegments(text, fg, bold, inlinePalette(), { issueReferenceRepository: repository })
 
-const parseCodeSegments = (text: string): PreviewLine["segments"] => {
-	const segments: Array<PreviewLine["segments"][number]> = []
-	let index = 0
-	for (const match of text.matchAll(codeTokenPattern)) {
-		const start = match.index ?? 0
-		if (start > index) segments.push({ text: text.slice(index, start), fg: colors.text })
-		const token = match[0]
-		const fg = token.startsWith("//")
-			? colors.muted
-			: token.startsWith("`") || token.startsWith('"') || token.startsWith("'")
-				? colors.inlineCode
-				: /^\d/.test(token)
-					? colors.status.review
-					: token === "true" || token === "false" || token === "null" || token === "undefined"
-						? colors.status.review
-						: colors.primary
-		segments.push({ text: token, fg, bold: fg === colors.primary })
-		index = start + token.length
+const wrapCodeLineSegments = (line: string, segments: readonly CommentSegment[], width: number): Array<PreviewLine> => {
+	const tokens = line.split(/(\s+)/).filter((token) => token.length > 0)
+	const lines: Array<PreviewLine> = []
+	let lineStart = 0
+	let lineEnd = 0
+
+	for (const token of tokens) {
+		const currentLength = lineEnd - lineStart
+		if (currentLength > 0 && currentLength + token.length > width) {
+			lines.push({ segments: sliceSegments(segments, lineStart, lineEnd, colors.text) })
+			lineStart = lineEnd
+		}
+		lineEnd += token.length
 	}
-	if (index < text.length) segments.push({ text: text.slice(index), fg: colors.text })
-	return segments.length > 0 ? segments : [{ text: "", fg: colors.muted }]
+
+	if (lineEnd > lineStart) {
+		lines.push({ segments: sliceSegments(segments, lineStart, lineEnd, colors.text) })
+	}
+
+	return lines.length > 0 ? lines : [{ segments: [{ text: "", fg: colors.muted }] }]
 }
 
 const wrapPreviewSegments = (segments: PreviewLine["segments"], width: number, indent = ""): Array<PreviewLine> => {
@@ -216,28 +211,53 @@ export const bodyPreview = (
 	body: string,
 	width: number,
 	limit = DETAIL_BODY_LINES,
-	options: { readonly tableMode?: TableRenderMode; readonly issueReferenceRepository?: string | null } = {},
+	options: { readonly tableMode?: TableRenderMode; readonly issueReferenceRepository?: string | null; readonly themeKey?: string | undefined } = {},
 ): Array<PreviewLine> => {
 	const sourceLines = body.replace(/\r/g, "").split("\n")
 	const preview: Array<PreviewLine> = []
-	let inCodeBlock = false
 	const tableMode = options.tableMode ?? "wrap"
 	const repository = options.issueReferenceRepository ?? null
+	const themeKey = options.themeKey
+	const wrapWidth = Math.max(16, width)
 
 	for (let index = 0; index < sourceLines.length; index++) {
 		if (preview.length >= limit) break
 		const rawLine = sourceLines[index] ?? ""
 
-		const fence = codeFenceLine(rawLine)
-		if (fence) {
-			inCodeBlock = !inCodeBlock
+		const openedFence = parseMarkdownFenceOpen(rawLine)
+		if (openedFence) {
+			const blockLines: string[] = []
+			let cursor = index + 1
+			while (cursor < sourceLines.length) {
+				const candidate = sourceLines[cursor] ?? ""
+				if (isMarkdownFenceClose(candidate, openedFence.markerChar, openedFence.markerLength)) {
+					break
+				}
+				blockLines.push(normalizeCodeLine(candidate))
+				cursor += 1
+			}
+			index = cursor
+
+			const blockCode = blockLines.join("\n")
+			const highlightedLines = getHighlightedCodeLines(blockCode, openedFence.filetype, themeKey ? { themeKey } : undefined)
+			for (let lineIndex = 0; lineIndex < blockLines.length; lineIndex++) {
+				if (preview.length >= limit) break
+				const codeLine = blockLines[lineIndex]!
+				if (codeLine.length === 0) continue
+				const segments = highlightedLines?.[lineIndex] ?? [{ text: codeLine, fg: colors.text }]
+				const wrapped = wrapCodeLineSegments(codeLine, segments, wrapWidth)
+				for (const wrappedLine of wrapped) {
+					preview.push(wrappedLine)
+					if (preview.length >= limit) break
+				}
+			}
 			continue
 		}
 
-		const line = inCodeBlock ? rawLine.replace(/\t/g, "  ") : rawLine.trim()
+		const line = rawLine.trim()
 		if (line.length === 0) continue
 
-		if (!inCodeBlock && rawLine.includes("|")) {
+		if (rawLine.includes("|")) {
 			const table = markdownTableAt(sourceLines, index)
 			if (table) {
 				const previousIsBlank = segmentWidth(preview.at(-1)?.segments ?? []) === 0
@@ -245,7 +265,7 @@ export const bodyPreview = (
 					preview.push(BLANK_PREVIEW_LINE)
 				}
 				if (preview.length >= limit) break
-				preview.push(...tableRows(table.rows, Math.max(16, width), tableMode, repository).slice(0, limit - preview.length))
+				preview.push(...tableRows(table.rows, wrapWidth, tableMode, repository).slice(0, limit - preview.length))
 				if (preview.length < limit) {
 					preview.push(BLANK_PREVIEW_LINE)
 				}
@@ -259,7 +279,7 @@ export const bodyPreview = (
 		let bold = false
 		let indent = ""
 
-		if (!inCodeBlock && /^#{1,6}\s+/.test(line)) {
+		if (/^#{1,6}\s+/.test(line)) {
 			if (preview.length > 0) {
 				preview.push(BLANK_PREVIEW_LINE)
 				if (preview.length >= limit) break
@@ -267,29 +287,29 @@ export const bodyPreview = (
 			text = line.replace(/^#{1,6}\s+/, "")
 			fg = colors.count
 			bold = true
-		} else if (!inCodeBlock && /^[-*+]\s+\[(x|X| )\]\s+/.test(line)) {
+		} else if (/^[-*+]\s+\[(x|X| )\]\s+/.test(line)) {
 			const checked = /^[-*+]\s+\[(x|X)\]\s+/.test(line)
 			text = `${checked ? "☑" : "☐"} ${line.replace(/^[-*+]\s+\[(x|X| )\]\s+/, "")}`
 			fg = checked ? colors.status.passing : colors.text
 			indent = "  "
-		} else if (!inCodeBlock && /^\[(x|X| )\]\s+/.test(line)) {
+		} else if (/^\[(x|X| )\]\s+/.test(line)) {
 			const checked = /^\[(x|X)\]\s+/.test(line)
 			text = `${checked ? "☑" : "☐"} ${line.replace(/^\[(x|X| )\]\s+/, "")}`
 			fg = checked ? colors.status.passing : colors.text
 			indent = "  "
-		} else if (!inCodeBlock && /^[-*+]\s+/.test(line)) {
+		} else if (/^[-*+]\s+/.test(line)) {
 			text = `• ${line.replace(/^[-*+]\s+/, "")}`
 			indent = "  "
-		} else if (!inCodeBlock && /^\d+\.\s+/.test(line)) {
+		} else if (/^\d+\.\s+/.test(line)) {
 			text = line
 			indent = "   "
-		} else if (!inCodeBlock && /^>\s+/.test(line)) {
+		} else if (/^>\s+/.test(line)) {
 			text = `> ${line.replace(/^>\s+/, "")}`
 			fg = colors.muted
 			indent = "  "
 		}
 
-		const wrapped = wrapPreviewSegments(inCodeBlock ? parseCodeSegments(text) : parseInlineSegments(text, fg, bold, repository), Math.max(16, width), indent)
+		const wrapped = wrapPreviewSegments(parseInlineSegments(text, fg, bold, repository), wrapWidth, indent)
 		for (const wrappedLine of wrapped) {
 			preview.push(wrappedLine)
 			if (preview.length >= limit) break
@@ -631,10 +651,12 @@ export const DetailBody = ({
 	const [hoveredUrl, setHoveredUrl] = useState<string | null>(null)
 	const overviewContentWidth = Math.max(1, contentWidth - 6)
 	const overviewLineWidth = Math.max(1, overviewContentWidth - 2)
+	const themeKey = `${themeId}:${themeGeneration}`
+	const highlightRevision = useMarkdownCodeHighlights([pullRequest.body])
 
 	const previewLines = useMemo(
-		() => bodyPreview(pullRequest.body, overviewLineWidth, bodyLineLimit, { issueReferenceRepository: pullRequest.repository }),
-		[pullRequest, overviewLineWidth, bodyLineLimit, themeId, themeGeneration],
+		() => bodyPreview(pullRequest.body, overviewLineWidth, bodyLineLimit, { issueReferenceRepository: pullRequest.repository, themeKey }),
+		[pullRequest, overviewLineWidth, bodyLineLimit, themeKey, highlightRevision],
 	)
 
 	const urlPositions = useMemo(() => collectUrlPositions(previewLines), [previewLines])
@@ -701,7 +723,7 @@ export const DetailBody = ({
 					</PaddedRow>
 				))}
 			</box>
-			<PullRequestTimeline events={timelineEvents ?? comments.map((comment) => ({ _tag: "comment" as const, comment }))} contentWidth={overviewLineWidth} />
+			<PullRequestTimeline events={timelineEvents ?? comments.map((comment) => ({ _tag: "comment" as const, comment }))} contentWidth={overviewLineWidth} themeKey={themeKey} />
 		</box>
 	)
 }
