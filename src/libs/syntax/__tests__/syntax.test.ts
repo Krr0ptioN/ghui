@@ -202,9 +202,10 @@ describe("validateSyntaxRegistry", () => {
 
 describe("registerSyntaxParsers", () => {
 	test("builds OpenTUI parser options only for entries with explicit parser descriptors", () => {
+		const expectedCount = SYNTAX_LANGUAGES.filter((entry) => entry.parser !== undefined).length
 		const parsers = buildSyntaxParserOptions(SYNTAX_LANGUAGES)
-		expect(parsers).toHaveLength(1)
-		expect(parsers[0]).toEqual({
+		expect(parsers).toHaveLength(expectedCount)
+		expect(parsers.find((parser) => parser.filetype === "bash")).toEqual({
 			filetype: "bash",
 			aliases: ["sh", "shell", "zsh", "ksh", "shellscript"],
 			wasm: "https://github.com/tree-sitter/tree-sitter-bash/releases/download/v0.25.1/tree-sitter-bash.wasm",
@@ -215,6 +216,7 @@ describe("registerSyntaxParsers", () => {
 	})
 
 	test("delegates cleanly to addParsers without duplicate default registrations", () => {
+		const expectedCount = SYNTAX_LANGUAGES.filter((entry) => entry.parser !== undefined).length
 		const calls: FiletypeParserOptions[][] = []
 		const registered = registerSyntaxParsers({
 			addParsers: (parsers) => {
@@ -223,12 +225,12 @@ describe("registerSyntaxParsers", () => {
 		})
 
 		expect(calls).toHaveLength(1)
-		expect(registered).toHaveLength(1)
-		expect(calls[0]?.[0]?.filetype).toBe("bash")
+		expect(registered).toHaveLength(expectedCount)
+		expect(calls[0]?.some((parser) => parser.filetype === "bash")).toBe(true)
 
 		const firstDefault = registerSyntaxParsers()
 		const secondDefault = registerSyntaxParsers()
-		expect(firstDefault).toHaveLength(1)
+		expect(firstDefault).toHaveLength(expectedCount)
 		expect(secondDefault).toEqual([])
 	})
 
