@@ -11,7 +11,7 @@ import {
 	diffWhitespaceModeAtom,
 	diffWrapModeAtom,
 	pullRequestDiffCacheAtom,
-} from "@/ui/diff/atoms.js"
+} from "@/modules/pull-requests/diff/atoms.js"
 
 /**
  * Diff-view atom subscriptions bundled into one hook. The bulk of the

@@ -5,11 +5,11 @@ import { RegistryProvider } from "@effect/atom-react"
 import { RegistryContext, useAtomValue } from "@effect/atom-react"
 import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry"
 import { act, useContext } from "react"
-import { Workspace } from "@/workspace/Workspace.js"
-import { createWorkspacePageRegistry, setWorkspacePageRegistration, workspacePageRegistryAtom } from "@/workspace/pageRegistry.js"
+import { Workspace } from "@/app/router/Workspace.js"
+import { createWorkspacePageRegistry, setWorkspacePageRegistration, workspacePageRegistryAtom } from "@/app/router/pageRegistry.js"
 import { runIsolatedProbe } from "@/test/isolatedProbe.js"
-import { activeWorkspacePageAtom } from "@/workspace/atoms.js"
-import { pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/surfaces/pullRequest/pageState.js"
+import { activeWorkspacePageAtom } from "@/app/router/atoms.js"
+import { pullRequestChangesActiveAtom, pullRequestSummaryActiveAtom } from "@/modules/pull-requests/state/pageState.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -43,6 +43,32 @@ describe("Workspace composition", () => {
 		expect(setup.captureCharFrame()).toContain("Issue body")
 		expect(setup.captureCharFrame()).not.toContain("Inactive body")
 		expect(inactiveRenders).toBe(0)
+
+		act(() => root.unmount())
+		setup.renderer.destroy()
+	})
+
+	test("supports wrapped and composed Workspace.Page components via context", async () => {
+		const setup = await createTestRenderer({ width: 30, height: 2 })
+		const root = createRoot(setup.renderer)
+		const CustomPageWrapper = () => (
+			<Workspace.Page id="issues">
+				<text>Wrapped issue page</text>
+			</Workspace.Page>
+		)
+
+		act(() => {
+			root.render(
+				<RegistryProvider initialValues={[[workspacePageRegistryAtom, createWorkspacePageRegistry()]]}>
+					<Workspace.Root activePage="issues">
+						<CustomPageWrapper />
+					</Workspace.Root>
+				</RegistryProvider>,
+			)
+		})
+		await act(async () => setup.renderOnce())
+
+		expect(setup.captureCharFrame()).toContain("Wrapped issue page")
 
 		act(() => root.unmount())
 		setup.renderer.destroy()
@@ -140,7 +166,7 @@ describe("Workspace composition", () => {
 			const { RegistryProvider } = await import("@effect/atom-react")
 			const { createTestRenderer } = await import("@opentui/core/testing")
 			const { createRoot } = await import("@opentui/react")
-			const { ReviewsWorkspacePage } = await import("./src/surfaces/reviews/ReviewsWorkspacePage.tsx")
+			const { ReviewsWorkspacePage } = await import("./src/modules/pull-requests/reviews/ui/ReviewsWorkspacePage.tsx")
 			const { reviewSessionsAtom } = await import("./src/modules/pull-requests/reviews/atoms.ts")
 			const session = {
 				id: "kitlangton/ghui#28",
@@ -157,18 +183,18 @@ describe("Workspace composition", () => {
 			const setup = await createTestRenderer({ width: 120, height: 6 })
 			const root = createRoot(setup.renderer)
 			const resumed = []
-			await act(async () => {
+			act(() => {
 				root.render(React.createElement(RegistryProvider, { initialValues: [[reviewSessionsAtom, [session]]] },
 					React.createElement(ReviewsWorkspacePage, { width: 120, height: 6, onResume: (value) => resumed.push(value) })))
-				await setup.renderOnce()
 			})
+			await act(async () => setup.renderOnce())
 			const frame = setup.captureCharFrame()
 			const row = frame.split("\\n").findIndex((line) => line.includes("resume"))
 			const column = frame.split("\\n")[row].indexOf("resume")
 			await act(async () => {
 				await setup.mockMouse.click(column, row)
-				await setup.renderOnce()
 			})
+			await act(async () => setup.renderOnce())
 			console.log(JSON.stringify({ frame, resumed: resumed.map(({ id }) => id) }))
 			act(() => root.unmount())
 			setup.renderer.destroy()

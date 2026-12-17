@@ -13,7 +13,7 @@ import {
 	scrollTopForVisibleLine,
 	splitPatchFiles,
 	verticalDiffAnchor,
-} from "@/ui/diff.js"
+} from "@/modules/pull-requests/diff/diff.js"
 
 const patch = `diff --git a/one.ts b/one.ts
 --- a/one.ts

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type MutableRefObject } from "react"
 import type { ScrollBoxRenderable } from "@opentui/core"
 import type { DiffCommentSide, PullRequestItem } from "@/domain.js"
-import type { DiffFilePatch, StackedDiffCommentAnchor, StackedDiffFilePatch } from "@/ui/diff.js"
+import type { DiffFilePatch, StackedDiffCommentAnchor, StackedDiffFilePatch } from "@/modules/pull-requests/diff/diff.js"
 import {
 	diffAnchorOnSide,
 	diffCommentLocationKey,
@@ -10,8 +10,8 @@ import {
 	scrollTopForVisibleLine,
 	stackedDiffFileIndexAtLine,
 	verticalDiffAnchor,
-} from "@/ui/diff.js"
-import { diffCommentRangeSelection, sameDiffCommentTarget } from "@/ui/diff/comments.js"
+} from "@/modules/pull-requests/diff/diff.js"
+import { diffCommentRangeSelection, sameDiffCommentTarget } from "@/modules/pull-requests/diff/comments.js"
 
 const DIFF_STICKY_HEADER_LINES = 2
 import type { ChangedFilesModalState, CommentModalState } from "@/ui/modals/types.js"
@@ -115,6 +115,7 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 	// A short stack can fit entirely in the viewport. Only user scrolling
 	// should replace the selected file with the one at the top of the pane.
 	const lastScrollTop = useRef(0)
+	const suppressFollowScrollRef = useRef(false)
 	const syncDiffScrollState = (followScroll = false) => {
 		const scrollTop = diffScrollRef.current?.scrollTop
 		if (scrollTop === undefined || stackedDiffFiles.length === 0 || scrollTop === lastScrollTop.current) return
@@ -154,23 +155,38 @@ export const useDiffCommentNavigator = (input: DiffCommentNavigatorInput): DiffC
 		// larger offsets after layout. Keep the same header or line visible.
 		if (!before || !after || before.file !== after.file || !stackedDiffFiles.some((file, index) => (file.diffHeight === 0) !== (previous[index]?.diffHeight === 0))) return
 		const offset = Math.max(0, before.headerLine - lastScrollTop.current)
-		const timeout = globalThis.setTimeout(() => {
-			const scroll = diffScrollRef.current
-			if (!scroll) return
+		const scroll = diffScrollRef.current
+		if (!scroll) return
+		suppressFollowScrollRef.current = true
+		let cancelled = false
+		scroll.afterLayout(() => {
+			if (cancelled || scroll.isDestroyed) {
+				suppressFollowScrollRef.current = false
+				return
+			}
 			const top =
 				selectedDiffCommentAnchor?.fileIndex === diffFileIndex
 					? scrollTopForVisibleLine(scroll.scrollTop, scroll.viewport.height, selectedDiffCommentAnchor.renderLine, DIFF_STICKY_HEADER_LINES)
 					: Math.max(0, after.headerLine - offset)
 			scroll.scrollTo({ x: scroll.scrollLeft, y: top })
-			syncDiffScrollState()
-		}, 16)
-		return () => globalThis.clearTimeout(timeout)
+			syncDiffScrollState(false)
+			suppressFollowScrollRef.current = false
+		})
+		return () => {
+			cancelled = true
+		}
 	}, [diffFullView, stackedDiffFiles, diffFileIndex])
 
 	useEffect(() => {
 		if (!diffFullView) return
-		const interval = globalThis.setInterval(() => syncDiffScrollState(true), 80)
-		return () => globalThis.clearInterval(interval)
+		const scroll = diffScrollRef.current
+		if (!scroll) return
+		const onScrollChange = () => syncDiffScrollState(!suppressFollowScrollRef.current)
+		scroll.verticalScrollBar.on("change", onScrollChange)
+		scroll.afterLayout(() => syncDiffScrollState(false))
+		return () => {
+			scroll.verticalScrollBar.off("change", onScrollChange)
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [diffFullView, stackedDiffFiles, diffFileIndex])
 

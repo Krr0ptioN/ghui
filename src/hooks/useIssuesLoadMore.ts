@@ -7,7 +7,7 @@ import { itemQueueCacheViewer } from "@/libs/items/queue.js"
 import { nextIssueLoadAfterPage } from "@/modules/issues/issueCache.js"
 import type { IssueLoad } from "@/modules/issues/issueLoad.js"
 import { pullRequestPageSize } from "@/services/runtime.js"
-import { listIssuePageAtom, loadingMoreIssueKeyAtom, writeIssueQueueAtom } from "@/ui/issues/atoms.js"
+import { listIssuePageAtom, loadingMoreIssueKeyAtom, writeIssueQueueAtom } from "@/modules/issues/state/atoms.js"
 
 export interface UseIssuesLoadMoreInput {
 	readonly activeIssueView: IssueView

@@ -1,8 +1,9 @@
 import { colors } from "@/libs/theme/index.js"
-import { diffFileStats, diffFileStatsText } from "@/ui/diff.js"
-import { centerCell, Filler, fitCell, HintRow, MatchedCell, PlainLine, searchModalDims, SearchModalFrame, TextLine } from "@/ui/primitives.js"
+import { diffFileStats, diffFileStatsText } from "@/modules/pull-requests/diff/diff.js"
+import { Dialog, searchModalDims, SearchModalFrame } from "@/ui/dialog/index.js"
 import type { ChangedFileSearchResult } from "@/ui/modals/shared.js"
 import type { ChangedFilesModalState } from "@/ui/modals/types.js"
+import { fitCell, HintRow, MatchedCell, TextLine } from "@/ui/primitives/index.js"
 
 export const ChangedFilesModal = ({
 	state,
@@ -26,10 +27,7 @@ export const ChangedFilesModal = ({
 	const selectedIndex = filtered.length === 0 ? 0 : Math.max(0, Math.min(state.selectedIndex, filtered.length - 1))
 	const scrollStart = Math.min(Math.max(0, filtered.length - maxVisible), Math.max(0, selectedIndex - maxVisible + 1))
 	const visibleFiles = filtered.slice(scrollStart, scrollStart + maxVisible)
-	const title = "Files"
 	const countText = `${filtered.length}/${totalCount}`
-	const messageTopRows = Math.max(0, Math.floor((maxVisible - 1) / 2))
-	const messageBottomRows = Math.max(0, maxVisible - messageTopRows - 1)
 
 	return (
 		<SearchModalFrame
@@ -37,7 +35,7 @@ export const ChangedFilesModal = ({
 			top={offsetTop}
 			width={modalWidth}
 			height={modalHeight}
-			title={title}
+			title="Files"
 			query={state.query}
 			placeholder="Filter"
 			countText={countText}
@@ -52,11 +50,7 @@ export const ChangedFilesModal = ({
 			}
 		>
 			{visibleFiles.length === 0 ? (
-				<>
-					<Filler rows={messageTopRows} prefix="top" />
-					<PlainLine text={centerCell(state.query.length > 0 ? "No matching files" : "No changed files", rowWidth)} fg={colors.muted} />
-					<Filler rows={messageBottomRows} prefix="bottom" />
-				</>
+				<Dialog.Empty message={state.query.length > 0 ? "No matching files" : "No changed files"} />
 			) : (
 				visibleFiles.map((entry, index) => {
 					const actualIndex = scrollStart + index

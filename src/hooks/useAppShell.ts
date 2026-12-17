@@ -1,10 +1,11 @@
-import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { useRenderer } from "@opentui/react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
-import { useContext, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import type { AppCommand } from "@/libs/command-runner/commands/palette.js"
 import { clampCommandIndex } from "@/libs/command-runner/index.js"
-import type { WorkspacePageKeymapProps } from "@/surfaces/WorkspaceKeymap.js"
+import type { WorkspacePageKeymapProps } from "@/app/shell/WorkspaceKeymap.js"
 import { parseRepositoryInput } from "@/modules/pull-requests/pullRequestViews.js"
 
 import { colors } from "@/libs/theme/index.js"
@@ -16,23 +17,23 @@ import {
 	visibleWorkspacePagesAtom,
 	type WorkspacePageId,
 	type WorkspaceTopLevelPageId,
-} from "@/workspace/pageRegistry.js"
-import { useRepoSurface } from "@/surfaces/repo/useRepoSurface.js"
-import { usePullRequestSurface } from "@/surfaces/pullRequest/usePullRequestSurface.js"
-import { computeLayout, diffFilePanelWidthFor } from "@/workspace/layout.js"
-import { getDetailPlaceholderContent, reviewStatusAfterSubmit } from "@/workspace/placeholders.js"
-import { computeModalLayouts } from "@/workspace/modalLayouts.js"
-import { computeWorkspaceDerivations } from "@/workspace/derivations.js"
-import { computeFooterProps } from "@/workspace/footerProps.js"
-import { computeHeaderDerivations } from "@/workspace/headerDerivations.js"
-import { useWorkspacePreferencesPersistence } from "@/workspace/useWorkspacePreferencesPersistence.js"
-import { pullRequestCommentsLoadedAtom } from "@/ui/comments/atoms.js"
-import { useIssueSurface } from "@/surfaces/issue/useIssueSurface.js"
+} from "@/app/router/pageRegistry.js"
+import { useRepoSurface } from "@/modules/repositories/hooks/useRepoSurface.js"
+import { usePullRequestSurface } from "@/modules/pull-requests/hooks/usePullRequestSurface.js"
+import { computeLayout, diffFilePanelWidthFor } from "@/app/shell/layout.js"
+import { getDetailPlaceholderContent, reviewStatusAfterSubmit } from "@/app/shell/placeholders.js"
+import { computeModalLayouts } from "@/app/shell/modalLayouts.js"
+import { computeWorkspaceDerivations } from "@/app/shell/derivations.js"
+import { computeFooterProps } from "@/app/shell/footerProps.js"
+import { computeHeaderDerivations } from "@/app/shell/headerDerivations.js"
+import { useWorkspacePreferencesPersistence } from "@/app/shell/useWorkspacePreferencesPersistence.js"
+import { pullRequestCommentsLoadedAtom } from "@/modules/items/comments/atoms.js"
+import { useIssueSurface } from "@/modules/issues/hooks/useIssueSurface.js"
 import { useFilterState } from "@/ui/filter/useFilterState.js"
 import { noticeAtom } from "@/ui/notice/atoms.js"
 import { useFlashNotice } from "@/ui/notice/useFlashNotice.js"
-import { useCommentMutations } from "@/ui/comments/useCommentMutations.js"
-import { pullRequestDetailKey, queueSelectionAtom, usernameAtom } from "@/ui/pullRequests/atoms.js"
+import { useCommentMutations } from "@/modules/items/comments/useCommentMutations.js"
+import { pullRequestDetailKey, queueSelectionAtom, usernameAtom } from "@/modules/pull-requests/state/atoms.js"
 
 import { useGitHubActions } from "@/hooks/useGitHubActions.js"
 import { reviewSubmissionRestriction } from "@/modules/pull-requests/reviews/reviewSubmission.js"
@@ -46,7 +47,7 @@ import { useRunsView } from "@/hooks/useRunsView.js"
 import { useLinkNavigation } from "@/hooks/useLinkNavigation.js"
 import { useLoadingStatus } from "@/hooks/useLoadingStatus.js"
 import { useCommandRegistry } from "@/hooks/useCommandRegistry.js"
-import type { CommandRuntimeSnapshot } from "@/surfaces/CommandRuntimeSync.js"
+import type { CommandRuntimeSnapshot } from "@/app/shell/CommandRuntimeSync.js"
 import { useModalStack } from "@/hooks/useModalStack.js"
 import { useItemMutations } from "@/item/useItemMutations.js"
 import { useSelectionDerivations } from "@/hooks/useSelectionDerivations.js"
@@ -57,13 +58,13 @@ import { useDiffSelectionSync } from "@/hooks/useDiffSelectionSync.js"
 import { useDiffViewState } from "@/hooks/useDiffViewState.js"
 import { useViewModeState } from "@/hooks/useViewModeState.js"
 import { useFilterModal } from "@/ui/filter/useFilterModal.js"
-import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "@/ui/diff/atoms.js"
-import { diffCommentThreadMapKey } from "@/ui/diff/comments.js"
-import { diffFileCollapseOverridesAtom, useDiffFileCollapse } from "@/surfaces/pullRequest/diff/fileCollapse.js"
-import { useDiffLineColors } from "@/ui/diff/useDiffLineColors.js"
-import { useDiffLocationPreservation } from "@/ui/diff/useDiffLocationPreservation.js"
-import { useDiffPrefetch } from "@/ui/diff/useDiffPrefetch.js"
-import { pullRequestCommitSelectionFor, pullRequestCommitsFor, pullRequestCommitsKey } from "@/ui/commits/atoms.js"
+import { DIFF_FILE_PANEL_AUTO_THRESHOLD, diffFilePanelOverrideAtom, selectedDiffKeyAtom, selectedDiffStateAtom } from "@/modules/pull-requests/diff/atoms.js"
+import { diffCommentThreadMapKey } from "@/modules/pull-requests/diff/comments.js"
+import { diffFileCollapseOverridesAtom, useDiffFileCollapse } from "@/modules/pull-requests/ui/diff/fileCollapse.js"
+import { useDiffLineColors } from "@/modules/pull-requests/diff/useDiffLineColors.js"
+import { useDiffLocationPreservation } from "@/modules/pull-requests/diff/useDiffLocationPreservation.js"
+import { useDiffPrefetch } from "@/modules/pull-requests/diff/useDiffPrefetch.js"
+import { pullRequestCommitSelectionFor, pullRequestCommitsFor, pullRequestCommitsKey } from "@/modules/pull-requests/commits/atoms.js"
 import { themeIdAtom, useThemeModal } from "@/libs/theme/ui/index.js"
 import { useMergeFlow } from "@/modules/pull-requests/index.js"
 import { initialCommentModalState, submitReviewOptions } from "@/ui/modals.js"
@@ -84,7 +85,7 @@ import {
 	startReviewSessionAtom,
 	syncPendingReviewedFilesAtom,
 } from "@/modules/pull-requests/reviews/atoms.js"
-import { workspacePageCountsAtom } from "@/workspace/pageRegistry.js"
+import { workspacePageCountsAtom } from "@/app/router/pageRegistry.js"
 import { nextUnreviewedFileIndex, patchFingerprint, type ReviewSession } from "@/modules/pull-requests/reviews/reviewTracking.js"
 import { markReviewedFileAndStartSession } from "@/modules/pull-requests/reviews/reviewMarking.js"
 
@@ -94,7 +95,7 @@ export interface UseAppShellInput {
 
 export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const renderer = useRenderer()
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	const registeredPageCounts = useAtomValue(workspacePageCountsAtom)
 	const loadReviewSessions = useAtomSet(loadReviewSessionsAtom, { mode: "promise" })
 	const loadReviewPullRequest = useAtomSet(loadReviewPullRequestAtom, { mode: "promise" })
@@ -394,7 +395,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const { toggleFavoriteRepository, removeSelectedRepository } = repo.actions
 	const selectedDiffKey = useAtomValue(selectedDiffKeyAtom)
 	const selectedDiffState = useAtomValue(selectedDiffStateAtom)
-	const selectedReviewKey = selectedPullRequest ? pullRequestReviewKey(selectedPullRequest.repository, selectedPullRequest.number) : ""
+	const selectedReviewKey = selectedPullRequest ? `${selectedPullRequest.repository}#${selectedPullRequest.number}` : ""
 	const reviewedFiles = useAtomValue(reviewedFilesForPullRequestAtom(selectedReviewKey))
 	const reviewSessions = useAtomValue(reviewSessionsAtom)
 	const setReviewedFileViewed = useAtomSet(setReviewedFileViewedAtom, { mode: "promise" })
@@ -403,6 +404,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const fileCollapse = useDiffFileCollapse(selectedReviewKey)
 	const pendingShortcutReviewStart = useRef<{ key: string; promise: Promise<ReviewSession> } | null>(null)
 	const promptedShortcutCompletionKey = useRef<string | null>(null)
+
 	const { selectedCommentSubject, selectedItemLabels, selectedComments, selectedCommentsStatus, effectiveDiffRenderView, readyDiffFiles, changedFileResults } =
 		useSelectionDerivations({
 			diffRenderView,
@@ -421,7 +423,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 	const {
 		stackedDiffFiles,
 		diffCommentAnchors,
-		visibleDiffCommentAnchors,
 		selectedDiffCommentAnchorIndex,
 		selectedDiffCommentAnchor,
 		diffCommentRangeStartAnchor,
@@ -431,6 +432,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		selectedDiffCommentThread,
 		diffLineColorContextKey,
 		diffCommentThreadAnchors,
+		visibleDiffCommentAnchors,
 	} = useDiffCommentDerivations({
 		selectedDiffState,
 		readyDiffFiles,
@@ -631,7 +633,7 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		pullRequestAuthor: submitReviewTarget?.author ?? null,
 		viewerLogin: username,
 	})
-	const { selectedPullRequestDetailError, isActiveSurfaceLoading, loadingFrame, loadingIndicator } = useLoadingStatus({
+	const { selectedPullRequestDetailError, isActiveSurfaceLoading, loadingIndicator } = useLoadingStatus({
 		selectedPullRequestDetailKey,
 		detailHydrationState,
 		pullRequestResult,
@@ -1019,8 +1021,9 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			)
 		},
 		keepReviewingCompletedDiff: () => {
-			const key = pullRequestReviewKey(reviewCompletionModal.repository, reviewCompletionModal.number)
-			registry.update(diffFileCollapseOverridesAtom(key), (current) => expandReviewCompletionPaths(current, reviewCompletionModal))
+			registry.update(diffFileCollapseOverridesAtom(pullRequestReviewKey(reviewCompletionModal.repository, reviewCompletionModal.number)), (current) =>
+				expandReviewCompletionPaths(current, reviewCompletionModal),
+			)
 			closeActiveModal()
 		},
 		toggleLabelAtIndex,
@@ -1045,7 +1048,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 		alignSelectedDiffCommentAnchor,
 		selectDiffCommentSide,
 		changeDiffFileCollapse: (action) => {
-			if (!readyDiffFiles.length) return
 			if (action !== "toggle") return fileCollapse.setAll(readyDiffFiles, action === "collapse-all")
 			const file = readyDiffFiles[diffFileIndex]
 			if (file) fileCollapse.toggle(file.name)
@@ -1080,7 +1082,6 @@ export const useAppShell = ({ systemThemeGeneration }: UseAppShellInput) => {
 			terminalHeight,
 			contentWidth,
 			detailPlaceholderContent,
-			loadingFrame,
 		}
 	}
 

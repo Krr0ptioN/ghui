@@ -13,8 +13,8 @@ import {
 	type StackedDiffCommentAnchor,
 	type StackedDiffFilePatch,
 	type PullRequestDiffState as PullRequestDiffStateType,
-} from "@/ui/diff.js"
-import { diffCommentRangeContains, diffCommentRangeLabel, diffCommentRangeSelection, diffCommentThreadMapKey } from "@/ui/diff/comments.js"
+} from "@/modules/pull-requests/diff/diff.js"
+import { diffCommentRangeContains, diffCommentRangeLabel, diffCommentRangeSelection, diffCommentThreadMapKey } from "@/modules/pull-requests/diff/comments.js"
 
 export interface UseDiffCommentDerivationsInput {
 	readonly selectedDiffState: PullRequestDiffStateType | undefined

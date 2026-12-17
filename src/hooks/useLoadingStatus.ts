@@ -2,11 +2,11 @@ import { useEffect } from "react"
 import type { PullRequestItem } from "@/domain.js"
 import type { CloseModalState, LabelModalState, PullRequestStateModalState, SubmitReviewModalState } from "@/ui/modals/types.js"
 import type { MergeModalState } from "@/modules/pull-requests/index.js"
-import type { PullRequestDiffState } from "@/ui/diff.js"
-import type { DetailHydrationState } from "@/ui/pullRequests/useDetailHydration.js"
+import type { PullRequestDiffState } from "@/modules/pull-requests/diff/diff.js"
+import type { DetailHydrationState } from "@/modules/pull-requests/hooks/useDetailHydration.js"
 import { SPINNER_FRAMES } from "@/ui/spinner.js"
 import { useSpinnerFrame } from "@/ui/useSpinnerFrame.js"
-import type { WorkspacePageId } from "@/workspace/pageRegistry.js"
+import type { WorkspacePageId } from "@/app/router/pageRegistry.js"
 
 interface PullRequestLoadShape {
 	readonly fetchedAt?: Date | null
@@ -47,7 +47,6 @@ export interface LoadingStatus {
 	readonly isRefreshingPullRequests: boolean
 	readonly isActiveSurfaceLoading: boolean
 	readonly hasActiveLoadingIndicator: boolean
-	readonly loadingFrame: number
 	readonly loadingIndicator: string
 }
 
@@ -103,7 +102,7 @@ export const useLoadingStatus = ({
 		mergeModal.running ||
 		submitReviewModal.running ||
 		selectedDiffState?._tag === "Loading"
-	const loadingFrame = useSpinnerFrame({ active: hasActiveLoadingIndicator, reset: isInitialLoading })
+	const loadingFrame = useSpinnerFrame({ active: !isInitialLoading && hasActiveLoadingIndicator, reset: isInitialLoading })
 	const loadingIndicator = SPINNER_FRAMES[loadingFrame % SPINNER_FRAMES.length]!
 
 	useEffect(() => {
@@ -123,7 +122,6 @@ export const useLoadingStatus = ({
 		isRefreshingPullRequests,
 		isActiveSurfaceLoading,
 		hasActiveLoadingIndicator,
-		loadingFrame,
 		loadingIndicator,
 	}
 }

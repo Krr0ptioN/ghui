@@ -1,4 +1,4 @@
-import type { DiffFilePatch } from "@/ui/diff.js"
+import type { DiffFilePatch } from "@/modules/pull-requests/diff/diff.js"
 import type { ReviewedFileState } from "@/modules/pull-requests/reviews/reviewTracking.js"
 import { patchFingerprint } from "@/modules/pull-requests/reviews/reviewTracking.js"
 

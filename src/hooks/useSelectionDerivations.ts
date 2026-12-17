@@ -1,11 +1,17 @@
 import { useAtomValue } from "@effect/atom-react"
 import { useMemo } from "react"
 import type { IssueItem, PullRequestComment, PullRequestItem, PullRequestLabel } from "@/domain.js"
-import type { DetailCommentsStatus } from "@/ui/DetailsPane.js"
-import { selectedCommentsAtom, selectedCommentsLoadStateAtom, selectedCommentsStatusAtom, selectedCommentSubjectAtom, selectedItemLabelsAtom } from "@/ui/comments/atoms.js"
-import type { CommentLoadState } from "@/ui/comments/loadState.js"
-import type { DiffFilePatch, DiffView } from "@/ui/diff.js"
-import { readyDiffFilesAtom } from "@/ui/diff/atoms.js"
+import type { DetailCommentsStatus } from "@/modules/items/detail/DetailsPane.js"
+import {
+	selectedCommentsAtom,
+	selectedCommentsLoadStateAtom,
+	selectedCommentsStatusAtom,
+	selectedCommentSubjectAtom,
+	selectedItemLabelsAtom,
+} from "@/modules/items/comments/atoms.js"
+import type { CommentLoadState } from "@/modules/items/comments/loadState.js"
+import type { DiffFilePatch, DiffView } from "@/modules/pull-requests/diff/diff.js"
+import { readyDiffFilesAtom } from "@/modules/pull-requests/diff/atoms.js"
 import { filterChangedFiles } from "@/ui/modals/shared.js"
 
 export interface UseSelectionDerivationsInput {

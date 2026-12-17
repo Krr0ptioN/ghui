@@ -5,10 +5,10 @@ import { createTestRenderer } from "@opentui/core/testing"
 import { createRoot } from "@opentui/react"
 import { act } from "react"
 import type { PullRequestItem } from "@/domain.js"
-import { PullRequestDiffPane } from "@/surfaces/pullRequest/diff/DiffPane.js"
-import { DiffFilePanel } from "@/ui/diff/DiffFilePanel.js"
-import { DiffReview } from "@/ui/diff/DiffReview.js"
-import { buildStackedDiffFiles, PullRequestDiffState, type DiffFilePatch } from "@/ui/diff.js"
+import { PullRequestDiffPane } from "@/modules/pull-requests/ui/diff/DiffPane.js"
+import { DiffFilePanel } from "@/modules/pull-requests/diff/DiffFilePanel.js"
+import { DiffReview } from "@/modules/pull-requests/diff/DiffReview.js"
+import { buildStackedDiffFiles, PullRequestDiffState, type DiffFilePatch } from "@/modules/pull-requests/diff/diff.js"
 
 // @ts-expect-error — globalThis.IS_REACT_ACT_ENVIRONMENT
 globalThis.IS_REACT_ACT_ENVIRONMENT = true

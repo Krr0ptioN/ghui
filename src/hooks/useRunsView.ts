@@ -1,14 +1,22 @@
-import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
-import { useContext } from "react"
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
+import { useAtomRegistry } from "@/hooks/useAtomRegistry.js"
 import { useCallback, useMemo } from "react"
 import * as AsyncResult from "effect/unstable/reactivity/AsyncResult"
 import type { PullRequestItem, WorkflowRun, WorkflowRunDetails } from "@/domain.js"
 import type { RunsViewCtx } from "@/modules/pull-requests/keymap/index.js"
 import { openUrlAtom } from "@/services/systemAtoms.js"
-import { pullRequestRunsFor, runDetailKey, runDetailSelectionAtom, runsKey, runsListSelectionAtom, selectedRunIdAtom, workflowRunDetailsFor } from "@/ui/runs/atoms.js"
-import { pullRequestChecksActiveAtom } from "@/surfaces/pullRequest/pageState.js"
-import { setWorkspacePagePath } from "@/workspace/pageRegistry.js"
-import { failureRowIndices, flattenRunRows, type RunDetailRow } from "@/ui/runs/runsRows.js"
+import {
+	pullRequestRunsFor,
+	runDetailKey,
+	runDetailSelectionAtom,
+	runsKey,
+	runsListSelectionAtom,
+	selectedRunIdAtom,
+	workflowRunDetailsFor,
+} from "@/modules/pull-requests/runs/atoms.js"
+import { pullRequestChecksActiveAtom } from "@/modules/pull-requests/state/pageState.js"
+import { setWorkspacePagePath } from "@/app/router/pageRegistry.js"
+import { failureRowIndices, flattenRunRows, type RunDetailRow } from "@/modules/pull-requests/runs/runsRows.js"
 
 const clamp = (value: number, max: number) => Math.max(0, Math.min(value, Math.max(0, max)))
 
@@ -41,7 +49,7 @@ export interface RunsViewModel {
  * plus the data the pane renders.
  */
 export const useRunsView = (selectedPullRequest: PullRequestItem | null, halfPage: number): RunsViewModel => {
-	const registry = useContext(RegistryContext)
+	const registry = useAtomRegistry()
 	if (!registry) throw new Error("Runs page requires the Effect atom registry")
 	const runsFullView = useAtomValue(pullRequestChecksActiveAtom)
 	const [selectedRunId, setSelectedRunId] = useAtom(selectedRunIdAtom)

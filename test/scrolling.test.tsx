@@ -39,7 +39,7 @@ const loadApp = async () => {
 	const { createTestRenderer } = await import("@opentui/core/testing")
 	const { createRoot } = await import("@opentui/react")
 	const { RegistryContext, RegistryProvider } = await import("@effect/atom-react")
-	const { activeWorkspacePageAtom } = await import("@/workspace/atoms.js")
+	const { activeWorkspacePageAtom } = await import("@/app/router/atoms.js")
 	const { App } = await import("@/app/App.js")
 	return { createTestRenderer, createRoot, RegistryContext, RegistryProvider, activeWorkspacePageAtom, App }
 }
@@ -220,8 +220,8 @@ describe("PR list scrolling", () => {
 	const openThreeFileDiff = async (lineCount: number, width: number) => {
 		const app = await setupApp(width, 26)
 		const { captureCharFrame, mockInput, renderOnce, registry } = app
-		const { diffFileIndexAtom, pullRequestDiffCacheAtom, selectedDiffKeyAtom } = await import("@/ui/diff/atoms.js")
-		const { PullRequestDiffState, splitPatchFiles } = await import("@/ui/diff.js")
+		const { diffFileIndexAtom, pullRequestDiffCacheAtom, selectedDiffKeyAtom } = await import("@/modules/pull-requests/diff/atoms.js")
+		const { PullRequestDiffState, splitPatchFiles } = await import("@/modules/pull-requests/diff/diff.js")
 		const key = (name: string, shift = false) => press(mockInput, renderOnce, { kind: "key", name, shift })
 		await key("d")
 		expect(await settle(renderOnce, () => captureCharFrame().includes("src/mockDiff.ts"))).toBe(true)
@@ -242,7 +242,7 @@ ${Array.from({ length: lineCount }, (_, i) => `+const ${name}${i} = 1`).join("\n
 
 	test("diff folds keep the selected file, comment range, review marks and active session", async () => {
 		const { captureCharFrame, key, renderOnce, renderer, registry, diffKey, diffFileIndexAtom } = await openThreeFileDiff(2, 160)
-		const { diffCommentRangeStartIndexAtom, diffCommentAnchorIndexAtom, diffCommentThreadsAtom } = await import("@/ui/diff/atoms.js")
+		const { diffCommentRangeStartIndexAtom, diffCommentAnchorIndexAtom, diffCommentThreadsAtom } = await import("@/modules/pull-requests/diff/atoms.js")
 		const { reviewSessionsAtom, reviewedFilesByPullRequestAtom } = await import("@/modules/pull-requests/reviews/atoms.js")
 		const fold = async (name: string, shift = false) => {
 			await key("z")
@@ -327,7 +327,7 @@ ${Array.from({ length: lineCount }, (_, i) => `+const ${name}${i} = 1`).join("\n
 
 	test("mouse scrolling and boundary jumps keep folds targeted to the visible file", async () => {
 		const { key, renderOnce, mockMouse, renderer, registry, diffFileIndexAtom } = await openThreeFileDiff(25, 120)
-		const { diffCommentRangeStartIndexAtom, diffScrollTopAtom } = await import("@/ui/diff/atoms.js")
+		const { diffCommentRangeStartIndexAtom, diffScrollTopAtom } = await import("@/modules/pull-requests/diff/atoms.js")
 		await act(async () => {
 			for (let i = 0; i < 32; i++) await mockMouse.scroll(50, 15, "down")
 		})
