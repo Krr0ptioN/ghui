@@ -1,4 +1,5 @@
 import type { FiletypeParserOptions } from "@opentui/core"
+import { SYSTEMS_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/systems.js"
 import type { SyntaxLanguageDefinition, SyntaxParserDescriptor, SyntaxRegistryIssue } from "@/libs/syntax/types.js"
 
 const CANONICAL_FILETYPE_PATTERN = /^[a-z0-9][a-z0-9_-]*$/
@@ -47,7 +48,8 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		extensions: ["zig"],
 	},
 
-	// Registered external grammars (bulk batches added in #61, #62, #63)
+	// Registered external grammars (Systems & Compiled in #62; remaining batches in #61, #63)
+	...SYSTEMS_SYNTAX_LANGUAGES,
 	{
 		filetype: "bash",
 		aliases: ["sh", "shell", "zsh", "ksh", "shellscript"],
@@ -61,58 +63,11 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		},
 	},
 
-	// Declarative language metadata & resolver mappings (grammars attached in #61, #62, #63)
+	// Declarative language metadata & resolver mappings (grammars attached in #61, #63)
 	{
 		filetype: "python",
 		aliases: ["py", "python3"],
 		extensions: ["py", "pyi", "pyw"],
-	},
-	{
-		filetype: "rust",
-		aliases: ["rs"],
-		extensions: ["rs"],
-	},
-	{
-		filetype: "go",
-		aliases: ["golang"],
-		extensions: ["go"],
-	},
-	{
-		filetype: "gomod",
-		aliases: ["go.mod"],
-		basenames: ["go.mod"],
-	},
-	{
-		filetype: "gosum",
-		aliases: ["go.sum"],
-		basenames: ["go.sum"],
-	},
-	{
-		filetype: "c",
-		extensions: ["c", "h"],
-	},
-	{
-		filetype: "cpp",
-		aliases: ["c++", "cc", "cxx", "hpp", "hh", "hxx"],
-		extensions: ["cpp", "cc", "cxx", "hpp", "hh", "hxx", "ipp"],
-	},
-	{
-		filetype: "csharp",
-		aliases: ["cs", "c#"],
-		extensions: ["cs"],
-	},
-	{
-		filetype: "java",
-		extensions: ["java"],
-	},
-	{
-		filetype: "kotlin",
-		aliases: ["kt", "kts"],
-		extensions: ["kt", "kts"],
-	},
-	{
-		filetype: "swift",
-		extensions: ["swift"],
 	},
 	{
 		filetype: "ruby",
