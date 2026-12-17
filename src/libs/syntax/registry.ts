@@ -1,5 +1,7 @@
 import type { FiletypeParserOptions } from "@opentui/core"
+import { CONFIG_AND_INFRA_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/configAndInfra.js"
 import { SYSTEMS_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/systems.js"
+import { WEB_AND_SCRIPTING_SYNTAX_LANGUAGES } from "@/libs/syntax/grammars/webAndScripting.js"
 import type { SyntaxLanguageDefinition, SyntaxParserDescriptor, SyntaxRegistryIssue } from "@/libs/syntax/types.js"
 
 const CANONICAL_FILETYPE_PATTERN = /^[a-z0-9][a-z0-9_-]*$/
@@ -30,13 +32,13 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		filetype: "typescriptreact",
 		builtin: true,
 		aliases: ["tsx"],
-		extensions: ["tsx"],
+		extensions: ["tsx", "mtsx", "ctsx"],
 	},
 	{
 		filetype: "markdown",
 		builtin: true,
-		aliases: ["md", "mkd"],
-		extensions: ["md", "markdown", "mkd"],
+		aliases: ["md", "mkd", "mdx"],
+		extensions: ["md", "markdown", "mkd", "mdx"],
 	},
 	{
 		filetype: "markdown_inline",
@@ -48,160 +50,17 @@ export const SYNTAX_LANGUAGES: readonly SyntaxLanguageDefinition[] = [
 		extensions: ["zig"],
 	},
 
-	// Registered external grammars (Systems & Compiled in #62; remaining batches in #61, #63)
+	// Registered external grammars (Systems & Compiled in #62; Web, Markup & Scripting in #61; Config/Data/Infra in #63)
 	...SYSTEMS_SYNTAX_LANGUAGES,
-	{
-		filetype: "bash",
-		aliases: ["sh", "shell", "zsh", "ksh", "shellscript"],
-		extensions: ["sh", "bash", "zsh", "ksh"],
-		basenames: [".bashrc", ".bash_profile", ".bash_logout", ".zshrc", ".zprofile", ".zshenv", ".profile", ".kshrc", ".shrc"],
-		parser: {
-			wasm: "https://github.com/tree-sitter/tree-sitter-bash/releases/download/v0.25.1/tree-sitter-bash.wasm",
-			queries: {
-				highlights: ["https://raw.githubusercontent.com/tree-sitter/tree-sitter-bash/v0.25.1/queries/highlights.scm"],
-			},
-		},
-	},
+	...WEB_AND_SCRIPTING_SYNTAX_LANGUAGES,
+	...CONFIG_AND_INFRA_SYNTAX_LANGUAGES,
 
-	// Declarative language metadata & resolver mappings (grammars attached in #61, #63)
-	{
-		filetype: "python",
-		aliases: ["py", "python3"],
-		extensions: ["py", "pyi", "pyw"],
-	},
-	{
-		filetype: "ruby",
-		aliases: ["rb"],
-		extensions: ["rb", "rake", "gemspec"],
-		basenames: ["gemfile", "rakefile"],
-	},
-	{
-		filetype: "php",
-		extensions: ["php"],
-	},
-	{
-		filetype: "lua",
-		extensions: ["lua"],
-	},
-	{
-		filetype: "fish",
-		extensions: ["fish"],
-	},
-	{
-		filetype: "html",
-		aliases: ["htm"],
-		extensions: ["html", "htm"],
-	},
-	{
-		filetype: "css",
-		extensions: ["css"],
-	},
-	{
-		filetype: "scss",
-		extensions: ["scss"],
-	},
-	{
-		filetype: "xml",
-		extensions: ["xml", "svg", "plist"],
-	},
-	{
-		filetype: "json",
-		extensions: ["json"],
-	},
-	{
-		filetype: "jsonc",
-		extensions: ["jsonc"],
-	},
-	{
-		filetype: "yaml",
-		aliases: ["yml"],
-		extensions: ["yaml", "yml"],
-	},
-	{
-		filetype: "toml",
-		extensions: ["toml"],
-	},
-	{
-		filetype: "sql",
-		extensions: ["sql"],
-	},
-	{
-		filetype: "mdx",
-		extensions: ["mdx"],
-	},
-	{
-		filetype: "dockerfile",
-		aliases: ["docker"],
-		extensions: ["dockerfile"],
-		basenames: ["dockerfile", "containerfile"],
-		filenamePatterns: [
-			{ kind: "prefix", value: "dockerfile." },
-			{ kind: "suffix", value: ".dockerfile" },
-			{ kind: "prefix", value: "containerfile." },
-			{ kind: "suffix", value: ".containerfile" },
-		],
-	},
-	{
-		filetype: "make",
-		aliases: ["makefile", "mk"],
-		extensions: ["mk", "mak"],
-		basenames: ["makefile", "gnumakefile"],
-	},
-	{
-		filetype: "cmake",
-		extensions: ["cmake"],
-		basenames: ["cmakelists.txt"],
-	},
+	// Declarative language metadata & resolver mappings without attached external grammars
 	{
 		filetype: "just",
 		aliases: ["justfile"],
 		extensions: ["just"],
 		basenames: ["justfile", ".justfile"],
-	},
-	{
-		filetype: "terraform",
-		aliases: ["tf", "tfvars"],
-		extensions: ["tf", "tfvars"],
-	},
-	{
-		filetype: "hcl",
-		extensions: ["hcl"],
-	},
-	{
-		filetype: "nix",
-		extensions: ["nix"],
-	},
-	{
-		filetype: "proto",
-		aliases: ["protobuf"],
-		extensions: ["proto"],
-	},
-	{
-		filetype: "graphql",
-		aliases: ["gql"],
-		extensions: ["graphql", "gql"],
-	},
-	{
-		filetype: "prisma",
-		extensions: ["prisma"],
-	},
-	{
-		filetype: "solidity",
-		aliases: ["sol"],
-		extensions: ["sol"],
-	},
-	{
-		filetype: "groovy",
-		aliases: ["jenkinsfile"],
-		extensions: ["groovy", "gradle"],
-		basenames: ["jenkinsfile"],
-	},
-	{
-		filetype: "dotenv",
-		aliases: ["env"],
-		extensions: ["env"],
-		basenames: [".env"],
-		filenamePatterns: [{ kind: "prefix", value: ".env." }],
 	},
 ]
 
