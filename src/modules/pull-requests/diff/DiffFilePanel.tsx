@@ -14,6 +14,7 @@ interface DiffFilePanelProps {
 	readonly pickerSelectedIndex: number
 	readonly pickerResults: readonly ChangedFileSearchResult[]
 	readonly mergeConflictSummaries?: readonly DiffConflictFileSummary[]
+	readonly collapsedPaths: ReadonlySet<string>
 	readonly reviewedPaths?: readonly string[]
 	readonly reviewedCount?: number
 	readonly onSelectFile: (index: number) => void
@@ -63,6 +64,7 @@ export const DiffFilePanel = ({
 	pickerSelectedIndex,
 	pickerResults,
 	mergeConflictSummaries = [],
+	collapsedPaths,
 	reviewedPaths = [],
 	reviewedCount = 0,
 	onSelectFile,
@@ -133,9 +135,10 @@ export const DiffFilePanel = ({
 					const stats = diffFileStatsText(diffFileStats(row.file)) || "0"
 					const statsWidth = Math.min(10, Math.max(3, stats.length))
 					const conflictMarkerWidth = conflictPaths.has(row.file.name) ? 2 : 0
+					const collapsed = collapsedPaths.has(row.file.name)
 					const isReviewed = reviewedPaths.includes(row.file.name)
 					const reviewMarkerWidth = isReviewed ? 2 : 0
-					const nameWidth = Math.max(1, innerWidth - statsWidth - conflictMarkerWidth - reviewMarkerWidth - 1)
+					const nameWidth = Math.max(1, innerWidth - statsWidth - conflictMarkerWidth - reviewMarkerWidth - (collapsed ? 2 : 0) - 1)
 					const isSelected = row.index === (pickerActive ? rows[selectedRow]?.index : currentFileIndex)
 					const handleMouseDown = function (this: unknown, event: MouseEvent) {
 						if (event.button !== 0) return
@@ -156,6 +159,7 @@ export const DiffFilePanel = ({
 							backgroundColor={isSelected ? colors.selectedBg : colors.background}
 						>
 							<TextLine width={innerWidth} bg={isSelected ? colors.selectedBg : undefined} fg={isSelected ? colors.selectedText : colors.text}>
+								{collapsed ? <span fg={colors.muted}>▸ </span> : null}
 								{showMatches ? (
 									<MatchedCell text={truncated} width={nameWidth} query={pickerQuery} matchIndexes={row.matchIndexes ?? []} />
 								) : (

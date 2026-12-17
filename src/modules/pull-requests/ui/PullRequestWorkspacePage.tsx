@@ -40,14 +40,14 @@ import {
 	diffRenderViewAtom,
 	diffWhitespaceModeAtom,
 	diffWrapModeAtom,
-	expandedReviewedFilePathsAtom,
 	readyDiffFilesAtom,
 	selectedDiffKeyAtom,
 	selectedDiffStateAtom,
 	diffScrollTopAtom,
 } from "@/modules/pull-requests/diff/atoms.js"
 import { useDiffCommentDerivations } from "@/hooks/useDiffCommentDerivations.js"
-import { pullRequestReviewKey, reviewedFilesForPullRequestAtom } from "@/modules/pull-requests/reviews/atoms.js"
+import { collapsedFilePathsAtom } from "@/modules/pull-requests/ui/diff/fileCollapse.js"
+import { pullRequestReviewKey } from "@/modules/pull-requests/reviews/atoms.js"
 import { selectedRepositoryAtom } from "@/app/router/atoms.js"
 import { useRunsView } from "@/hooks/useRunsView.js"
 import { useModalStack } from "@/hooks/useModalStack.js"
@@ -198,13 +198,8 @@ export const PullRequestWorkspacePage = (props: PullRequestWorkspacePageProps) =
 	const diffCommentAnchorIndex = useAtomValue(diffCommentAnchorIndexAtom)
 	const diffCommentRangeStartIndex = useAtomValue(diffCommentRangeStartIndexAtom)
 	const diffCommentThreads = useAtomValue(diffCommentThreadsAtom)
-	const expandedReviewedFilePaths = useAtomValue(expandedReviewedFilePathsAtom)
 	const selectedReviewKey = selectedPullRequest ? pullRequestReviewKey(selectedPullRequest.repository, selectedPullRequest.number) : ""
-	const reviewedFiles = useAtomValue(reviewedFilesForPullRequestAtom(selectedReviewKey))
-	const collapsedFilePaths = useMemo(
-		() => new Set(reviewedFiles.filter((file) => file.viewed && !(expandedReviewedFilePaths[selectedReviewKey] ?? []).includes(file.path)).map((file) => file.path)),
-		[reviewedFiles, expandedReviewedFilePaths, selectedReviewKey],
-	)
+	const collapsedFilePaths = useAtomValue(collapsedFilePathsAtom(selectedReviewKey))
 	const effectiveDiffRenderView: DiffView = layout.contentWidth >= 100 ? diffRenderView : "unified"
 	const diffPaneWidth = diffFullView && layout.diffFilePanelEffectiveWidth > 0 ? layout.diffPaneWidth : layout.contentWidth
 	const diffCommentDerivations = useDiffCommentDerivations({

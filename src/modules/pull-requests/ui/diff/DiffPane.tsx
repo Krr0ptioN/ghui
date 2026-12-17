@@ -81,6 +81,48 @@ const DiffPaneFrame = ({
 	</box>
 )
 
+const DiffFileHeader = ({
+	stackedFile,
+	fileCount,
+	paneWidth,
+	reviewed,
+	conflict,
+	annotation = "",
+	annotationColor = colors.muted,
+}: {
+	stackedFile: StackedDiffFilePatch
+	fileCount: number
+	paneWidth: number
+	reviewed: boolean
+	conflict: boolean
+	annotation?: string
+	annotationColor?: string
+}) => {
+	const review = useDiffReview()
+	const collapsed = review.collapsedPaths.has(stackedFile.file.name)
+	const selected = collapsed && review.currentFileIndex === stackedFile.index
+	const variant = reviewed ? "reviewed" : "remaining"
+	return (
+		<box flexDirection="row" height={1} backgroundColor={colors.background}>
+			<box flexGrow={1}>
+				<PaddedRow backgroundColor={selected ? colors.selectedBg : colors.background}>
+					<DiffFileHeading
+						file={stackedFile.file}
+						index={stackedFile.index}
+						count={fileCount}
+						width={Math.max(1, paneWidth - diffReviewFileActionsWidth(variant, collapsed) - 2)}
+						variant={conflict ? "conflict" : variant}
+						collapsed={collapsed}
+						annotation={annotation}
+						annotationColor={annotationColor}
+					/>
+				</PaddedRow>
+			</box>
+			<DiffReview.FileActions file={stackedFile.file} variant={variant} />
+		</box>
+	)
+}
+
 const DiffFileContent = memo(
 	({
 		pullRequest,
@@ -90,6 +132,7 @@ const DiffFileContent = memo(
 		view,
 		wrapMode,
 		mergeConflictPaths,
+		reviewedPaths,
 		syntaxStyle,
 		lineNumberFg,
 		setDiffRef,
@@ -101,35 +144,22 @@ const DiffFileContent = memo(
 		view: DiffView
 		wrapMode: DiffWrapMode
 		mergeConflictPaths: ReadonlySet<string>
+		reviewedPaths: ReadonlySet<string>
 		syntaxStyle: ReturnType<typeof createDiffSyntaxStyle>
 		lineNumberFg: string
 		setDiffRef: (index: number, diff: DiffRenderable | null) => void
 	}) => {
 		const review = useDiffReview()
-		const reviewedPaths = useMemo(() => new Set(review.reviewedFiles.filter((file) => file.viewed).map((file) => file.path)), [review.reviewedFiles])
 		return (
 			<>
 				{files.map((stackedFile) => {
 					const isMergeConflictFile = mergeConflictPaths.has(stackedFile.file.name)
 					const reviewed = reviewedPaths.has(stackedFile.file.name)
-					const collapsed = reviewed && review.collapsedPaths.has(stackedFile.file.name)
+					const collapsed = review.collapsedPaths.has(stackedFile.file.name)
 					return (
 						<box key={`${pullRequest.url}-${stackedFile.index}-${view}-${wrapMode}`} flexDirection="column" flexShrink={0}>
 							{stackedFile.index > 0 ? <Divider width={paneWidth} /> : null}
-							<box flexDirection="row" height={1}>
-								<box flexGrow={1}>
-									<PaddedRow>
-										<DiffFileHeading
-											file={stackedFile.file}
-											index={stackedFile.index}
-											count={fileCount}
-											width={Math.max(1, paneWidth - diffReviewFileActionsWidth(reviewed ? "reviewed" : "remaining") - 2)}
-											variant={isMergeConflictFile ? "conflict" : reviewed ? "reviewed" : "remaining"}
-										/>
-									</PaddedRow>
-								</box>
-								<DiffReview.FileActions file={stackedFile.file} variant={reviewed ? "reviewed" : "remaining"} />
-							</box>
+							<DiffFileHeader stackedFile={stackedFile} fileCount={fileCount} paneWidth={paneWidth} reviewed={reviewed} conflict={isMergeConflictFile} />
 							<Divider width={paneWidth} />
 							{collapsed ? null : (
 								<diff
@@ -195,6 +225,8 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 	const { scroll: scrollRef, setDiff: setDiffRef } = refs
 	const { id: themeId, generation: themeGeneration } = theme
 	const renderer = useRenderer()
+	const review = useDiffReview()
+	const reviewedPaths = useMemo(() => new Set(review.reviewedFiles.filter((file) => file.viewed).map((file) => file.path)), [review.reviewedFiles])
 	const readyFiles = diffState?._tag === "Ready" ? diffState.files : []
 	const syntaxStyle = useMemo(() => createDiffSyntaxStyle(renderer.nativeScene), [renderer, themeId, themeGeneration])
 	useEffect(() => () => syntaxStyle.destroy(), [syntaxStyle])
@@ -265,10 +297,12 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 	const incomingStickyFile = stickyArrayIndex >= 0 ? stackedFiles[stickyArrayIndex + 1] : undefined
 	const incomingHeaderDistance = incomingStickyFile ? incomingStickyFile.headerLine - stickyScrollTop : Number.POSITIVE_INFINITY
 	const incomingFile = incomingHeaderDistance === 1 ? incomingStickyFile : undefined
-	const stickyCommentLabelFor = (stackedFile: StackedDiffFilePatch | undefined) => {
-		if (!selectedCommentAnchor) return "  no lines"
-		if (selectedCommentAnchor.fileIndex !== stackedFile?.index) return ""
-		return `  ${selectedCommentLabel ?? diffCommentAnchorLabel(selectedCommentAnchor)}`
+	const heading = incomingFile ?? stickyFile
+	const stickyCommentLabelFor = (stackedFile: StackedDiffFilePatch) => {
+		if (review.collapsedPaths.has(stackedFile.file.name)) return ""
+		if (!selectedCommentAnchor) return "no lines"
+		if (selectedCommentAnchor.fileIndex !== stackedFile.index) return ""
+		return selectedCommentLabel ?? diffCommentAnchorLabel(selectedCommentAnchor)
 	}
 	const stickyCommentColor = selectedCommentAnchor?.side === "LEFT" ? colors.status.failing : colors.status.passing
 	const diffLineNumberFg = lineNumberTextColor(colors.diff.lineNumberBg, colors.text)
@@ -306,12 +340,13 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 					view={view}
 					wrapMode={wrapMode}
 					mergeConflictPaths={mergeConflictPaths}
+					reviewedPaths={reviewedPaths}
 					syntaxStyle={syntaxStyle}
 					lineNumberFg={diffLineNumberFg}
 					setDiffRef={setDiffRef}
 				/>
 			</scrollbox>
-			{stickyFile ? (
+			{heading ? (
 				<box
 					position="absolute"
 					top={diffChromeHeight}
@@ -323,37 +358,17 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 					backgroundColor={colors.background}
 					shouldFill
 				>
-					{incomingFile ? (
-						<>
-							<Divider width={paneWidth} />
-							<PaddedRow backgroundColor={colors.background}>
-								<DiffFileHeading
-									file={incomingFile.file}
-									index={incomingFile.index}
-									count={readyFiles.length}
-									width={Math.max(1, paneWidth - 2)}
-									variant="sticky"
-									annotation={stickyCommentLabelFor(incomingFile)}
-									annotationColor={stickyCommentColor}
-								/>
-							</PaddedRow>
-						</>
-					) : (
-						<>
-							<PaddedRow backgroundColor={colors.background}>
-								<DiffFileHeading
-									file={stickyFile.file}
-									index={stickyFile.index}
-									count={readyFiles.length}
-									width={Math.max(1, paneWidth - 2)}
-									variant="sticky"
-									annotation={stickyCommentLabelFor(stickyFile)}
-									annotationColor={stickyCommentColor}
-								/>
-							</PaddedRow>
-							<Divider width={paneWidth} />
-						</>
-					)}
+					{incomingFile ? <Divider width={paneWidth} /> : null}
+					<DiffFileHeader
+						stackedFile={heading}
+						fileCount={readyFiles.length}
+						paneWidth={paneWidth}
+						reviewed={reviewedPaths.has(heading.file.name)}
+						conflict={mergeConflictPaths.has(heading.file.name)}
+						annotation={stickyCommentLabelFor(heading)}
+						annotationColor={stickyCommentColor}
+					/>
+					{incomingFile ? null : <Divider width={paneWidth} />}
 				</box>
 			) : null}
 			{commentPeek ? (

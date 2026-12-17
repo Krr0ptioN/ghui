@@ -40,6 +40,7 @@ export interface DiffCommentDerivations {
 	readonly displayedDiffState: PullRequestDiffStateType | undefined
 	readonly stackedDiffFiles: readonly StackedDiffFilePatch[]
 	readonly diffCommentAnchors: readonly StackedDiffCommentAnchor[]
+	readonly visibleDiffCommentAnchors: readonly StackedDiffCommentAnchor[]
 	readonly selectedDiffCommentAnchorIndex: number
 	readonly selectedDiffCommentAnchor: StackedDiffCommentAnchor | null
 	readonly diffCommentRangeStartAnchor: StackedDiffCommentAnchor | null
@@ -77,17 +78,23 @@ export const useDiffCommentDerivations = (input: UseDiffCommentDerivationsInput)
 		() => buildStackedDiffFiles(readyDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth, collapsedFilePaths),
 		[readyDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth, collapsedFilePaths],
 	)
+	// Keep indexes stable across folds. Only visible anchors participate in
+	// navigation and highlighting, but a hidden selection can be restored.
 	const diffCommentAnchors = useMemo(
-		() =>
-			diffFullView
-				? getStackedDiffCommentAnchors(stackedDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth).filter((anchor) => !collapsedFilePaths.has(anchor.path))
-				: [],
-		[diffFullView, stackedDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth, collapsedFilePaths],
+		() => (diffFullView ? getStackedDiffCommentAnchors(stackedDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth) : []),
+		[diffFullView, stackedDiffFiles, effectiveDiffRenderView, diffWrapMode, diffPaneWidth],
+	)
+	const visibleDiffCommentAnchors = useMemo(
+		() => (collapsedFilePaths.size ? diffCommentAnchors.filter((anchor) => !collapsedFilePaths.has(anchor.path)) : diffCommentAnchors),
+		[diffCommentAnchors, collapsedFilePaths],
 	)
 	const selectedDiffCommentAnchorIndex = Math.max(0, Math.min(diffCommentAnchorIndex, diffCommentAnchors.length - 1))
-	const selectedDiffCommentAnchor = diffCommentAnchors[selectedDiffCommentAnchorIndex] ?? null
-	const diffCommentRangeStartAnchor =
-		diffCommentRangeStartIndex === null ? null : (diffCommentAnchors[Math.max(0, Math.min(diffCommentRangeStartIndex, diffCommentAnchors.length - 1))] ?? null)
+	const visibleAnchor = (index: number) => {
+		const anchor = diffCommentAnchors[index]
+		return anchor && !collapsedFilePaths.has(anchor.path) ? anchor : null
+	}
+	const selectedDiffCommentAnchor = visibleAnchor(selectedDiffCommentAnchorIndex)
+	const diffCommentRangeStartAnchor = diffCommentRangeStartIndex === null ? null : visibleAnchor(diffCommentRangeStartIndex)
 	const selectedDiffCommentRange = useMemo(
 		() => diffCommentRangeSelection(diffCommentRangeStartAnchor, selectedDiffCommentAnchor),
 		[diffCommentRangeStartAnchor, selectedDiffCommentAnchor],
@@ -108,19 +115,20 @@ export const useDiffCommentDerivations = (input: UseDiffCommentDerivationsInput)
 	const diffCommentThreadAnchors = useMemo(() => {
 		if (!selectedDiffKey) return [] as readonly StackedDiffCommentAnchor[]
 		const seen = new Set<string>()
-		return diffCommentAnchors.filter((anchor) => {
+		return visibleDiffCommentAnchors.filter((anchor) => {
 			const key = diffCommentLocationKey(anchor)
 			if (seen.has(key)) return false
 			if ((diffCommentThreads[diffCommentThreadMapKey(selectedDiffKey, anchor)]?.length ?? 0) === 0) return false
 			seen.add(key)
 			return true
 		})
-	}, [diffCommentAnchors, diffCommentThreads, selectedDiffKey])
+	}, [visibleDiffCommentAnchors, diffCommentThreads, selectedDiffKey])
 
 	return {
 		displayedDiffState,
 		stackedDiffFiles,
 		diffCommentAnchors,
+		visibleDiffCommentAnchors,
 		selectedDiffCommentAnchorIndex,
 		selectedDiffCommentAnchor,
 		diffCommentRangeStartAnchor,

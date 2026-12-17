@@ -17,6 +17,7 @@ export const diffFileVariantPresentation: Record<DiffFileVariant, { label: strin
 
 export interface DiffReviewController {
 	readonly reviewedFiles: readonly ReviewedFileState[]
+	readonly currentFileIndex?: number
 	readonly collapsedPaths: ReadonlySet<string>
 	readonly workflowState: ReviewWorkflowState
 	readonly onToggleViewed: (file: DiffFilePatch) => void
@@ -72,13 +73,16 @@ const SessionAction = () => {
 	return <ActionLine label={label} onClick={onClick} variant="primary" />
 }
 
+const collapseLabel = (collapsed: boolean) => (collapsed ? " expand " : " collapse ")
+const reviewLabel = (variant: "reviewed" | "remaining") => (variant === "reviewed" ? " unmark " : " mark ")
+
 const FileActions = ({ file, variant }: { file: DiffFilePatch; variant: "reviewed" | "remaining" }) => {
 	const { collapsedPaths, onToggleViewed, onToggleCollapsed } = useDiffReview()
 	const collapsed = collapsedPaths.has(file.name)
 	return (
 		<box flexDirection="row">
-			{variant === "reviewed" && <ActionLine label={collapsed ? " expand " : " collapse "} onClick={() => onToggleCollapsed(file.name)} variant="reviewed" />}
-			<ActionLine label={variant === "reviewed" ? " unmark " : " mark "} onClick={() => onToggleViewed(file)} variant={variant} />
+			<ActionLine label={collapseLabel(collapsed)} onClick={() => onToggleCollapsed(file.name)} variant="muted" />
+			<ActionLine label={reviewLabel(variant)} onClick={() => onToggleViewed(file)} variant={variant} />
 		</box>
 	)
 }
@@ -90,5 +94,4 @@ export const DiffReview = Object.assign(Provider, {
 	FileActions,
 })
 
-export const diffReviewFileActionsWidth = (variant: "reviewed" | "remaining") =>
-	(variant === "reviewed" ? "collapse".length : 0) + (variant === "reviewed" ? "unmark" : "mark").length
+export const diffReviewFileActionsWidth = (variant: "reviewed" | "remaining", collapsed: boolean) => collapseLabel(collapsed).length + reviewLabel(variant).length

@@ -33,10 +33,15 @@ describe("completed review prompt", () => {
 	})
 
 	test("no expands reviewed files without changing their reviewed state", () => {
-		const current = { "kitlangton/ghui#43": ["a.ts"] }
+		const current = new Map([["a.ts", true]])
 		const next = expandReviewCompletionPaths(current, { repository: "kitlangton/ghui", number: 43, paths: ["a.ts", "b.ts"] })
-		expect(next).toEqual({ "kitlangton/ghui#43": ["a.ts", "b.ts"] })
-		expect(current).toEqual({ "kitlangton/ghui#43": ["a.ts"] })
+		expect(next).toEqual(
+			new Map([
+				["a.ts", false],
+				["b.ts", false],
+			]),
+		)
+		expect(current.get("a.ts")).toBe(true)
 	})
 
 	test("the keyboard mark path starts a session and detects completion", async () => {

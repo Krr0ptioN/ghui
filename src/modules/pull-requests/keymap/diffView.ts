@@ -21,6 +21,7 @@ export interface DiffViewCtx {
 	readonly selectSide: (side: DiffSide) => void
 	readonly moveHorizontally: (delta: -4 | 4) => void
 	readonly openChangedFiles: () => void
+	readonly changeDiffFileCollapse: (action: "toggle" | "collapse-all" | "expand-all") => void
 	readonly toggleFilePanel: () => void
 	readonly openSubmitReview: () => void
 	readonly nextFile: () => void
@@ -86,6 +87,9 @@ export const diffViewKeymap = Diff(
 	// File nav
 	{ id: "diff.changed-files", title: "Changed files", keys: ["f"], run: (s) => s.openChangedFiles() },
 	{ id: "diff.toggle-file-panel", title: "Toggle file panel", keys: ["shift+f"], run: (s) => s.toggleFilePanel() },
+	{ id: "diff.toggle-file-collapse", title: "Toggle current file collapse", keys: ["z f"], run: (s) => s.changeDiffFileCollapse("toggle") },
+	{ id: "diff.collapse-all", title: "Collapse all files", keys: ["z m"], run: (s) => s.changeDiffFileCollapse("collapse-all") },
+	{ id: "diff.expand-all", title: "Expand all files", keys: ["z shift+m"], run: (s) => s.changeDiffFileCollapse("expand-all") },
 	{ id: "diff.next-file", title: "Next file", keys: ["]"], run: (s) => s.nextFile() },
 	{ id: "diff.previous-file", title: "Previous file", keys: ["["], run: (s) => s.previousFile() },
 	{ id: "diff.submit-review", title: "Review pull request", keys: ["shift+r"], run: (s) => s.openSubmitReview() },
