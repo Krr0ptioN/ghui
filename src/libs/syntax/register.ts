@@ -1,10 +1,13 @@
 import { addDefaultParsers, type FiletypeParserOptions } from "@opentui/core"
+import { resolveSyntaxCacheDir } from "@/libs/syntax/cache.js"
+import { configureSyntaxClient } from "@/libs/syntax/client.js"
 import { assertValidSyntaxRegistry, buildSyntaxParserOptions, SYNTAX_LANGUAGES } from "@/libs/syntax/registry.js"
 import type { SyntaxLanguageDefinition } from "@/libs/syntax/types.js"
 
 export interface RegisterSyntaxParsersOptions {
 	readonly languages?: readonly SyntaxLanguageDefinition[]
 	readonly addParsers?: (parsers: FiletypeParserOptions[]) => void
+	readonly cacheDir?: string
 	readonly force?: boolean
 }
 
@@ -26,6 +29,10 @@ export const registerSyntaxParsers = (options?: RegisterSyntaxParsersOptions): r
 	}
 
 	if (isDefaultInvocation) {
+		configureSyntaxClient({
+			languages,
+			cacheDir: options?.cacheDir ?? resolveSyntaxCacheDir(),
+		})
 		defaultParsersRegistered = true
 	}
 
