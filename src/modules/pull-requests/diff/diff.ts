@@ -34,6 +34,7 @@ export interface DiffConflictFileSummary {
 export interface StackedDiffFilePatch {
 	readonly file: DiffFilePatch
 	readonly index: number
+	readonly view: DiffView
 	readonly headerLine: number
 	readonly diffStartLine: number
 	readonly diffHeight: number
@@ -52,6 +53,7 @@ export interface DiffCommentAnchor {
 export type StackedDiffCommentAnchor = DiffCommentAnchor & {
 	readonly fileIndex: number
 	readonly localRenderLine: number
+	readonly view: DiffView
 }
 
 export type PullRequestDiffState = Data.TaggedEnum<{
@@ -396,6 +398,16 @@ export const pullRequestDiffKey = (pullRequest: PullRequestItem) => `${pullReque
 
 export const safeDiffFileIndex = (files: readonly DiffFilePatch[], index: number) => (files.length > 0 ? Math.max(0, Math.min(index, files.length - 1)) : 0)
 
+export const isCreatedDiffFile = (patch: string): boolean => {
+	for (const line of patch.split("\n")) {
+		if (line.startsWith("@@ ")) return /^@@ -0(?:,0)? \+/.test(line)
+		if (line === "--- /dev/null" || line.startsWith("new file mode ")) return true
+	}
+	return false
+}
+
+export const diffFileRenderView = (file: DiffFilePatch, view: DiffView): DiffView => (view === "split" && isCreatedDiffFile(file.patch) ? "unified" : view)
+
 export const buildStackedDiffFiles = (
 	files: readonly DiffFilePatch[],
 	view: DiffView,
@@ -405,12 +417,14 @@ export const buildStackedDiffFiles = (
 ): readonly StackedDiffFilePatch[] => {
 	let offset = 0
 	return files.map((file, index) => {
-		const diffHeight = collapsedFilePaths.has(file.name) ? 0 : patchRenderableLineCount(file.patch, view, wrapMode, width)
+		const fileView = diffFileRenderView(file, view)
+		const diffHeight = collapsedFilePaths.has(file.name) ? 0 : patchRenderableLineCount(file.patch, fileView, wrapMode, width)
 		const separatorBefore = index === 0 ? 0 : 1
 		const headerLine = offset + separatorBefore
 		const stackedFile = {
 			file,
 			index,
+			view: fileView,
 			headerLine,
 			diffStartLine: headerLine + 2,
 			diffHeight,
@@ -616,14 +630,16 @@ export const getStackedDiffCommentAnchors = (
 	wrapMode: DiffWrapMode = "none",
 	width = 120,
 ): readonly StackedDiffCommentAnchor[] =>
-	stackedFiles.flatMap((stackedFile) =>
-		getDiffCommentAnchors(stackedFile.file, view, wrapMode, width).map((anchor) => ({
+	stackedFiles.flatMap((stackedFile) => {
+		const fileView = stackedFile.view ?? diffFileRenderView(stackedFile.file, view)
+		return getDiffCommentAnchors(stackedFile.file, fileView, wrapMode, width).map((anchor) => ({
 			...anchor,
 			fileIndex: stackedFile.index,
 			localRenderLine: anchor.renderLine,
 			renderLine: stackedFile.diffStartLine + anchor.renderLine,
-		})),
-	)
+			view: fileView,
+		}))
+	})
 
 export const verticalDiffAnchor = <Anchor extends Pick<DiffCommentAnchor, "renderLine" | "side">>(
 	anchors: readonly Anchor[],

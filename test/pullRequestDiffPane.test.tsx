@@ -178,4 +178,75 @@ describe("PullRequestDiffPane", () => {
 		act(() => root.unmount())
 		setup.renderer.destroy()
 	})
+
+	test("renders created files in unified layout when the diff pane is in split mode", async () => {
+		const setup = await createTestRenderer({ width: 100, height: 14 })
+		const root = createRoot(setup.renderer)
+		const createdPatch = `diff --git a/src/created.ts b/src/created.ts
+new file mode 100644
+--- /dev/null
++++ b/src/created.ts
+@@ -0,0 +1,2 @@
++export const createdLine = "fresh file content"
++export const secondLine = true`
+		const modifiedPatch = `diff --git a/src/modified.ts b/src/modified.ts
+--- a/src/modified.ts
++++ b/src/modified.ts
+@@ -1,1 +1,1 @@
+-const oldVal = 1
++const newVal = 2`
+		const files: readonly DiffFilePatch[] = [
+			{ name: "src/created.ts", filetype: "typescript", patch: createdPatch },
+			{ name: "src/modified.ts", filetype: "typescript", patch: modifiedPatch },
+		]
+		const noop = () => {}
+		const stackedFiles = buildStackedDiffFiles(files, "split", "none", 100)
+
+		act(() => {
+			root.render(
+				<DiffReview.Provider
+					value={{
+						reviewedFiles: [],
+						collapsedPaths: new Set(),
+						workflowState: { _tag: "NotStarted", action: "start", label: "Start review" },
+						onToggleViewed: noop,
+						onToggleCollapsed: noop,
+						onStartReview: noop,
+						onEndReview: noop,
+					}}
+				>
+					<PullRequestDiffPane
+						identity={{ pullRequest, loadingIndicator: "" }}
+						layout={{ paneWidth: 100, height: 14, showScrollbar: false }}
+						render={{
+							diffState: PullRequestDiffState.Ready({ patch: `${createdPatch}\n${modifiedPatch}`, files }),
+							stackedFiles,
+							scrollTop: 0,
+							view: "split",
+							whitespaceMode: "show",
+							wrapMode: "none",
+						}}
+						comments={{ selectedAnchor: null, selectedLabel: null, thread: [], selectLine: noop }}
+						refs={{ scroll: createRef<ScrollBoxRenderable>(), setDiff: (_index: number, _diff: DiffRenderable | null) => {} }}
+						theme={{ id: "ghui", generation: 0 }}
+					/>
+				</DiffReview.Provider>,
+			)
+		})
+		await act(async () => setup.renderOnce())
+
+		const rows = setup.captureCharFrame().split("\n")
+		const createdRow = rows.find((row) => row.includes("createdLine"))
+		const modifiedRow = rows.find((row) => row.includes("oldVal"))
+		expect(createdRow).toBeDefined()
+		expect(modifiedRow).toBeDefined()
+		// Created file renders unified starting on the left edge, not pushed to the right half of a split view
+		expect(createdRow!.indexOf("createdLine")).toBeLessThan(30)
+		// Modified file stays in split view with oldVal on the left and newVal on the right half
+		expect(modifiedRow!.indexOf("oldVal")).toBeLessThan(30)
+		expect(modifiedRow!.indexOf("newVal")).toBeGreaterThan(45)
+
+		act(() => root.unmount())
+		setup.renderer.destroy()
+	})
 })

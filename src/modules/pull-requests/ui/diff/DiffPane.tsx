@@ -12,6 +12,7 @@ import {
 	diffCommentLineLabel,
 	diffMergeConflictText,
 	diffStatText,
+	stackedDiffFileAtLine,
 	stackedDiffFileIndexAtLine,
 	type DiffConflictFileSummary,
 	type DiffView,
@@ -129,7 +130,6 @@ const DiffFileContent = memo(
 		files,
 		fileCount,
 		paneWidth,
-		view,
 		wrapMode,
 		mergeConflictPaths,
 		reviewedPaths,
@@ -141,7 +141,6 @@ const DiffFileContent = memo(
 		files: readonly StackedDiffFilePatch[]
 		fileCount: number
 		paneWidth: number
-		view: DiffView
 		wrapMode: DiffWrapMode
 		mergeConflictPaths: ReadonlySet<string>
 		reviewedPaths: ReadonlySet<string>
@@ -156,8 +155,9 @@ const DiffFileContent = memo(
 					const isMergeConflictFile = mergeConflictPaths.has(stackedFile.file.name)
 					const reviewed = reviewedPaths.has(stackedFile.file.name)
 					const collapsed = review.collapsedPaths.has(stackedFile.file.name)
+					const fileView = stackedFile.view
 					return (
-						<box key={`${pullRequest.url}-${stackedFile.index}-${view}-${wrapMode}`} flexDirection="column" flexShrink={0}>
+						<box key={`${pullRequest.url}-${stackedFile.index}-${fileView}-${wrapMode}`} flexDirection="column" flexShrink={0}>
 							{stackedFile.index > 0 ? <Divider width={paneWidth} /> : null}
 							<DiffFileHeader stackedFile={stackedFile} fileCount={fileCount} paneWidth={paneWidth} reviewed={reviewed} conflict={isMergeConflictFile} />
 							<Divider width={paneWidth} />
@@ -165,7 +165,7 @@ const DiffFileContent = memo(
 								<diff
 									ref={(diff: DiffRenderable | null) => setDiffRef(stackedFile.index, diff)}
 									diff={stackedFile.file.patch}
-									view={view}
+									view={fileView}
 									syncScroll
 									filetype={stackedFile.file.filetype ?? "text"}
 									syntaxStyle={syntaxStyle}
@@ -311,8 +311,10 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 		const localY = event.y - this.viewport.y
 		if (localY < 0 || localY >= this.viewport.height) return
 		const localX = event.x - this.viewport.x
-		const side = view === "split" ? (localX < Math.floor(paneWidth / 2) ? "LEFT" : "RIGHT") : null
-		onSelectCommentLine(Math.max(0, Math.floor(this.scrollTop + localY)), side)
+		const renderLine = Math.max(0, Math.floor(this.scrollTop + localY))
+		const clickedView = stackedDiffFileAtLine(stackedFiles, renderLine)?.view ?? view
+		const side = clickedView === "split" ? (localX < Math.floor(paneWidth / 2) ? "LEFT" : "RIGHT") : null
+		onSelectCommentLine(renderLine, side)
 		event.preventDefault()
 		event.stopPropagation()
 	}
@@ -337,7 +339,6 @@ export const PullRequestDiffPane = memo(({ identity, layout, render, comments, r
 					files={stackedFiles}
 					fileCount={readyFiles.length}
 					paneWidth={paneWidth}
-					view={view}
 					wrapMode={wrapMode}
 					mergeConflictPaths={mergeConflictPaths}
 					reviewedPaths={reviewedPaths}

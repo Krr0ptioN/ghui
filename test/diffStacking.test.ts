@@ -3,8 +3,10 @@ import {
 	analyzeDiffConflicts,
 	buildStackedDiffFiles,
 	diffAnchorOnSide,
+	diffFileRenderView,
 	getDiffCommentAnchors,
 	getStackedDiffCommentAnchors,
+	isCreatedDiffFile,
 	minimizeWhitespaceDiffFiles,
 	minimizeWhitespacePatch,
 	nearestDiffAnchorForLocation,
@@ -130,6 +132,48 @@ describe("stacked diff helpers", () => {
 +echo new`)
 
 		expect(file?.filetype).toBe("bash")
+	})
+
+	test("renders created files in unified view even when split view is active", () => {
+		const files = splitPatchFiles(`diff --git a/created.ts b/created.ts
+new file mode 100644
+--- /dev/null
++++ b/created.ts
+@@ -0,0 +1,2 @@
++export const created = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
++export const second = true
+diff --git a/modified.ts b/modified.ts
+--- a/modified.ts
++++ b/modified.ts
+@@ -1,2 +1,2 @@
+-const before = 1
++const after = 2
+ const unchanged = true
+diff --git a/deleted.ts b/deleted.ts
+deleted file mode 100644
+--- a/deleted.ts
++++ /dev/null
+@@ -1,1 +0,0 @@
+-const removed = true`)
+
+		expect(isCreatedDiffFile(files[0]!.patch)).toBe(true)
+		expect(isCreatedDiffFile(files[1]!.patch)).toBe(false)
+		expect(isCreatedDiffFile(files[2]!.patch)).toBe(false)
+		expect(diffFileRenderView(files[0]!, "split")).toBe("unified")
+		expect(diffFileRenderView(files[1]!, "split")).toBe("split")
+		expect(diffFileRenderView(files[2]!, "split")).toBe("split")
+
+		const stacked = buildStackedDiffFiles(files, "split", "word", 60)
+		expect(stacked[0]?.view).toBe("unified")
+		expect(stacked[1]?.view).toBe("split")
+		expect(stacked[2]?.view).toBe("split")
+		expect(stacked[0]?.diffHeight).toBe(patchRenderableLineCount(files[0]!.patch, "unified", "word", 60))
+
+		const anchors = getStackedDiffCommentAnchors(stacked, "split", "word", 60)
+		const createdAnchor = anchors.find((anchor) => anchor.path === "created.ts")
+		const modifiedAnchor = anchors.find((anchor) => anchor.path === "modified.ts")
+		expect(createdAnchor?.view).toBe("unified")
+		expect(modifiedAnchor?.view).toBe("split")
 	})
 })
 

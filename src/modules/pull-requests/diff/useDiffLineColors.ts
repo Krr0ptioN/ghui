@@ -152,10 +152,11 @@ export const useDiffLineColors = ({
 		const nextEntries: AppliedDiffLineColor[] = []
 		const appliedKeys = new Set<string>()
 		const applyLineColor = (anchor: StackedDiffCommentAnchor, color: DiffLineColorConfig, override = false) => {
-			const key = `${effectiveDiffRenderView}:${anchor.side}:${anchor.renderLine}`
+			const anchorView = anchor.view
+			const key = `${anchorView}:${anchor.side}:${anchor.renderLine}`
 			if (appliedKeys.has(key) && !override) return
 			appliedKeys.add(key)
-			const entry = { anchor, view: effectiveDiffRenderView, color } satisfies AppliedDiffLineColor
+			const entry = { anchor, view: anchorView, color } satisfies AppliedDiffLineColor
 			const diff = diffRenderableRefs.current.get(anchor.fileIndex)
 			if (diff) setDiffCommentLineColor(diff, entry)
 			if (!nextEntries.some((existing) => existing.view === entry.view && existing.anchor.side === anchor.side && existing.anchor.renderLine === anchor.renderLine)) {
